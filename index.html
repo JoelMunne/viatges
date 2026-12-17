@@ -30,9 +30,9 @@ button{cursor:pointer}
 /* ---------- capçalera ---------- */
 .hero{position:relative;color:#fff;min-height:clamp(250px,36vh,360px);display:flex;align-items:flex-end;
   padding:clamp(40px,6vw,64px) max(4vw,14px) clamp(26px,3vw,36px)}
-.hero-in{width:100%;max-width:1120px;margin:0 auto}
+.hero-in{width:100%;max-width:1120px;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center}
 .hero h1{font:800 clamp(42px,7vw,76px)/.95 var(--display);letter-spacing:-.03em;margin:0 0 14px;text-shadow:0 2px 18px rgba(0,20,40,.35)}
-.hero p{margin:0 0 22px;max-width:520px;font-size:clamp(16px,1.6vw,18px);color:#E8EFF5;text-shadow:0 1px 10px rgba(0,20,40,.5)}
+.hero p{margin:0 auto 22px;max-width:560px;font-size:clamp(16px,1.6vw,18px);color:#E8EFF5;text-shadow:0 1px 10px rgba(0,20,40,.5)}
 .hero .cta{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:14px;background:#fff;color:var(--ink);font-weight:700;font-size:16.5px;padding:14px 22px 14px 18px;box-shadow:0 8px 24px rgba(0,20,40,.25)}
 .hero .cta svg{color:var(--jade)}
 .hero .cta:hover{background:#F2FAF8}
@@ -40,7 +40,7 @@ button{cursor:pointer}
 .credit a{color:inherit}
 
 /* ---------- cos ---------- */
-main{width:min(1120px,100% - 2 * max(4vw,14px));margin:0 auto 26px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start;position:relative}
+main{width:min(1120px,100% - 2 * max(4vw,14px));margin:0 auto;padding-bottom:40px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start;position:relative}
 .card{background:#fff;border:1px solid rgba(255,255,255,.6);border-radius:22px;padding:24px;box-shadow:0 18px 44px rgba(5,18,34,.28)}
 .card h2{font:800 24px/1.1 var(--display);margin:0 0 4px}
 .card > p{margin:0 0 18px;color:var(--muted);font-size:15px}
@@ -88,8 +88,6 @@ label.f input:focus,label.f select:focus{border-color:var(--jade);outline:none;b
 .prev b{display:block;font-size:15px;line-height:1.25}
 .prev small{color:var(--muted);font-size:13px}
 .prev.no{background:#FDF1F3;border-color:#F3CDD4;color:var(--rose);font-weight:600;font-size:14px;padding:10px 12px}
-.priv{width:min(1120px,100% - 2 * max(4vw,14px));margin:0 auto;padding-bottom:40px;color:rgba(255,255,255,.82);font-size:13.5px;text-shadow:0 1px 8px rgba(0,15,30,.6)}
-.priv p{margin:0;max-width:720px}
 
 /* ---------- crear un viatge (finestra en passos) ---------- */
 .scrim{position:fixed;inset:0;z-index:50;background:rgba(15,28,48,.5);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -210,7 +208,6 @@ label.opc small{color:var(--muted);font-size:13.5px;line-height:1.4}
     </section>
   </aside>
 </main>
-<div class="priv"><p>Les dades de cada viatge es xifren en aquest navegador amb la seva contrasenya abans d’enviar-les. Qui té l’enllaç d’un viatge només veu aquell viatge, i sense la contrasenya no pot llegir res. Si es perd la contrasenya, el viatge no es pot recuperar.</p></div>
 
 <!-- crear un viatge -->
 <div class="scrim" id="wiz" hidden>
@@ -283,7 +280,7 @@ label.opc small{color:var(--muted);font-size:13.5px;line-height:1.4}
   </div>
 </div>
 
-<script src="js/comu.js?v=1797546845"></script>
-<script src="js/app-inici.js?v=1797546845"></script>
+<script src="js/comu.js?v=1797547008"></script>
+<script src="js/app-inici.js?v=1797547008"></script>
 </body>
 </html>
