@@ -36,9 +36,15 @@ var VW = (function(){
   function llegirSessions(){ try { return JSON.parse(localStorage.getItem('vw-sessions') || '{}') || {}; } catch (e) { return {}; } }
   function guardarSessions(s){ try { localStorage.setItem('vw-sessions', JSON.stringify(s)); } catch (e) { } }
   function sessio(id){ return llegirSessions()[id] || null; }
-  function recordar(id, auth, dekB64, nom){ var s = llegirSessions(); s[id] = { auth: auth, dek: dekB64, nom: nom || (s[id] && s[id].nom) || id, vist: Date.now() }; guardarSessions(s); }
-  function oblidar(id){ var s = llegirSessions(); delete s[id]; guardarSessions(s); }
-  function viatgesRecordats(){ var s = llegirSessions(); return Object.keys(s).map(function(id){ return { id: id, nom: s[id].nom, vist: s[id].vist }; }).sort(function(a, b){ return (b.vist || 0) - (a.vist || 0); }); }
+  /* extra: { foto, inici, final } per pintar la targeta del viatge a la pàgina d'inici */
+  function recordar(id, auth, dekB64, nom, extra){ var s = llegirSessions(), a = s[id] || {};
+    s[id] = Object.assign({}, a, extra || {}, { auth: auth, dek: dekB64, nom: nom || a.nom || id, vist: Date.now() }); guardarSessions(s); }
+  function retocar(id, extra){ var s = llegirSessions(); if (!s[id]) return; Object.assign(s[id], extra); guardarSessions(s); }
+  function oblidar(id){ var s = llegirSessions(); delete s[id]; guardarSessions(s); try { sessionStorage.removeItem('vw-tmp-' + id); } catch (e) { } }
+  /* obert sense «recordar»: només dura mentre la pestanya és oberta */
+  function temporal(id, auth, dekB64){ try { sessionStorage.setItem('vw-tmp-' + id, JSON.stringify({ auth: auth, dek: dekB64 })); } catch (e) { } }
+  function sessioTmp(id){ try { return JSON.parse(sessionStorage.getItem('vw-tmp-' + id) || 'null'); } catch (e) { return null; } }
+  function viatgesRecordats(){ var s = llegirSessions(); return Object.keys(s).map(function(id){ return { id: id, nom: s[id].nom, vist: s[id].vist, foto: s[id].foto, inici: s[id].inici, final: s[id].final }; }).sort(function(a, b){ return (b.vist || 0) - (a.vist || 0); }); }
 
   /* ---------- un viatge obert ---------- */
   function Viatge(id, auth, dek, dekB64){ this.id = id; this.auth = auth; this.dek = dek; this.dekB64 = dekB64; this.v = 0; this.estat = null; }
@@ -69,7 +75,7 @@ var VW = (function(){
   Viatge.prototype.esborrar = function(fids){ fids = (fids || []).filter(Boolean); if (!fids.length) return Promise.resolve();
     return post('esborrar', { id: this.id, auth: this.auth, fids: fids }).catch(function(){}); };
   /* el nom i les dates es poden veure sense contrasenya (a la pantalla d'entrar); la resta, no */
-  Viatge.prototype.publicar = function(){ var c = (this.estat && this.estat.config) || {}, pub = { nom: c.nom || '', inici: c.inici || '', final: c.final || '' };
+  Viatge.prototype.publicar = function(){ var c = (this.estat && this.estat.config) || {}, pub = { nom: c.nom || '', inici: c.inici || '', final: c.final || '', foto: c.foto || '' };
     if (this._pub === JSON.stringify(pub)) return; this._pub = JSON.stringify(pub);
     return post('pub', { id: this.id, auth: this.auth, pub: pub }).catch(function(){}); };
   Viatge.prototype.eliminar = function(){ var self = this;
@@ -88,7 +94,7 @@ var VW = (function(){
           return desxifrar(dek, r.dades).then(function(b){ v.estat = JSON.parse(dec.decode(b)); v.v = r.v; return v; }); }); })
         .catch(function(e){ if (/operation|decrypt/i.test(String(e && (e.name + e.message)))) throw new Error('No s’ha pogut desxifrar el viatge.'); throw e; }); }); });
   }
-  function obrirSessio(id){ var s = sessio(id); if (!s) return Promise.resolve(null);
+  function obrirSessio(id){ var s = sessio(id) || sessioTmp(id); if (!s) return Promise.resolve(null);
     return clauDades(deB64(s.dek)).then(function(dek){ var v = new Viatge(id, s.auth, dek, s.dek); return v.carregar().then(function(){ return v; }); })
       .catch(function(e){ if (/incorrecta|No existeix/.test(e.message)) { oblidar(id); return null; } throw e; }); }
   function crear(id, pass, estat, google){
@@ -118,10 +124,40 @@ var VW = (function(){
   function resumCodi(codi, sal){ sal = sal || b64(aleat(16));
     return S.importKey('raw', enc.encode(codi), 'PBKDF2', false, ['deriveBits']).then(function(k){ return S.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: deB64(sal), iterations: 100000 }, k, 256); })
       .then(function(b){ return { sal: sal, h: hex(b) }; }); }
+  /* ---------- fotos de portada (Pexels, ús lliure) ---------- */
+  var PX = 'https://images.pexels.com/photos/';
+  var FOTOS = [
+    { id: 'platja', nom: 'Platja tropical', src: PX + '3319712/pexels-photo-3319712.jpeg', pos: 'center 62%' },
+    { id: 'illes', nom: 'Illes i penya-segats', src: PX + '573849/pexels-photo-573849.jpeg', pos: 'center 55%' },
+    { id: 'cala', nom: 'Cala', src: PX + '36532574/pexels-photo-36532574/free-photo-of-stunning-aerial-view-of-mallorca-s-pristine-cove.jpeg', pos: 'center 50%' },
+    { id: 'poble', nom: 'Poble de costa', src: PX + '6510108/pexels-photo-6510108.jpeg', pos: 'center 55%' },
+    { id: 'temples', nom: 'Temples i globus', src: PX + '9256408/pexels-photo-9256408.jpeg', pos: 'center 60%' },
+    { id: 'llac', nom: 'Llac de muntanya', src: PX + '9389047/pexels-photo-9389047.jpeg', pos: 'center 55%' },
+    { id: 'fiord', nom: 'Fiord', src: PX + '10630770/pexels-photo-10630770.jpeg', pos: 'center 55%' },
+    { id: 'aurora', nom: 'Aurora boreal', src: PX + '26646276/pexels-photo-26646276/free-photo-of-dawn-by-the-stream.jpeg', pos: 'center 40%' },
+    { id: 'neu', nom: 'Neu', src: PX + '31348697/pexels-photo-31348697/free-photo-of-solo-skier-on-scenic-snow-covered-mountain-slope.jpeg', pos: 'center 45%' },
+    { id: 'desert', nom: 'Desert', src: PX + '28829635/pexels-photo-28829635/free-photo-of-golden-sahara-desert-dunes-at-sunset.jpeg', pos: 'center 55%' },
+    { id: 'carretera', nom: 'Carretera', src: PX + '18514240/pexels-photo-18514240/free-photo-of-highway-through-desert.jpeg', pos: 'center 50%' },
+    { id: 'nit', nom: 'Ciutat de nit', src: PX + '9513906/pexels-photo-9513906.jpeg', pos: 'center 55%' },
+    { id: 'teulades', nom: 'Teulades', src: PX + '16414115/pexels-photo-16414115/free-photo-of-dense-architecture-of-city.jpeg', pos: 'center 50%' },
+    { id: 'roma', nom: 'Ciutat antiga', src: PX + '12496253/pexels-photo-12496253.jpeg', pos: 'center 50%' },
+    { id: 'japo', nom: 'Japó', src: PX + '26946364/pexels-photo-26946364/free-photo-of-kiyomizu-temple-in-kyoto.jpeg', pos: 'center 40%' },
+    { id: 'turons', nom: 'Turons i vinyes', src: PX + '28520318/pexels-photo-28520318/free-photo-of-stunning-aerial-view-of-rolling-hills-in-tuscany.jpeg', pos: 'center 50%' },
+    { id: 'safari', nom: 'Safari', src: PX + '39565529/pexels-photo-39565529/free-photo-of-majestic-giraffes-in-mikumi-national-park-tanzania.jpeg', pos: 'center 55%' },
+    { id: 'acampada', nom: 'Acampada', src: PX + '10111886/pexels-photo-10111886.jpeg', pos: 'center 55%' }];
+  function foto(id){ for (var i = 0; i < FOTOS.length; i++) if (FOTOS[i].id === id) return FOTOS[i]; return FOTOS[0]; }
+  function fotoUrl(id, w){ return foto(id).src + '?auto=compress&cs=tinysrgb&w=' + (w || 1600); }
+  function fotoAtzar(llevat){ var c = FOTOS.filter(function(f){ return f.id !== llevat; }); return c[Math.floor(Math.random() * c.length)].id; }
+  /* posa la foto de fons a un element amb un degradat al damunt perquè el text es llegeixi; la canvia quan ja s'ha carregat */
+  function fons(el, id, grad, w){ if (!el) return; var f = foto(id), u = fotoUrl(f.id, w || (window.innerWidth > 900 ? 1920 : 1100));
+    if (el.dataset.foto === f.id) return; el.dataset.foto = f.id;
+    var posa = function(){ if (el.dataset.foto !== f.id) return; el.style.backgroundImage = (grad ? grad + ',' : '') + 'url("' + u + '")'; el.style.backgroundPosition = f.pos || 'center'; el.style.backgroundSize = 'cover'; };
+    var im = new Image(); im.onload = im.onerror = posa; im.src = u; if (im.complete) posa(); }
+
   function slug(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-  return { post: post, obrir: obrir, obrirSessio: obrirSessio, crear: crear, recordar: recordar, oblidar: oblidar, sessio: sessio, viatgesRecordats: viatgesRecordats,
+  return { post: post, obrir: obrir, obrirSessio: obrirSessio, crear: crear, recordar: recordar, retocar: retocar, temporal: temporal, oblidar: oblidar, FOTOS: FOTOS, foto: foto, fotoUrl: fotoUrl, fotoAtzar: fotoAtzar, fons: fons, sessio: sessio, viatgesRecordats: viatgesRecordats,
     infoPublica: infoPublica, resumCodi: resumCodi, botoGoogle: botoGoogle, tokenGoogle: tokenGoogle, correuToken: correuToken, sortirGoogle: sortirGoogle, slug: slug, esc: esc, b64: b64, deB64: deB64, ID: /^[a-z0-9][a-z0-9-]{2,39}$/,
     PLATAFORMES: ['Booking', 'Airbnb', 'Trip.com', 'Agoda', 'Hostelworld', 'Expedia', 'Skyscanner', 'Kiwi.com', 'Gotogate', '12Go', 'Klook', 'GetYourGuide', 'Directe'] };
 })();

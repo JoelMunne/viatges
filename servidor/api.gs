@@ -74,7 +74,7 @@ function vwEsPropietari_(o, tok) {
 /** Nom i dates del viatge que es veuen abans d'escriure la contrasenya (els tria la web en desar la configuració). */
 function vwPub_(p) {
   const x = p.pub || {}, txt = v => String(v || '').slice(0, 120), data = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '';
-  return vwBloqueig_(() => { const o = vwObrir_(p); o.r.pub = { nom: txt(x.nom), inici: data(x.inici), final: data(x.final) }; o.f.setContent(JSON.stringify(o.r)); return { ok: true }; });
+  return vwBloqueig_(() => { const o = vwObrir_(p); o.r.pub = { nom: txt(x.nom), inici: data(x.inici), final: data(x.final), foto: String(x.foto || '').replace(/[^a-z0-9-]/g, '').slice(0, 24) }; o.f.setContent(JSON.stringify(o.r)); return { ok: true }; });
 }
 function vwCreador_(p) { const o = vwObrir_(p); vwEsPropietari_(o, p.google); return { ok: true }; }
 function vwBloqueig_(fn) { const l = LockService.getScriptLock(); l.waitLock(20000); try { return fn(); } finally { l.releaseLock(); } }
