@@ -76,6 +76,7 @@ function menuDesfer(t){
 
 /* ---------- aquest dispositiu ---------- */
 var ICO_CLAU = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="10.5" width="18" height="11" rx="2.5"/><path d="M7.5 10.5V7a4.5 4.5 0 0 1 9 0v3.5"/><circle cx="12" cy="16" r="1.4" fill="currentColor"/></svg>';
+var ICO_PAPERERA = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5A2 2 0 0 0 9 21.4h6a2 2 0 0 0 2-1.9L18 7M9 7V4.5A1.5 1.5 0 0 1 10.5 3h3A1.5 1.5 0 0 1 15 4.5V7"/></svg>';
 var ICO_PROP = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.2-4 4.3-6 8-6s6.8 2 8 6"/></svg>';
 function blocDispositiu(){ var rec = !!VW.sessio(ID);
   return '<div class="dev"><span class="dev-i">' + ICO_CLAU + '</span><div class="dev-t"><b>' + (rec ? 'Aquest dispositiu recorda la contrasenya' : 'Aquest dispositiu no ha guardat la contrasenya') + '</b>' +
@@ -141,10 +142,13 @@ function configuracio(){
     F('c_pest', 'Pestanya en obrir el viatge', { sel: ['Calendari', 'Itinerari', 'Resum econòmic'], v: { cal: 'Calendari', iti: 'Itinerari', din: 'Resum econòmic' }[O.pestanya] || 'Calendari' }) + '</div></section>';
   h += '<section><h3>Contrasenya del viatge</h3><div class="fg">' +
       F('c_pass', 'Contrasenya nova', { t: 'password', ph: 'Deixa-ho buit per no canviar-la' }) + F('c_pass2', 'Repeteix-la', { t: 'password' }) + '</div></section>';
-  h += '<section><h3>Propietari</h3><p class="hint">Has entrat amb Google com a <b>' + esc(VW.correuToken(VW.tokenGoogle()) || '—') + '</b>. Pots desfer pagaments tocant un ✓ verd mentre tinguis aquesta pestanya oberta.</p>' +
-      '<button class="linkbtn" type="button" id="c_sortir">Sortir del mode propietari</button>';
+  h += '<section><h3>Propietari</h3><div class="dev"><span class="dev-i">' + ICO_PROP + '</span><div class="dev-t"><b>Has entrat com a ' + esc(VW.correuToken(VW.tokenGoogle()) || '—') + '</b>' +
+      '<small>Mentre tinguis aquesta pestanya oberta pots canviar la configuració i desfer pagaments tocant un ✓ verd. Si en surts, el viatge continua obert però com a membre del grup.</small></div>' +
+      '<button class="btn sec" type="button" id="c_sortir">Sortir del mode propietari</button></div>';
   h += '</section><section><h3>Aquest dispositiu</h3>' + blocDispositiu() + '</section>';
-  h += '<section><h3>Eliminar el viatge</h3><p class="hint">S’esborra per a tothom, amb totes les reserves, arxius i comprovants. No es pot desfer des de la web.</p><button class="btn del" type="button" id="c_elim">Eliminar el viatge</button></section>';
+  h += '<section><h3>Eliminar el viatge</h3><div class="dev"><span class="dev-i del">' + ICO_PAPERERA + '</span><div class="dev-t"><b>Esborrar-lo per a tothom</b>' +
+      '<small>S’eliminen totes les reserves, arxius i comprovants, i l’enllaç deixa de funcionar. No es pot desfer.</small></div>' +
+      '<button class="btn del" type="button" id="c_elim">Eliminar el viatge</button></div></section>';
   h += '<div class="err" id="err"></div><div class="foot"><span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button><button class="btn pri" id="save">Desar</button></div></div></div>';
   var y0 = $('#modal .sheet') ? $('#modal .sheet').scrollTop : 0;
   $('#modal').innerHTML = h; $('#modal .sheet').scrollTop = y0;

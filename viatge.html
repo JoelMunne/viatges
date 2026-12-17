@@ -461,6 +461,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .dev > .btn{grid-column:2;justify-self:start;margin-top:8px;padding:9px 16px;font-size:14.5px}
 .dev .gbtn{padding:10px 0 0;min-height:52px}
 .dev .err{padding:0;margin-top:6px}
+.dev-i.del{background:#FBE7EA;color:var(--rose)}
 </style>
 </head>
 <body>
@@ -488,8 +489,8 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797546747"></script>
-<script src="js/servidor.js?v=1797546747"></script>
+<script src="js/comu.js?v=1797546845"></script>
+<script src="js/servidor.js?v=1797546845"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = false;
@@ -1234,6 +1235,6 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797546747"></script>
+<script src="js/app-viatge.js?v=1797546845"></script>
 </body>
 </html>
