@@ -40,11 +40,10 @@ button{cursor:pointer}
 .credit a{color:inherit}
 
 /* ---------- cos ---------- */
-main{width:min(1120px,100% - 2 * max(4vw,14px));margin:0 auto;padding-bottom:40px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start;position:relative}
+main{width:min(1120px,100% - 2 * max(4vw,14px));margin:0 auto;padding-bottom:48px;position:relative}
 .card{background:#fff;border:1px solid rgba(255,255,255,.6);border-radius:22px;padding:24px;box-shadow:0 18px 44px rgba(5,18,34,.28)}
 .card h2{font:800 24px/1.1 var(--display);margin:0 0 4px}
 .card > p{margin:0 0 18px;color:var(--muted);font-size:15px}
-.side{position:sticky;top:18px}
 
 /* targetes de viatge */
 .trips{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
@@ -59,9 +58,18 @@ main{width:min(1120px,100% - 2 * max(4vw,14px));margin:0 auto;padding-bottom:40p
 .pc-peu span{flex:1}
 .pc-peu i{font-style:normal;color:var(--jade);font-weight:700}
 .pc.mort{opacity:.6}
+.pc.nou{border:2px dashed #C9D3CC;background:#F8FAF8;align-items:center;justify-content:center;text-align:center;gap:6px;padding:22px 18px;min-height:220px;font:inherit;color:var(--ink);cursor:pointer}
+.pc.nou:hover{border-color:var(--jade);background:var(--jade-l)}
+.pc.nou .mes{width:48px;height:48px;border-radius:50%;background:var(--jade);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.pc.nou b{font-size:17px}
+.pc.nou small{color:var(--muted);font-size:13.5px;max-width:220px}
+.bts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.wiz.petit{width:min(470px,100%)}
+.wiz header .sub{margin:8px 0 0;color:var(--muted);font-size:15px}
+.wiz form.cos{gap:14px}
+.perdut{align-self:center;font-size:14.5px}
 .buit{border:1.5px dashed var(--line);border-radius:18px;padding:26px 22px;text-align:center;color:var(--muted)}
 .buit b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
-.buit button{margin-top:14px}
 
 /* formularis */
 label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--ink)}
@@ -155,14 +163,10 @@ label.opc small{color:var(--muted);font-size:13.5px;line-height:1.4}
 .res dt{color:var(--muted);font-weight:600}
 .res dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 
-@media (max-width:860px){
-  main{grid-template-columns:minmax(0,1fr)}
-  .side{position:static}
-  main.sense .side{order:-1}
-}
 @media (max-width:560px){
   .card{padding:20px 16px;border-radius:20px}
   .trips{grid-template-columns:minmax(0,1fr)}
+  .pc.nou{min-height:150px}
   .scrim{padding:0;align-items:flex-end}
   .wiz{border-radius:22px 22px 0 0;max-height:94vh;width:100%}
   .wiz header,.wiz .cos{padding-left:18px;padding-right:18px}
@@ -190,24 +194,30 @@ label.opc small{color:var(--muted);font-size:13.5px;line-height:1.4}
     <h2 id="h_trips">Els teus viatges</h2>
     <p id="trips_p">Els que ja has obert en aquest dispositiu. Toca’n un per entrar-hi.</p>
     <div class="trips" id="trips"></div>
-    <div class="buit" id="buit" hidden><b>Encara no n’has obert cap aquí</b>Si t’han passat un viatge, obre’l amb l’enllaç i la contrasenya. Si no, crea’n un de nou.<br><button class="btn sec" type="button" id="nou2">Crear un viatge</button></div>
+    <div class="buit" id="buit" hidden><b>Encara no tens cap viatge aquí</b>Si t’han passat un viatge, afegeix-lo amb l’enllaç i la contrasenya. Si no, crea’n un de nou.
+      <div class="bts"><button class="btn" type="button" id="afegir2">Afegir un viatge</button><button class="btn sec" type="button" id="nou2">Crear un viatge</button></div></div>
   </section>
 
-  <aside class="side">
-    <section class="card" aria-labelledby="h_obrir">
-      <h2 id="h_obrir">Obrir un viatge</h2>
-      <p>Amb l’enllaç (o el nom del viatge) i la contrasenya que t’han passat.</p>
-      <form class="col" id="fob" autocomplete="on">
-        <label class="f"><span>Enllaç o nom del viatge</span><input id="o_id" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Enganxa l’enllaç aquí" required></label>
-        <div class="prev" id="o_prev" hidden></div>
-        <label class="f"><span>Contrasenya</span><span class="pw"><input id="o_pass" type="password" autocomplete="current-password" required><button type="button" data-ull="o_pass">Mostrar</button></span></label>
-        <label class="chk"><input type="checkbox" id="o_rec" checked> Recorda-la en aquest dispositiu</label>
-        <div class="err" id="o_err" role="alert"></div>
-        <button class="btn w" id="o_ok" type="submit">Obrir el viatge</button>
-      </form>
-    </section>
-  </aside>
 </main>
+
+<!-- afegir un viatge que t'han passat -->
+<div class="scrim" id="obr" hidden>
+  <div class="wiz petit" role="dialog" aria-modal="true" aria-labelledby="o_tit">
+    <header>
+      <div class="top"><h2 id="o_tit">Afegir un viatge</h2><button class="x" type="button" id="o_x" aria-label="Tancar">✕</button></div>
+      <p class="sub">Enganxa l’enllaç que t’han passat i escriu la contrasenya del viatge.</p>
+    </header>
+    <form class="cos col" id="fob" autocomplete="on">
+      <label class="f"><span>Enllaç o nom del viatge</span><input id="o_id" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Enganxa l’enllaç aquí" required></label>
+      <div class="prev" id="o_prev" hidden></div>
+      <label class="f"><span>Contrasenya</span><span class="pw"><input id="o_pass" type="password" autocomplete="current-password" required><button type="button" data-ull="o_pass">Mostrar</button></span></label>
+      <label class="chk"><input type="checkbox" id="o_rec" checked> Recorda-la en aquest dispositiu</label>
+      <div class="err" id="o_err" role="alert"></div>
+      <button class="btn w" id="o_ok" type="submit">Obrir el viatge</button>
+      <button class="lnk perdut" type="button" id="o_perdut">He perdut la contrasenya</button>
+    </form>
+  </div>
+</div>
 
 <!-- crear un viatge -->
 <div class="scrim" id="wiz" hidden>
@@ -267,8 +277,9 @@ label.opc small{color:var(--muted);font-size:13.5px;line-height:1.4}
           <label class="f"><span>Contrasenya</span><span class="pw"><input id="c_pass" type="password" autocomplete="new-password" minlength="4"><button type="button" data-ull="c_pass">Mostrar</button></span></label>
           <label class="f"><span>Repeteix-la</span><input id="c_pass2" type="password" autocomplete="new-password"></label>
         </div>
+        <label class="opc" style="margin-top:8px"><input type="checkbox" data-opc="recuperar" checked><span><b>Si es perd, podré posar-ne una de nova amb Google</b><small>Com a propietari, entrant amb el teu compte de Google. La resta del grup no ho pot fer.</small></span></label>
         <dl class="res" id="resum"></dl>
-        <div class="nota av"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.5"/></svg><span>La podràs canviar després des de Configuració, però si es perd no es pot recuperar: guarda-la bé.</span></div>
+        <div class="nota"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span id="n_pass">La contrasenya i aquesta opció es poden canviar després des de Configuració.</span></div>
       </section>
     </div>
     <footer>
@@ -280,7 +291,7 @@ label.opc small{color:var(--muted);font-size:13.5px;line-height:1.4}
   </div>
 </div>
 
-<script src="js/comu.js?v=1797547008"></script>
-<script src="js/app-inici.js?v=1797547008"></script>
+<script src="js/comu.js?v=1797547637"></script>
+<script src="js/app-inici.js?v=1797547637"></script>
 </body>
 </html>

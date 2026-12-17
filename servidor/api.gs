@@ -1,7 +1,9 @@
 /* ═════════════════════ API de la web de viatges (GitHub Pages) ═════════════════════
    Cada viatge es xifra al navegador amb la seva contrasenya: aquí només es guarden dades
    xifrades a Drive (una carpeta per viatge) i es comprova una clau derivada de la contrasenya.
-   Ningú (tampoc aquest servidor) pot llegir el contingut sense la contrasenya. */
+   Sense la contrasenya no es pot llegir el contingut. L'única excepció és la recuperació: si el propietari
+   la té activada, la clau del viatge es guarda a les propietats privades d'aquest script i només se li
+   torna a ell, quan entra amb el seu compte de Google, perquè hi posi una contrasenya nova. */
 const VW_CARPETA_ = 'Viatges web (dades xifrades)';
 const VW_EXPORT_ = '__EXPORT_TOKEN__';   // temporal: només per copiar el viatge de l'Excel a la web nova
 const VW_ID_ = /^[a-z0-9][a-z0-9-]{2,39}$/;
@@ -26,6 +28,9 @@ function vwRuta_(p) {
     case 'esborrar': return vwEsborrar_(p);
     case 'eliminar': return vwEliminar_(p);
     case 'creador': return vwCreador_(p);
+    case 'custodia': return vwCustodia_(p);
+    case 'recuperar': return vwRecuperar_(p);
+    case 'restablir': return vwRestablir_(p);
     case 'pub': return vwPub_(p);
     case 'exportar': return vwExportar_(p);
   }
@@ -82,7 +87,7 @@ function vwXifrat_(x) { if (!x || typeof x.iv !== 'string' || typeof x.ct !== 's
 
 function vwSal_(p) {
   const carpeta = vwCarpeta_(p.id); if (!carpeta) throw new Error('No existeix cap viatge amb aquest nom.');
-  const r = vwRegistre_(carpeta).r; return { sal: r.sal, iter: r.iter, pub: r.pub || null };
+  const r = vwRegistre_(carpeta).r; return { sal: r.sal, iter: r.iter, pub: r.pub || null, rec: !!vwClauGuardada_(p.id) };
 }
 
 function vwCrear_(p) {
@@ -96,6 +101,7 @@ function vwCrear_(p) {
     const ara = new Date().toISOString();
     carpeta.createFile('viatge.json', JSON.stringify({ sal: p.sal, iter: p.iter, ver: p.ver, emb: vwXifrat_(p.emb), dades: vwXifrat_(p.dades), v: 1, prop: vwHex_(correu), creat: ara, canviat: ara }), 'application/json');
     PropertiesService.getScriptProperties().setProperty('VW_' + vwHex_(id), carpeta.getId());
+    if (VW_DEK_.test(String(p.custodia || ''))) PropertiesService.getScriptProperties().setProperty('VWC_' + vwHex_(id), p.custodia);
     cache.put('VW_NOUS', String(n + 1), 3600);
     return { v: 1 };
   });
@@ -131,6 +137,40 @@ function vwClau_(p) {
   });
 }
 
+/* ---------- recuperar la contrasenya amb el compte de Google del propietari ---------- */
+const VW_DEK_ = /^[A-Za-z0-9+/]{43}=$/;   // clau de 32 bytes en base64
+function vwClauGuardada_(id) { return PropertiesService.getScriptProperties().getProperty('VWC_' + vwHex_(vwId_(id))); }
+/** El propietari activa (o desactiva) la recuperació: guarda la clau del viatge, que ja té obert. */
+function vwCustodia_(p) {
+  const o = vwObrir_(p); vwEsPropietari_(o, p.google);
+  const pr = PropertiesService.getScriptProperties(), k = 'VWC_' + vwHex_(p.id);
+  if (p.treure) { pr.deleteProperty(k); return { ok: true, rec: false }; }
+  if (!VW_DEK_.test(String(p.dek || ''))) throw new Error('Dades incorrectes.');
+  pr.setProperty(k, p.dek); return { ok: true, rec: true };
+}
+/** Sense contrasenya: només el propietari, amb Google, rep la clau per posar-n'hi una de nova. */
+function vwRecuperar_(p) {
+  const carpeta = vwCarpeta_(p.id); if (!carpeta) throw new Error('No existeix cap viatge amb aquest nom.');
+  vwEsPropietari_({ r: vwRegistre_(carpeta).r }, p.google);
+  const dek = vwClauGuardada_(p.id);
+  if (!dek) throw new Error('Aquest viatge no té activada la recuperació amb Google, i sense la contrasenya no es pot obrir.');
+  return { dek: dek };
+}
+/** Contrasenya nova posada pel propietari (amb Google) sense saber l'antiga. */
+function vwRestablir_(p) {
+  if (!/^[0-9a-f]{64}$/.test(String(p.nouVer || '')) || typeof p.sal !== 'string' || !(p.iter >= 100000)) throw new Error('Dades incorrectes.');
+  const emb = vwXifrat_(p.emb);
+  return vwBloqueig_(() => {
+    const carpeta = vwCarpeta_(p.id); if (!carpeta) throw new Error('No existeix cap viatge amb aquest nom.');
+    const reg = vwRegistre_(carpeta); vwEsPropietari_({ r: reg.r }, p.google);
+    if (!vwClauGuardada_(p.id)) throw new Error('Aquest viatge no té activada la recuperació amb Google.');
+    reg.r.sal = p.sal; reg.r.iter = p.iter; reg.r.ver = p.nouVer; reg.r.emb = emb; reg.r.canviat = new Date().toISOString();
+    reg.f.setContent(JSON.stringify(reg.r));
+    CacheService.getScriptCache().remove('VWF_' + vwHex_(p.id));
+    return { ok: true };
+  });
+}
+
 function vwPujar_(p) {
   if (typeof p.dades !== 'string' || !p.dades) throw new Error('Falta l’arxiu.');
   if (p.dades.length > 22 * 1024 * 1024) throw new Error('L’arxiu és massa gran (màxim 15 MB).');
@@ -158,6 +198,7 @@ function vwEliminar_(p) {
     vwEsPropietari_(o, p.google);
     o.carpeta.setTrashed(true);
     PropertiesService.getScriptProperties().deleteProperty('VW_' + vwHex_(p.id));
+    PropertiesService.getScriptProperties().deleteProperty('VWC_' + vwHex_(p.id));
     return { ok: true };
   });
 }

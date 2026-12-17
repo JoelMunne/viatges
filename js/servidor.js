@@ -144,7 +144,7 @@ var SERV = {
       if (nc.inici != null || nc.final != null) { var i = nc.inici || '', f = nc.final || '';
         if (i && f && f < i) throw new Error('La data final no pot ser abans de la d’inici.'); c.inici = i; c.final = f; }
       if (nc.foto != null && VW.FOTOS.some(function(f){ return f.id === nc.foto; })) c.foto = nc.foto;
-      if (nc.opcions) { var op = {}; ['comprovant', 'dataPag', 'mitjana', 'nomesCreador'].forEach(function(k){ if (k in nc.opcions) op[k] = !!nc.opcions[k]; });
+      if (nc.opcions) { var op = {}; ['comprovant', 'dataPag', 'mitjana', 'nomesCreador', 'recuperar'].forEach(function(k){ if (k in nc.opcions) op[k] = !!nc.opcions[k]; });
         if (['€', '$', '£', 'CHF'].indexOf(nc.opcions.moneda) >= 0) op.moneda = nc.opcions.moneda;
         if (['cal', 'iti', 'din'].indexOf(nc.opcions.pestanya) >= 0) op.pestanya = nc.opcions.pestanya;
         c.opcions = Object.assign(c.opcions || {}, op); }

@@ -429,9 +429,9 @@ label.opc b{font-size:15px}
 label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 [hidden]{display:none!important}
 /* itinerari: anar de l'anada a la tornada i al revés */
-.vlink{display:inline-flex;align-items:center;gap:5px;margin:2px 0 0 6px;padding:2px 10px 2px 8px;border:1.5px solid #CFE6E0;background:var(--jade-l);color:#0B6F61;border-radius:999px;font-weight:700;font-size:13px;line-height:1.5;vertical-align:1px;white-space:nowrap}
+.vlink{display:inline-flex;align-items:center;gap:5px;margin:2px 0 0 6px;padding:2px 10px 2px 8px;border:1.5px solid #C9DAF2;background:#EAF2FD;color:#1D5AA6;border-radius:999px;font-weight:700;font-size:13px;line-height:1.5;vertical-align:1px;white-space:nowrap}
 .vlink i{font-style:normal;font-size:12px}
-.vlink:hover{border-color:var(--jade);background:#D3ECE6}
+.vlink:hover{border-color:#5B8FD3;background:#DCE9FB}
 /* calendari personalitzat */
 .vistes{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:-4px 0 14px;padding:10px 12px;background:#fff;border:1px solid var(--line);border-radius:var(--r-m)}
 .vistes > span{font-size:13.5px;font-weight:700;color:var(--muted);margin-right:2px}
@@ -462,6 +462,8 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .dev .gbtn{padding:10px 0 0;min-height:52px}
 .dev .err{padding:0;margin-top:6px}
 .dev-i.del{background:#FBE7EA;color:var(--rose)}
+.clau .perdut{align-self:center;font-size:14.5px;margin-top:-2px}
+.clau .dev{margin:2px 0}
 </style>
 </head>
 <body>
@@ -489,8 +491,8 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797547008"></script>
-<script src="js/servidor.js?v=1797547008"></script>
+<script src="js/comu.js?v=1797547637"></script>
+<script src="js/servidor.js?v=1797547637"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = false;
@@ -1235,6 +1237,6 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797547008"></script>
+<script src="js/app-viatge.js?v=1797547637"></script>
 </body>
 </html>

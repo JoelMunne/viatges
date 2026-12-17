@@ -78,6 +78,9 @@ var VW = (function(){
   Viatge.prototype.publicar = function(){ var c = (this.estat && this.estat.config) || {}, pub = { nom: c.nom || '', inici: c.inici || '', final: c.final || '', foto: c.foto || '' };
     if (this._pub === JSON.stringify(pub)) return; this._pub = JSON.stringify(pub);
     return post('pub', { id: this.id, auth: this.auth, pub: pub }).catch(function(){}); };
+  /* recuperació amb Google: el propietari guarda (o treu) la clau del viatge al servidor */
+  Viatge.prototype.custodia = function(activa){
+    return post('custodia', { id: this.id, auth: this.auth, google: tokenGoogle(), dek: activa ? this.dekB64 : undefined, treure: !activa }); };
   Viatge.prototype.eliminar = function(){ var self = this;
     return post('eliminar', { id: self.id, auth: self.auth, confirma: self.id, google: tokenGoogle() }).then(function(){ oblidar(self.id); }); };
   Viatge.prototype.canviarContrasenya = function(nova){ var self = this, sal = b64(aleat(16)), d;
@@ -86,6 +89,16 @@ var VW = (function(){
       .then(function(){ self.auth = d.auth; if (sessio(self.id)) recordar(self.id, d.auth, self.dekB64); }); };
 
   function infoPublica(id){ return post('sal', { id: id }).then(function(r){ return r.pub || null; }); }
+  function info(id){ return post('sal', { id: id }); }
+  /* contrasenya perduda: el propietari, amb Google, rep la clau del viatge i n'hi posa una de nova */
+  function restablir(id, nova, google){
+    var sal = b64(aleat(16)), d, raw;
+    return post('recuperar', { id: id, google: google }).then(function(r){ raw = deB64(r.dek); return derivar(nova, sal, ITER); })
+      .then(function(x){ d = x; return Promise.all([xifrar(d.kek, raw), sha(d.auth)]); })
+      .then(function(a){ return post('restablir', { id: id, google: google, sal: sal, iter: ITER, nouVer: a[1], emb: a[0] }); })
+      .then(function(){ return clauDades(raw); })
+      .then(function(dek){ var v = new Viatge(id, d.auth, dek, b64(raw)); return v.carregar().then(function(){ return v; }); });
+  }
   function obrir(id, pass){
     var s; return post('sal', { id: id }).then(function(r){ s = r; return derivar(pass, r.sal, r.iter); })
       .then(function(d){ return post('llegir', { id: id, auth: d.auth }).then(function(r){
@@ -97,10 +110,10 @@ var VW = (function(){
   function obrirSessio(id){ var s = sessio(id) || sessioTmp(id); if (!s) return Promise.resolve(null);
     return clauDades(deB64(s.dek)).then(function(dek){ var v = new Viatge(id, s.auth, dek, s.dek); return v.carregar().then(function(){ return v; }); })
       .catch(function(e){ if (/incorrecta|No existeix/.test(e.message)) { oblidar(id); return null; } throw e; }); }
-  function crear(id, pass, estat, google){
+  function crear(id, pass, estat, google, custodia){
     var sal = b64(aleat(16)), raw = aleat(32), d, dek;
     return derivar(pass, sal, ITER).then(function(x){ d = x; return clauDades(raw); }).then(function(k){ dek = k; return Promise.all([xifrar(d.kek, raw), xifrar(dek, enc.encode(JSON.stringify(estat))), sha(d.auth)]); })
-      .then(function(a){ return post('crear', { id: id, sal: sal, iter: ITER, ver: a[2], emb: a[0], dades: a[1], google: google }); })
+      .then(function(a){ return post('crear', { id: id, sal: sal, iter: ITER, ver: a[2], emb: a[0], dades: a[1], google: google, custodia: custodia ? b64(raw) : undefined }); })
       .then(function(r){ var v = new Viatge(id, d.auth, dek, b64(raw)); v.estat = estat; v.v = r.v; return v; });
   }
   /* ---------- inici de sessió amb Google (només per al propietari) ---------- */
@@ -158,6 +171,6 @@ var VW = (function(){
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   return { post: post, obrir: obrir, obrirSessio: obrirSessio, crear: crear, recordar: recordar, retocar: retocar, temporal: temporal, oblidar: oblidar, FOTOS: FOTOS, foto: foto, fotoUrl: fotoUrl, fotoAtzar: fotoAtzar, fons: fons, sessio: sessio, viatgesRecordats: viatgesRecordats,
-    infoPublica: infoPublica, resumCodi: resumCodi, botoGoogle: botoGoogle, tokenGoogle: tokenGoogle, correuToken: correuToken, sortirGoogle: sortirGoogle, slug: slug, esc: esc, b64: b64, deB64: deB64, ID: /^[a-z0-9][a-z0-9-]{2,39}$/,
+    infoPublica: infoPublica, info: info, restablir: restablir, resumCodi: resumCodi, botoGoogle: botoGoogle, tokenGoogle: tokenGoogle, correuToken: correuToken, sortirGoogle: sortirGoogle, slug: slug, esc: esc, b64: b64, deB64: deB64, ID: /^[a-z0-9][a-z0-9-]{2,39}$/,
     PLATAFORMES: ['Booking', 'Airbnb', 'Trip.com', 'Agoda', 'Hostelworld', 'Expedia', 'Skyscanner', 'Kiwi.com', 'Gotogate', '12Go', 'Klook', 'GetYourGuide', 'Directe'] };
 })();
