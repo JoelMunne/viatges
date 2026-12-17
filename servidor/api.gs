@@ -5,6 +5,7 @@
 const VW_CARPETA_ = 'Viatges web (dades xifrades)';
 const VW_EXPORT_ = '__EXPORT_TOKEN__';   // temporal: només per copiar el viatge de l'Excel a la web nova
 const VW_ID_ = /^[a-z0-9][a-z0-9-]{2,39}$/;
+const VW_CLIENT_ = '942061935064-1vmhu6mhd3o0erqlulgoo8iomfgeliqm.apps.googleusercontent.com';   // inici de sessió amb Google de la web
 
 function doPost(e) {
   let out;
@@ -24,6 +25,8 @@ function vwRuta_(p) {
     case 'baixar': return vwBaixar_(p);
     case 'esborrar': return vwEsborrar_(p);
     case 'eliminar': return vwEliminar_(p);
+    case 'creador': return vwCreador_(p);
+    case 'pub': return vwPub_(p);
     case 'exportar': return vwExportar_(p);
   }
   throw new Error('Petició desconeguda.');
@@ -54,16 +57,36 @@ function vwObrir_(p) {
   if (!p.auth || vwHex_(p.auth) !== reg.r.ver) { cache.put(k, String(n + 1), 900); throw new Error('Contrasenya incorrecta.'); }
   return { carpeta, f: reg.f, r: reg.r };
 }
+/** Comprova un inici de sessió de Google de la web i en torna el correu. */
+function vwGoogle_(tok) {
+  if (!tok || typeof tok !== 'string' || tok.length > 4096) throw new Error('Cal iniciar la sessió amb Google.');
+  const r = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(tok), { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) throw new Error('La sessió de Google ha caducat. Torna a iniciar-la.');
+  const j = JSON.parse(r.getContentText());
+  if (j.aud !== VW_CLIENT_ || !/^(https:\/\/)?accounts\.google\.com$/.test(j.iss) || String(j.email_verified) !== 'true' || !j.email) throw new Error('La sessió de Google no és vàlida.');
+  return String(j.email).toLowerCase();
+}
+/** El propietari d'un viatge és el compte de Google que el va crear (els antics, el propietari d'aquest script). */
+function vwEsPropietari_(o, tok) {
+  const prop = o.r.prop || vwHex_(String(Session.getEffectiveUser().getEmail()).toLowerCase());
+  if (vwHex_(vwGoogle_(tok)) !== prop) throw new Error('Només el propietari del viatge hi pot entrar. Inicia la sessió amb el seu compte de Google.');
+}
+/** Nom i dates del viatge que es veuen abans d'escriure la contrasenya (els tria la web en desar la configuració). */
+function vwPub_(p) {
+  const x = p.pub || {}, txt = v => String(v || '').slice(0, 120), data = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '';
+  return vwBloqueig_(() => { const o = vwObrir_(p); o.r.pub = { nom: txt(x.nom), inici: data(x.inici), final: data(x.final) }; o.f.setContent(JSON.stringify(o.r)); return { ok: true }; });
+}
+function vwCreador_(p) { const o = vwObrir_(p); vwEsPropietari_(o, p.google); return { ok: true }; }
 function vwBloqueig_(fn) { const l = LockService.getScriptLock(); l.waitLock(20000); try { return fn(); } finally { l.releaseLock(); } }
 function vwXifrat_(x) { if (!x || typeof x.iv !== 'string' || typeof x.ct !== 'string') throw new Error('Dades incorrectes.'); if (x.ct.length > 8 * 1024 * 1024) throw new Error('El viatge és massa gran.'); return { iv: x.iv, ct: x.ct }; }
 
 function vwSal_(p) {
   const carpeta = vwCarpeta_(p.id); if (!carpeta) throw new Error('No existeix cap viatge amb aquest nom.');
-  const r = vwRegistre_(carpeta).r; return { sal: r.sal, iter: r.iter };
+  const r = vwRegistre_(carpeta).r; return { sal: r.sal, iter: r.iter, pub: r.pub || null };
 }
 
 function vwCrear_(p) {
-  const id = vwId_(p.id);
+  const id = vwId_(p.id), correu = vwGoogle_(p.google);
   if (!/^[0-9a-f]{64}$/.test(String(p.ver || '')) || typeof p.sal !== 'string' || !(p.iter >= 100000)) throw new Error('Dades incorrectes.');
   const cache = CacheService.getScriptCache(), n = Number(cache.get('VW_NOUS')) || 0;
   if (n >= 30) throw new Error('S’han creat massa viatges seguits. Torna-ho a provar d’aquí a una hora.');
@@ -71,7 +94,7 @@ function vwCrear_(p) {
     if (vwCarpeta_(id)) throw new Error('Ja existeix un viatge amb aquest nom. Tria’n un altre.');
     const carpeta = vwArrel_().createFolder('viatge ' + vwHex_(id).slice(0, 12));
     const ara = new Date().toISOString();
-    carpeta.createFile('viatge.json', JSON.stringify({ sal: p.sal, iter: p.iter, ver: p.ver, emb: vwXifrat_(p.emb), dades: vwXifrat_(p.dades), v: 1, creat: ara, canviat: ara }), 'application/json');
+    carpeta.createFile('viatge.json', JSON.stringify({ sal: p.sal, iter: p.iter, ver: p.ver, emb: vwXifrat_(p.emb), dades: vwXifrat_(p.dades), v: 1, prop: vwHex_(correu), creat: ara, canviat: ara }), 'application/json');
     PropertiesService.getScriptProperties().setProperty('VW_' + vwHex_(id), carpeta.getId());
     cache.put('VW_NOUS', String(n + 1), 3600);
     return { v: 1 };
@@ -101,6 +124,7 @@ function vwClau_(p) {
   const emb = vwXifrat_(p.emb);
   return vwBloqueig_(() => {
     const o = vwObrir_(p);
+    vwEsPropietari_(o, p.google);
     o.r.sal = p.sal; o.r.iter = p.iter; o.r.ver = p.nouVer; o.r.emb = emb; o.r.canviat = new Date().toISOString();
     o.f.setContent(JSON.stringify(o.r));
     return { ok: true };
@@ -131,6 +155,7 @@ function vwEliminar_(p) {
   if (p.confirma !== p.id) throw new Error('Cal confirmar el nom del viatge.');
   return vwBloqueig_(() => {
     const o = vwObrir_(p);
+    vwEsPropietari_(o, p.google);
     o.carpeta.setTrashed(true);
     PropertiesService.getScriptProperties().deleteProperty('VW_' + vwHex_(p.id));
     return { ok: true };

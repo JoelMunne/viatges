@@ -2,6 +2,7 @@
    Tot el contingut d'un viatge es xifra aquí, al navegador, abans d'enviar-lo. */
 var VW = (function(){
   var API = window.VW_API || 'https://script.google.com/macros/s/AKfycbzqiluRHqDwyp0kDZ947aOZIOLYL4xyUv-hOEgSYEpmGDLCegCD3wdYYHbylT1jR3Ha/exec';
+  var CLIENT = '942061935064-1vmhu6mhd3o0erqlulgoo8iomfgeliqm.apps.googleusercontent.com';
   var ITER = 310000, enc = new TextEncoder(), dec = new TextDecoder();
   var S = window.crypto && window.crypto.subtle;
 
@@ -67,13 +68,18 @@ var VW = (function(){
         return { nom: cap.nom, mime: cap.mime, b64: b64(tot.slice(4 + n)) }; }); };
   Viatge.prototype.esborrar = function(fids){ fids = (fids || []).filter(Boolean); if (!fids.length) return Promise.resolve();
     return post('esborrar', { id: this.id, auth: this.auth, fids: fids }).catch(function(){}); };
+  /* el nom i les dates es poden veure sense contrasenya (a la pantalla d'entrar); la resta, no */
+  Viatge.prototype.publicar = function(){ var c = (this.estat && this.estat.config) || {}, pub = { nom: c.nom || '', inici: c.inici || '', final: c.final || '' };
+    if (this._pub === JSON.stringify(pub)) return; this._pub = JSON.stringify(pub);
+    return post('pub', { id: this.id, auth: this.auth, pub: pub }).catch(function(){}); };
   Viatge.prototype.eliminar = function(){ var self = this;
-    return post('eliminar', { id: self.id, auth: self.auth, confirma: self.id }).then(function(){ oblidar(self.id); }); };
+    return post('eliminar', { id: self.id, auth: self.auth, confirma: self.id, google: tokenGoogle() }).then(function(){ oblidar(self.id); }); };
   Viatge.prototype.canviarContrasenya = function(nova){ var self = this, sal = b64(aleat(16)), d;
     return derivar(nova, sal, ITER).then(function(x){ d = x; return xifrar(d.kek, deB64(self.dekB64)); })
-      .then(function(emb){ return sha(d.auth).then(function(ver){ return post('clau', { id: self.id, auth: self.auth, sal: sal, iter: ITER, nouVer: ver, emb: emb }); }); })
+      .then(function(emb){ return sha(d.auth).then(function(ver){ return post('clau', { id: self.id, auth: self.auth, sal: sal, iter: ITER, nouVer: ver, emb: emb, google: tokenGoogle() }); }); })
       .then(function(){ self.auth = d.auth; if (sessio(self.id)) recordar(self.id, d.auth, self.dekB64); }); };
 
+  function infoPublica(id){ return post('sal', { id: id }).then(function(r){ return r.pub || null; }); }
   function obrir(id, pass){
     var s; return post('sal', { id: id }).then(function(r){ s = r; return derivar(pass, r.sal, r.iter); })
       .then(function(d){ return post('llegir', { id: id, auth: d.auth }).then(function(r){
@@ -85,13 +91,30 @@ var VW = (function(){
   function obrirSessio(id){ var s = sessio(id); if (!s) return Promise.resolve(null);
     return clauDades(deB64(s.dek)).then(function(dek){ var v = new Viatge(id, s.auth, dek, s.dek); return v.carregar().then(function(){ return v; }); })
       .catch(function(e){ if (/incorrecta|No existeix/.test(e.message)) { oblidar(id); return null; } throw e; }); }
-  function crear(id, pass, estat){
+  function crear(id, pass, estat, google){
     var sal = b64(aleat(16)), raw = aleat(32), d, dek;
     return derivar(pass, sal, ITER).then(function(x){ d = x; return clauDades(raw); }).then(function(k){ dek = k; return Promise.all([xifrar(d.kek, raw), xifrar(dek, enc.encode(JSON.stringify(estat))), sha(d.auth)]); })
-      .then(function(a){ return post('crear', { id: id, sal: sal, iter: ITER, ver: a[2], emb: a[0], dades: a[1] }); })
+      .then(function(a){ return post('crear', { id: id, sal: sal, iter: ITER, ver: a[2], emb: a[0], dades: a[1], google: google }); })
       .then(function(r){ var v = new Viatge(id, d.auth, dek, b64(raw)); v.estat = estat; v.v = r.v; return v; });
   }
-  /* codi de creador: es guarda només un resum (PBKDF2) dins el viatge xifrat */
+  /* ---------- inici de sessió amb Google (només per al propietari) ---------- */
+  var gis = null;
+  function carregarGIS(){
+    if (window.google && google.accounts && google.accounts.id) return Promise.resolve();
+    if (!gis) gis = new Promise(function(ok, ko){ var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+      s.onload = function(){ ok(); }; s.onerror = function(){ gis = null; ko(new Error('No s’ha pogut carregar l’inici de sessió de Google. Comprova la connexió.')); }; document.head.appendChild(s); });
+    return gis; }
+  /* pinta el botó de Google dins «el»; crida «fet(token, correu)» quan s'ha iniciat la sessió */
+  function botoGoogle(el, fet){
+    return carregarGIS().then(function(){
+      google.accounts.id.initialize({ client_id: CLIENT, callback: function(r){ var c = correuToken(r.credential);
+        try { sessionStorage.setItem('vw-google', r.credential); } catch (e) { } fet(r.credential, c); }, auto_select: false, cancel_on_tap_outside: true });
+      google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'ca', width: Math.min(320, el.clientWidth || 320) }); }); }
+  function correuToken(t){ try { var p = String(t).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'); return (JSON.parse(decodeURIComponent(escape(atob(p + '==='.slice((p.length + 3) % 4))))).email || '').toLowerCase(); } catch (e) { return ''; } }
+  function tokenGoogle(){ try { return sessionStorage.getItem('vw-google') || ''; } catch (e) { return ''; } }
+  function sortirGoogle(){ try { sessionStorage.removeItem('vw-google'); } catch (e) { } try { google.accounts.id.disableAutoSelect(); } catch (e) { } }
+
+  /* codi de creador (ja no es fa servir; es manté per als viatges antics) */
   function resumCodi(codi, sal){ sal = sal || b64(aleat(16));
     return S.importKey('raw', enc.encode(codi), 'PBKDF2', false, ['deriveBits']).then(function(k){ return S.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: deB64(sal), iterations: 100000 }, k, 256); })
       .then(function(b){ return { sal: sal, h: hex(b) }; }); }
@@ -99,6 +122,6 @@ var VW = (function(){
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   return { post: post, obrir: obrir, obrirSessio: obrirSessio, crear: crear, recordar: recordar, oblidar: oblidar, sessio: sessio, viatgesRecordats: viatgesRecordats,
-    resumCodi: resumCodi, slug: slug, esc: esc, b64: b64, deB64: deB64, ID: /^[a-z0-9][a-z0-9-]{2,39}$/,
+    infoPublica: infoPublica, resumCodi: resumCodi, botoGoogle: botoGoogle, tokenGoogle: tokenGoogle, correuToken: correuToken, sortirGoogle: sortirGoogle, slug: slug, esc: esc, b64: b64, deB64: deB64, ID: /^[a-z0-9][a-z0-9-]{2,39}$/,
     PLATAFORMES: ['Booking', 'Airbnb', 'Trip.com', 'Agoda', 'Hostelworld', 'Expedia', 'Skyscanner', 'Kiwi.com', 'Gotogate', '12Go', 'Klook', 'GetYourGuide', 'Directe'] };
 })();
