@@ -67,6 +67,8 @@ var VW = (function(){
         return { nom: cap.nom, mime: cap.mime, b64: b64(tot.slice(4 + n)) }; }); };
   Viatge.prototype.esborrar = function(fids){ fids = (fids || []).filter(Boolean); if (!fids.length) return Promise.resolve();
     return post('esborrar', { id: this.id, auth: this.auth, fids: fids }).catch(function(){}); };
+  Viatge.prototype.eliminar = function(){ var self = this;
+    return post('eliminar', { id: self.id, auth: self.auth, confirma: self.id }).then(function(){ oblidar(self.id); }); };
   Viatge.prototype.canviarContrasenya = function(nova){ var self = this, sal = b64(aleat(16)), d;
     return derivar(nova, sal, ITER).then(function(x){ d = x; return xifrar(d.kek, deB64(self.dekB64)); })
       .then(function(emb){ return sha(d.auth).then(function(ver){ return post('clau', { id: self.id, auth: self.auth, sal: sal, iter: ITER, nouVer: ver, emb: emb }); }); })

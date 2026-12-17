@@ -131,6 +131,7 @@ var SERV = {
 
   /* configuració: nom, dates, plataformes, colors i (mode creador) persones i codis */
   webConfig: function(nc){
+    if (!CREADOR) throw new Error('Només el creador del viatge pot canviar la configuració.');
     var esborrar = [];
     return VIATGE.canviar(function(S){
       var c = S.config;

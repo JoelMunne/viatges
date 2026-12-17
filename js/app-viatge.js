@@ -58,7 +58,26 @@ function menuDesfer(t){
 
 /* ---------- configuració ---------- */
 var CFG = null;   // canvis de persones mentre la finestra és oberta
+/* la configuració només s'obre amb el codi de creador */
+function demanarCreador(seguent){
+  OBERT = true;
+  $('#modal').innerHTML = '<div class="scrim" id="scrim"><form class="sheet conf" role="dialog" aria-modal="true" aria-label="Mode creador" id="fcre">' +
+    '<p>Configuració del viatge</p><p class="hint" style="margin:8px 22px 0">Només hi pot entrar el creador del viatge. Escriu el codi de creador.</p>' +
+    '<div style="padding:12px 22px 0"><input id="cr_codi" type="password" autocomplete="off" aria-label="Codi de creador" placeholder="Codi de creador" class="cin"></div>' +
+    '<div class="err" id="err" role="alert"></div>' +
+    '<div class="foot"><button class="linkbtn danger" type="button" id="c_oblida">Oblidar la contrasenya aquí</button><span class="sp"></span><button class="btn sec" type="button" id="cancel">Cancel·lar</button><button class="btn pri" type="submit" id="cr_ok">Entrar</button></div></form></div>';
+  $('#cr_codi').focus();
+  $('#cancel').onclick = tancar;
+  $('#scrim').addEventListener('click', function(e){ if (e.target.id === 'scrim') tancar(); });
+  $('#c_oblida').onclick = function(){ confirmar('Aquest dispositiu oblidarà la contrasenya del viatge. Per tornar-hi a entrar l’hauràs d’escriure.', 'Oblidar-la', function(){ VW.oblidar(ID); location.reload(); }); };
+  $('#fcre').onsubmit = function(ev){ ev.preventDefault(); var codi = $('#cr_codi').value, cr = (D.config || {}).creador || {}; if (!codi) return;
+    var b = $('#cr_ok'); b.disabled = true;
+    VW.resumCodi(codi, cr.sal).then(function(r){ b.disabled = false;
+      if (r.h !== cr.h) { $('#err').textContent = 'Aquest no és el codi de creador.'; $('#cr_codi').select(); return; }
+      CREADOR = true; try { sessionStorage.setItem('vw-creador-' + ID, '1'); } catch (e) { } pintar(); seguent(); }); };
+}
 function configuracio(){
+  if (!CREADOR) { demanarCreador(configuracio); return; }
   OBERT = true; var c = D.config || {};
   if (!CFG) CFG = { noms: {}, treure: [], afegir: [], plat: plataformes().slice() };
   var ciutats = ciutatsUsades(), M = membres();
@@ -67,7 +86,7 @@ function configuracio(){
   h += '<section><h3>Compartir</h3><div class="share"><code id="c_link">' + esc(enllac()) + '</code><button class="btn sec" id="c_copia" type="button">Copiar</button></div>' +
     '<p class="hint">Qui tingui l’enllaç haurà d’escriure la contrasenya del viatge. Només veurà aquest viatge.</p></section>';
   h += '<section><h3>Persones del grup</h3>';
-  if (CREADOR) {
+  {
     h += M.map(function(m, i){ var fora = CFG.treure.indexOf(m) >= 0;
       return '<div class="prow' + (fora ? ' fora' : '') + '"><input id="pn' + i + '" data-orig="' + esc(m) + '" value="' + esc(CFG.noms[m] != null ? CFG.noms[m] : m) + '"' + (fora ? ' disabled' : '') + ' aria-label="Nom de ' + esc(m) + '">' +
         '<button class="linkbtn ' + (fora ? '' : 'danger') + '" type="button" data-ptr="' + esc(m) + '">' + (fora ? 'No el treguis' : 'Treure') + '</button></div>'; }).join('');
@@ -75,17 +94,17 @@ function configuracio(){
     h += '<div class="padd"><input id="p_nou" placeholder="Nom de la persona nova" aria-label="Nom de la persona nova"><button class="btn sec" type="button" id="p_add">Afegir</button></div>' +
       '<label class="chk"><input type="checkbox" id="p_atot"> Afegir-la a totes les reserves que ja hi ha</label>' +
       '<p class="hint">Si no, entra com a «No hi va» i després la marques a les reserves on sí que va. Els imports per persona es tornen a calcular sols. Només es pot treure algú que no hagi pagat res.</p>';
-  } else h += '<p class="hint">' + esc(M.join(', ')) + '.</p><p class="hint">Per afegir, canviar o treure persones cal el mode creador (aquí sota).</p>';
+  }
   h += '</section>';
   h += '<section><h3>Plataformes</h3><p class="hint">Surten com a suggeriments al camp «On s’ha reservat».</p><div class="pchips">' + CFG.plat.map(function(x, i){ return '<span class="pchip">' + esc(x) + '<button type="button" data-plt="' + i + '" aria-label="Treure ' + esc(x) + '">✕</button></span>'; }).join('') + '</div>' +
     '<div class="padd"><input id="pl_nou" placeholder="Afegir una plataforma" aria-label="Plataforma nova"><button class="btn sec" type="button" id="pl_add">Afegir</button></div></section>';
   h += '<section><h3>Colors de les ciutats al calendari</h3><p class="hint">Cada ciutat nova rep un color automàticament, el més diferent possible dels altres. Si no t’agrada, toca’l per canviar-lo.</p>' + ciutats.map(function(x, i){ return '<div class="colorrow"><input type="color" id="cc' + i + '" data-c="' + esc(x) + '" value="' + (/^#[0-9a-f]{6}$/i.test(color(x)) ? color(x) : '#a9b4bf') + '"><span>' + esc(x) + '</span></div>'; }).join('') + '</section>';
-  h += '<section><h3>Mode creador</h3>';
-  if (CREADOR) h += '<p class="hint">Actiu en aquesta pestanya: pots canviar les persones, la contrasenya i desfer pagaments (toca un ✓ verd).</p><div class="fg">' +
+  h += '<section><h3>Contrasenya i codi de creador</h3>';
+  h += '<p class="hint">El mode creador està actiu en aquesta pestanya: també pots desfer pagaments tocant un ✓ verd.</p><div class="fg">' +
       F('c_pass', 'Contrasenya nova del viatge', { t: 'password', ph: 'Deixa-ho buit per no canviar-la' }) + F('c_pass2', 'Repeteix-la', { t: 'password' }) + F('c_codi', 'Codi de creador nou', { t: 'password', ph: 'Deixa-ho buit per no canviar-lo' }) + '</div>' +
       (c.creador ? '<button class="linkbtn" type="button" id="c_sortir">Sortir del mode creador</button>' : '');
-  else h += '<p class="hint">Amb el codi de creador pots canviar les persones i la contrasenya i desfer pagaments.</p><div class="padd"><input id="c_obre" type="password" placeholder="Codi de creador" aria-label="Codi de creador"><button class="btn sec" type="button" id="c_desb">Desbloquejar</button></div>';
   h += '</section><section><button class="linkbtn danger" type="button" id="c_oblida">Oblidar la contrasenya en aquest dispositiu</button></section>';
+  h += '<section><h3>Eliminar el viatge</h3><p class="hint">S’esborra per a tothom, amb totes les reserves, arxius i comprovants. No es pot desfer des de la web.</p><button class="btn del" type="button" id="c_elim">Eliminar el viatge</button></section>';
   h += '<div class="err" id="err"></div><div class="foot"><span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button><button class="btn pri" id="save">Desar</button></div></div></div>';
   var y0 = $('#modal .sheet') ? $('#modal .sheet').scrollTop : 0;
   $('#modal').innerHTML = h; $('#modal .sheet').scrollTop = y0;
@@ -99,16 +118,14 @@ function configuracio(){
   if ($('#p_add')) $('#p_add').onclick = function(){ var n = $('#p_nou').value.trim(); if (!n) return; CFG.afegir.push({ nom: n, atot: $('#p_atot').checked }); refer(); };
   $$('[data-plt]').forEach(function(b){ b.onclick = function(){ CFG.plat.splice(+b.dataset.plt, 1); refer(); }; });
   $('#pl_add').onclick = function(){ var n = $('#pl_nou').value.trim(); if (n && CFG.plat.indexOf(n) < 0) CFG.plat.push(n); refer(); };
-  if ($('#c_desb')) $('#c_desb').onclick = function(){ var codi = $('#c_obre').value; if (!codi) return; var cr = (D.config || {}).creador || {};
-    VW.resumCodi(codi, cr.sal).then(function(r){ if (r.h !== cr.h) { $('#err').textContent = 'Aquest no és el codi de creador.'; return; }
-      CREADOR = true; try { sessionStorage.setItem('vw-creador-' + ID, '1'); } catch (e) { } refer(); pintar(); }); };
-  if ($('#c_sortir')) $('#c_sortir').onclick = function(){ CREADOR = false; try { sessionStorage.removeItem('vw-creador-' + ID); } catch (e) { } refer(); pintar(); };
+  if ($('#c_sortir')) $('#c_sortir').onclick = function(){ CREADOR = false; try { sessionStorage.removeItem('vw-creador-' + ID); } catch (e) { } CFG = null; tancar(); pintar(); toast('Has sortit del mode creador'); };
   $('#c_oblida').onclick = function(){ confirmar('Aquest dispositiu oblidarà la contrasenya del viatge. Per tornar-hi a entrar l’hauràs d’escriure.', 'Oblidar-la', function(){ VW.oblidar(ID); location.reload(); }); };
+  $('#c_elim').onclick = eliminarViatge;
   $('#save').onclick = function(){
     guardarNoms(); $('#err').textContent = '';
     var nc = { nom: val('c_nom'), inici: val('c_inici'), final: val('c_final'), plataformes: CFG.plat, colors: {} }, pass = '', codi = '';
     $$('[data-c]').forEach(function(e){ nc.colors[e.dataset.c] = e.value; });
-    if (CREADOR) {
+    {
       var noms = {}; Object.keys(CFG.noms).forEach(function(m){ var n = String(CFG.noms[m]).trim(); if (n && n !== m) noms[m] = n; });
       if (Object.keys(noms).length || CFG.treure.length || CFG.afegir.length) nc.persones = { noms: noms, treure: CFG.treure.slice(), afegir: CFG.afegir.slice() };
       pass = val('c_pass'); codi = val('c_codi');
@@ -123,6 +140,23 @@ function configuracio(){
       .then(function(){ guardant(false); CFG = null; tancar(); pintar(); toast(pass ? 'Desat. Contrasenya canviada: passa-la al grup.' : 'Desat'); })
       .catch(function(e){ guardant(false); $('#err').textContent = e.message; b.disabled = false; b.textContent = 'Desar'; });
   };
+}
+
+/* eliminar tot el viatge: cal escriure el seu nom per confirmar-ho */
+function eliminarViatge(){
+  var d = document.createElement('div'); d.className = 'scrim'; d.style.zIndex = 70;
+  d.innerHTML = '<form class="sheet conf" role="alertdialog" aria-modal="true"><p>Eliminar el viatge</p><p class="hint" style="margin:8px 22px 0">S’esborrarà per a tothom amb totes les reserves, arxius i comprovants. Per confirmar-ho, escriu <b>' + esc(ID) + '</b>.</p>' +
+    '<div style="padding:12px 22px 0"><input class="cin" id="el_id" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Nom del viatge"></div><div class="err" id="el_err" role="alert"></div>' +
+    '<div class="foot"><span class="sp"></span><button class="btn sec" type="button" data-x>Cancel·lar</button><button class="btn del" type="submit" id="el_ok" disabled>Eliminar-lo per sempre</button></div></form>';
+  document.body.appendChild(d); var f = d.querySelector('form'), inp = d.querySelector('#el_id'), ok = d.querySelector('#el_ok'); inp.focus();
+  inp.oninput = function(){ ok.disabled = inp.value.trim().toLowerCase() !== ID; };
+  d.querySelector('[data-x]').onclick = function(){ d.remove(); };
+  d.addEventListener('click', function(e){ if (e.target === d) d.remove(); });
+  f.onsubmit = function(ev){ ev.preventDefault(); if (ok.disabled) return; ok.disabled = true; ok.textContent = 'Eliminant…';
+    VIATGE.eliminar().then(function(){ d.remove(); CFG = null; tancar(); VIATGE = null; D = null; document.body.classList.add('tancat');
+        $('#nom').textContent = 'Viatge eliminat'; $('#meta') && ($('#meta').textContent = '');
+        $('#main').innerHTML = '<div class="empty">El viatge s’ha eliminat per a tothom.</div>'; })
+      .catch(function(e){ d.querySelector('#el_err').textContent = e.message; ok.disabled = false; ok.textContent = 'Eliminar-lo per sempre'; }); };
 }
 
 $('#share').onclick = compartir;

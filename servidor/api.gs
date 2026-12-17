@@ -23,6 +23,7 @@ function vwRuta_(p) {
     case 'pujar': return vwPujar_(p);
     case 'baixar': return vwBaixar_(p);
     case 'esborrar': return vwEsborrar_(p);
+    case 'eliminar': return vwEliminar_(p);
     case 'exportar': return vwExportar_(p);
   }
   throw new Error('Petició desconeguda.');
@@ -123,6 +124,17 @@ function vwEsborrar_(p) {
   const o = vwObrir_(p);
   (Array.isArray(p.fids) ? p.fids : []).slice(0, 200).forEach(fid => { try { vwArxiu_(o, fid).setTrashed(true); } catch (e) { } });
   return { ok: true };
+}
+
+/** Elimina tot el viatge (va a la paperera de Drive del propietari, d'on es pot recuperar 30 dies). */
+function vwEliminar_(p) {
+  if (p.confirma !== p.id) throw new Error('Cal confirmar el nom del viatge.');
+  return vwBloqueig_(() => {
+    const o = vwObrir_(p);
+    o.carpeta.setTrashed(true);
+    PropertiesService.getScriptProperties().deleteProperty('VW_' + vwHex_(p.id));
+    return { ok: true };
+  });
 }
 
 /** Temporal: dona les dades i els arxius de l'Excel per copiar-les (xifrades) a la web nova. */

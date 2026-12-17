@@ -414,6 +414,9 @@ body.tancat .tabs,body.tancat #gear,body.tancat #share,body.tancat #fab,body.tan
 .pchip button:hover{background:#FBE7EA;color:var(--rose)}
 .sheet .hint{margin:6px 0}
 @media (max-width:760px){ #share{width:32px;height:32px} #share svg{width:15px;height:15px} }
+.cin{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px}
+.cin:focus{border-color:var(--jade);outline:none}
+form.sheet.conf .foot{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -425,7 +428,7 @@ body.tancat .tabs,body.tancat #gear,body.tancat #share,body.tancat #fab,body.tan
     </div>
     <div class="count" id="count"></div>
     <button class="gear" id="share" title="Compartir l’enllaç del viatge" aria-label="Compartir l’enllaç del viatge"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.3-3.3a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.3 3.3a4.5 4.5 0 0 0 6.4 6.4L12 18.4"/></svg></button>
-    <button class="gear" id="gear" title="Configuració del viatge" aria-label="Configuració del viatge">⚙</button>
+    <button class="gear" id="gear" title="Configuració del viatge (només el creador)" aria-label="Configuració del viatge (només el creador)">⚙</button>
   </div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="cal" aria-selected="true">Calendari</button>
