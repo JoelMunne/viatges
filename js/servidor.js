@@ -1,0 +1,171 @@
+/* El «servidor» del viatge: fa al navegador el que abans feia l'Excel (desar, pagar, eliminar…)
+   sobre les dades desxifrades, i les torna a desar xifrades. */
+var VIATGE = null;   // VW.Viatge obert
+var CREADOR = false; // mode creador desbloquejat amb el codi
+
+function call(fn){ var a = Array.prototype.slice.call(arguments, 1);
+  if (!VIATGE) return Promise.reject(new Error('El viatge no està obert.'));
+  var f = SERV[fn]; if (!f) return Promise.reject(new Error('Funció desconeguda: ' + fn));
+  try { return Promise.resolve(f.apply(null, a)); } catch (e) { return Promise.reject(e); } }
+
+var SV = {
+  copia: function(x){ return JSON.parse(JSON.stringify(x)); },
+  avui: function(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); },
+  pref: { transports: 'T', allotjaments: 'A', activitats: 'X' },
+  item: function(S, k, id){ if (!SV.pref[k]) throw new Error('Tipus incorrecte.'); var o = (S[k] || []).filter(function(x){ return x.id === id; })[0]; if (!o) throw new Error('Aquesta reserva ja no existeix. Torna a carregar la pàgina.'); return o; },
+  partics: function(S, r){ var e = r.estats || {}; return (S.config.membres || []).filter(function(m){ return e[m] && e[m] !== 'no'; }); },
+  total: function(o){ return (o.reserves || []).reduce(function(a, r){ return a + (parseFloat(r.preu) || 0); }, 0); },
+  diferencia: function(S, o){
+    if ((o.reserves || []).length < 2) return null; var u = {};
+    o.reserves.forEach(function(r){ SV.partics(S, r).forEach(function(m){ u[m] = 1; }); });
+    var n = Object.keys(u).length; if (!n) return null; var q = SV.total(o) / n, mes = null, menys = null;
+    o.reserves.forEach(function(r){ var x = q * SV.partics(S, r).length - (parseFloat(r.preu) || 0); if (x > .005 && (!mes || x > mes.x)) mes = { r: r, x: x }; if (x < -.005 && (!menys || x < menys.x)) menys = { r: r, x: x }; });
+    if (!mes || !menys || !mes.r.pagador || !menys.r.pagador || mes.r.pagador === menys.r.pagador) return null;
+    return { de: mes.r.pagador, a: menys.r.pagador, q: Math.min(mes.x, -menys.x) }; },
+  /* tots els arxius xifrats que penjen d'una reserva */
+  arxiusItem: function(o){ var f = (o.arxius || []).map(function(a){ return a.id; });
+    (o.reserves || []).forEach(function(r){ if (r.pagada) f.push(r.pagada.id); Object.keys(r.comprovants || {}).forEach(function(m){ (r.comprovants[m] || []).forEach(function(c){ f.push(c.id); }); }); });
+    if (o.difComp) f.push(o.difComp.id); return f.filter(Boolean); },
+  nouId: function(S, k){ var p = SV.pref[k]; S.seq = S.seq || {}; var mx = Math.max.apply(null, [S.seq[p] || 0].concat((S[k] || []).map(function(x){ return parseInt(String(x.id).slice(1), 10) || 0; })));
+    S.seq[p] = mx + 1; return p + (mx + 1); },
+  /* ---- colors: cada ciutat nova rep el color més diferent de tots els que s'han fet servir mai ---- */
+  lab: function(hex){ var h = String(hex).replace('#', ''), c = [0, 2, 4].map(function(i){ var v = parseInt(h.substr(i, 2), 16) / 255; return v > .04045 ? Math.pow((v + .055) / 1.055, 2.4) : v / 12.92; });
+    var x = (c[0] * .4124 + c[1] * .3576 + c[2] * .1805) / .95047, y = c[0] * .2126 + c[1] * .7152 + c[2] * .0722, z = (c[0] * .0193 + c[1] * .1192 + c[2] * .9505) / 1.08883;
+    var f = function(t){ return t > .008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; }; return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))]; },
+  hsl: function(h, s, l){ var a = s * Math.min(l, 1 - l), f = function(n){ var k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
+    return '#' + [f(0), f(8), f(4)].map(function(v){ return ('0' + v.toString(16)).slice(-2); }).join(''); },
+  colorLliure: function(usats){ var L = usats.filter(function(c){ return /^#[0-9a-f]{6}$/i.test(c); }).map(SV.lab), millor = null, dm = -1;
+    for (var h = 0; h < 360; h += 6) [[.62, .5], [.7, .42], [.55, .58]].forEach(function(sl){ var c = SV.hsl(h, sl[0], sl[1]), p = SV.lab(c);
+      var d = L.length ? Math.min.apply(null, L.map(function(q){ return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); })) : 100; if (d > dm) { dm = d; millor = c; } });
+    return millor; },
+  ciutats: function(S){ var s = {}; (S.transports || []).forEach(function(t){ [t.origen, t.desti, t.tornada && t.tornada.origen, t.tornada && t.tornada.desti].forEach(function(c){ if (c) s[c] = 1; }); });
+    (S.allotjaments || []).concat(S.activitats || []).forEach(function(x){ if (x.ciutat) s[x.ciutat] = 1; }); return Object.keys(s); },
+  colorsNous: function(S){ var cs = S.config.colors = S.config.colors || {}, us = S.config.colorsUsats = S.config.colorsUsats || [];
+    Object.keys(cs).forEach(function(k){ if (us.indexOf(cs[k]) < 0) us.push(cs[k]); });
+    SV.ciutats(S).forEach(function(c){ if (/aeroport|airport|aeropuerto|estació|estacion|station/i.test(c)) return;
+      if (Object.keys(cs).some(function(k){ return k.toLowerCase() === c.toLowerCase(); })) return;
+      var col = SV.colorLliure(us); cs[c] = col; us.push(col); }); }
+};
+
+var SERV = {
+  webDades: function(){ return VIATGE.carregar().then(function(){ return SV.copia(VIATGE.estat); }); },
+
+  webDesar: function(k, o){
+    if (!SV.pref[k]) throw new Error('Tipus incorrecte.');
+    var nous = o.fitxersNous || [], treure = o.treure || [], admin = !!o.admin && CREADOR;
+    return Promise.all(nous.map(function(f){ return VIATGE.pujar(f).then(function(fid){ return { fid: fid, nom: f.nom, mime: f.mime }; }); })).then(function(pujats){
+      var fora = [], idFinal;
+      return VIATGE.canviar(function(S){
+        var L = S[k] = S[k] || [], vell = o.id ? L.filter(function(x){ return x.id === o.id; })[0] : null;
+        if (o.id && !vell) throw new Error('Aquesta reserva ja no existeix. Torna a carregar la pàgina.');
+        var id = vell ? vell.id : SV.nouId(S, k), M = S.config.membres || [];
+        var nou = SV.copia(o); ['fitxersNous', 'treure', 'admin', 'l', 'estatPagament'].forEach(function(x){ delete nou[x]; }); nou.id = id;
+        var arx = ((vell && vell.arxius) || []).filter(function(f){ if (treure.indexOf(f.url) >= 0) { fora.push(f.id); return false; } return true; });
+        pujats.forEach(function(p){ arx.push({ id: p.fid, nom: id + ' - ' + p.nom, url: 'f:' + p.fid, ri: 0, mime: p.mime }); });
+        nou.arxius = arx;
+        nou.reserves = (o.reserves || []).map(function(r, i){
+          var rv = vell && vell.reserves && vell.reserves[i], est = {}, form = r.estats || {};
+          M.forEach(function(m){ var f = form[m] || 'no', ant = rv && rv.estats && rv.estats[m], partPagada = ant === 'pagat' && rv.pagador !== m;
+            if (m === r.pagador) est[m] = 'pagat';
+            else if (partPagada && !admin) est[m] = 'pagat';                   // una part pagada amb comprovant no es desfà (només el creador)
+            else if (f === 'pagat') est[m] = partPagada ? 'pagat' : 'pendent';   // ningú passa a pagat sense comprovant
+            else est[m] = f === 'no' ? 'no' : 'pendent'; });
+          var cmp = {}; Object.keys((rv && rv.comprovants) || {}).forEach(function(m){ if (est[m] === 'pagat') cmp[m] = rv.comprovants[m]; else fora = fora.concat(rv.comprovants[m].map(function(c){ return c.id; })); });
+          var out = { preu: parseFloat(r.preu) || 0, pagador: r.pagador || '', dataPagament: r.dataPagament || '', localitzador: r.localitzador || '', estats: est, comprovants: cmp };
+          if (k === 'allotjaments') out.pin = r.pin || '';
+          if (rv && rv.pagada) { if (rv.pagador === out.pagador) out.pagada = rv.pagada; else fora.push(rv.pagada.id); }
+          return out; });
+        if (vell && vell.reserves) vell.reserves.slice(nou.reserves.length).forEach(function(rv){ fora = fora.concat(SV.arxiusItem({ reserves: [rv] })); });
+        if (vell) { nou.saldada = vell.saldada; nou.difComp = vell.difComp; }
+        if (nou.reserves.length < 2 && nou.difComp) { fora.push(nou.difComp.id); delete nou.difComp; delete nou.saldada; }
+        if (vell) L[L.indexOf(vell)] = nou; else L.push(nou);
+        SV.colorsNous(S); idFinal = id;
+      }).then(function(){ VIATGE.esborrar(fora); return { id: idFinal, dades: SV.copia(VIATGE.estat) }; })
+        .catch(function(e){ VIATGE.esborrar(pujats.map(function(p){ return p.fid; })); throw e; });
+    });
+  },
+
+  webEliminar: function(k, id){ var fora = [];
+    return VIATGE.canviar(function(S){ var o = SV.item(S, k, id); fora = SV.arxiusItem(o); S[k].splice(S[k].indexOf(o), 1); })
+      .then(function(){ VIATGE.esborrar(fora); return SV.copia(VIATGE.estat); }); },
+
+  webEstats: function(){ throw new Error('Ja no es fa servir.'); },
+
+  webPagar: function(p){
+    if (!p || !p.fitxer || typeof p.fitxer.b64 !== 'string' || !p.fitxer.b64) throw new Error('Cal adjuntar un comprovant.');
+    var f = p.fitxer, mime = String(f.mime || '');
+    if (!/^application\/pdf$|^image\/[\w.+-]+$|^application\/(msword|vnd\.openxmlformats-officedocument\.wordprocessingml\.document)$/.test(mime)) throw new Error('El comprovant ha de ser una imatge, un PDF o un document de Word.');
+    if (f.b64.length > 21 * 1024 * 1024) throw new Error('El comprovant és massa gran (màxim 15 MB).');
+    return VIATGE.pujar({ nom: 'Comprovant - ' + (f.nom || 'pagament'), mime: mime, b64: f.b64 }).then(function(fid){
+      var c = { id: fid, data: SV.avui() };
+      return VIATGE.canviar(function(S){
+        if (p.reserva) { var o = SV.item(S, p.k, p.id), r = o.reserves[+p.ri || 0]; if (!r) throw new Error('Reserva incorrecta.');
+          if (r.pagada) throw new Error('Aquesta reserva ja consta com a pagada.'); r.pagada = c; return; }
+        if (p.diferencia) { var od = SV.item(S, p.k, p.id); if (od.saldada) throw new Error('La diferència ja consta com a tornada.');
+          if (!SV.diferencia(S, od)) throw new Error('No hi ha cap diferència a tornar.'); od.saldada = true; od.difComp = c; return; }
+        var n = 0;
+        (p.parts || []).forEach(function(x){ var o2 = SV.item(S, x.k, x.id), r2 = o2.reserves[+x.ri || 0], m = String(x.m || '');
+          if (!r2) throw new Error('Reserva incorrecta.'); if ((S.config.membres || []).indexOf(m) < 0) throw new Error('Persona incorrecta.');
+          if (m === r2.pagador) return; var st = (r2.estats || {})[m];
+          if (!st || st === 'no') throw new Error(m + ' no participa en aquesta reserva.'); if (st === 'pagat') return;
+          r2.estats[m] = 'pagat'; r2.comprovants = r2.comprovants || {}; (r2.comprovants[m] = r2.comprovants[m] || []).push(c); n++; });
+        if (!n) throw new Error('Ja consta tot com a pagat.');
+      }).then(function(){ return SV.copia(VIATGE.estat); }).catch(function(e){ VIATGE.esborrar([fid]); throw e; });
+    });
+  },
+
+  /* només el creador: torna a deixar pendent una part, la reserva o la diferència */
+  webDesfer: function(p){
+    if (!CREADOR) throw new Error('Només el creador del viatge ho pot desfer.');
+    var fora = [];
+    return VIATGE.canviar(function(S){ var o = SV.item(S, p.k, p.id);
+      if (p.qui === '~') { if (o.difComp) fora.push(o.difComp.id); delete o.difComp; o.saldada = false; return; }
+      var r = o.reserves[+p.ri || 0]; if (!r) throw new Error('Reserva incorrecta.');
+      if (p.qui === '*') { if (r.pagada) fora.push(r.pagada.id); delete r.pagada; return; }
+      if (r.pagador === p.qui) throw new Error('És qui ha pagat la reserva: canvia el pagador editant-la.');
+      if (r.estats[p.qui] === 'pagat') r.estats[p.qui] = 'pendent';
+      ((r.comprovants || {})[p.qui] || []).forEach(function(c){ fora.push(c.id); }); if (r.comprovants) delete r.comprovants[p.qui];
+    }).then(function(){ VIATGE.esborrar(fora); return SV.copia(VIATGE.estat); }); },
+
+  webObrirFitxer: function(id){ return VIATGE.baixar(id); },
+
+  /* configuració: nom, dates, plataformes, colors i (mode creador) persones i codis */
+  webConfig: function(nc){
+    var esborrar = [];
+    return VIATGE.canviar(function(S){
+      var c = S.config;
+      if (nc.nom != null) { if (!String(nc.nom).trim()) throw new Error('Posa un nom al viatge.'); c.nom = String(nc.nom).trim(); }
+      if (nc.inici != null || nc.final != null) { var i = nc.inici || '', f = nc.final || '';
+        if (i && f && f < i) throw new Error('La data final no pot ser abans de la d’inici.'); c.inici = i; c.final = f; }
+      if (nc.plataformes) c.plataformes = nc.plataformes.map(function(x){ return String(x).trim(); }).filter(Boolean);
+      if (nc.colors) { c.colors = Object.assign(c.colors || {}, nc.colors); c.colorsUsats = c.colorsUsats || [];
+        Object.keys(nc.colors).forEach(function(k){ if (c.colorsUsats.indexOf(nc.colors[k]) < 0) c.colorsUsats.push(nc.colors[k]); }); }
+      if (nc.persones) {
+        if (!CREADOR) throw new Error('Només el creador del viatge pot canviar les persones.');
+        var P = nc.persones, M = c.membres.slice(), totes = [];
+        ['transports', 'allotjaments', 'activitats'].forEach(function(k){ (S[k] || []).forEach(function(o){ totes.push(o); }); });
+        // treure: només si no ha pagat res ni és pagador de cap reserva
+        (P.treure || []).forEach(function(m){
+          totes.forEach(function(o){ (o.reserves || []).forEach(function(r){
+            if (r.pagador === m) throw new Error('No es pot treure ' + m + ': ha pagat «' + (o.nom || (o.origen + ' → ' + o.desti)) + '». Canvia abans el pagador d’aquesta reserva.');
+            if ((r.estats || {})[m] === 'pagat') throw new Error('No es pot treure ' + m + ': ja ha pagat la seva part de «' + (o.nom || (o.origen + ' → ' + o.desti)) + '». Desfés abans aquest pagament.'); }); });
+          totes.forEach(function(o){ (o.reserves || []).forEach(function(r){ if (r.estats) delete r.estats[m]; if (r.comprovants && r.comprovants[m]) { r.comprovants[m].forEach(function(x){ esborrar.push(x.id); }); delete r.comprovants[m]; } }); });
+          M = M.filter(function(x){ return x !== m; }); });
+        // canviar el nom: a la llista, a qui va a cada reserva, als pagadors i als comprovants
+        Object.keys(P.noms || {}).forEach(function(vell){ var nou = String(P.noms[vell] || '').trim(); if (!nou || nou === vell || M.indexOf(vell) < 0) return;
+          if (M.indexOf(nou) >= 0) throw new Error('Ja hi ha algú que es diu ' + nou + '.');
+          M[M.indexOf(vell)] = nou;
+          totes.forEach(function(o){ (o.reserves || []).forEach(function(r){
+            if (r.pagador === vell) r.pagador = nou;
+            if (r.estats && vell in r.estats) { r.estats[nou] = r.estats[vell]; delete r.estats[vell]; }
+            if (r.comprovants && r.comprovants[vell]) { r.comprovants[nou] = r.comprovants[vell]; delete r.comprovants[vell]; } }); }); });
+        // afegir: entra a totes les reserves (a la primera de cada una) o a cap
+        (P.afegir || []).forEach(function(a){ var nom = String(a.nom || '').trim(); if (!nom) return; if (M.indexOf(nom) >= 0) throw new Error('Ja hi ha algú que es diu ' + nom + '.');
+          M.push(nom); totes.forEach(function(o){ (o.reserves || []).forEach(function(r, ri){ r.estats = r.estats || {}; r.estats[nom] = a.atot && ri === 0 ? 'pendent' : 'no'; }); }); });
+        if (!M.length) throw new Error('El viatge ha de tenir almenys una persona.');
+        c.membres = M;
+      }
+      if (nc.creador) { if (!CREADOR) throw new Error('Només el creador pot canviar el codi de creador.'); c.creador = nc.creador; }
+    }).then(function(){ VIATGE.esborrar(esborrar); return SV.copia(VIATGE.estat); });
+  }
+};

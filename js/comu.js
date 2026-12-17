@@ -1,0 +1,102 @@
+/* Comú a la pàgina d'inici i a la de cada viatge: xifrat, connexió amb el servidor i sessions.
+   Tot el contingut d'un viatge es xifra aquí, al navegador, abans d'enviar-lo. */
+var VW = (function(){
+  var API = window.VW_API || 'https://script.google.com/macros/s/AKfycbzqiluRHqDwyp0kDZ947aOZIOLYL4xyUv-hOEgSYEpmGDLCegCD3wdYYHbylT1jR3Ha/exec';
+  var ITER = 310000, enc = new TextEncoder(), dec = new TextDecoder();
+  var S = window.crypto && window.crypto.subtle;
+
+  function b64(bytes){ var s = '', u = new Uint8Array(bytes); for (var i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+  function deB64(t){ var s = atob(t), u = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; }
+  function hex(bytes){ return Array.prototype.map.call(new Uint8Array(bytes), function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); }
+  function aleat(n){ return crypto.getRandomValues(new Uint8Array(n)); }
+
+  function post(a, dades){
+    var cos = Object.assign({ a: a }, dades || {});
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(cos), redirect: 'follow' })
+      .catch(function(){ throw new Error('No hi ha connexió amb el servidor. Comprova internet i torna-ho a provar.'); })
+      .then(function(r){ if (!r.ok) throw new Error('El servidor no respon (' + r.status + '). Torna-ho a provar.'); return r.json(); })
+      .then(function(j){ if (j && j.error) throw new Error(j.error); return j; });
+  }
+
+  /* contrasenya + sal → clau que obre la clau de dades (kek) i una clau per identificar-se al servidor (auth) */
+  function derivar(pass, sal, iter){
+    if (!S) return Promise.reject(new Error('Aquest navegador no pot xifrar. Obre la web amb un navegador actualitzat (https).'));
+    return S.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveBits'])
+      .then(function(k){ return S.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: deB64(sal), iterations: iter }, k, 512); })
+      .then(function(bits){ var b = new Uint8Array(bits);
+        return S.importKey('raw', b.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']).then(function(kek){ return { kek: kek, auth: hex(b.slice(32)) }; }); });
+  }
+  function sha(t){ return S.digest('SHA-256', enc.encode(t)).then(hex); }
+  function clauDades(raw){ return S.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']); }
+  function xifrar(clau, bytes){ var iv = aleat(12); return S.encrypt({ name: 'AES-GCM', iv: iv }, clau, bytes).then(function(ct){ return { iv: b64(iv), ct: b64(ct) }; }); }
+  function desxifrar(clau, x){ return S.decrypt({ name: 'AES-GCM', iv: deB64(x.iv) }, clau, deB64(x.ct)).then(function(b){ return new Uint8Array(b); }); }
+
+  /* ---------- sessions guardades en aquest dispositiu ---------- */
+  function llegirSessions(){ try { return JSON.parse(localStorage.getItem('vw-sessions') || '{}') || {}; } catch (e) { return {}; } }
+  function guardarSessions(s){ try { localStorage.setItem('vw-sessions', JSON.stringify(s)); } catch (e) { } }
+  function sessio(id){ return llegirSessions()[id] || null; }
+  function recordar(id, auth, dekB64, nom){ var s = llegirSessions(); s[id] = { auth: auth, dek: dekB64, nom: nom || (s[id] && s[id].nom) || id, vist: Date.now() }; guardarSessions(s); }
+  function oblidar(id){ var s = llegirSessions(); delete s[id]; guardarSessions(s); }
+  function viatgesRecordats(){ var s = llegirSessions(); return Object.keys(s).map(function(id){ return { id: id, nom: s[id].nom, vist: s[id].vist }; }).sort(function(a, b){ return (b.vist || 0) - (a.vist || 0); }); }
+
+  /* ---------- un viatge obert ---------- */
+  function Viatge(id, auth, dek, dekB64){ this.id = id; this.auth = auth; this.dek = dek; this.dekB64 = dekB64; this.v = 0; this.estat = null; }
+  Viatge.prototype.carregar = function(){ var self = this;
+    return post('llegir', { id: self.id, auth: self.auth, si: self.estat ? self.v : 0 }).then(function(r){
+      if (r.igual) return false;
+      return desxifrar(self.dek, r.dades).then(function(b){ self.estat = JSON.parse(dec.decode(b)); self.v = r.v; return true; }); }); };
+  /* aplica un canvi sobre l'última versió; si algú altre ha desat mentrestant, es torna a aplicar */
+  Viatge.prototype.canviar = function(fn){ var self = this, intent = 0;
+    function prova(){
+      return self.carregar().then(function(){
+        var nou = JSON.parse(JSON.stringify(self.estat)), res = fn(nou);
+        return xifrar(self.dek, enc.encode(JSON.stringify(nou))).then(function(x){ return post('desar', { id: self.id, auth: self.auth, v: self.v, dades: x }); })
+          .then(function(r){
+            if (r.conflicte) { if (++intent > 4) throw new Error('Algú altre està desant canvis ara mateix. Torna-ho a provar.'); self.v = -1; return prova(); }
+            self.estat = nou; self.v = r.v; return res; });
+      }); }
+    return prova(); };
+  /* arxius: una capçalera amb el nom i el tipus + el contingut, tot xifrat */
+  Viatge.prototype.pujar = function(f){ var self = this;   // f = { nom, mime, b64 }
+    var cap = enc.encode(JSON.stringify({ nom: f.nom, mime: f.mime })), cos = deB64(f.b64), tot = new Uint8Array(4 + cap.length + cos.length);
+    new DataView(tot.buffer).setUint32(0, cap.length); tot.set(cap, 4); tot.set(cos, 4 + cap.length);
+    return xifrar(self.dek, tot).then(function(x){ return post('pujar', { id: self.id, auth: self.auth, dades: x.iv + '.' + x.ct }); }).then(function(r){ return r.fid; }); };
+  Viatge.prototype.baixar = function(fid){ var self = this;
+    return post('baixar', { id: self.id, auth: self.auth, fid: fid }).then(function(r){ var p = r.dades.split('.'); return desxifrar(self.dek, { iv: p[0], ct: p[1] }); })
+      .then(function(tot){ var n = new DataView(tot.buffer).getUint32(0), cap = JSON.parse(dec.decode(tot.slice(4, 4 + n)));
+        return { nom: cap.nom, mime: cap.mime, b64: b64(tot.slice(4 + n)) }; }); };
+  Viatge.prototype.esborrar = function(fids){ fids = (fids || []).filter(Boolean); if (!fids.length) return Promise.resolve();
+    return post('esborrar', { id: this.id, auth: this.auth, fids: fids }).catch(function(){}); };
+  Viatge.prototype.canviarContrasenya = function(nova){ var self = this, sal = b64(aleat(16)), d;
+    return derivar(nova, sal, ITER).then(function(x){ d = x; return xifrar(d.kek, deB64(self.dekB64)); })
+      .then(function(emb){ return sha(d.auth).then(function(ver){ return post('clau', { id: self.id, auth: self.auth, sal: sal, iter: ITER, nouVer: ver, emb: emb }); }); })
+      .then(function(){ self.auth = d.auth; if (sessio(self.id)) recordar(self.id, d.auth, self.dekB64); }); };
+
+  function obrir(id, pass){
+    var s; return post('sal', { id: id }).then(function(r){ s = r; return derivar(pass, r.sal, r.iter); })
+      .then(function(d){ return post('llegir', { id: id, auth: d.auth }).then(function(r){
+        return desxifrar(d.kek, r.emb).then(function(raw){ return clauDades(raw).then(function(dek){
+          var v = new Viatge(id, d.auth, dek, b64(raw));
+          return desxifrar(dek, r.dades).then(function(b){ v.estat = JSON.parse(dec.decode(b)); v.v = r.v; return v; }); }); })
+        .catch(function(e){ if (/operation|decrypt/i.test(String(e && (e.name + e.message)))) throw new Error('No s’ha pogut desxifrar el viatge.'); throw e; }); }); });
+  }
+  function obrirSessio(id){ var s = sessio(id); if (!s) return Promise.resolve(null);
+    return clauDades(deB64(s.dek)).then(function(dek){ var v = new Viatge(id, s.auth, dek, s.dek); return v.carregar().then(function(){ return v; }); })
+      .catch(function(e){ if (/incorrecta|No existeix/.test(e.message)) { oblidar(id); return null; } throw e; }); }
+  function crear(id, pass, estat){
+    var sal = b64(aleat(16)), raw = aleat(32), d, dek;
+    return derivar(pass, sal, ITER).then(function(x){ d = x; return clauDades(raw); }).then(function(k){ dek = k; return Promise.all([xifrar(d.kek, raw), xifrar(dek, enc.encode(JSON.stringify(estat))), sha(d.auth)]); })
+      .then(function(a){ return post('crear', { id: id, sal: sal, iter: ITER, ver: a[2], emb: a[0], dades: a[1] }); })
+      .then(function(r){ var v = new Viatge(id, d.auth, dek, b64(raw)); v.estat = estat; v.v = r.v; return v; });
+  }
+  /* codi de creador: es guarda només un resum (PBKDF2) dins el viatge xifrat */
+  function resumCodi(codi, sal){ sal = sal || b64(aleat(16));
+    return S.importKey('raw', enc.encode(codi), 'PBKDF2', false, ['deriveBits']).then(function(k){ return S.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: deB64(sal), iterations: 100000 }, k, 256); })
+      .then(function(b){ return { sal: sal, h: hex(b) }; }); }
+  function slug(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
+  function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  return { post: post, obrir: obrir, obrirSessio: obrirSessio, crear: crear, recordar: recordar, oblidar: oblidar, sessio: sessio, viatgesRecordats: viatgesRecordats,
+    resumCodi: resumCodi, slug: slug, esc: esc, b64: b64, deB64: deB64, ID: /^[a-z0-9][a-z0-9-]{2,39}$/,
+    PLATAFORMES: ['Booking', 'Airbnb', 'Trip.com', 'Agoda', 'Hostelworld', 'Expedia', 'Skyscanner', 'Kiwi.com', 'Gotogate', '12Go', 'Klook', 'GetYourGuide', 'Directe'] };
+})();
