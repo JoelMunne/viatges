@@ -17,12 +17,12 @@
     if (f != null && a <= f) return { c: 'ara', t: 'De viatge · dia ' + (a - i + 1) + ' de ' + (f - i + 1) };
     var m = Math.round((a - (f != null ? f : i)) / 30.4); return { c: 'fet', t: m < 1 ? 'Acabat fa poc' : m === 1 ? 'Fa 1 mes' : m < 12 ? 'Fa ' + m + ' mesos' : 'Fa més d’un any' }; }
 
-  var GRAD_HERO = 'linear-gradient(100deg,rgba(9,32,56,.78) 0%,rgba(9,32,56,.45) 50%,rgba(9,32,56,.12) 90%),linear-gradient(0deg,rgba(9,32,56,.5),rgba(9,32,56,0) 55%)';
+  var GRAD_HERO = 'linear-gradient(180deg,rgba(9,32,56,.30) 0%,rgba(9,32,56,.42) 40%,rgba(9,32,56,.72) 100%),linear-gradient(100deg,rgba(9,32,56,.55) 0%,rgba(9,32,56,.12) 75%)';
   var GRAD_PC = 'linear-gradient(0deg,rgba(9,32,56,.72) 0%,rgba(9,32,56,.15) 55%,rgba(9,32,56,0) 75%)';
 
   /* ---------- capçalera: una foto diferent cada vegada ---------- */
   var fh = VW.fotoAtzar();
-  VW.fons($('#hero'), fh, GRAD_HERO);
+  VW.fons($('#bg'), fh, GRAD_HERO, window.innerWidth > 1400 ? 2400 : window.innerWidth > 900 ? 1920 : 1200);
   $('#credit').innerHTML = 'Foto: ' + esc(VW.foto(fh).nom) + ' · <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>';
 
   /* ---------- els teus viatges ---------- */

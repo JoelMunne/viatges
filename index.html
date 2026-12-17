@@ -16,7 +16,10 @@
   --display:'Bricolage Grotesque','Figtree',system-ui,sans-serif; --body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:#0B2A3F;color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+body{min-height:100vh}
+/* la foto fa de fons de tota la pàgina */
+.bg{position:fixed;inset:0;z-index:-1;background:var(--sea) center/cover no-repeat}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
@@ -24,8 +27,8 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- capçalera ---------- */
-.hero{position:relative;color:#fff;background:var(--sea) center/cover no-repeat;min-height:clamp(300px,46vh,440px);display:flex;align-items:flex-end;
-  padding:clamp(34px,5vw,56px) max(4vw,14px) clamp(96px,11vw,128px)}
+.hero{position:relative;color:#fff;min-height:clamp(250px,36vh,360px);display:flex;align-items:flex-end;
+  padding:clamp(40px,6vw,64px) max(4vw,14px) clamp(26px,3vw,36px)}
 .hero-in{width:100%;max-width:1120px;margin:0 auto}
 .hero h1{font:800 clamp(42px,7vw,76px)/.95 var(--display);letter-spacing:-.03em;margin:0 0 14px;text-shadow:0 2px 18px rgba(0,20,40,.35)}
 .hero p{margin:0 0 22px;max-width:520px;font-size:clamp(16px,1.6vw,18px);color:#E8EFF5;text-shadow:0 1px 10px rgba(0,20,40,.5)}
@@ -36,8 +39,8 @@ button{cursor:pointer}
 .credit a{color:inherit}
 
 /* ---------- cos ---------- */
-main{width:min(1120px,100% - 2 * max(4vw,14px));margin:-72px auto 30px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start;position:relative}
-.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 14px 36px rgba(20,40,60,.08)}
+main{width:min(1120px,100% - 2 * max(4vw,14px));margin:0 auto 26px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start;position:relative}
+.card{background:#fff;border:1px solid rgba(255,255,255,.6);border-radius:22px;padding:24px;box-shadow:0 18px 44px rgba(5,18,34,.28)}
 .card h2{font:800 24px/1.1 var(--display);margin:0 0 4px}
 .card > p{margin:0 0 18px;color:var(--muted);font-size:15px}
 .side{position:sticky;top:18px}
@@ -84,7 +87,7 @@ label.f input:focus,label.f select:focus{border-color:var(--jade);outline:none;b
 .prev b{display:block;font-size:15px;line-height:1.25}
 .prev small{color:var(--muted);font-size:13px}
 .prev.no{background:#FDF1F3;border-color:#F3CDD4;color:var(--rose);font-weight:600;font-size:14px;padding:10px 12px}
-.priv{width:min(1120px,100% - 2 * max(4vw,14px));margin:0 auto 40px;color:var(--muted);font-size:13.5px}
+.priv{width:min(1120px,100% - 2 * max(4vw,14px));margin:0 auto;padding-bottom:40px;color:rgba(255,255,255,.82);font-size:13.5px;text-shadow:0 1px 8px rgba(0,15,30,.6)}
 .priv p{margin:0;max-width:720px}
 
 /* ---------- crear un viatge (finestra en passos) ---------- */
@@ -154,7 +157,7 @@ label.opc small{color:var(--muted);font-size:13.5px;line-height:1.4}
 .res dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 
 @media (max-width:860px){
-  main{grid-template-columns:minmax(0,1fr);margin-top:-64px}
+  main{grid-template-columns:minmax(0,1fr)}
   .side{position:static}
   main.sense .side{order:-1}
 }
@@ -173,6 +176,7 @@ label.opc small{color:var(--muted);font-size:13.5px;line-height:1.4}
 </style>
 </head>
 <body>
+<div class="bg" id="bg" aria-hidden="true"></div>
 <header class="hero" id="hero">
   <div class="hero-in">
     <h1>Viatges en grup</h1>
@@ -278,7 +282,7 @@ label.opc small{color:var(--muted);font-size:13.5px;line-height:1.4}
   </div>
 </div>
 
-<script src="js/comu.js?v=1797546466"></script>
-<script src="js/app-inici.js?v=1797546466"></script>
+<script src="js/comu.js?v=1797546670"></script>
+<script src="js/app-inici.js?v=1797546670"></script>
 </body>
 </html>
