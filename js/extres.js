@@ -407,14 +407,15 @@ function dibuixarMapa(){
     var icones = [];
     var refer = function(){
       var ok = P.map(function(p, i){ return punts[i] ? { p: p, ll: punts[i] } : null; }).filter(Boolean);
-      var feats = [], modes = {}; icones.forEach(function(x){ x.remove(); }); icones = [];
+      var feats = [], modes = {}; icones.forEach(function(x){ x.mk.remove(); }); icones = [];
       for (var i = 1; i < ok.length; i++) { var md = modeTram(ok[i - 1].p, ok[i].p), lin = md === 'avio' ? corba(ok[i - 1].ll, ok[i].ll) : [ok[i - 1].ll, ok[i].ll];
         if (md === 'cap') continue;   // sense transport apuntat: no es dibuixa cap línia
         modes[md] = 1; feats.push({ type: 'Feature', properties: { c: md === 'cap' ? '#9AA5B1' : ok[i - 1].p.col, m: md }, geometry: { type: 'LineString', coordinates: lin } });
         if (md !== 'cap' && km([ok[i - 1].ll[1], ok[i - 1].ll[0]], [ok[i].ll[1], ok[i].ll[0]]) > 25) {
           var mig = md === 'avio' ? lin[10] : [(lin[0][0] + lin[1][0]) / 2, (lin[0][1] + lin[1][1]) / 2], e = document.createElement('div');
           e.className = 'mk-m'; e.style.setProperty('--c', ok[i - 1].p.col); e.textContent = MODES[md].ic; e.title = MODES[md].n + ': ' + ok[i - 1].p.c + ' → ' + ok[i].p.c;
-          icones.push(new ml.Marker({ element: e }).setLngLat(mig).addTo(m)); } }
+          icones.push({ mk: new ml.Marker({ element: e }).setLngLat(mig).addTo(m), a: ok[i - 1].ll, b: ok[i].ll }); } }
+      endreca();
       var src = m.getSource('ruta'); if (src) src.setData({ type: 'FeatureCollection', features: feats });
       if (ok.length) { var b = new ml.LngLatBounds(); ok.forEach(function(x){ b.extend(x.ll); }); m.fitBounds(b, { padding: { top: 80, bottom: 40, left: 90, right: 90 }, maxZoom: 9, duration: 500 }); } };
     // un sol banner per ciutat: si s'hi passa dues vegades, hi surten els dos números
@@ -422,19 +423,37 @@ function dibuixarMapa(){
       if (grups[k]) grups[k].remove();
       var d = document.createElement('div'); d.className = 'mk-ban' + (G.every(function(p){ return !p.nits; }) ? ' tr' : '') + (potEditar() ? ' edit' : ''); d.style.setProperty('--c', G[0].col);
       if (potEditar()) { d.title = (fix ? '' : 'Ubicació trobada automàticament. ') + 'Toca per canviar on és ' + G[0].c; d.setAttribute('role', 'button'); d.tabIndex = 0;
-        d.onclick = function(){ if (d.classList.contains('mini')) m.flyTo({ center: ll, zoom: Math.max(m.getZoom() + 2.5, 7), duration: 700 }); else formLloc(G[0].c); }; d.onkeydown = function(e){ if (e.key === 'Enter') formLloc(G[0].c); }; }
+        d.onclick = function(){ formLloc(G[0].c); }; d.onkeydown = function(e){ if (e.key === 'Enter') formLloc(G[0].c); }; }
       d.innerHTML = '<span class="nums">' + G.map(function(p){ return '<b>' + (p.i + 1) + '</b>'; }).join('') + '</span><span>' + esc(G[0].c) +
         G.map(function(p){ return '<small>' + esc([p.dies, p.estada].filter(Boolean).join(' · ')) + '</small>'; }).join('') + '</span>';
-      grups[k] = new ml.Marker({ element: d, anchor: 'bottom' }).setLngLat(ll).addTo(m); grups[k].pes = G.reduce(function(a, p){ return a + p.nits; }, 0) * 100 - G[0].i; endreca(); };
-    // si les etiquetes es trepitgen, les menys importants queden només amb el número (en apropar-s'hi es tornen a veure senceres)
-    var tEnd = null, hotels = [];
+      grups[k] = new ml.Marker({ element: d, anchor: 'bottom' }).setLngLat(ll).addTo(m); grups[k].G = G; grups[k].w = d.offsetWidth || 150; endreca(); };
+    // llocs molt junts: a distància es veuen com un sol grup (amb tots els números); en apropar-s'hi se separen
+    var tEnd = null, hotels = [], grupsVis = [];
     var endreca = function(){ clearTimeout(tEnd); tEnd = setTimeout(function(){
-      var B = Object.keys(grups).map(function(k){ return grups[k]; }), fets = [];
-      B.forEach(function(g){ g.getElement().classList.remove('mini'); });
-      B.sort(function(a, b){ return b.pes - a.pes; }).forEach(function(g){ var r = g.getElement().getBoundingClientRect();
-        if (fets.some(function(q){ return r.left < q.right + 4 && r.right > q.left - 4 && r.top < q.bottom + 2 && r.bottom > q.top - 2; })) g.getElement().classList.add('mini'); else fets.push(r); });
+      grupsVis.forEach(function(x){ x.remove(); }); grupsVis = [];
+      var B = Object.keys(grups).map(function(k){ var g = grups[k], q = m.project(g.getLngLat()); return { g: g, x: q.x, y: q.y, w: g.w || 150 }; });
+      var par = B.map(function(x, i){ return i; }), arrel = function(i){ return par[i] === i ? i : (par[i] = arrel(par[i])); };
+      for (var i = 0; i < B.length; i++) for (var j = i + 1; j < B.length; j++)
+        if (Math.abs(B[i].x - B[j].x) < (B[i].w + B[j].w) / 2 + 6 && Math.abs(B[i].y - B[j].y) < 50) par[arrel(i)] = arrel(j);
+      var comp = {}; B.forEach(function(x, i){ (comp[arrel(i)] = comp[arrel(i)] || []).push(x); });
+      Object.keys(comp).forEach(function(c){ var C = comp[c];
+        C.forEach(function(x){ x.g.getElement().style.visibility = C.length > 1 ? 'hidden' : ''; });
+        if (C.length < 2) return;
+        var S = [].concat.apply([], C.map(function(x){ return x.g.G; })).sort(function(a, b){ return a.i - b.i; });
+        var noms = C.map(function(x){ return x.g.G[0].c; }).sort(function(a, b){ return a === S[0].c ? -1 : b === S[0].c ? 1 : 0; });
+        var nits = S.reduce(function(a, p){ return a + p.nits; }, 0);
+        var lng = C.reduce(function(a, x){ return a + x.g.getLngLat().lng; }, 0) / C.length, lat = C.reduce(function(a, x){ return a + x.g.getLngLat().lat; }, 0) / C.length;
+        var d = document.createElement('div'); d.className = 'mk-ban grup'; d.setAttribute('role', 'button'); d.tabIndex = 0; d.title = 'Toca per veure’ls separats';
+        d.innerHTML = '<span class="nums">' + S.map(function(p){ return '<b style="background:' + p.col + '">' + (p.i + 1) + '</b>'; }).join('') + '</span><span>' +
+          esc(noms.length > 3 ? noms.slice(0, 2).join(' · ') + ' i ' + (noms.length - 2) + ' més' : noms.join(' · ')) + '<small>' + (nits ? nits + (nits === 1 ? ' nit' : ' nits') + ' · ' : '') + 'toca per separar-los</small></span>';
+        var obre = function(){ var b = new ml.LngLatBounds(); C.forEach(function(x){ b.extend(x.g.getLngLat()); });
+          m.fitBounds(b, { padding: { top: 140, bottom: 70, left: 150, right: 150 }, maxZoom: 14, duration: 700 }); };
+        d.onclick = obre; d.onkeydown = function(e){ if (e.key === 'Enter') obre(); };
+        grupsVis.push(new ml.Marker({ element: d, anchor: 'bottom' }).setLngLat([lng, lat]).addTo(m)); });
+      // icones de transport només on el tram es veu prou llarg; hotels només de prop
+      icones.forEach(function(x){ var a = m.project(x.a), b = m.project(x.b); x.mk.getElement().style.display = Math.hypot(a.x - b.x, a.y - b.y) > 110 ? '' : 'none'; });
       var z = m.getZoom(); hotels.forEach(function(h){ h.getElement().style.display = z >= 8.5 ? '' : 'none'; });
-    }, 60); };
+    }, 40); };
     m.on('moveend', endreca);
     m.on('load', function(){
       // noms en català o en anglès (no en l'alfabet de cada país)

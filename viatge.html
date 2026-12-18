@@ -592,9 +592,9 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .mapa-llegenda .ll-tren{border-top:5px double #4A5563;height:0}
 .mapa-llegenda .ll-vaixell{border-top:4px dotted #4A5563}
 .mapa-llegenda .ll-cap{border-top:2px dotted #8D99A6}
-.mk-ban.mini{padding:3px;gap:0;margin-bottom:7px}
-.mk-ban.mini > span:not(.nums){display:none}
-.mk-ban.mini::after{bottom:-7px;width:9px;height:9px}
+.mk-ban.grup{--c:#1B2640;cursor:pointer;border-width:2px}
+.mk-ban.grup .nums b{min-width:22px;height:22px;font-size:12px}
+.mk-ban.grup:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,30,50,.3)}
 </style>
 </head>
 <body>
@@ -631,8 +631,8 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797589347"></script>
-<script src="js/servidor.js?v=1797589347"></script>
+<script src="js/comu.js?v=1797589530"></script>
+<script src="js/servidor.js?v=1797589530"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = false;
@@ -1377,7 +1377,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797589347"></script>
-<script src="js/extres.js?v=1797589347"></script>
+<script src="js/app-viatge.js?v=1797589530"></script>
+<script src="js/extres.js?v=1797589530"></script>
 </body>
 </html>
