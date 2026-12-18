@@ -136,7 +136,7 @@ pintarDin = function(){
   var grup = function(ic, nom, v, cats){ var L = cats.map(function(c){ return { c: c, v: catVal(c) }; }).filter(function(x){ return x.v > 0; });
     return '<div class="dg"><div class="dg-h"><span>' + ic + ' ' + esc(nom) + '</span><b>' + eur(v / nM) + '<small> p.p.</small></b></div>' +
       (L.length ? L.map(function(x){ var pc = total ? x.v / total * 100 : 0;
-        return '<div class="dg-r"><span class="dg-n"><i style="background:' + x.c.c + '"></i>' + esc(x.c.n) + '</span><span class="dg-t"><i style="width:' + Math.max(pc, 1.5) + '%;background:' + x.c.c + '"></i></span>' +
+        return '<div class="dg-r"><span class="dg-n"><i style="background:' + x.c.c + '"></i>' + esc(x.c.n) + '</span><span class="dg-t"><i style="width:' + Math.max(v ? x.v / v * 100 : 0, 2) + '%;background:' + x.c.c + '"></i></span>' +
           '<span class="dg-v"><b>' + eur(x.v / nM) + '</b><small>' + eur(x.v) + ' · ' + (pc < 1 && pc > 0 ? '<1' : Math.round(pc)) + '%</small></span></div>'; }).join('') : '<p class="hint" style="margin:4px 0">Encara res.</p>') + '</div>'; };
   h += '<div class="money-top mt2"><div class="mt-main"><div class="big">' + eur(total / nM) + '</div><div class="lbl">per persona tot el viatge</div><div class="tot">Total: ' + eur(total) + '</div>' +
     '<div class="mt-donut">' + donut(parts, total) + '</div></div>' +
