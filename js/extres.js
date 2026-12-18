@@ -405,19 +405,27 @@ function formDespesa(g, liq, sub0){
     $$('[data-gmode]').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.gmode === st.mode); });
     bx.hidden = st.mode !== 'imports'; if (bx.hidden) return;
     var mon2 = $('#g_mon').value, ord = M.filter(function(m){ return st.entre.indexOf(m) >= 0; });
-    bx.innerHTML = ord.map(function(m){ return '<label class="gp"><span>' + esc(m) + '</span><span class="gp-in"><input type="number" step="any" min="0" inputmode="decimal" data-gpart="' + esc(m) + '" value="' + (st.parts[m] != null && st.parts[m] !== '' ? st.parts[m] : '') + '" placeholder="0"><small>' + esc(mon2) + '</small></span></label>'; }).join('') +
-      (ord.length ? '<button type="button" class="linkbtn" data-gresta="1">Repartir el que falta entre els que estan buits</button>' : ''); };
+    // si ja hi havia un total escrit i encara no hi ha cap import, es parteix a parts iguals com a punt de partida
+    var q0 = parseFloat($('#g_q').value) || 0;
+    if (q0 > 0 && ord.length && !ord.some(function(m){ return parseFloat(st.parts[m]) > 0; })) { var c0 = Math.floor(q0 / ord.length * 100) / 100, sob = Math.round((q0 - c0 * ord.length) * 100);
+      ord.forEach(function(m, i){ st.parts[m] = Math.round((c0 + (i < sob ? .01 : 0)) * 100) / 100; }); }
+    bx.innerHTML = ord.length ? ord.map(function(m){ var v = st.parts[m] != null && st.parts[m] !== '' ? st.parts[m] : '';
+      return '<label class="gp"><span class="gp-av" aria-hidden="true">' + esc(m.charAt(0).toUpperCase()) + '</span><span class="gp-n">' + esc(m) + '</span><span class="gp-in"><input type="number" step="any" min="0" inputmode="decimal" data-gpart="' + esc(m) + '" value="' + v + '" placeholder="0,00" aria-label="Import de ' + esc(m) + '"><small>' + esc(mon2) + '</small></span></label>'; }).join('')
+      : '<p class="hint" style="margin:0">Marca a dalt qui hi participa.</p>'; };
   var sumaParts = function(){ return st.entre.reduce(function(a, m){ return a + (parseFloat(st.parts[m]) || 0); }, 0); };
   var eq = function(){
     var mon2 = $('#g_mon').value, q = parseFloat($('#g_q').value) || 0, cv = mon2 === base ? 1 : parseFloat($('#g_canvi').value) || 0;
     $('#g_cv').hidden = mon2 === base;
     var e = cv ? q / cv : 0;
     $('#g_eq').textContent = mon2 !== base && q && cv ? '≈ ' + eur(e) : '';
-    if (!liqM && st.mode === 'imports') { var sm = Math.round(sumaParts() * 100) / 100, falta = Math.round((q - sm) * 100) / 100, mon3 = $('#g_mon').value;
-      $('#g_pp').className = 'hint ' + (q && Math.abs(falta) < .011 ? 'gp-ok' : 'gp-ko');
-      var rb = $('[data-gresta]'); if (rb) rb.hidden = !(q && falta > .011 && st.entre.some(function(m){ return !(parseFloat(st.parts[m]) > 0); }));
-      if (q && Math.abs(falta) < .011 && /repartir|sumen/.test($('#err').textContent)) $('#err').textContent = '';
-      $('#g_pp').textContent = !q ? 'Posa primer l’import total.' : Math.abs(falta) < .011 ? '✓ Repartit tot (' + sm + ' ' + mon3 + ')' : falta > 0 ? 'Falten ' + falta + ' ' + mon3 + ' per repartir (de ' + q + ')' : 'Sobren ' + (-falta) + ' ' + mon3 + ': els imports sumen més que la despesa'; return; }
+    // amb imports concrets, el total és la suma del que li toca a cadascú (no cal escriure'l)
+    var qi = $('#g_q'), ql = qi.closest('label') && qi.closest('label').querySelector('span');
+    if (!liqM && st.mode === 'imports') { var sm = Math.round(sumaParts() * 100) / 100, mon3 = $('#g_mon').value, np = st.entre.filter(function(m){ return parseFloat(st.parts[m]) > 0; }).length;
+      qi.readOnly = true; qi.classList.add('gq-auto'); qi.value = sm > 0 ? sm : ''; if (ql) ql.textContent = 'Import total (suma automàtica)';
+      if (sm > 0 && /repartir|sumen|import/i.test($('#err').textContent)) $('#err').textContent = '';
+      $('#g_pp').className = 'gp-tot' + (sm > 0 ? '' : ' buit');
+      $('#g_pp').innerHTML = sm > 0 ? '<span>Total</span><b>' + esc(String(sm).replace('.', ',')) + ' ' + esc(mon3) + '</b><small>' + (mon3 !== base && cv ? '≈ ' + esc(eur(sm / cv)) + ' · ' : '') + np + (np === 1 ? ' persona' : ' persones') + '</small>' : 'Escriu quant li toca a cadascú i el total se suma sol.'; return; }
+    qi.readOnly = false; qi.classList.remove('gq-auto'); if (ql) ql.textContent = 'Import';
     if ($('#g_pp')) $('#g_pp').className = 'hint';
     $('#g_pp').textContent = !liqM && q && cv && st.entre.length ? eur(e / st.entre.length) + ' per persona' + (st.entre.length === M.length ? ' (tothom)' : ' (' + st.entre.length + (st.entre.length === 1 ? ' persona' : ' persones') + ')') : ''; };
   var posaCanvi = function(){ var mon2 = $('#g_mon').value; $('#g_cvl').textContent = 'Canvi: quants ' + mon2 + ' fan 1 ' + base; if (mon2 === base) { eq(); return; }
@@ -450,8 +458,8 @@ function formDespesa(g, liq, sub0){
   $('#save').onclick = function(){ var b = this, mon2 = $('#g_mon').value; b.disabled = true; if (nous.length) b.textContent = 'Pujant…';
     var o = { id: g ? g.id : '', tipus: st.tipus, concepte: liqM ? '' : val('g_conc'), categoria: st.cat, quant: $('#g_q').value, moneda: mon2, canvi: mon2 === base ? 1 : $('#g_canvi').value, data: val('g_data'), pagador: $('#g_pag').value, entre: st.entre, treure: treure };
     if (!liqM && st.mode === 'imports') { o.parts = {}; st.entre.forEach(function(m){ o.parts[m] = st.parts[m]; });
-      var qq = parseFloat(o.quant) || 0, sm2 = Math.round(sumaParts() * 100) / 100;
-      if (qq && Math.abs(sm2 - qq) > .011) { $('#err').textContent = sm2 < qq ? 'Falten ' + (Math.round((qq - sm2) * 100) / 100) + ' ' + mon2 + ' per repartir entre les persones.' : 'Els imports de cada persona sumen més que la despesa.'; b.disabled = false; b.textContent = 'Desar'; return; } }
+      var sm2 = Math.round(sumaParts() * 100) / 100; o.quant = sm2;
+      if (!(sm2 > 0)) { $('#err').textContent = 'Posa l’import de cada persona.'; b.disabled = false; b.textContent = 'Desar'; return; } }
     memo('moneda', mon2); if (!liqM) memo('jo', o.pagador);
     Promise.all(nous.map(function(f){ return reduirImatge(f); })).then(function(fx){ o.fitxersNous = fx;
       return desarAmb(call('webDespesa', o), liqM ? 'Apuntat: diners tornats' : 'Despesa desada'); }).catch(function(){ b.disabled = false; b.textContent = 'Desar'; }); };

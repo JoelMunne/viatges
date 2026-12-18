@@ -950,13 +950,22 @@ label.opc>span{flex:1;min-width:0}
 .gmode{display:inline-flex;background:#EEF1EF;border-radius:12px;padding:3px;margin:0 0 10px;gap:2px}
 .gmode button{border:0;background:none;border-radius:9px;padding:7px 13px;font:600 13.5px var(--body);color:var(--muted);cursor:pointer}
 .gmode button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(20,30,50,.14)}
-.gparts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:10px}
-.gparts .gp{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;background:#fff}
-.gparts .gp>span:first-child{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gp-in{display:flex;align-items:center;gap:4px}
-.gp-in input{width:84px;border:1px solid var(--line);border-radius:9px;padding:7px 8px;font:inherit;text-align:right}
-.gp-in small{color:var(--muted);font-size:11.5px}
-.gparts .linkbtn{grid-column:1/-1;justify-self:start;font-size:13px}
+.gparts{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px;margin-top:12px}
+.gparts .gp{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:7px 8px 7px 8px;background:#fff;cursor:text;transition:border-color .15s,box-shadow .15s}
+.gparts .gp:focus-within{border-color:#8CCFBE;box-shadow:0 0 0 3px #E3F4EE}
+.gp-av{width:30px;height:30px;flex:none;border-radius:50%;background:#E8F5F1;color:#0E7A6A;display:grid;place-items:center;font:700 13px var(--body)}
+.gp-n{flex:1;min-width:0;font-weight:600;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gp-in{display:flex;align-items:center;gap:6px;flex:none;background:#F5F7F6;border-radius:10px;padding:0 10px 0 4px}
+.gp-in input{width:76px;border:0;background:none;padding:9px 2px;font:600 15px var(--body);text-align:right;color:var(--ink);-moz-appearance:textfield}
+.gp-in input:focus{outline:none}
+.gp-in input::-webkit-outer-spin-button,.gp-in input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.gp-in small{color:var(--muted);font-size:12px;font-weight:600}
+.gp-tot{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:10px 0 0;padding:10px 14px;border-radius:12px;background:#EEF7F3;color:var(--ink)}
+.gp-tot span{font-size:13px;color:var(--muted);font-weight:600}
+.gp-tot b{font-size:17px}
+.gp-tot small{color:var(--muted);font-size:12.5px;margin-left:auto}
+.gp-tot.buit{display:block;background:#F5F7F6;color:var(--muted);font-size:13.5px}
+input.gq-auto{background:#F5F7F6 !important;color:var(--ink);font-weight:700;cursor:default}
 .gp-ok{color:#1F7A4A !important;font-weight:600}
 .gp-ko{color:#B4542C !important;font-weight:600}
 </style>
@@ -997,8 +1006,8 @@ label.opc>span{flex:1;min-width:0}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797604145"></script>
-<script src="js/servidor.js?v=1797604145"></script>
+<script src="js/comu.js?v=1797604589"></script>
+<script src="js/servidor.js?v=1797604589"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = true;
@@ -1747,7 +1756,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797604145"></script>
-<script src="js/extres.js?v=1797604145"></script>
+<script src="js/app-viatge.js?v=1797604589"></script>
+<script src="js/extres.js?v=1797604589"></script>
 </body>
 </html>
