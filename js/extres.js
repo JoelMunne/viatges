@@ -185,7 +185,7 @@ function vistaReserves(C){
   grups.forEach(function(gr){
     var L = llista(gr.k).slice().sort(function(a, b){ return (dataItem(gr.k, a) || 9e9) - (dataItem(gr.k, b) || 9e9); });
     var sub = L.reduce(function(a, o){ return a + totalItem(o); }, 0);
-    h += '<div class="panel resgrup"><h3><span>' + gr.ic + ' ' + gr.n + '</span><small>' + L.length + ' · ' + eur(sub) + '</small></h3>';
+    h += '<div class="panel resgrup"><h3><span>' + gr.ic + ' ' + gr.n + '</span><small>' + L.length + (L.length === 1 ? ' reserva' : ' reserves') + ' · ' + eur(sub) + '</small></h3>';
     L.forEach(function(o){
       var R = o.reserves || [], tot = totalItem(o), P = {}, fets = 0, parts = 0, falta = 0;
       R.forEach(function(r){ var Pr = partics(r), q = quota(o, r); Pr.forEach(function(m){ P[m] = 1; parts++; if (m === r.pagador || r.estats[m] === 'pagat') fets++; else falta += q; }); if (!r.pagada && (Pr.length || num(r.preu))) obertes++; });
