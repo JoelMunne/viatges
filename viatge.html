@@ -826,6 +826,43 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .chipbtn.pr-go:hover{background:#F2A23A;border-color:#F2A23A;color:#fff}
 .resitem.flash{animation:flashr 1.6s ease}
 @keyframes flashr{0%,30%{background:#FFF3D6;box-shadow:0 0 0 3px #F4C76B inset}100%{background:transparent;box-shadow:none}}
+.rh-tiles.rh-totes{margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+@media (max-width:760px){.rh-tiles.rh-totes{grid-template-columns:1fr 1fr}}
+
+/* Resum: de qui és el cost */
+.rh-qui{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rh-qui span{color:var(--muted);font-size:13px;font-weight:600}
+.rh-qui select{font:600 13.5px var(--body);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 28px 4px 12px;background:#F6F8F7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235B6672' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 11px center;-webkit-appearance:none;appearance:none;cursor:pointer}
+.rh-qui select:focus-visible{outline:3px solid color-mix(in srgb,var(--jade) 45%,white)}
+.cost-pers .cp-llista{display:flex;flex-direction:column;gap:2px}
+.cp-r{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) 110px;gap:12px;align-items:center;background:none;border:0;border-radius:10px;padding:6px 8px;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.cp-r:hover{background:#F4F7F5}
+.cp-r.sel{background:#EEF7F4;box-shadow:inset 0 0 0 1.5px var(--jade,#0E8C7A)}
+.cp-n{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cp-t{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:1px;min-width:6px}
+.cp-t i{display:block;height:100%}
+.cp-q{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+@media (max-width:760px){.cp-r{grid-template-columns:minmax(0,90px) minmax(0,1fr) 88px;gap:8px}}
+
+/* desant en segon pla */
+#desant{position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:80;display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;font:600 13px var(--body);padding:8px 14px;border-radius:999px;box-shadow:0 8px 22px rgba(15,23,42,.25)}
+#desant i{width:13px;height:13px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+/* «Marcar com a tornat»: pendent, en taronja */
+.chipbtn.marcar{border-color:#F0C98F;background:#FFF6E8;color:#8A5300}
+.chipbtn.marcar:hover{background:#F2A23A;border-color:#F2A23A;color:#fff}
+/* Despeses: l'apartat triat ben clar */
+.dsel-b{position:relative;transition:background .15s,border-color .15s,box-shadow .15s}
+.dsel-b[aria-selected="false"]{background:#F7F8F7;border-color:#E2E7E4}
+.dsel-b[aria-selected="false"] .dsel-t b,.dsel-b[aria-selected="false"] .dsel-q b{color:#5B6672}
+.dsel-b[aria-selected="false"]:hover{background:#fff;border-color:#B9C7C1}
+.dsel-b[data-vd="dia"][aria-selected="true"]{background:#D9485F;border-color:#D9485F;box-shadow:0 8px 22px rgba(217,72,95,.28)}
+.dsel-b[data-vd="res"][aria-selected="true"]{background:#0E8C7A;border-color:#0E8C7A;box-shadow:0 8px 22px rgba(14,140,122,.28)}
+.dsel-b[aria-selected="true"],.dsel-b[aria-selected="true"] .dsel-t b,.dsel-b[aria-selected="true"] .dsel-q b{color:#fff}
+.dsel-b[aria-selected="true"] .dsel-t small,.dsel-b[aria-selected="true"] .dsel-q small{color:rgba(255,255,255,.85)}
+.dsel-b[aria-selected="true"]::after{content:'';position:absolute;left:50%;bottom:-9px;transform:translateX(-50%) rotate(45deg);width:16px;height:16px;background:inherit;border-radius:3px}
+.dsel-b[data-vd="dia"][aria-selected="true"]::after{background:#D9485F}.dsel-b[data-vd="res"][aria-selected="true"]::after{background:#0E8C7A}
+.dsel{margin-bottom:22px}
 </style>
 </head>
 <body>
@@ -864,8 +901,8 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797597017"></script>
-<script src="js/servidor.js?v=1797597017"></script>
+<script src="js/comu.js?v=1797597868"></script>
+<script src="js/servidor.js?v=1797597868"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = false;
@@ -1612,7 +1649,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797597017"></script>
-<script src="js/extres.js?v=1797597017"></script>
+<script src="js/app-viatge.js?v=1797597868"></script>
+<script src="js/extres.js?v=1797597868"></script>
 </body>
 </html>

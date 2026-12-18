@@ -25,6 +25,9 @@ function entrar(v){
   if (!D && ['cal', 'iti', 'mapa', 'desp', 'din'].indexOf((c.opcions || {}).pestanya) >= 0) { TAB = c.opcions.pestanya; $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.tab === TAB); }); }
   if (VW.sessio(ID)) VW.recordar(ID, v.auth, v.dekB64, c.nom, extraSessio(c));
   D = SV.copia(v.estat); VER = JSON.stringify(D); pintar(); v.publicar(); assegurarCustodia();
+  // obert amb la còpia local: es mira de seguida si hi ha res de nou al servidor
+  if (v.deCache) { v.deCache = false; v.carregar().then(function(canvi){ if (!canvi || VIATGE !== v) return; D = SV.copia(v.estat); VER = JSON.stringify(D); if (!OBERT) { var y = window.scrollY; pintar(); window.scrollTo(0, y); } })
+    .catch(function(e){ if (/incorrecta|No existeix/.test(e.message)) { VW.oblidar(ID); location.reload(); } }); }
   $('#sync') && ($('#sync').textContent = (window.innerWidth < 760 ? '↻ ' : 'Al dia ') + new Date().toLocaleTimeString('ca', { hour: '2-digit', minute: '2-digit' }));
 }
 function pantallaClau(){

@@ -40,7 +40,10 @@ var VW = (function(){
   function recordar(id, auth, dekB64, nom, extra){ var s = llegirSessions(), a = s[id] || {};
     s[id] = Object.assign({}, a, extra || {}, { auth: auth, dek: dekB64, nom: nom || a.nom || id, vist: Date.now() }); guardarSessions(s); }
   function retocar(id, extra){ var s = llegirSessions(); if (!s[id]) return; Object.assign(s[id], extra); guardarSessions(s); }
-  function oblidar(id){ var s = llegirSessions(); delete s[id]; guardarSessions(s); try { sessionStorage.removeItem('vw-tmp-' + id); } catch (e) { } }
+  function oblidar(id){ var s = llegirSessions(); delete s[id]; guardarSessions(s); try { sessionStorage.removeItem('vw-tmp-' + id); localStorage.removeItem('vw-cache-' + id); } catch (e) { } }
+  /* còpia local (xifrada, igual que al servidor) per obrir el viatge a l'instant; només als dispositius on es recorda la sessió */
+  function desaCache(id, v, dades){ if (!sessio(id)) return; try { var t = JSON.stringify({ v: v, d: dades }); if (t.length < 3e6) localStorage.setItem('vw-cache-' + id, t); } catch (e) { try { localStorage.removeItem('vw-cache-' + id); } catch (e2) { } } }
+  function llegeixCache(id){ try { return JSON.parse(localStorage.getItem('vw-cache-' + id) || 'null'); } catch (e) { return null; } }
   /* obert sense «recordar»: només dura mentre la pestanya és oberta */
   function temporal(id, auth, dekB64){ try { sessionStorage.setItem('vw-tmp-' + id, JSON.stringify({ auth: auth, dek: dekB64 })); } catch (e) { } }
   function sessioTmp(id){ try { return JSON.parse(sessionStorage.getItem('vw-tmp-' + id) || 'null'); } catch (e) { return null; } }
@@ -51,18 +54,21 @@ var VW = (function(){
   Viatge.prototype.carregar = function(){ var self = this;
     return post('llegir', { id: self.id, auth: self.auth, si: self.estat ? self.v : 0 }).then(function(r){
       if (r.igual) return false;
-      return desxifrar(self.dek, r.dades).then(function(b){ self.estat = JSON.parse(dec.decode(b)); self.v = r.v; return true; }); }); };
+      return desxifrar(self.dek, r.dades).then(function(b){ self.estat = JSON.parse(dec.decode(b)); self.v = r.v; desaCache(self.id, r.v, r.dades); return true; }); }); };
   /* aplica un canvi sobre l'última versió; si algú altre ha desat mentrestant, es torna a aplicar */
-  Viatge.prototype.canviar = function(fn){ var self = this, intent = 0;
-    function prova(){
-      return self.carregar().then(function(){
-        var nou = JSON.parse(JSON.stringify(self.estat)), res = fn(nou);
-        return xifrar(self.dek, enc.encode(JSON.stringify(nou))).then(function(x){ return post('desar', { id: self.id, auth: self.auth, v: self.v, dades: x }); })
+  /* per anar de pressa: primer es prova de desar directament sobre la versió que ja es té (un sol viatge al servidor);
+     només si algú altre ha desat mentrestant es torna a llegir i a aplicar. La web pot mostrar el canvi abans que el servidor contesti */
+  Viatge.prototype.canviar = function(fn){ var self = this, intent = 0, mostrat = false;
+    function prova(rapid){
+      return (rapid && self.estat && self.v > 0 ? Promise.resolve() : self.carregar()).then(function(){
+        var nou = JSON.parse(JSON.stringify(self.estat)), res = fn(nou), xx;
+        if (!mostrat && window.VW && VW.previsualitza) { mostrat = true; try { VW.previsualitza(nou); } catch (e) { } }
+        return xifrar(self.dek, enc.encode(JSON.stringify(nou))).then(function(x){ xx = x; return post('desar', { id: self.id, auth: self.auth, v: self.v, dades: x }); })
           .then(function(r){
-            if (r.conflicte) { if (++intent > 4) throw new Error('Algú altre està desant canvis ara mateix. Torna-ho a provar.'); self.v = -1; return prova(); }
-            self.estat = nou; self.v = r.v; return res; });
+            if (r.conflicte) { if (++intent > 4) throw new Error('Algú altre està desant canvis ara mateix. Torna-ho a provar.'); self.v = -1; return prova(false); }
+            self.estat = nou; self.v = r.v; desaCache(self.id, r.v, xx); return res; });
       }); }
-    return prova(); };
+    return prova(true).catch(function(e){ if (mostrat && window.VW && VW.errorDesant) { try { VW.errorDesant(e); } catch (e2) { } } throw e; }); };
   /* arxius: una capçalera amb el nom i el tipus + el contingut, tot xifrat */
   Viatge.prototype.pujar = function(f){ var self = this;   // f = { nom, mime, b64 }
     var cap = enc.encode(JSON.stringify({ nom: f.nom, mime: f.mime })), cos = deB64(f.b64), tot = new Uint8Array(4 + cap.length + cos.length);
@@ -108,7 +114,11 @@ var VW = (function(){
         .catch(function(e){ if (/operation|decrypt/i.test(String(e && (e.name + e.message)))) throw new Error('No s’ha pogut desxifrar el viatge.'); throw e; }); }); });
   }
   function obrirSessio(id){ var s = sessio(id) || sessioTmp(id); if (!s) return Promise.resolve(null);
-    return clauDades(deB64(s.dek)).then(function(dek){ var v = new Viatge(id, s.auth, dek, s.dek); return v.carregar().then(function(){ return v; }); })
+    return clauDades(deB64(s.dek)).then(function(dek){ var v = new Viatge(id, s.auth, dek, s.dek), c = sessio(id) && llegeixCache(id);
+      var delServidor = function(){ return v.carregar().then(function(){ return v; }); };
+      if (!c || !c.d) return delServidor();
+      // s'obre a l'instant amb la còpia local i, tot seguit, la web comprova si hi ha res de nou
+      return desxifrar(dek, c.d).then(function(b){ v.estat = JSON.parse(dec.decode(b)); v.v = c.v; v.deCache = true; return v; }).catch(delServidor); })
       .catch(function(e){ if (/incorrecta|No existeix/.test(e.message)) { oblidar(id); return null; } throw e; }); }
   function crear(id, pass, estat, google, custodia){
     var sal = b64(aleat(16)), raw = aleat(32), d, dek;

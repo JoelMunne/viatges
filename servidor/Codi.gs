@@ -62,18 +62,37 @@ function vwCarpeta_(id) {
   while (it.hasNext()) { const f = it.next(); if (!f.isTrashed() && f.getFilesByName('viatge.json').hasNext()) { pr.setProperty('VW_' + h, f.getId()); return f; } }
   return null;
 }
-function vwRegistre_(carpeta) {
+/** El fitxer viatge.json de la carpeta (l'identificador es recorda per no haver-lo de buscar cada cop). */
+function vwFitxer_(carpeta, h) {
+  const pr = PropertiesService.getScriptProperties(), k = 'VWJ_' + h, id = pr.getProperty(k);
+  if (id) { try { const f = DriveApp.getFileById(id); if (!f.isTrashed()) return f; } catch (e) { } }
   const it = carpeta.getFilesByName('viatge.json'); if (!it.hasNext()) throw new Error('El viatge està malmès.');
-  const f = it.next(); return { f, r: JSON.parse(f.getBlob().getDataAsString()) };
+  const f = it.next(); pr.setProperty(k, f.getId()); return f;
 }
-/** Comprova la clau (amb límit d'intents fallits) i torna la carpeta i el registre. */
-function vwObrir_(p) {
-  const carpeta = vwCarpeta_(p.id); if (!carpeta) throw new Error('No existeix cap viatge amb aquest nom.');
-  const cache = CacheService.getScriptCache(), k = 'VWF_' + vwHex_(p.id), n = Number(cache.get(k)) || 0;
+function vwRegistre_(carpeta, id) {
+  const f = vwFitxer_(carpeta, vwHex_(vwId_(id)));
+  return { f, r: JSON.parse(f.getBlob().getDataAsString()) };
+}
+/* Còpia del registre a la memòria cau de l'script, per llegir de pressa. Només s'hi escriu amb el bloqueig agafat
+   (en desar, o en llegir si el bloqueig està lliure), així mai hi pot quedar una versió més vella que la de Drive. */
+function vwMemo_(h, r) { const c = CacheService.getScriptCache();
+  try { const t = JSON.stringify(r); if (t.length < 95000) c.put('VWR_' + h, t, 21600); else c.remove('VWR_' + h); } catch (e) { c.remove('VWR_' + h); } }
+function vwGuarda_(o) { o.f.setContent(JSON.stringify(o.r)); vwMemo_(o.h, o.r); }
+/** Comprova la clau (amb límit d'intents fallits) i torna el registre (i, quan cal, la carpeta i el fitxer).
+    fresc = llegir-lo de Drive (sempre que es vol escriure, amb el bloqueig agafat). */
+function vwObrir_(p, fresc) {
+  const h = vwHex_(vwId_(p.id)), cache = CacheService.getScriptCache(), k = 'VWF_' + h, n = Number(cache.get(k)) || 0;
   if (n >= 20) throw new Error('Massa intents fallits. Torna-ho a provar d’aquí a 15 minuts.');
-  const reg = vwRegistre_(carpeta);
-  if (!p.auth || vwHex_(p.auth) !== reg.r.ver) { cache.put(k, String(n + 1), 900); throw new Error('Contrasenya incorrecta.'); }
-  return { carpeta, f: reg.f, r: reg.r };
+  let carpeta = null, f = null, r = null;
+  const o = { h,
+    get carpeta() { if (!carpeta) { carpeta = vwCarpeta_(p.id); if (!carpeta) throw new Error('No existeix cap viatge amb aquest nom.'); } return carpeta; },
+    get f() { if (!f) f = vwFitxer_(this.carpeta, h); return f; } };
+  if (!fresc) { const c = cache.get('VWR_' + h); if (c) { try { r = JSON.parse(c); } catch (e) { r = null; } } }
+  if (!r && !fresc) { const l = LockService.getScriptLock(); if (l.tryLock(0)) { try { r = JSON.parse(o.f.getBlob().getDataAsString()); vwMemo_(h, r); } finally { l.releaseLock(); } } }
+  if (!r) r = JSON.parse(o.f.getBlob().getDataAsString());
+  o.r = r;
+  if (!p.auth || vwHex_(p.auth) !== r.ver) { cache.put(k, String(n + 1), 900); throw new Error('Contrasenya incorrecta.'); }
+  return o;
 }
 /** Comprova un inici de sessió de Google de la web i en torna el correu. */
 function vwGoogle_(tok) {
@@ -92,15 +111,17 @@ function vwEsPropietari_(o, tok) {
 /** Nom i dates del viatge que es veuen abans d'escriure la contrasenya (els tria la web en desar la configuració). */
 function vwPub_(p) {
   const x = p.pub || {}, txt = v => String(v || '').slice(0, 120), data = v => /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : '';
-  return vwBloqueig_(() => { const o = vwObrir_(p); o.r.pub = { nom: txt(x.nom), inici: data(x.inici), final: data(x.final), foto: String(x.foto || '').replace(/[^a-z0-9-]/g, '').slice(0, 24) }; o.f.setContent(JSON.stringify(o.r)); return { ok: true }; });
+  return vwBloqueig_(() => { const o = vwObrir_(p, true); o.r.pub = { nom: txt(x.nom), inici: data(x.inici), final: data(x.final), foto: String(x.foto || '').replace(/[^a-z0-9-]/g, '').slice(0, 24) }; vwGuarda_(o); return { ok: true }; });
 }
 function vwCreador_(p) { const o = vwObrir_(p); vwEsPropietari_(o, p.google); return { ok: true }; }
 function vwBloqueig_(fn) { const l = LockService.getScriptLock(); l.waitLock(20000); try { return fn(); } finally { l.releaseLock(); } }
 function vwXifrat_(x) { if (!x || typeof x.iv !== 'string' || typeof x.ct !== 'string') throw new Error('Dades incorrectes.'); if (x.ct.length > 8 * 1024 * 1024) throw new Error('El viatge és massa gran.'); return { iv: x.iv, ct: x.ct }; }
 
 function vwSal_(p) {
-  const carpeta = vwCarpeta_(p.id); if (!carpeta) throw new Error('No existeix cap viatge amb aquest nom.');
-  const r = vwRegistre_(carpeta).r; return { sal: r.sal, iter: r.iter, pub: r.pub || null, rec: !!vwClauGuardada_(p.id) };
+  const h = vwHex_(vwId_(p.id)), c = CacheService.getScriptCache().get('VWR_' + h);
+  let r = null; if (c) { try { r = JSON.parse(c); } catch (e) { } }
+  if (!r) { const carpeta = vwCarpeta_(p.id); if (!carpeta) throw new Error('No existeix cap viatge amb aquest nom.'); r = JSON.parse(vwFitxer_(carpeta, h).getBlob().getDataAsString()); }
+  return { sal: r.sal, iter: r.iter, pub: r.pub || null, rec: !!vwClauGuardada_(p.id) };
 }
 
 function vwCrear_(p) {
@@ -112,8 +133,9 @@ function vwCrear_(p) {
     if (vwCarpeta_(id)) throw new Error('Ja existeix un viatge amb aquest nom. Tria’n un altre.');
     const carpeta = vwArrel_().createFolder('viatge ' + vwHex_(id).slice(0, 12));
     const ara = new Date().toISOString();
-    carpeta.createFile('viatge.json', JSON.stringify({ sal: p.sal, iter: p.iter, ver: p.ver, emb: vwXifrat_(p.emb), dades: vwXifrat_(p.dades), v: 1, prop: vwHex_(correu), creat: ara, canviat: ara }), 'application/json');
+    const fj = carpeta.createFile('viatge.json', JSON.stringify({ sal: p.sal, iter: p.iter, ver: p.ver, emb: vwXifrat_(p.emb), dades: vwXifrat_(p.dades), v: 1, prop: vwHex_(correu), creat: ara, canviat: ara }), 'application/json');
     PropertiesService.getScriptProperties().setProperty('VW_' + vwHex_(id), carpeta.getId());
+    PropertiesService.getScriptProperties().setProperty('VWJ_' + vwHex_(id), fj.getId());
     if (VW_DEK_.test(String(p.custodia || ''))) PropertiesService.getScriptProperties().setProperty('VWC_' + vwHex_(id), p.custodia);
     cache.put('VW_NOUS', String(n + 1), 3600);
     return { v: 1 };
@@ -129,10 +151,10 @@ function vwLlegir_(p) {
 function vwDesar_(p) {
   const dades = vwXifrat_(p.dades);
   return vwBloqueig_(() => {
-    const o = vwObrir_(p);
+    const o = vwObrir_(p, true);
     if (Number(p.v) !== o.r.v) return { conflicte: true, v: o.r.v };
     o.r.dades = dades; o.r.v += 1; o.r.canviat = new Date().toISOString();
-    o.f.setContent(JSON.stringify(o.r));
+    vwGuarda_(o);
     return { v: o.r.v };
   });
 }
@@ -142,10 +164,10 @@ function vwClau_(p) {
   if (!/^[0-9a-f]{64}$/.test(String(p.nouVer || '')) || typeof p.sal !== 'string' || !(p.iter >= 100000)) throw new Error('Dades incorrectes.');
   const emb = vwXifrat_(p.emb);
   return vwBloqueig_(() => {
-    const o = vwObrir_(p);
+    const o = vwObrir_(p, true);
     vwEsPropietari_(o, p.google);
     o.r.sal = p.sal; o.r.iter = p.iter; o.r.ver = p.nouVer; o.r.emb = emb; o.r.canviat = new Date().toISOString();
-    o.f.setContent(JSON.stringify(o.r));
+    vwGuarda_(o);
     return { ok: true };
   });
 }
@@ -163,7 +185,7 @@ function vwCustodia_(p) {
 /** Sense contrasenya: només el propietari, amb Google, rep la clau per posar-n'hi una de nova. */
 function vwRecuperar_(p) {
   const carpeta = vwCarpeta_(p.id); if (!carpeta) throw new Error('No existeix cap viatge amb aquest nom.');
-  vwEsPropietari_({ r: vwRegistre_(carpeta).r }, p.google);
+  vwEsPropietari_({ r: vwRegistre_(carpeta, p.id).r }, p.google);
   const dek = vwClauGuardada_(p.id);
   if (!dek) throw new Error('Aquest viatge encara no té guardada la clau per recuperar-lo (es guarda sola el primer cop que el propietari entra a Configuració amb Google). Sense la contrasenya no es pot obrir.');
   return { dek: dek };
@@ -174,10 +196,10 @@ function vwRestablir_(p) {
   const emb = vwXifrat_(p.emb);
   return vwBloqueig_(() => {
     const carpeta = vwCarpeta_(p.id); if (!carpeta) throw new Error('No existeix cap viatge amb aquest nom.');
-    const reg = vwRegistre_(carpeta); vwEsPropietari_({ r: reg.r }, p.google);
+    const reg = vwRegistre_(carpeta, p.id); vwEsPropietari_({ r: reg.r }, p.google);
     if (!vwClauGuardada_(p.id)) throw new Error('Aquest viatge encara no té guardada la clau per recuperar-lo.');
     reg.r.sal = p.sal; reg.r.iter = p.iter; reg.r.ver = p.nouVer; reg.r.emb = emb; reg.r.canviat = new Date().toISOString();
-    reg.f.setContent(JSON.stringify(reg.r));
+    reg.f.setContent(JSON.stringify(reg.r)); vwMemo_(vwHex_(vwId_(p.id)), reg.r);
     CacheService.getScriptCache().remove('VWF_' + vwHex_(p.id));
     return { ok: true };
   });
@@ -206,9 +228,9 @@ function vwEsborrar_(p) {
 function vwEliminar_(p) {
   if (p.confirma !== p.id) throw new Error('Cal confirmar el nom del viatge.');
   return vwBloqueig_(() => {
-    const o = vwObrir_(p);
+    const o = vwObrir_(p, true);
     vwEsPropietari_(o, p.google);
-    o.carpeta.setTrashed(true);
+    o.carpeta.setTrashed(true); CacheService.getScriptCache().remove('VWR_' + o.h); PropertiesService.getScriptProperties().deleteProperty('VWJ_' + o.h);
     PropertiesService.getScriptProperties().deleteProperty('VW_' + vwHex_(p.id));
     PropertiesService.getScriptProperties().deleteProperty('VWC_' + vwHex_(p.id));
     return { ok: true };
