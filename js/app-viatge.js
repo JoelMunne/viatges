@@ -23,6 +23,7 @@ function entrar(v){
   try { CREADOR = sessionStorage.getItem('vw-creador-' + ID) === '1' && !!VW.tokenGoogle(); } catch (e) { }
   var c = (v.estat.config || {});
   if (!D && ['cal', 'iti', 'din'].indexOf((c.opcions || {}).pestanya) >= 0) { TAB = c.opcions.pestanya; $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.tab === TAB); }); }
+  var avuiDn = dn(SV.avui()); if (!D && dn(c.inici) != null && dn(c.final) != null && avuiDn >= dn(c.inici) && avuiDn <= dn(c.final)) { TAB = 'avui'; $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.tab === TAB); }); }
   if (VW.sessio(ID)) VW.recordar(ID, v.auth, v.dekB64, c.nom, extraSessio(c));
   D = SV.copia(v.estat); VER = JSON.stringify(D); pintar(); v.publicar(); assegurarCustodia();
   $('#sync') && ($('#sync').textContent = (window.innerWidth < 760 ? '↻ ' : 'Al dia ') + new Date().toLocaleTimeString('ca', { hour: '2-digit', minute: '2-digit' }));
@@ -208,9 +209,9 @@ function configuracio(){
   var refer = function(){ guardarNoms(); var v = { nom: val('c_nom'), inici: val('c_inici'), final: val('c_final') }; configuracio(); $('#c_nom').value = v.nom; $('#c_inici').value = v.inici; $('#c_final').value = v.final; };
   $('#xf').onclick = $('#cancel').onclick = function(){ CFG = null; tancar(); posaFoto(); };
   $('#scrim').addEventListener('click', function(e){ if (e.target.id === 'scrim') { CFG = null; tancar(); posaFoto(); } });
-  var triaFoto = function(id){ CFG.foto = id; $$('[data-foto]').forEach(function(b){ b.setAttribute('aria-checked', b.dataset.foto === id); }); posaFoto(id); };
-  $$('[data-foto]').forEach(function(b){ b.onclick = function(){ triaFoto(b.dataset.foto); }; });
-  $('#f_atzar').onclick = function(){ var id = VW.fotoAtzar(CFG.foto); triaFoto(id); var b = $('[data-foto="' + id + '"]'); b && b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  var triaFoto = function(id){ CFG.foto = id; $$('.fth[data-foto]').forEach(function(b){ b.setAttribute('aria-checked', b.dataset.foto === id); }); posaFoto(id); };
+  $$('.fth[data-foto]').forEach(function(b){ b.onclick = function(){ triaFoto(b.dataset.foto); }; });
+  $('#f_atzar').onclick = function(){ var id = VW.fotoAtzar(CFG.foto); triaFoto(id); var b = $('.fth[data-foto="' + id + '"]'); b && b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   $('#c_copia').onclick = compartir;
   $$('[data-ptr]').forEach(function(b){ b.onclick = function(){ var m = b.dataset.ptr, i = CFG.treure.indexOf(m); if (i >= 0) CFG.treure.splice(i, 1); else CFG.treure.push(m); refer(); }; });
   $$('[data-pna]').forEach(function(b){ b.onclick = function(){ CFG.afegir.splice(+b.dataset.pna, 1); refer(); }; });

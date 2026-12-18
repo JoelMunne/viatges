@@ -161,6 +161,8 @@ var SERV = {
             if (r.pagador === m) throw new Error('No es pot treure ' + m + ': ha pagat «' + (o.nom || (o.origen + ' → ' + o.desti)) + '». Canvia abans el pagador d’aquesta reserva.');
             if ((r.estats || {})[m] === 'pagat') throw new Error('No es pot treure ' + m + ': ja ha pagat la seva part de «' + (o.nom || (o.origen + ' → ' + o.desti)) + '». Desfés abans aquest pagament.'); }); });
           totes.forEach(function(o){ (o.reserves || []).forEach(function(r){ if (r.estats) delete r.estats[m]; if (r.comprovants && r.comprovants[m]) { r.comprovants[m].forEach(function(x){ esborrar.push(x.id); }); delete r.comprovants[m]; } }); });
+          (S.despeses || []).forEach(function(g){ if (g.pagador === m || (g.entre || []).indexOf(m) >= 0) throw new Error('No es pot treure ' + m + ': surt a les despeses del viatge («' + (g.concepte || 'diners tornats') + '»). Canvia-les o esborra-les abans.'); });
+          (S.tasques || []).forEach(function(t){ if (t.qui === m) t.qui = ''; if (t.fets) delete t.fets[m]; });
           M = M.filter(function(x){ return x !== m; }); });
         // canviar el nom: a la llista, a qui va a cada reserva, als pagadors i als comprovants
         Object.keys(P.noms || {}).forEach(function(vell){ var nou = String(P.noms[vell] || '').trim(); if (!nou || nou === vell || M.indexOf(vell) < 0) return;
@@ -169,7 +171,9 @@ var SERV = {
           totes.forEach(function(o){ (o.reserves || []).forEach(function(r){
             if (r.pagador === vell) r.pagador = nou;
             if (r.estats && vell in r.estats) { r.estats[nou] = r.estats[vell]; delete r.estats[vell]; }
-            if (r.comprovants && r.comprovants[vell]) { r.comprovants[nou] = r.comprovants[vell]; delete r.comprovants[vell]; } }); }); });
+            if (r.comprovants && r.comprovants[vell]) { r.comprovants[nou] = r.comprovants[vell]; delete r.comprovants[vell]; } }); });
+          (S.despeses || []).forEach(function(g){ if (g.pagador === vell) g.pagador = nou; g.entre = (g.entre || []).map(function(x){ return x === vell ? nou : x; }); });
+          (S.tasques || []).forEach(function(t){ if (t.qui === vell) t.qui = nou; if (t.fets && vell in t.fets) { t.fets[nou] = t.fets[vell]; delete t.fets[vell]; } }); });
         // afegir: entra a totes les reserves (a la primera de cada una) o a cap
         (P.afegir || []).forEach(function(a){ var nom = String(a.nom || '').trim(); if (!nom) return; if (M.indexOf(nom) >= 0) throw new Error('Ja hi ha algú que es diu ' + nom + '.');
           M.push(nom); totes.forEach(function(o){ (o.reserves || []).forEach(function(r, ri){ r.estats = r.estats || {}; r.estats[nom] = a.atot && ri === 0 ? 'pendent' : 'no'; }); }); });
