@@ -79,7 +79,7 @@ main{max-width:1500px;margin:0 auto;padding:20px clamp(10px,3vw,40px) 120px}
 .calgrid{min-width:860px}
 /* mòbil i pantalles petites: el calendari ocupa l'amplada de la pantalla i la lletra es calcula segons aquesta amplada (vw);
    amb + i − es fa més gran o més petit (--esc) i, si cal, es desplaça cap als costats */
-@media (max-width:760px){
+@media (max-width:1024px){
   .ruta{display:none}
   .calbar{flex-wrap:nowrap;gap:5px}
   .calbar h2{font-size:16px;margin-right:0}
@@ -137,9 +137,9 @@ main{max-width:1500px;margin:0 auto;padding:20px clamp(10px,3vw,40px) 120px}
 .pagrow .pbar i{display:block;height:100%;background:var(--ok);border-radius:99px}
 .pagrow .termini{margin-left:0;cursor:inherit;justify-self:end}
 .pagrow .termini .ti{font-size:11px}
-@media (max-width:760px){.pagrow{grid-template-columns:1fr}.pagrow .termini{justify-self:start}}
+@media (max-width:1024px){.pagrow{grid-template-columns:1fr}.pagrow .termini{justify-self:start}}
 .termini:hover{filter:brightness(.97)} .termini:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-@media (max-width:760px){.termini{margin-left:0;font-size:12.5px}}
+@media (max-width:1024px){.termini{margin-left:0;font-size:12.5px}}
 .part.pagat .clip{margin-left:4px;font-size:13px;display:inline-flex;vertical-align:-2px}
 .ico-clip{display:block}
 .termini .tc{display:inline-flex}
@@ -202,7 +202,7 @@ main{max-width:1500px;margin:0 auto;padding:20px clamp(10px,3vw,40px) 120px}
 .dia .dl{font:700 12.5px var(--body);margin-top:5px;text-align:center;line-height:1.1}
 .dia .dl small{display:block;font-weight:500;font-size:10.5px;color:var(--muted)}
 .dia .pic i{font-style:normal}
-@media(max-width:760px){.dia .pic{font-size:9.5px;letter-spacing:-.4px}.dia .pic i{display:none}}
+@media(max-width:1024px){.dia .pic{font-size:9.5px;letter-spacing:-.4px}.dia .pic i{display:none}}
 .dia .pic{position:absolute;left:50%;transform:translateX(-50%);font:700 10.5px var(--body);letter-spacing:-.2px;white-space:nowrap;color:var(--ink);font-variant-numeric:tabular-nums;pointer-events:none}
 .bal{display:flex;flex-direction:column;gap:8px}
 .balp{display:flex;flex-direction:column}
@@ -224,7 +224,7 @@ main{max-width:1500px;margin:0 auto;padding:20px clamp(10px,3vw,40px) 120px}
 .it small.cnt{color:var(--jade);font-weight:700;font-size:11.5px;margin-top:2px}
 /* bitllet: el transport té una línia de tall com una targeta d'embarcament */
 .it.tr{background:linear-gradient(#fff,#fff) padding-box;position:relative}
-@media (min-width:761px){.calgrid .it{font-size:12px;line-height:1.25;padding:5px 8px 6px;gap:6px}.calgrid .it .ic{font-size:13px}.calgrid .it small,.calgrid .it small.cnt{font-size:11px}.calgrid .it small.hr{font-size:11px;font-weight:600}.calgrid .it .mapbtn{font-size:12px;padding:2px 6px}}
+@media (min-width:1025px){.calgrid .it{font-size:12px;line-height:1.25;padding:5px 8px 6px;gap:6px}.calgrid .it .ic{font-size:13px}.calgrid .it small,.calgrid .it small.cnt{font-size:11px}.calgrid .it small.hr{font-size:11px;font-weight:600}.calgrid .it .mapbtn{font-size:12px;padding:2px 6px}}
 .it.tr .stub{border-left:1.5px dashed var(--soft);margin-left:auto;padding-left:7px;font-weight:700;font-size:11px;white-space:nowrap;align-self:stretch;display:flex;align-items:center}
 
 /* ---------- agenda (llista per dies) ---------- */
@@ -268,8 +268,8 @@ main{max-width:1500px;margin:0 auto;padding:20px clamp(10px,3vw,40px) 120px}
 .money-top .mt-cat .big{font-size:clamp(24px,3.4vw,36px)}
 .money-top .mt-donut{margin-left:auto;align-self:center;line-height:0}
 .money-top .mt-donut svg{width:150px;height:150px}
-@media (min-width:761px){.money-top{flex-wrap:nowrap;gap:clamp(14px,2.4vw,44px)}.money-top .mt-main{flex:none}.money-top .mt-cat{flex:0 1 auto;min-width:0}.money-top .mt-cat .big{white-space:nowrap}.money-top .mt-donut{flex:none;margin-left:auto}.money-top .mt-donut svg{width:clamp(92px,11vw,150px);height:auto}}
-@media (max-width:760px){.money-top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px 14px;align-items:start}.money-top .mt-main{grid-column:1/3;grid-row:1}.money-top .mt-donut{grid-column:3;grid-row:1;margin:0;justify-self:end}.money-top .mt-donut svg{width:min(26vw,110px);height:auto}.money-top .mt-cat .big{font-size:clamp(17px,5.2vw,24px)}.money-top .lbl{font-size:12px}.money-top .tot{font-size:11px}}
+@media (min-width:1025px){.money-top{flex-wrap:nowrap;gap:clamp(14px,2.4vw,44px)}.money-top .mt-main{flex:none}.money-top .mt-cat{flex:0 1 auto;min-width:0}.money-top .mt-cat .big{white-space:nowrap}.money-top .mt-donut{flex:none;margin-left:auto}.money-top .mt-donut svg{width:clamp(92px,11vw,150px);height:auto}}
+@media (max-width:1024px){.money-top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px 14px;align-items:start}.money-top .mt-main{grid-column:1/3;grid-row:1}.money-top .mt-donut{grid-column:3;grid-row:1;margin:0;justify-self:end}.money-top .mt-donut svg{width:min(26vw,110px);height:auto}.money-top .mt-cat .big{font-size:clamp(17px,5.2vw,24px)}.money-top .lbl{font-size:12px}.money-top .tot{font-size:11px}}
 .grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}
 @media (max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:480px){table{font-size:12.5px;width:100%}td,th{padding:8px 4px}th{font-size:11.5px;line-height:1.2}th small{font-size:10px}}
@@ -307,9 +307,9 @@ tr:last-child td{border-bottom:0}
 
 /* ---------- finestra (formularis) ---------- */
 .scrim{position:fixed;inset:0;background:rgba(27,38,64,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
-@media (min-width:760px){.scrim{align-items:center}}
+@media (min-width:1025px){.scrim{align-items:center}}
 .sheet{background:#fff;width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:var(--r-l) var(--r-l) 0 0;padding:0 0 18px}
-@media (min-width:760px){.sheet{border-radius:var(--r-l)}}
+@media (min-width:1025px){.sheet{border-radius:var(--r-l)}}
 .sheet header{position:sticky;top:0;background:#fff;z-index:2;display:flex;align-items:center;gap:12px;padding:18px 22px 12px;border-bottom:1px solid var(--line)}
 .sheet header h2{font:800 24px/1.1 var(--display);margin:0;flex:1}
 .x{border:0;background:#EEF1EE;border-radius:50%;width:36px;height:36px;font-size:18px}
@@ -363,7 +363,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--jade)}
 .colorrow input[type=color]{width:44px;height:32px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff}
 .colorrow span{flex:1}
 
-@media (max-width:760px){
+@media (max-width:1024px){
   .top{padding-top:10px;padding-bottom:10px;background-position:center 58%}
   .top-row{gap:10px;align-items:center}
   .top h1{font-size:clamp(17px,5vw,22px);line-height:1.1;margin:0 0 3px}
@@ -412,7 +412,7 @@ body.tancat .tabs,body.tancat #gear,body.tancat #share,body.tancat #fab,body.tan
 .pchip button{border:0;background:none;color:var(--soft);width:24px;height:24px;border-radius:50%;font-size:11px}
 .pchip button:hover{background:#FBE7EA;color:var(--rose)}
 .sheet .hint{margin:6px 0}
-@media (max-width:760px){ #share{width:32px;height:32px} #share svg{width:15px;height:15px} }
+@media (max-width:1024px){ #share{width:32px;height:32px} #share svg{width:15px;height:15px} }
 .cin{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px}
 .cin:focus{border-color:var(--jade);outline:none}
 form.sheet.conf .foot{flex-wrap:wrap}
@@ -466,15 +466,15 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .clau .dev{margin:2px 0}
 /* calendari: al mòbil la icona va davant del títol (no ocupa una columna) */
 .ic2{display:none;font-style:normal}
-@media (max-width:759px){
+@media (max-width:1024px){
   .calgrid .it > .ic{display:none}
   .calgrid .it .ic2{display:inline;margin-right:.22em;font-size:1.08em;line-height:1;vertical-align:-.05em}
 }
-@media (max-width:759px){.calbar h2{margin-right:auto}}
+@media (max-width:1024px){.calbar h2{margin-right:auto}}
 /* ===== pestanyes amb icona (també a l'ordinador) ===== */
 .tabs button{display:inline-flex;align-items:center;gap:8px}
 .tabs .tic{width:19px;height:19px;flex:none}
-@media (max-width:760px){
+@media (max-width:1024px){
   .tabs{gap:0;padding-left:2px;padding-right:2px}
   .tabs button{flex:1 1 0;min-width:0;flex-direction:column;gap:2px;padding:6px 1px 5px;font-size:11px;font-weight:600}
   .tabs .tic{width:22px;height:22px}
@@ -487,7 +487,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 /* ===== Despeses ===== */
 .money-top .mt-cats{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px 28px;align-items:end}
 .money-top .mt-cats .big{font-size:clamp(22px,2.6vw,32px)}
-@media (max-width:760px){.money-top .mt-cats{grid-column:1/-1;grid-template-columns:1fr 1fr;gap:14px 16px}.money-top .mt-cats .big{font-size:22px}}
+@media (max-width:1024px){.money-top .mt-cats{grid-column:1/-1;grid-template-columns:1fr 1fr;gap:14px 16px}.money-top .mt-cats .big{font-size:22px}}
 .fab-menu .fm-sep[hidden]{display:none}
 .sec-t{display:flex;flex-direction:column;gap:2px;margin:30px 0 14px;padding-top:18px;border-top:1px solid var(--line)}
 .sec-t span{font:800 24px/1.1 var(--display)}
@@ -523,7 +523,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .chipbtn.nou{border-style:dashed}
 /* ===== Mapa de la ruta ===== */
 .mapa-gran{height:max(460px,calc(100vh - 250px));border-radius:var(--r-l);overflow:hidden;background:#E8ECE9;border:1px solid var(--line);position:relative}
-@media (max-width:760px){.mapa-gran{height:max(400px,calc(100vh - 250px));border-radius:var(--r-m)}.mapa-ajuda{display:none}}
+@media (max-width:1024px){.mapa-gran{height:max(400px,calc(100vh - 250px));border-radius:var(--r-m)}.mapa-ajuda{display:none}}
 .mk-ban{display:flex;align-items:center;gap:7px;background:#fff;border:2px solid var(--c);border-radius:12px;padding:4px 10px 4px 4px;box-shadow:0 4px 14px rgba(20,30,50,.25);font:600 13px/1.15 var(--body);color:var(--ink);white-space:nowrap;position:relative;cursor:default;margin-bottom:9px}
 .mk-ban::after{content:'';position:absolute;left:50%;bottom:-9px;width:12px;height:12px;background:#fff;border-right:2px solid var(--c);border-bottom:2px solid var(--c);transform:translateX(-50%) rotate(45deg)}
 .mk-ban b{display:grid;place-items:center;min-width:24px;height:24px;border-radius:8px;background:var(--c);color:#fff;font:800 13px var(--body)}
@@ -648,7 +648,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .rr-q{text-align:right}.rr-q b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .rr-e{display:flex;justify-content:flex-end}
 .dia-cap{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;color:var(--muted);font-size:14px}
-@media (max-width:760px){
+@media (max-width:1024px){
   .dsel{gap:8px}
   .dsel-b{grid-template-columns:1fr;gap:6px;padding:12px}
   .dsel-b[aria-selected="true"]{padding:11.5px}
@@ -664,7 +664,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 /* ===== botó Afegir al mòbil: un cercle petit i el menú com un full que puja de baix ===== */
 .fab span{transition:transform .18s ease;display:inline-block}
 .fab-menu.hide{display:none}
-@media (max-width:760px){
+@media (max-width:1024px){
   .fab{width:52px;height:52px;padding:0;justify-content:center;border-radius:50%;font-size:0;gap:0;right:14px;bottom:calc(72px + env(safe-area-inset-bottom));box-shadow:0 6px 16px rgba(14,140,122,.38)}
   .fab span{font-size:30px!important;line-height:1;margin-top:-2px}
   .fab[aria-expanded="true"] span{transform:rotate(45deg)}
@@ -674,9 +674,9 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
   .fab-menu button:active{background:#E2EEE9}
   .fab-menu .fm-sep{grid-column:1/-1;background:none;color:var(--muted);padding:6px 2px 0;font-size:13px;margin:0;border-radius:0}
 }
-@media (max-width:760px){.fab-menu .fm-torna{grid-column:1/-1}}
+@media (max-width:1024px){.fab-menu .fm-torna{grid-column:1/-1}}
 /* ===== capçalera més baixa al mòbil ===== */
-@media (max-width:760px){
+@media (max-width:1024px){
   .top{padding-top:8px;padding-bottom:8px}
   .top-row{gap:8px}
   .top h1{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 1px}
@@ -688,7 +688,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
   .gear svg{width:15px;height:15px}
 }
 /* ===== barra de baix del mòbil ben quieta: sense rebot en arribar a dalt o a baix ni desplaçament lateral ===== */
-@media (max-width:760px){
+@media (max-width:1024px){
   html,body{overscroll-behavior:none;overflow-x:clip}
   .tabs{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
 }
@@ -720,7 +720,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .opc{font:500 12.5px var(--body);color:var(--muted);margin-left:6px}
 .drop.mini{padding:12px;flex-direction:row;gap:10px;justify-content:center}
 .drop.mini .gran{font-size:18px}
-@media (max-width:760px){.bloc{padding:12px 10px 2px;margin-left:-4px;margin-right:-4px}.bloc-t b{font-size:17px}.bloc-q b{font-size:18px}.bloc-t small{display:none}.tb-r{grid-template-columns:minmax(0,120px) minmax(0,1fr) auto}}
+@media (max-width:1024px){.bloc{padding:12px 10px 2px;margin-left:-4px;margin-right:-4px}.bloc-t b{font-size:17px}.bloc-q b{font-size:18px}.bloc-t small{display:none}.tb-r{grid-template-columns:minmax(0,120px) minmax(0,1fr) auto}}
 /* ===== botons d'informació ===== */
 .ibtn{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;border:1.5px solid #AEB8B3;background:#fff;color:#5B6672;font:italic 700 11.5px/1 Georgia,serif;padding:0;margin-left:6px;vertical-align:middle;cursor:pointer;position:relative;top:-1px;flex:none}
 .ibtn:hover,.ibtn[aria-expanded="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -788,7 +788,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .resitem .rr-files{margin:-4px 0 12px 54px;display:flex;flex-wrap:wrap;gap:6px}
 .rr-ed{font-size:12.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:#fff;white-space:nowrap}
 .resrow:hover .rr-ed{color:var(--jade,#0E8C7A);border-color:var(--jade,#0E8C7A)}
-@media (max-width:760px){.resitem .pags,.resitem .rr-files{margin-left:0}.rr-ed{display:none}}
+@media (max-width:1024px){.resitem .pags,.resitem .rr-files{margin-left:0}.rr-ed{display:none}}
 /* ===== Resum: capçalera ===== */
 .rhero{background:#fff;border:1px solid var(--line);border-radius:var(--r-l);padding:20px 22px 18px;margin:4px 0 20px}
 .rh-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -806,13 +806,13 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .rt-n{font-size:13px;font-weight:600;color:var(--muted);line-height:1.25}
 .rh-tile b{font:800 20px/1.15 var(--display);font-variant-numeric:tabular-nums}
 .rh-tile small{font-size:11.5px;color:var(--muted)}
-@media (max-width:760px){.rhero{padding:16px 14px}.rh-grups{grid-template-columns:1fr;gap:16px}.rh-tiles{grid-template-columns:1fr 1fr}.rh-tot{text-align:left}.rh-tile b{font-size:17px}}
+@media (max-width:1024px){.rhero{padding:16px 14px}.rh-grups{grid-template-columns:1fr;gap:16px}.rh-tiles{grid-template-columns:1fr 1fr}.rh-tot{text-align:left}.rh-tile b{font-size:17px}}
 .rh-top{align-items:center}
 .rh-xifres{display:flex;flex-direction:column}
 .rh-xifres .rh-tot{text-align:left;margin-top:10px}.rh-xifres .rh-tot b{display:inline;font-size:20px}.rh-xifres .rh-tot span{font-size:14px}
 .rh-donut{line-height:0;margin-left:auto}.rh-donut svg{width:150px;height:150px}
 .rh-top + .rh-grups{margin-top:16px}
-@media (max-width:760px){.rh-donut svg{width:110px;height:110px}}
+@media (max-width:1024px){.rh-donut svg{width:110px;height:110px}}
 
 /* itinerari: estat dels pagaments en una línia */
 .card .pags-res{grid-column:1/-1;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
@@ -827,7 +827,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .resitem.flash{animation:flashr 1.6s ease}
 @keyframes flashr{0%,30%{background:#FFF3D6;box-shadow:0 0 0 3px #F4C76B inset}100%{background:transparent;box-shadow:none}}
 .rh-tiles.rh-totes{margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
-@media (max-width:760px){.rh-tiles.rh-totes{grid-template-columns:1fr 1fr}}
+@media (max-width:1024px){.rh-tiles.rh-totes{grid-template-columns:1fr 1fr}}
 
 /* Resum: de qui és el cost */
 .rh-qui{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -842,7 +842,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .cp-t{display:flex;height:14px;border-radius:99px;overflow:hidden;gap:1px;min-width:6px}
 .cp-t i{display:block;height:100%}
 .cp-q{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
-@media (max-width:760px){.cp-r{grid-template-columns:minmax(0,90px) minmax(0,1fr) 88px;gap:8px}}
+@media (max-width:1024px){.cp-r{grid-template-columns:minmax(0,90px) minmax(0,1fr) 88px;gap:8px}}
 
 /* desant en segon pla */
 #desant{position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:80;display:flex;align-items:center;gap:8px;background:var(--ink);color:#fff;font:600 13px var(--body);padding:8px 14px;border-radius:999px;box-shadow:0 8px 22px rgba(15,23,42,.25)}
@@ -867,9 +867,9 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .bar.bar-xl{flex-wrap:nowrap;align-items:center}
 .bar.bar-xl h2{min-width:0;margin-right:auto}
 .bar.bar-xl [data-xlsx]{flex:none;white-space:nowrap}
-@media (max-width:760px){.bar.bar-xl .lt{display:none}.bar.bar-xl h2{font-size:22px}}
+@media (max-width:1024px){.bar.bar-xl .lt{display:none}.bar.bar-xl h2{font-size:22px}}
 /* Resum al mòbil: el gràfic rodó a la mateixa fila que les xifres */
-@media (max-width:760px){
+@media (max-width:1024px){
   .rh-top{flex-wrap:nowrap;gap:10px;align-items:center}
   .rh-xifres{min-width:0;flex:1}
   .rh-qui{flex-direction:column;align-items:flex-start;gap:4px}
@@ -877,6 +877,14 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
   .rh-big{font-size:clamp(28px,9vw,40px)}
   .rh-xifres .rh-tot b{font-size:16px}.rh-xifres .rh-tot span{font-size:12.5px}
   .rh-donut{flex:none;margin-left:0}.rh-donut svg{width:104px;height:104px}
+}
+/* ===== repàs: mòbil i tauleta ===== */
+@media (max-width:1024px){
+  #desant{top:auto;bottom:calc(78px + env(safe-area-inset-bottom))}
+  #main{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
+  .sheet .fg{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
+  .tscroll table{font-size:13.5px}.tscroll th{white-space:nowrap}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
 </style>
 </head>
@@ -916,8 +924,8 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797599341"></script>
-<script src="js/servidor.js?v=1797599341"></script>
+<script src="js/comu.js?v=1797600852"></script>
+<script src="js/servidor.js?v=1797600852"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = false;
@@ -967,7 +975,7 @@ function diferencia(o){
 function carregar(silenci){
   return call('webDades').then(function(d){
     var v = JSON.stringify(d); if (v === VER && silenci) return; VER = v; D = d; pintar();
-    $('#sync') && ($('#sync').textContent = (window.innerWidth < 760 ? '↻ ' : 'Al dia ') + new Date().toLocaleTimeString('ca', {hour:'2-digit', minute:'2-digit'}));
+    $('#sync') && ($('#sync').textContent = (window.innerWidth < 1025 ? '↻ ' : 'Al dia ') + new Date().toLocaleTimeString('ca', {hour:'2-digit', minute:'2-digit'}));
   }).catch(function(e){ if (!silenci) $('#main').innerHTML = '<div class="empty">No s’ha pogut carregar el viatge: ' + esc(e.message) + '</div>'; });
 }
 setInterval(function(){ if (!OBERT && !document.hidden) carregar(true); }, 60000);
@@ -1102,11 +1110,11 @@ function ruta(){
   while (L.length && L[L.length - 1].toLowerCase() === casa) L.pop();
   return L;
 }
-function petita(){ return window.innerWidth < 760; }
+function petita(){ return window.innerWidth < 1025; }
 function zoomInicial(){ return 1; }   // al mòbil la mida ja s'adapta a l'amplada de la pantalla; amb + i − es canvia
 function pintarCal(){
   var pers = CMODE === 'pers', W = setmanes(false); if (ZOOM == null) ZOOM = zoomInicial();
-  var R = ruta(), petit = window.innerWidth < 760;
+  var R = ruta(), petit = window.innerWidth < 1025;
   var h = '<div class="bar calbar"><h2>Calendari</h2>' +
     '<div class="zoom" role="group" aria-label="Mida del calendari"><button data-zoom="-1" aria-label="Fer-lo més petit">−</button><button data-zoom="1" aria-label="Fer-lo més gran">+</button></div>' +
     '' +
@@ -1664,7 +1672,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797599341"></script>
-<script src="js/extres.js?v=1797599341"></script>
+<script src="js/app-viatge.js?v=1797600852"></script>
+<script src="js/extres.js?v=1797600852"></script>
 </body>
 </html>

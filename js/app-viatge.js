@@ -28,7 +28,7 @@ function entrar(v){
   // obert amb la còpia local: es mira de seguida si hi ha res de nou al servidor
   if (v.deCache) { v.deCache = false; v.carregar().then(function(canvi){ if (!canvi || VIATGE !== v) return; D = SV.copia(v.estat); VER = JSON.stringify(D); if (!OBERT) { var y = window.scrollY; pintar(); window.scrollTo(0, y); } })
     .catch(function(e){ if (/incorrecta|No existeix/.test(e.message)) { VW.oblidar(ID); location.reload(); } }); }
-  $('#sync') && ($('#sync').textContent = (window.innerWidth < 760 ? '↻ ' : 'Al dia ') + new Date().toLocaleTimeString('ca', { hour: '2-digit', minute: '2-digit' }));
+  $('#sync') && ($('#sync').textContent = (window.innerWidth < 1025 ? '↻ ' : 'Al dia ') + new Date().toLocaleTimeString('ca', { hour: '2-digit', minute: '2-digit' }));
 }
 function pantallaClau(){
   $('#main').innerHTML = '<form class="clau" id="fclau" autocomplete="on"><div class="ctit" id="ctit"><small>Viatge</small><h2>' + esc(ID) + '</h2><span id="cdat"></span></div><p>Aquest viatge està protegit. Escriu la contrasenya que t’han passat.</p>' +
@@ -104,7 +104,7 @@ function potEditar(){ return CREADOR || !opc('nomesCreador'); }
 /* ---------- compartir ---------- */
 function compartir(){
   var u = enllac(), fet = function(){ toast('Enllaç copiat. Per obrir-lo cal la contrasenya del viatge.'); };
-  if (navigator.share && window.innerWidth < 760) { navigator.share({ title: (D.config || {}).nom || 'Viatge', url: u }).catch(function(){}); return; }
+  if (navigator.share && window.innerWidth < 1025) { navigator.share({ title: (D.config || {}).nom || 'Viatge', url: u }).catch(function(){}); return; }
   if (navigator.clipboard) navigator.clipboard.writeText(u).then(fet, function(){ mostrarEnllac(u); }); else mostrarEnllac(u);
 }
 function mostrarEnllac(u){ confirmar('Enllaç del viatge: ' + u, 'D’acord', function(){}); }

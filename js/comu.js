@@ -66,7 +66,9 @@ var VW = (function(){
         return xifrar(self.dek, enc.encode(JSON.stringify(nou))).then(function(x){ xx = x; return post('desar', { id: self.id, auth: self.auth, v: self.v, dades: x }); })
           .then(function(r){
             if (r.conflicte) { if (++intent > 4) throw new Error('Algú altre està desant canvis ara mateix. Torna-ho a provar.'); self.v = -1; return prova(false); }
-            self.estat = nou; self.v = r.v; desaCache(self.id, r.v, xx); return res; });
+            self.estat = nou; self.v = r.v; desaCache(self.id, r.v, xx);
+            if (mostrat && window.VW && VW.desat) { try { VW.desat(); } catch (e) { } }
+            return res; });
       }); }
     return prova(true).catch(function(e){ if (mostrat && window.VW && VW.errorDesant) { try { VW.errorDesant(e); } catch (e2) { } } throw e; }); };
   /* arxius: una capçalera amb el nom i el tipus + el contingut, tot xifrat */

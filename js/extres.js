@@ -251,6 +251,7 @@ function pagamentsIti(){
   $$('#main .card[id^="c-"]').forEach(function(card){
     var m = /^c-([TAX])-(.+?)(-t)?$/.exec(card.id); if (!m) return;
     var k = { T: 'transports', A: 'allotjaments', X: 'activitats' }[m[1]], o = llista(k).filter(function(x){ return idNet(x.id) === m[2]; })[0];
+    $$('.state.falta', card).forEach(function(x){ x.remove(); });   // els avisos de pagament ja són a Despeses
     var pg = card.querySelector('.pags'); if (!o || !pg) return;
     var E = estatRes(o); if (!E.parts) { pg.remove(); return; }
     var falten = E.parts - E.fets;
@@ -320,7 +321,7 @@ grafDies = function(){
       (t >= .005 ? '<div class="pic" style="bottom:calc(' + (t / mx * 100) + '% + 3px)">' + (t >= 10 ? Math.round(t).toLocaleString('ca-ES') : eur(t).replace(/\s?\S+$/, '')) + '<i> ' + opc('moneda') + '</i></div>' : '') + '</div>' +
       '<div class="dl">' + dt.getUTCDate() + '<small>' + (dt.getUTCDate() === 1 || d === L[0] ? MO[dt.getUTCMonth()] : WD[dt.getUTCDay()]) + '</small></div></div>'; });
   return h + '</div></div><div class="chart-legend"><span><i style="background:#0E8C7A"></i>Allotjament</span>' + (DTRANS ? '<span><i style="background:#E58E1A"></i>Transport</span>' : '') +
-    (llista('activitats').length ? '<span><i style="background:#8A4FD6"></i>Activitats</span>' : '') + '<span><i style="background:#D9485F"></i>Altres despeses</span><span style="color:var(--muted)">Toca un dia o passa-hi per sobre per veure’n el detall.</span></div></div>';
+    (llista('activitats').length ? '<span><i style="background:#8A4FD6"></i>Activitats</span>' : '') + '<span><i style="background:#D9485F"></i>Altres despeses</span></div></div>';
 };
 
 /* formulari d'una despesa del dia a dia (o d'uns diners tornats) */
@@ -1020,16 +1021,17 @@ document.addEventListener('click', function(e){ var b = e.target.closest('[data-
 
 /* =================== DESAR MÉS DE PRESSA =================== */
 /* el canvi es mostra (i el formulari es tanca) tan bon punt s'ha comprovat, mentre el servidor el desa; si fallés, es torna enrere i s'avisa */
-var SENSE_PREVIS = 0, guardantPle = guardant, PREVIS_ACTIU = 0, SALTA_TANCAR = false, tancarPle = tancar;
+var SENSE_PREVIS = 0, guardantPle = guardant, PREVIS = [], SALTA_TANCAR = false, tancarPle = tancar;   // PREVIS: desaments mostrats abans que contesti el servidor
 /* si el formulari ja s'ha tancat en mostrar el canvi, el «tancar» del final no ha de tancar un altre formulari que s'hagi obert mentrestant */
 tancar = function(){ if (SALTA_TANCAR) { SALTA_TANCAR = false; return; } tancarPle.apply(this, arguments); };
 function pastillaDesant(on){ var e = $('#desant');
   if (on && !e) { e = document.createElement('div'); e.id = 'desant'; e.setAttribute('role', 'status'); e.innerHTML = '<i></i>Desant…'; document.body.appendChild(e); }
   if (!on && e) e.remove(); }
 guardant = function(on){ if (on) guardantPle(true); else { guardantPle(false); pastillaDesant(false);
-  if (PREVIS_ACTIU) { PREVIS_ACTIU--; SALTA_TANCAR = true; setTimeout(function(){ SALTA_TANCAR = false; }, 0); } } };
+  var p = PREVIS.filter(function(x){ return !x.fet; })[0]; if (p) { p.fet = true; SALTA_TANCAR = true; setTimeout(function(){ SALTA_TANCAR = false; }, 0); } } };
 VW.previsualitza = function(nou){ if (SENSE_PREVIS) return;
-  guardantPle(false); pastillaDesant(true); PREVIS_ACTIU++;
+  guardantPle(false); pastillaDesant(true); PREVIS.push({ fet: false });
   D = SV.copia(nou); VER = JSON.stringify(D); var y = window.scrollY; if (OBERT) tancarPle(); pintar(); window.scrollTo(0, y); };
-VW.errorDesant = function(e){ pastillaDesant(false); guardantPle(false); if (PREVIS_ACTIU) PREVIS_ACTIU--; toast('No s’ha pogut desar: ' + e.message);
+VW.errorDesant = function(e){ pastillaDesant(false); guardantPle(false); setTimeout(function(){ PREVIS.shift(); }, 30); toast('No s’ha pogut desar: ' + e.message);
   if (VIATGE && VIATGE.estat) { D = SV.copia(VIATGE.estat); VER = JSON.stringify(D); if (!OBERT) pintar(); } };
+VW.desat = function(){ setTimeout(function(){ pastillaDesant(false); PREVIS.shift(); }, 30); };
