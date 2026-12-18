@@ -868,6 +868,16 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .bar.bar-xl h2{min-width:0;margin-right:auto}
 .bar.bar-xl [data-xlsx]{flex:none;white-space:nowrap}
 @media (max-width:760px){.bar.bar-xl .lt{display:none}.bar.bar-xl h2{font-size:22px}}
+/* Resum al mòbil: el gràfic rodó a la mateixa fila que les xifres */
+@media (max-width:760px){
+  .rh-top{flex-wrap:nowrap;gap:10px;align-items:center}
+  .rh-xifres{min-width:0;flex:1}
+  .rh-qui{flex-direction:column;align-items:flex-start;gap:4px}
+  .rh-qui select{max-width:100%}
+  .rh-big{font-size:clamp(28px,9vw,40px)}
+  .rh-xifres .rh-tot b{font-size:16px}.rh-xifres .rh-tot span{font-size:12.5px}
+  .rh-donut{flex:none;margin-left:0}.rh-donut svg{width:104px;height:104px}
+}
 </style>
 </head>
 <body>
@@ -906,8 +916,8 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797599232"></script>
-<script src="js/servidor.js?v=1797599232"></script>
+<script src="js/comu.js?v=1797599341"></script>
+<script src="js/servidor.js?v=1797599341"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = false;
@@ -1654,7 +1664,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797599232"></script>
-<script src="js/extres.js?v=1797599232"></script>
+<script src="js/app-viatge.js?v=1797599341"></script>
+<script src="js/extres.js?v=1797599341"></script>
 </body>
 </html>
