@@ -1170,4 +1170,4 @@ function ordenarConfig(sh){
   /* si hi ha un error en desar, s'obre el grup on és el camp */
   sh.addEventListener('invalid', function(e){ var d = e.target.closest('details.cfgg'); if (d) d.open = true; }, true);
 }
-new MutationObserver(function(){ var sh = document.querySelector('#modal .sheet[aria-label="Configuració"]'); if (sh) { seccionsTipus(sh); ordenarConfig(sh); } else CFG_OBERTS = {};   // en tornar a entrar, tot tancat }).observe($('#modal'), { childList: true, subtree: true });
+new MutationObserver(function(){ var sh = document.querySelector('#modal .sheet[aria-label="Configuració"]'); if (sh) { seccionsTipus(sh); ordenarConfig(sh); } else CFG_OBERTS = {}; /* en tornar a entrar, tot tancat */ }).observe($('#modal'), { childList: true, subtree: true });
