@@ -326,8 +326,9 @@ function km(a, b){ var R = 6371, r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn2 
   var h = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn2 / 2) * Math.sin(dn2 / 2); return 2 * R * Math.asin(Math.sqrt(h)); }
 /* de tots els candidats, el més proper a la parada anterior (si n'hi ha un de raonablement a prop) */
 function triaLloc(C, ref, max){ if (!C.length) return null; if (!ref) return C[0];
-  var m = C.slice().sort(function(a, b){ return km(a, ref) - km(b, ref); })[0];
-  return km(C[0], ref) <= (max || 2500) ? C[0] : km(m, ref) <= (max || 2500) ? m : (max ? null : C[0]); }
+  // el més conegut (Nominatim els dona per ordre d'importància) que quedi a una distància raonable
+  var m = C.filter(function(x){ return km(x, ref) <= (max || 2500); })[0];
+  return m || (max ? null : C[0]); }
 var PALETA = ['#0E8C7A', '#E58E1A', '#8A4FD6', '#D9485F', '#2F7FD1', '#C98A0B', '#1B998B', '#B05CC8'];
 /* cada parada de la ruta amb el seu color del calendari, els dies que s'hi està i les nits que s'hi dorm */
 function paradesRuta(){
@@ -401,7 +402,7 @@ function dibuixarMapa(){
           punts[i] = vist[k] = [ll[1], ll[0]]; banner(p.c, punts[i]); refer(); }); }); }, Promise.resolve())
       .then(function(){ // els hotels, al seu lloc exacte (si l'adreça es troba prop de la ciutat)
         P.forEach(function(p, i){ if (!punts[i]) return; p.H.forEach(function(a){
-          geocodifica(a.adreca || (a.nom + ', ' + a.ciutat)).then(function(C){ var ll = triaLloc(C, [punts[i][1], punts[i][0]], 80); if (!ll || !viu()) return;
+          geocodifica(a.adreca || (a.nom + ', ' + a.ciutat)).then(function(C){ var ll = triaLloc(C, [punts[i][1], punts[i][0]], 80); if (!ll || !viu() || km(ll, [punts[i][1], punts[i][0]]) < .3) return;
             var d = document.createElement('div'); d.className = 'mk-h'; d.textContent = '🏨'; d.title = a.nom || 'Allotjament';
             new ml.Marker({ element: d }).setLngLat([ll[1], ll[0]]).setPopup(new ml.Popup({ offset: 14 }).setHTML('<b>' + esc(a.nom || 'Allotjament') + '</b><br>' +
               esc([a.ciutat, a.entrada && a.sortida ? curtDia(dn(a.entrada)) + ' – ' + curtDia(dn(a.sortida)) : ''].filter(Boolean).join(' · ')) +
