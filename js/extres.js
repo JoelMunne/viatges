@@ -163,7 +163,6 @@ pintarDin = function(){
           '<div class="trk trk2"><span class="seg-b" style="width:' + pc + '%;background:#0E8C7A"><em>' + t + '</em></span><span class="fora" hidden><b style="color:#0E8C7A">' + t + '</b></span></div></div>'; }).join('') + '</div></div>';
       h += (llista('activitats').length ? grafActivitats() : '') + '</div>'; }
   }
-  if (llista('transports').length + llista('allotjaments').length + llista('activitats').length) h += pagamentsReserves();
   h += '</section>';
   window.__C = C;
   return h;
