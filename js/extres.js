@@ -561,17 +561,18 @@ function dibuixarMapa(){
       var src = m.getSource('ruta'); if (src) src.setData({ type: 'FeatureCollection', features: feats });
       if (ok.length) { var b = new ml.LngLatBounds(); ok.forEach(function(x){ b.extend(x.ll); }); m.fitBounds(b, { padding: { top: 80, bottom: 40, left: 90, right: 90 }, maxZoom: 9, duration: 500 }); } };
     // un sol banner per ciutat: si s'hi passa dues vegades, hi surten els dos números
-    var banner = function(c, ll, fix){ var k = c.toLowerCase(), G = P.filter(function(p){ return p.c.toLowerCase() === k; });
+    var banner = function(c, ll, fix, hotel){ var k = c.toLowerCase(), G = P.filter(function(p){ return p.c.toLowerCase() === k; });
       if (grups[k]) grups[k].remove();
       // tocar la caixa porta a l'itinerari (al lloc i dia); el propietari també hi té 📍 per canviar on surt
       var d = document.createElement('div'); d.className = 'mk-ban edit' + (G.every(function(p){ return !p.nits; }) ? ' tr' : ''); d.style.setProperty('--c', G[0].col);
       d.title = 'Veure ' + G[0].c + ' a l’itinerari'; d.setAttribute('role', 'button'); d.tabIndex = 0;
-      d.onclick = function(e){ if (e.target.closest('.mk-fix')) { e.stopPropagation(); formLloc(G[0].c); return; }
+      d.onclick = function(e){ if (e.target.closest('.mk-fix')) { e.stopPropagation(); formLloc(G[0].c, hotel); return; }
         var b = e.target.closest('[data-pi]'); anarParada(b ? P[+b.dataset.pi] : G[0]); };
       d.onkeydown = function(e){ if (e.key === 'Enter') anarParada(G[0]); };
-      d.innerHTML = '<span class="nums">' + G.map(function(p){ return '<b data-pi="' + p.i + '">' + (p.i + 1) + '</b>'; }).join('') + '</span><span>' + esc(G[0].c) +
+      if (hotel) d.title = (hotel.nom || 'Allotjament') + ' · veure ' + G[0].c + ' a l’itinerari';
+      d.innerHTML = '<span class="nums">' + G.map(function(p){ return '<b data-pi="' + p.i + '">' + (p.i + 1) + '</b>'; }).join('') + '</span><span>' + (hotel ? '<i class="mk-hb" aria-hidden="true">🏨</i>' : '') + esc(G[0].c) +
         G.map(function(p){ return '<small data-pi="' + p.i + '">' + esc([p.dies, p.estada].filter(Boolean).join(' · ')) + '</small>'; }).join('') + '</span>' +
-        (CREADOR ? '<button class="mk-fix" title="' + (fix ? '' : 'Ubicació trobada automàticament. ') + 'Canviar on surt ' + esc(G[0].c) + '" aria-label="Canviar on surt ' + esc(G[0].c) + '">📍</button>' : '');
+        (CREADOR ? '<button class="mk-fix" title="' + (fix ? '' : 'Ubicació trobada automàticament. ') + 'Canviar on surt ' + esc(hotel ? hotel.nom || 'l’allotjament' : G[0].c) + '" aria-label="Canviar on surt ' + esc(hotel ? hotel.nom || 'l’allotjament' : G[0].c) + '">📍</button>' : '');
       grups[k] = new ml.Marker({ element: d, anchor: 'bottom' }).setLngLat(ll).addTo(m); grups[k].G = G; grups[k].w = d.offsetWidth || 150; endreca(); };
     // llocs molt junts: a distància es veuen com un sol grup (amb tots els números); en apropar-s'hi se separen
     var tEnd = null, hotels = [], grupsVis = [];
@@ -620,16 +621,19 @@ function dibuixarMapa(){
       P.reduce(function(cad, p, i){ return cad.then(function(){
         if (!viu()) return; var k = p.c.toLowerCase();
         if (vist[k]) { punts[i] = vist[k]; refer(); return; }
-        // 1) on l'ha posat algú a mà  2) on és l'hotel d'aquella parada (una adreça és molt més fàcil de trobar que un nom)  3) el nom del lloc
-        var fix = llocDe(p.c) || p.H.map(function(h){ return h.adreca && llocDe('@' + h.adreca); }).filter(Boolean)[0];
-        if (fix) { punts[i] = vist[k] = [fix.lon, fix.lat]; banner(p.c, punts[i], true); refer(); return; }
+        // si l'allotjament d'aquella parada té una ubicació concreta, el banner va directament a l'hotel.
+        // Ordre: 1) l'adreça de l'hotel triada al cercador  2) l'adreça de l'hotel trobada (a prop d'on toca)  3) on l'ha posat algú a mà  4) el nom del lloc
+        var manual = llocDe(p.c), H = p.H.filter(function(h){ return h.adreca; });
+        var desada = H.map(function(h){ var l = llocDe('@' + h.adreca); return l && { l: l, h: h }; }).filter(Boolean)[0];
+        if (desada) { punts[i] = vist[k] = [desada.l.lon, desada.l.lat]; banner(p.c, punts[i], true, desada.h); refer(); return; }
         var ref = null; for (var j = i - 1; j >= 0 && !ref; j--) ref = punts[j]; ref = ref ? [ref[1], ref[0]] : null;
-        var adr = p.H.filter(function(h){ return h.adreca; })[0];
-        return (adr ? geocodificaAdreca(adr.adreca, ref) : Promise.resolve([])).then(function(C1){
-          var ll = triaLloc(C1, ref, 5000); if (ll) return ll;
-          return geocodifica(p.c).then(function(C){ return triaLloc(C, ref); }); })
-          .then(function(ll){ if (!ll || !viu()) return;
-            punts[i] = vist[k] = [ll[1], ll[0]]; banner(p.c, punts[i], false); refer(); }); }); }, Promise.resolve())
+        var aprop = manual ? [manual.lat, manual.lon] : ref;
+        return (H.length ? geocodificaAdreca(H[0].adreca, aprop) : Promise.resolve([])).then(function(C1){
+          var ll = triaLloc(C1, aprop, manual ? 80 : 5000); if (ll) return { ll: ll, h: H[0] };
+          if (manual) return { ll: [manual.lat, manual.lon], fix: true };
+          return geocodifica(p.c).then(function(C){ var x = triaLloc(C, ref); return x && { ll: x }; }); })
+          .then(function(r){ if (!r || !viu()) return; var ll = r.ll;
+            punts[i] = vist[k] = [ll[1], ll[0]]; banner(p.c, punts[i], !!r.fix, r.h); refer(); }); }); }, Promise.resolve())
       .then(function(){ // els hotels, al seu lloc exacte (si l'adreça es troba prop de la ciutat)
         P.forEach(function(p, i){ if (!punts[i]) return; p.H.forEach(function(a){
           var fx = a.adreca && llocDe('@' + a.adreca);
@@ -718,11 +722,11 @@ formulari = function(k, o){
   return r;
 };
 /* al mapa: tocar un lloc per dir on és de veritat */
-function formLloc(nom){
-  var ara = llocDe(nom), P = paradesRuta(), i = P.map(function(p){ return p.c.toLowerCase(); }).indexOf(nom.toLowerCase()), pts = window.__MAPA_PUNTS || [];
+function formLloc(nom, hotel){
+  var clau = hotel ? '@' + hotel.adreca : nom, ara = llocDe(clau), P = paradesRuta(), i = P.map(function(p){ return p.c.toLowerCase(); }).indexOf(nom.toLowerCase()), pts = window.__MAPA_PUNTS || [];
   var veí = null; for (var j = i - 1; j >= 0 && !veí; j--) veí = pts[j]; for (j = i + 1; j < pts.length && !veí; j++) veí = pts[j];
-  obrirFull('On és ' + nom + '?', '<section><p class="hint" style="margin-top:0">' + (ara ? 'Ara surt a <b>' + esc(ara.nom || nom) + '</b>.' : 'Ara el mapa l’ha col·locat automàticament.') + ' Busca el lloc correcte i toca’l.</p>' +
-    '<label class="f full"><span>Ciutat, poble, illa o adreça</span><input id="l_q" value="' + esc(nom) + '" autocomplete="off"></label><div class="sug sug-fix" id="l_res"><p class="hint">Buscant…</p></div></section>',
+  obrirFull('On és ' + (hotel ? hotel.nom || 'l’allotjament' : nom) + '?', '<section><p class="hint" style="margin-top:0">' + (hotel ? 'A ' + esc(nom) + ' el mapa marca directament l’allotjament. ' : '') + (ara ? 'Ara surt a <b>' + esc(ara.nom || nom) + '</b>.' : 'Ara el mapa l’ha col·locat automàticament.') + ' Busca el lloc correcte i toca’l.</p>' +
+    '<label class="f full"><span>' + (hotel ? 'Adreça o nom de l’allotjament' : 'Ciutat, poble, illa o adreça') + '</span><input id="l_q" value="' + esc(hotel ? hotel.adreca : nom) + '" autocomplete="off"></label><div class="sug sug-fix" id="l_res"><p class="hint">Buscant…</p></div></section>',
     '<span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button>');
   var t = null, R = [], prop = veí ? { lat: veí[1], lon: veí[0] } : null;
   var busca = function(){ var q = $('#l_q').value.trim(); if (q.length < 2) { $('#l_res').innerHTML = ''; return; }
@@ -731,7 +735,7 @@ function formLloc(nom){
       .catch(function(){ if ($('#l_res')) $('#l_res').innerHTML = '<p class="hint">No s’ha pogut buscar. Comprova la connexió.</p>'; }); };
   $('#l_q').oninput = function(){ clearTimeout(t); t = setTimeout(busca, 280); };
   $('#l_res').onclick = function(e){ var b = e.target.closest('[data-li]'); if (!b) return; var x = R[+b.dataset.li];
-    desarAmb(call('webLlocs', [{ clau: nom, lat: x.lat, lon: x.lon, nom: x.etiqueta || x.sub }]), nom + ': ubicació desada').catch(function(){}); };
+    desarAmb(call('webLlocs', [{ clau: clau, lat: x.lat, lon: x.lon, nom: x.etiqueta || x.sub }]), nom + ': ubicació desada').catch(function(){}); };
   busca(); setTimeout(function(){ var q = $('#l_q'); if (q) { q.focus(); q.select(); } }, 30);
 }
 
