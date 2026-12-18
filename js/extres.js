@@ -1137,7 +1137,7 @@ function seccionsTipus(sheet){
 }
 /* la configuració, ordenada en grups desplegables (es recorda quins tens oberts) */
 var CFG_GRUPS = [
-  { k: 'gen', ic: '🧳', t: 'El viatge', d: 'Nom, dates, foto de portada i enllaç per compartir', s: ['Viatge', 'Foto de portada', 'Compartir'] },
+  { k: 'gen', ic: '🧳', t: 'El viatge', d: 'Nom, dates i foto de portada', s: ['Viatge', 'Foto de portada'] },
   { k: 'grup', ic: '👥', t: 'Persones del grup', d: 'Canviar noms, afegir o treure gent', s: ['Persones del grup'] },
   { k: 'pag', ic: '💶', t: 'Pagaments', d: 'Moneda, comprovants, dates de pagament i qui pot editar', s: ['Opcions del viatge'] },
   { k: 'desp', ic: '🍜', t: 'Tipus d’activitats i altres despeses', d: 'Menjar, taxis, entrades, compres…', s: ['Tipus d’activitats'] },
@@ -1147,9 +1147,11 @@ var CFG_GRUPS = [
   { k: 'cal', ic: '🎨', t: 'Calendari i pantalla', d: 'Colors de les ciutats i pestanya en obrir el viatge', s: ['Pestanya en obrir', 'Colors'] },
   { k: 'acces', ic: '🔒', t: 'Accés i seguretat', d: 'Contrasenya, mode propietari i aquest dispositiu', s: ['Contrasenya', 'Propietari', 'Aquest dispositiu'] },
   { k: 'perill', ic: '⚠️', t: 'Eliminar el viatge', d: 'Esborrar-lo per a tothom', s: ['Eliminar'], perill: 1 }];
-var CFG_OBERTS = { gen: 1 };
+var CFG_OBERTS = {};
 function ordenarConfig(sh){
   if (sh.querySelector('.cfgg')) return;
+  /* l'enllaç per compartir ja és al botó de dalt del viatge: aquí no cal */
+  $$(':scope > section', sh).forEach(function(x){ var h = x.querySelector('h3'); if (h && /^Compartir/.test(h.textContent.trim())) x.remove(); });
   var secs = $$(':scope > section', sh); if (!secs.length) return;
   var cap = sh.querySelector(':scope > header'), ref = secs[0], usats = [];
   CFG_GRUPS.forEach(function(g){
@@ -1168,4 +1170,4 @@ function ordenarConfig(sh){
   /* si hi ha un error en desar, s'obre el grup on és el camp */
   sh.addEventListener('invalid', function(e){ var d = e.target.closest('details.cfgg'); if (d) d.open = true; }, true);
 }
-new MutationObserver(function(){ var sh = document.querySelector('#modal .sheet[aria-label="Configuració"]'); if (sh) { seccionsTipus(sh); ordenarConfig(sh); } }).observe($('#modal'), { childList: true, subtree: true });
+new MutationObserver(function(){ var sh = document.querySelector('#modal .sheet[aria-label="Configuració"]'); if (sh) { seccionsTipus(sh); ordenarConfig(sh); } else CFG_OBERTS = {};   // en tornar a entrar, tot tancat }).observe($('#modal'), { childList: true, subtree: true });
