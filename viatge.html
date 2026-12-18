@@ -807,6 +807,12 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .rh-tile b{font:800 20px/1.15 var(--display);font-variant-numeric:tabular-nums}
 .rh-tile small{font-size:11.5px;color:var(--muted)}
 @media (max-width:760px){.rhero{padding:16px 14px}.rh-grups{grid-template-columns:1fr;gap:16px}.rh-tiles{grid-template-columns:1fr 1fr}.rh-tot{text-align:left}.rh-tile b{font-size:17px}}
+.rh-top{align-items:center}
+.rh-xifres{display:flex;flex-direction:column}
+.rh-xifres .rh-tot{text-align:left;margin-top:10px}.rh-xifres .rh-tot b{display:inline;font-size:20px}.rh-xifres .rh-tot span{font-size:14px}
+.rh-donut{line-height:0;margin-left:auto}.rh-donut svg{width:150px;height:150px}
+.rh-top + .rh-grups{margin-top:16px}
+@media (max-width:760px){.rh-donut svg{width:110px;height:110px}}
 </style>
 </head>
 <body>
@@ -845,8 +851,8 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797596582"></script>
-<script src="js/servidor.js?v=1797596582"></script>
+<script src="js/comu.js?v=1797596752"></script>
+<script src="js/servidor.js?v=1797596752"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = false;
@@ -1593,7 +1599,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797596582"></script>
-<script src="js/extres.js?v=1797596582"></script>
+<script src="js/app-viatge.js?v=1797596752"></script>
+<script src="js/extres.js?v=1797596752"></script>
 </body>
 </html>

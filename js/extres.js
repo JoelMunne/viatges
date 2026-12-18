@@ -136,11 +136,10 @@ pintarDin = function(){
   var gA = { ic: '🍜', n: 'Activitats i altres despeses', v: totDia, L: SUBS_G }, gB = { ic: '🏨', n: 'Allotjaments i transports', v: C.total, L: CATS_RES };
   [gA, gB].forEach(function(g){ g.L = g.L.map(function(c){ return { c: c, v: catVal(c) }; }).filter(function(x){ return x.v > 0; }).sort(function(a, b){ return b.v - a.v; }); });
   var pcT = function(v){ var pc = total ? v / total * 100 : 0; return pc > 0 && pc < 1 ? '<1%' : Math.round(pc) + '%'; };
-  h += '<div class="rhero"><div class="rh-top"><div><small>Per persona</small><div class="rh-big">' + eur(total / nM) + '</div></div>' +
-    '<div class="rh-tot"><small>Total del viatge</small><b>' + eur(total) + '</b><span>' + nM + (nM === 1 ? ' persona' : ' persones') + '</span></div></div>';
   var segs = gA.L.concat(gB.L);
-  h += '<div class="rh-bar" role="img" aria-label="En què es gasten els diners">' + (total ? segs.map(function(x){ var pc = x.v / total * 100;
-    return '<span style="flex:' + Math.max(pc, .8) + ' 1 0;background:' + x.c.c + '" title="' + esc(x.c.n) + ': ' + eur(x.v / nM) + ' per persona (' + pcT(x.v) + ')">' + (pc >= 9 ? esc(x.c.n) + ' ' + pcT(x.v) : '') + '</span>'; }).join('') : '<span style="flex:1;background:#E6EBE8"></span>') + '</div>';
+  h += '<div class="rhero"><div class="rh-top"><div class="rh-xifres"><small>Per persona</small><div class="rh-big">' + eur(total / nM) + '</div>' +
+    '<div class="rh-tot"><small>Total del viatge</small><b>' + eur(total) + '</b><span> · ' + nM + (nM === 1 ? ' persona' : ' persones') + '</span></div></div>' +
+    '<div class="rh-donut">' + donut(segs.map(function(x){ return { n: x.c.n, c: x.c.c, v: x.v }; }), total) + '</div></div>';
   h += '<div class="rh-grups">' + [gA, gB].map(function(g){
     return '<div class="rh-g"><div class="rh-gh"><span>' + g.ic + ' ' + esc(g.n) + '</span><b>' + eur(g.v / nM) + ' <small>p.p.</small></b></div><div class="rh-tiles">' +
       (g.L.length ? g.L.map(function(x){ return '<div class="rh-tile" style="--c:' + x.c.c + '"><span class="rt-n">' + x.c.ic + ' ' + esc(x.c.n) + '</span><b>' + eur(x.v / nM) + '</b><small>' + eur(x.v) + ' en total · ' + pcT(x.v) + '</small></div>'; }).join('')
@@ -254,7 +253,7 @@ function vistaDia(G){
     tipus.map(function(t){ return '<button class="mchip' + (FILTRE_R === t.f ? ' in' : '') + '" data-rfil="' + t.f + '">' + t.ic + ' ' + esc(t.n) + '</button>'; }).join('') + '</div>';
   var V = L.filter(function(g){ return FILTRE_R === 'tot' || (g.tipus === 'liquidacio' ? 'liq' : subDe(g).sub) === FILTRE_R; })
     .sort(function(a, b){ return (b.data || '').localeCompare(a.data || '') || (b.creat || '').localeCompare(a.creat || ''); });
-  h += '<div class="panel registre">';
+  h += '<div class="panel registre"><h3>Despeses apuntades</h3>';
   var cur = null;
   V.forEach(function(g){
     if (g.data !== cur) { cur = g.data; h += '<div class="g-dia">' + esc(dataLlarga(dn(g.data))) + '</div>'; }
@@ -761,6 +760,37 @@ function infoitza(arrel){
     if (ja) INFOS[+ja.dataset.info] += '<br><br>' + p.innerHTML; else h.insertAdjacentHTML('beforeend', ' ' + infoBtn(p.innerHTML));
     p.remove(); });
 }
+/* ajudes per als títols de tota la web (s'afegeixen soles al costat de cada títol) */
+var AJUDES = {
+  'Calendari': 'Cada setmana és una fila. Les barres són els allotjaments i els transports, i el color de cada dia és la ciutat on sou. Toca qualsevol cosa per anar-la a veure a l’itinerari. Amb − i + canvies la mida; a «Personalitzat» tries què es veu.',
+  'Despeses': 'Totes les despeses del viatge, en dos apartats.<br><br><b>Activitats i altres despeses</b>: el dia a dia (menjar, taxis, entrades…). Cadascú apunta el que paga i la web calcula qui ha de tornar diners a qui, com Tricount.<br><br><b>Allotjaments i transports</b>: les reserves grans. Qui la paga avança els diners i cadascú li torna la seva part amb un comprovant.<br><br>Per afegir-ne, el botó verd «Afegir».',
+  'Resum econòmic': 'Quant costa el viatge per persona i en què se’n van els diners. «p.p.» vol dir per persona. Amb «Descarregar en PDF» tens tot el resum (comptes, itinerari i despeses) per imprimir-lo o enviar-lo.',
+  'Despesa per dia i persona': 'Quant gasta cada persona cada dia. L’allotjament es reparteix entre les nits i els transports compten el dia que surten (amb «Sense transports» els amagues, perquè els vols fan pujar molt la barra). Toca un dia per veure’n el detall.',
+  'Balanç de cada persona': 'Només les reserves (allotjaments i transports). En verd, qui ha avançat diners i encara n’ha de cobrar; en vermell, qui encara ha de pagar la seva part.',
+  'Cost per nit i persona a cada lloc': 'El preu de l’allotjament dividit entre les nits i les persones que hi dormen. Va bé per veure quins llocs han sortit més cars.',
+  'Import de les activitats': 'El preu per persona de cada activitat reservada.',
+  'Qui ha de tornar diners a qui': 'Els mínims pagaments perquè tothom quedi en paus amb les activitats i altres despeses. Es marquen com a fets a la pestanya Despeses, amb «Marcar com a tornat».',
+  'Saldo de cadascú': 'Comptant les activitats i altres despeses: <b>+</b> vol dir que aquesta persona ha pagat més del que li tocava (li han de tornar diners) i <b>−</b> que n’ha pagat menys (n’ha de tornar).',
+  'Notes i documents': 'Informació útil per a tothom: l’assegurança, telèfons, adreces, enllaços… Hi pots adjuntar PDF o fotos. Tot es desa xifrat amb la contrasenya del viatge.',
+  'Pagament': 'Qui ha pagat la reserva i quant ha costat. Després, cadascú li torna la seva part amb el comprovant. Si l’han pagat persones diferents, pots afegir-hi més d’una reserva.',
+  'Arxius': 'Bitllets, confirmacions, factures… en PDF o foto. Es desen xifrats i tothom del viatge els pot obrir.',
+  'Tornada': 'Si el bitllet inclou la tornada, posa-la aquí i sortirà també al calendari, a l’itinerari i al mapa.',
+  'Habitacions i llits': 'Opcional: quantes habitacions hi ha i de quin tipus, per saber com us repartiu.',
+  'Entre qui es reparteix': 'Toca els noms per treure o posar gent. L’import es divideix a parts iguals entre els que estan marcats.',
+  'A qui': 'Apunta els diners que una persona torna a una altra. Els saldos es tornen a calcular sols.',
+  'Tiquet o factura': 'Opcional. Una foto del tiquet o un PDF, per si algú ho vol comprovar. Es desa xifrat.',
+  'Allotjaments': 'Sota cada reserva hi ha qui hi va. En taronja, qui encara ha de pagar la seva part: toca el nom per pujar el comprovant. En verd amb ✓, qui ja l’ha pagat: amb el clip veus el comprovant.',
+  'Transports': 'Sota cada reserva hi ha qui hi va. En taronja, qui encara ha de pagar la seva part: toca el nom per pujar el comprovant. En verd amb ✓, qui ja l’ha pagat: amb el clip veus el comprovant.',
+  'Despeses apuntades': 'De la més nova a la més antiga. Toca’n una per editar-la, eliminar-la o veure’n el tiquet (📎).',
+  'Comprovant del pagament': 'Una captura del bizum o de la transferència. Es desa xifrada i només la veu la gent del viatge.'
+};
+function ajudesTitols(arrel){
+  $$('h2, h3', arrel).forEach(function(h){ if (h.querySelector('.ibtn') || h.closest('#informe')) return;
+    var n = Array.prototype.filter.call(h.childNodes, function(x){ return x.textContent.trim(); })[0]; if (!n) return;
+    var t = n.textContent.replace(/[^\wÀ-ÿ’' ·-]/g, '').replace(/\s+/g, ' ').trim();
+    var k = AJUDES[t] ? t : null; if (!k) return;
+    if (k) h.insertAdjacentHTML('beforeend', ' ' + infoBtn(AJUDES[k])); });
+}
 var IPOP = null;
 function tancaInfo(){ if (IPOP) { IPOP.remove(); IPOP = null; } $$('.ibtn[aria-expanded="true"]').forEach(function(b){ b.setAttribute('aria-expanded', 'false'); }); }
 document.addEventListener('click', function(e){
@@ -778,7 +808,7 @@ document.addEventListener('click', function(e){
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && IPOP) tancaInfo(); });
 window.addEventListener('scroll', function(){ if (IPOP) tancaInfo(); }, true);
 ['#main', '#modal'].forEach(function(sel){ var el = $(sel); if (!el) return;
-  new MutationObserver(function(){ tancaInfo(); infoitza(el); }).observe(el, { childList: true }); });
+  new MutationObserver(function(){ tancaInfo(); infoitza(el); ajudesTitols(el); }).observe(el, { childList: true }); });
 
 /* el desplegable de «Personalitzat» del calendari es tanca en tocar fora */
 document.addEventListener('click', function(e){
