@@ -1,7 +1,7 @@
 /* Comú a la pàgina d'inici i a la de cada viatge: xifrat, connexió amb el servidor i sessions.
    Tot el contingut d'un viatge es xifra aquí, al navegador, abans d'enviar-lo. */
 var VW = (function(){
-  var API = window.VW_API || 'https://script.google.com/macros/s/AKfycbzqiluRHqDwyp0kDZ947aOZIOLYL4xyUv-hOEgSYEpmGDLCegCD3wdYYHbylT1jR3Ha/exec';
+  var API = window.VW_API || 'https://script.google.com/macros/s/AKfycbzk39u9hgOdxOFzDttPR6sB47Gr-zChkjYKuseLC_bDEwsl71XQZiTPg3IGI1_ED31ueg/exec';
   var CLIENT = '942061935064-1vmhu6mhd3o0erqlulgoo8iomfgeliqm.apps.googleusercontent.com';
   var ITER = 310000, enc = new TextEncoder(), dec = new TextDecoder();
   var S = window.crypto && window.crypto.subtle;
