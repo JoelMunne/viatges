@@ -470,6 +470,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
   .calgrid .it > .ic{display:none}
   .calgrid .it .ic2{display:inline;margin-right:.22em;font-size:1.08em;line-height:1;vertical-align:-.05em}
 }
+@media (max-width:759px){.calbar h2{margin-right:auto}}
 </style>
 </head>
 <body>
@@ -497,8 +498,8 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797578222"></script>
-<script src="js/servidor.js?v=1797578222"></script>
+<script src="js/comu.js?v=1797578374"></script>
+<script src="js/servidor.js?v=1797578374"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = false;
@@ -689,7 +690,7 @@ function pintarCal(){
   var R = ruta(), petit = window.innerWidth < 760;
   var h = '<div class="bar calbar"><h2>Calendari</h2>' +
     '<div class="zoom" role="group" aria-label="Mida del calendari"><button data-zoom="-1" aria-label="Fer-lo més petit">−</button><button data-zoom="1" aria-label="Fer-lo més gran">+</button></div>' +
-    '<span class="sync" id="sync"></span>' +
+    '' +
     '<div class="seg" role="group" aria-label="Què es veu al calendari">' +
     '<button data-cmode="complet" aria-pressed="' + !pers + '">Complet</button><button data-cmode="pers" aria-pressed="' + pers + '">Personalitzat</button></div></div>';
   if (pers) h += '<div class="vistes" role="group" aria-label="Què vols veure al calendari"><span>Què vols veure:</span>' + VISTA.map(function(v){ return '<label class="vchip"><input type="checkbox" data-vis="' + v[0] + '"' + (VISP[v[0]] !== false ? ' checked' : '') + '><span>' + v[1] + '</span></label>'; }).join('') + '</div>';
@@ -726,7 +727,7 @@ function pintarIti(){
   llista('allotjaments').forEach(function(a){ if (dn(a.entrada) != null) ev.push({ n: dn(a.entrada), h: 2000, k: 'A', o: a }); });
   llista('activitats').forEach(function(x){ if (dn(x.data) != null) ev.push({ n: dn(x.data), h: hm(x.hora), k: 'X', o: x }); });
   ev.sort(function(a, b){ return a.n - b.n || a.h - b.h; });
-  var h = '<div class="bar"><h2>Itinerari</h2><span class="sync" id="sync"></span></div>';
+  var h = '<div class="bar"><h2>Itinerari</h2></div>';
   if (!ev.length) return h + '<div class="empty">L’itinerari és buit. Prem «Afegir» per posar-hi el primer pla.</div>';
   h += '<p class="hint" style="margin-top:-6px">Sota cada reserva hi ha qui hi va. Toca un nom en taronja per pagar la seva part amb el comprovant; toca un ✓ amb el clip per veure’l.</p>';
   var cur = null, T = trams();
@@ -894,7 +895,7 @@ function grafActivitats(){
 }
 function pintarDin(){
   var C = comptes(), M = membres(), pend = C.deutes.reduce(function(a, d){ return a + d.q; }, 0);
-  var h = '<div class="bar"><h2>Resum econòmic</h2><span class="sync" id="sync"></span></div>';
+  var h = '<div class="bar"><h2>Resum econòmic</h2></div>';
   var parts = CATS.map(function(c){ return { k: c.k, n: c.n, c: c.c, v: llista(c.k).reduce(function(a, o){ return a + totalItem(o); }, 0) }; }), nM = M.length || 1;
   var ord = ['transports', 'allotjaments', 'activitats'].map(function(k){ return parts.filter(function(p){ return p.k === k; })[0]; });
   h += '<div class="money-top"><div class="mt-main"><div class="big">' + eur(C.total / nM) + '</div><div class="lbl">per persona tot el viatge</div><div class="tot">Total: ' + eur(C.total) + '</div></div>' +
@@ -1243,6 +1244,6 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797578222"></script>
+<script src="js/app-viatge.js?v=1797578374"></script>
 </body>
 </html>
