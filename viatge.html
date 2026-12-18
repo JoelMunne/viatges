@@ -88,32 +88,32 @@ main{max-width:1500px;margin:0 auto;padding:20px clamp(10px,3vw,40px) 120px}
   .calbar .zoom button{width:25px;height:25px;font-size:14px;border-radius:7px}
   .calbar .seg{flex:none;padding:2px}
   .calbar .seg button{padding:4px 7px;font-size:12px}
-  .calgrid{min-width:0;width:calc(100% * var(--esc,1))}
-  .calgrid .dow{gap:calc(var(--esc,1) * .8vw);padding:0}
-  .calgrid .dow div{font-size:calc(var(--esc,1) * 2vw);padding-left:calc(var(--esc,1) * .9vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .calgrid .week{margin-bottom:calc(var(--esc,1) * 1.4vw)}
-  .calgrid .week-bg{gap:calc(var(--esc,1) * .8vw)}
-  .calgrid .day{border-radius:calc(var(--esc,1) * 2vw)}
-  .calgrid .day .band{height:calc(var(--esc,1) * 1.1vw)}
+  .calgrid{min-width:0;width:calc(100% * var(--esc,1));--u:min(1vw, max(.52vh, 3.9px))}
+  .calgrid .dow{gap:calc(var(--esc,1) * .8 * var(--u));padding:0}
+  .calgrid .dow div{font-size:calc(var(--esc,1) * 2 * var(--u));padding-left:calc(var(--esc,1) * .9 * var(--u));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .calgrid .week{margin-bottom:calc(var(--esc,1) * 1.4 * var(--u))}
+  .calgrid .week-bg{gap:calc(var(--esc,1) * .8 * var(--u))}
+  .calgrid .day{border-radius:calc(var(--esc,1) * 2 * var(--u))}
+  .calgrid .day .band{height:calc(var(--esc,1) * 1.1 * var(--u))}
   .calgrid .week-fg.pk{row-gap:0}
-  .calgrid .week-fg{column-gap:calc(var(--esc,1) * .8vw);row-gap:calc(var(--esc,1) * 1vw);padding-bottom:calc(var(--esc,1) * 2vw);min-height:calc(var(--esc,1) * 22vw)}
-  .calgrid .dh{padding:calc(var(--esc,1) * 2.2vw) calc(var(--esc,1) * 1vw) calc(var(--esc,1) * .6vw) calc(var(--esc,1) * 1.4vw)}
-  .calgrid .dh .d{font-size:calc(var(--esc,1) * 2vw)}
-  .calgrid .dh .t{font-size:calc(var(--esc,1) * 1.95vw);overflow-wrap:break-word}
-  .calgrid .it{margin:0 calc(var(--esc,1) * .5vw);padding:calc(var(--esc,1) * .8vw) calc(var(--esc,1) * .7vw);gap:calc(var(--esc,1) * .7vw);border-radius:calc(var(--esc,1) * 1.4vw);border-width:1px;font-size:calc(var(--esc,1) * 1.65vw);line-height:1.2}
+  .calgrid .week-fg{column-gap:calc(var(--esc,1) * .8 * var(--u));row-gap:calc(var(--esc,1) * 1 * var(--u));padding-bottom:calc(var(--esc,1) * 2 * var(--u));min-height:calc(var(--esc,1) * 22 * var(--u))}
+  .calgrid .dh{padding:calc(var(--esc,1) * 2.2 * var(--u)) calc(var(--esc,1) * 1 * var(--u)) calc(var(--esc,1) * .6 * var(--u)) calc(var(--esc,1) * 1.4 * var(--u))}
+  .calgrid .dh .d{font-size:calc(var(--esc,1) * 2 * var(--u))}
+  .calgrid .dh .t{font-size:calc(var(--esc,1) * 1.95 * var(--u));overflow-wrap:break-word}
+  .calgrid .it{margin:0 calc(var(--esc,1) * .5 * var(--u));padding:calc(var(--esc,1) * .8 * var(--u)) calc(var(--esc,1) * .7 * var(--u));gap:calc(var(--esc,1) * .7 * var(--u));border-radius:calc(var(--esc,1) * 1.4 * var(--u));border-width:1px;font-size:calc(var(--esc,1) * 1.65 * var(--u));line-height:1.2}
   .calgrid .it b,.calgrid .it small{overflow-wrap:break-word}
-  .calgrid .it small{font-size:calc(var(--esc,1) * 1.45vw)}
-  .calgrid .it small.cnt{font-size:calc(var(--esc,1) * 1.45vw)}
+  .calgrid .it small{font-size:calc(var(--esc,1) * 1.45 * var(--u))}
+  .calgrid .it small.cnt{font-size:calc(var(--esc,1) * 1.45 * var(--u))}
   .calgrid.ico-off .it .ic{display:none}
   .calgrid .it{flex-wrap:wrap}
   .calgrid .it > span:not(.ic):not(.stub){flex:1 1 60%}
   .calgrid .it .mapbtn{margin-left:0}
-  .calgrid .it .ic{font-size:calc(var(--esc,1) * 2.5vw)}
-  .calgrid .it .mapbtn{font-size:calc(var(--esc,1) * 2vw);padding:calc(var(--esc,1) * .5vw) calc(var(--esc,1) * .8vw)}
-  .calgrid .it{font-size:calc(var(--esc,1) * 1.45vw);padding:calc(var(--esc,1) * .6vw) calc(var(--esc,1) * .6vw)}
-  .calgrid .it small,.calgrid .it small.hr,.calgrid .it small.cnt{font-size:calc(var(--esc,1) * 1.3vw)}
-  .calgrid .it .ic{font-size:calc(var(--esc,1) * 2.1vw)}
-  .calgrid .it.tr .stub{font-size:calc(var(--esc,1) * 1.3vw);padding-left:calc(var(--esc,1) * 1vw)}
+  .calgrid .it .ic{font-size:calc(var(--esc,1) * 2.5 * var(--u))}
+  .calgrid .it .mapbtn{font-size:calc(var(--esc,1) * 2 * var(--u));padding:calc(var(--esc,1) * .5 * var(--u)) calc(var(--esc,1) * .8 * var(--u))}
+  .calgrid .it{font-size:calc(var(--esc,1) * 1.45 * var(--u));padding:calc(var(--esc,1) * .6 * var(--u)) calc(var(--esc,1) * .6 * var(--u))}
+  .calgrid .it small,.calgrid .it small.hr,.calgrid .it small.cnt{font-size:calc(var(--esc,1) * 1.3 * var(--u))}
+  .calgrid .it .ic{font-size:calc(var(--esc,1) * 2.1 * var(--u))}
+  .calgrid .it.tr .stub{font-size:calc(var(--esc,1) * 1.3 * var(--u));padding-left:calc(var(--esc,1) * 1 * var(--u))}
 }
 .card.flash{animation:flash 1.8s ease-out}
 @keyframes flash{0%,35%{box-shadow:0 0 0 4px var(--jade);border-color:var(--jade)}100%{box-shadow:0 0 0 0 transparent}}
@@ -886,6 +886,9 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
   .tscroll table{font-size:13.5px}.tscroll th{white-space:nowrap}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
+@media (max-width:1024px){.mapa-gran{height:max(380px,calc(100vh - 250px));height:max(380px,calc(100dvh - 250px))}}
+.mapa-gran{height:max(460px,calc(100dvh - 250px))}
+@media (max-width:1024px){.mapa-gran{height:max(380px,calc(100vh - 250px));height:max(380px,calc(100dvh - 250px))}}
 </style>
 </head>
 <body>
@@ -924,8 +927,8 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797600852"></script>
-<script src="js/servidor.js?v=1797600852"></script>
+<script src="js/comu.js?v=1797601171"></script>
+<script src="js/servidor.js?v=1797601171"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = false;
@@ -1672,7 +1675,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797600852"></script>
-<script src="js/extres.js?v=1797600852"></script>
+<script src="js/app-viatge.js?v=1797601171"></script>
+<script src="js/extres.js?v=1797601171"></script>
 </body>
 </html>
