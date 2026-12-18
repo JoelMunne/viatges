@@ -133,9 +133,8 @@ pintarDin = function(){
   M.forEach(function(m){ var p = C.per[m], bal = p.li_deuen - p.deu;
     h += '<tr><td>' + esc(m) + '</td><td class="num">' + eur(p.part) + '</td><td class="num">' + eur(p.avancat) + '</td><td class="num ' + (bal > .004 ? 'pos' : bal < -.004 ? 'neg' : '') + '">' + (bal > .004 ? '+' : '') + eur(bal) + '</td></tr>'; });
   h += '</tbody></table></div><p class="hint"><b>Total pagat</b>: tot el que ha pagat a les agències o hotels, encara que ja li hagin tornat. <b>Pendent ara</b>: el que encara li han de tornar (+) o el que encara ha de tornar (−).</p></div></div>';
-  h += pagamentsReserves();
   var LL = costPerLloc(), mx = LL.reduce(function(a, L){ return Math.max(a, L.a); }, 0);
-  h += '<div class="' + (llista('activitats').length ? 'grid2 ' : '') + 'mb"><div class="panel"><h3>Cost per nit i persona a cada lloc</h3>';
+  h += '<div class="' + (llista('activitats').length ? 'grid2 mb' : 'mb2') + '"><div class="panel"><h3>Cost per nit i persona a cada lloc</h3>';
   if (!LL.length) h += '<p class="hint">Quan hi hagi allotjaments, aquí veuràs quant costa cada nit per persona a cada lloc.</p>';
   else h += '<div class="bars nit fit">' + LL.map(function(L){
       var pc = mx ? L.a / mx * 100 : 0, t = eur(L.a) + ' <small>/ nit p.p.</small>';
@@ -143,6 +142,7 @@ pintarDin = function(){
         '<div class="trk trk2"><span class="seg-b" style="width:' + pc + '%;background:#0E8C7A"><em>' + t + '</em></span><span class="fora" hidden><b style="color:#0E8C7A">' + t + '</b></span></div></div>'; }).join('') + '</div>';
   h += '</div>' + (llista('activitats').length ? grafActivitats() : '') + '</div>';
   h += grafDies();
+  h += '<div class="mb2">' + pagamentsReserves() + '</div>';
   window.__C = C;
   return h;
 };
@@ -381,7 +381,7 @@ function paradesRuta(){
 function curtDia(n){ var d = dd(n); return d.getUTCDate() + ' ' + MO[d.getUTCMonth()]; }
 var MAPA = null;
 function pintarMapa(){
-  var P = paradesRuta(), h = '<div class="bar"><h2>Mapa de la ruta</h2>' + (P.length && potEditar() ? '<span class="hint mapa-ajuda">Si un lloc no surt on toca, toca’l i busca’l.</span>' : '') + '</div>';
+  var P = paradesRuta(), h = '<div class="bar"><h2>Mapa de la ruta</h2>' + (P.length && CREADOR ? '<span class="hint mapa-ajuda">Si un lloc no surt on toca, toca’l i busca’l.</span>' : '') + '</div>';
   if (!P.length) return h + '<div class="empty">Quan hi hagi transports o allotjaments, aquí veuràs la ruta del viatge en un mapa.</div>';
   return h + '<div class="mapa-gran" id="mapa"><p class="hint" style="padding:16px">Carregant el mapa…</p></div>';
 }
@@ -421,8 +421,8 @@ function dibuixarMapa(){
     // un sol banner per ciutat: si s'hi passa dues vegades, hi surten els dos números
     var banner = function(c, ll, fix){ var k = c.toLowerCase(), G = P.filter(function(p){ return p.c.toLowerCase() === k; });
       if (grups[k]) grups[k].remove();
-      var d = document.createElement('div'); d.className = 'mk-ban' + (G.every(function(p){ return !p.nits; }) ? ' tr' : '') + (potEditar() ? ' edit' : ''); d.style.setProperty('--c', G[0].col);
-      if (potEditar()) { d.title = (fix ? '' : 'Ubicació trobada automàticament. ') + 'Toca per canviar on és ' + G[0].c; d.setAttribute('role', 'button'); d.tabIndex = 0;
+      var d = document.createElement('div'); d.className = 'mk-ban' + (G.every(function(p){ return !p.nits; }) ? ' tr' : '') + (CREADOR ? ' edit' : ''); d.style.setProperty('--c', G[0].col);
+      if (CREADOR) { d.title = (fix ? '' : 'Ubicació trobada automàticament. ') + 'Toca per canviar on és ' + G[0].c; d.setAttribute('role', 'button'); d.tabIndex = 0;
         d.onclick = function(){ formLloc(G[0].c); }; d.onkeydown = function(e){ if (e.key === 'Enter') formLloc(G[0].c); }; }
       d.innerHTML = '<span class="nums">' + G.map(function(p){ return '<b>' + (p.i + 1) + '</b>'; }).join('') + '</span><span>' + esc(G[0].c) +
         G.map(function(p){ return '<small>' + esc([p.dies, p.estada].filter(Boolean).join(' · ')) + '</small>'; }).join('') + '</span>';
