@@ -376,8 +376,8 @@ function dibuixarMapa(){
     if (!$('#mapa') || $('#mapa') !== el) return; el.innerHTML = '';
     if (MAPA) { try { MAPA.remove(); } catch (e) { } }
     var m = MAPA = L.map(el, { scrollWheelZoom: false, attributionControl: true });
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', { maxZoom: 18, subdomains: 'abcd',
-      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>' }).addTo(m);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18,
+      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(m);
     m.setView([20, 100], 3);
     var punts = [], cap = L.featureGroup().addTo(m), linia = null;
     var refer = function(){ var ok = punts.filter(Boolean); if (linia) linia.remove();
@@ -386,11 +386,11 @@ function dibuixarMapa(){
     R.forEach(function(c, i){ geocodifica(c).then(function(ll){ if (!ll || !$('#mapa')) return;
       var nits = llista('allotjaments').filter(function(a){ return String(a.ciutat || '').toLowerCase() === c.toLowerCase(); }).reduce(function(s, a){ return s + Math.max(0, (dn(a.sortida) || 0) - (dn(a.entrada) || 0)); }, 0);
       punts[i] = { ll: ll };
-      L.marker(ll, { icon: L.divIcon({ className: 'mk-c', html: '<span>' + (i + 1) + '</span>', iconSize: [28, 28], iconAnchor: [14, 14] }) })
+      L.marker(ll, { zIndexOffset: 500, icon: L.divIcon({ className: 'mk-c', html: '<span>' + (i + 1) + '</span>', iconSize: [28, 28], iconAnchor: [14, 14] }) })
         .bindPopup('<b>' + (i + 1) + '. ' + esc(c) + '</b>' + (nits ? '<br>' + nits + (nits === 1 ? ' nit' : ' nits') : '')).addTo(cap);
       refer(); }); });
     H.forEach(function(a){ geocodifica(a.adreca || (a.nom + ', ' + a.ciutat)).then(function(ll){ return ll || geocodifica(a.ciutat); }).then(function(ll){ if (!ll || !$('#mapa')) return;
-      L.marker([ll[0] + .0004, ll[1] + .0004], { icon: L.divIcon({ className: 'mk-h', html: '🏨', iconSize: [24, 24], iconAnchor: [12, 12] }) })
+      L.marker([ll[0] + .0004, ll[1] + .0004], { zIndexOffset: -500, icon: L.divIcon({ className: 'mk-h', html: '🏨', iconSize: [24, 24], iconAnchor: [12, 12] }) })
         .bindPopup('<b>' + esc(a.nom || 'Allotjament') + '</b><br>' + esc([a.ciutat, a.entrada && a.sortida ? fdC(dn(a.entrada)) + ' – ' + fdC(dn(a.sortida)) : ''].filter(Boolean).join(' · ')) +
           (a.adreca ? '<br><a target="_blank" rel="noopener" href="' + mapaUrl(a.adreca) + '">Obrir a Google Maps</a>' : '')).addTo(m); }); });
   }).catch(function(e){ el.innerHTML = '<p class="hint">' + esc(e.message) + '</p>'; });
