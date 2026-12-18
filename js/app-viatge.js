@@ -187,7 +187,7 @@ function configuracio(){
     chk('mitjana', 'Amb dues reserves, tothom paga el mateix', 'Es reparteix el total de les dues entre tothom i surt la diferència que s’han de tornar els pagadors. Si ho treus, cadascú paga la part de la seva reserva.') +
     chk('nomesCreador', 'Només el propietari afegeix, edita i elimina reserves', 'La resta del grup només pot mirar i marcar els seus pagaments.') +
     '<div class="fg" style="margin-top:8px">' + F('c_moneda', 'Moneda', { sel: MONEDES.map(function(m){ return m.n; }), v: (MONEDES.filter(function(m){ return m.s === O.moneda; })[0] || MONEDES[0]).n }) +
-    F('c_pest', 'Pestanya en obrir el viatge', { sel: ['Calendari', 'Itinerari', 'Mapa', 'Despeses', 'Resum'], v: { cal: 'Calendari', iti: 'Itinerari', mapa: 'Mapa', desp: 'Despeses', din: 'Resum' }[O.pestanya] || 'Calendari' }) + '</div></section>';
+    F('c_pest', 'Pestanya en obrir el viatge', { sel: ['Calendari', 'Mapa', 'Itinerari', 'Despeses', 'Resum'], v: { cal: 'Calendari', iti: 'Itinerari', mapa: 'Mapa', desp: 'Despeses', din: 'Resum' }[O.pestanya] || 'Calendari' }) + '</div></section>';
   h += '<section><h3>Contrasenya del viatge</h3><div class="fg">' +
       F('c_pass', 'Contrasenya nova', { t: 'password', ph: 'Deixa-ho buit per no canviar-la' }) + F('c_pass2', 'Repeteix-la', { t: 'password' }) + '</div>' +
       '<p class="hint">Si es perd, el propietari en pot posar una de nova des de «He perdut la contrasenya», entrant amb el seu compte de Google.</p></section>';

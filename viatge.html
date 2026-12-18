@@ -595,6 +595,9 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .mk-ban.grup{--c:#1B2640;cursor:pointer;border-width:2px}
 .mk-ban.grup .nums b{min-width:22px;height:22px;font-size:12px}
 .mk-ban.grup:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,30,50,.3)}
+.mk-fix{border:0;background:#F1F4F2;border-radius:8px;width:26px;height:26px;display:grid;place-items:center;font-size:13px;cursor:pointer;margin-left:2px;padding:0}
+.mk-fix:hover{background:#DDEFE8}
+.mapa-ajuda{text-align:right}
 </style>
 </head>
 <body>
@@ -610,8 +613,8 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
   </div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="cal" aria-selected="true"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendari</span></button>
-    <button role="tab" data-tab="iti" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg><span>Itinerari</span></button>
     <button role="tab" data-tab="mapa" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z"/><path d="M9 4.5v13M15 6.5v13"/></svg><span>Mapa</span></button>
+    <button role="tab" data-tab="iti" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg><span>Itinerari</span></button>
     <button role="tab" data-tab="desp" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12.5" rx="2.5"/><circle cx="12" cy="12.25" r="2.6"/><path d="M6 9.5v.01M18 15v.01"/></svg><span>Despeses</span></button>
     <button role="tab" data-tab="din" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5A9 9 0 1 1 11.5 3v9.5z"/><path d="M14.5 2.6A9 9 0 0 1 21.4 9.5h-6.9z"/></svg><span>Resum</span></button>
     <button role="tab" data-tab="notes" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h8l4 4v14h-12z"/><path d="M14.5 3v4h4M9.5 12h6M9.5 16h6"/></svg><span>Notes</span></button>
@@ -631,8 +634,8 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797589634"></script>
-<script src="js/servidor.js?v=1797589634"></script>
+<script src="js/comu.js?v=1797589690"></script>
+<script src="js/servidor.js?v=1797589690"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = false;
@@ -1377,7 +1380,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797589634"></script>
-<script src="js/extres.js?v=1797589634"></script>
+<script src="js/app-viatge.js?v=1797589690"></script>
+<script src="js/extres.js?v=1797589690"></script>
 </body>
 </html>
