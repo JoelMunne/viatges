@@ -513,7 +513,7 @@ function paradesRuta(){
     return { c: p.c, i: i, col: colDe(p.c, i), e: e, s: s, nits: nits, dies: dies, estada: nits ? nits + (nits === 1 ? ' nit' : ' nits') : 'En trànsit', H: H }; });
 }
 function curtDia(n){ var d = dd(n); return d.getUTCDate() + ' ' + MO[d.getUTCMonth()]; }
-var MAPA = null;
+var MAPA = null, MAPA_COL = '#1B2640';   // un sol color a tot el mapa: més net
 function pintarMapa(){
   var P = paradesRuta(), h = '<div class="bar"><h2>Mapa de la ruta' + (P.length ? infoBtn('Toca un lloc per veure’l a l’itinerari' + (CREADOR ? '. Amb 📍 pots canviar on surt, si no és al lloc correcte' : '') + '. Si n’hi ha diversos molt junts, es veuen en un sol grup: toca’l per apropar-t’hi.') : '') + '</h2></div>';
   if (!P.length) return h + '<div class="empty">Quan hi hagi transports o allotjaments, aquí veuràs la ruta del viatge en un mapa.</div>';
@@ -552,10 +552,10 @@ function dibuixarMapa(){
       var feats = [], modes = {}; icones.forEach(function(x){ x.mk.remove(); }); icones = [];
       for (var i = 1; i < ok.length; i++) { var md = modeTram(ok[i - 1].p, ok[i].p), lin = md === 'avio' ? corba(ok[i - 1].ll, ok[i].ll) : [ok[i - 1].ll, ok[i].ll];
         if (md === 'cap') continue;   // sense transport apuntat: no es dibuixa cap línia
-        modes[md] = 1; feats.push({ type: 'Feature', properties: { c: md === 'cap' ? '#9AA5B1' : ok[i - 1].p.col, m: md }, geometry: { type: 'LineString', coordinates: lin } });
+        modes[md] = 1; feats.push({ type: 'Feature', properties: { c: MAPA_COL, m: md }, geometry: { type: 'LineString', coordinates: lin } });
         if (md !== 'cap' && km([ok[i - 1].ll[1], ok[i - 1].ll[0]], [ok[i].ll[1], ok[i].ll[0]]) > 25) {
           var mig = md === 'avio' ? lin[10] : [(lin[0][0] + lin[1][0]) / 2, (lin[0][1] + lin[1][1]) / 2], e = document.createElement('div');
-          e.className = 'mk-m'; e.style.setProperty('--c', ok[i - 1].p.col); e.textContent = MODES[md].ic; e.title = MODES[md].n + ': ' + ok[i - 1].p.c + ' → ' + ok[i].p.c;
+          e.className = 'mk-m'; e.style.setProperty('--c', MAPA_COL); e.textContent = MODES[md].ic; e.title = MODES[md].n + ': ' + ok[i - 1].p.c + ' → ' + ok[i].p.c;
           icones.push({ mk: new ml.Marker({ element: e }).setLngLat(mig).addTo(m), a: ok[i - 1].ll, b: ok[i].ll }); } }
       endreca();
       var src = m.getSource('ruta'); if (src) src.setData({ type: 'FeatureCollection', features: feats });
@@ -564,13 +564,13 @@ function dibuixarMapa(){
     var banner = function(c, ll, fix, hotel){ var k = c.toLowerCase(), G = P.filter(function(p){ return p.c.toLowerCase() === k; });
       if (grups[k]) grups[k].remove();
       // tocar la caixa porta a l'itinerari (al lloc i dia); el propietari també hi té 📍 per canviar on surt
-      var d = document.createElement('div'); d.className = 'mk-ban edit' + (G.every(function(p){ return !p.nits; }) ? ' tr' : ''); d.style.setProperty('--c', G[0].col);
+      var d = document.createElement('div'); d.className = 'mk-ban edit' + (G.every(function(p){ return !p.nits; }) ? ' tr' : ''); d.style.setProperty('--c', MAPA_COL);
       d.title = 'Veure ' + G[0].c + ' a l’itinerari'; d.setAttribute('role', 'button'); d.tabIndex = 0;
       d.onclick = function(e){ if (e.target.closest('.mk-fix')) { e.stopPropagation(); formLloc(G[0].c, hotel); return; }
         var b = e.target.closest('[data-pi]'); anarParada(b ? P[+b.dataset.pi] : G[0]); };
       d.onkeydown = function(e){ if (e.key === 'Enter') anarParada(G[0]); };
       if (hotel) d.title = (hotel.nom || 'Allotjament') + ' · veure ' + G[0].c + ' a l’itinerari';
-      d.innerHTML = '<span class="nums">' + G.map(function(p){ return '<b data-pi="' + p.i + '">' + (p.i + 1) + '</b>'; }).join('') + '</span><span>' + (hotel ? '<i class="mk-hb" aria-hidden="true">' + aIcon(hotel.tipus) + '</i>' : '') + esc(G[0].c) +
+      d.innerHTML = '<span class="nums">' + G.map(function(p){ return '<b data-pi="' + p.i + '">' + (p.i + 1) + '</b>'; }).join('') + '</span><span>' + esc(G[0].c) +
         G.map(function(p){ return '<small data-pi="' + p.i + '">' + esc([p.dies, p.estada].filter(Boolean).join(' · ')) + '</small>'; }).join('') + '</span>' +
         (CREADOR ? '<button class="mk-fix" title="' + (fix ? '' : 'Ubicació trobada automàticament. ') + 'Canviar on surt ' + esc(hotel ? hotel.nom || 'l’allotjament' : G[0].c) + '" aria-label="Canviar on surt ' + esc(hotel ? hotel.nom || 'l’allotjament' : G[0].c) + '">📍</button>' : '');
       grups[k] = new ml.Marker({ element: d, anchor: 'bottom' }).setLngLat(ll).addTo(m); grups[k].G = G; grups[k].w = d.offsetWidth || 150; endreca(); };
@@ -591,7 +591,7 @@ function dibuixarMapa(){
         var nits = S.reduce(function(a, p){ return a + p.nits; }, 0);
         var lng = C.reduce(function(a, x){ return a + x.g.getLngLat().lng; }, 0) / C.length, lat = C.reduce(function(a, x){ return a + x.g.getLngLat().lat; }, 0) / C.length;
         var d = document.createElement('div'); d.className = 'mk-ban grup'; d.setAttribute('role', 'button'); d.tabIndex = 0; d.title = 'Toca per veure’ls separats';
-        d.innerHTML = '<span class="nums">' + S.map(function(p){ return '<b style="background:' + p.col + '">' + (p.i + 1) + '</b>'; }).join('') + '</span><span>' +
+        d.innerHTML = '<span class="nums">' + S.map(function(p){ return '<b>' + (p.i + 1) + '</b>'; }).join('') + '</span><span>' +
           esc(noms.length > 3 ? noms.slice(0, 2).join(' · ') + ' i ' + (noms.length - 2) + ' més' : noms.join(' · ')) + '<small>' + (nits ? nits + (nits === 1 ? ' nit' : ' nits') + ' · ' : '') + 'toca per separar-los</small></span>';
         var obre = function(){ var b = new ml.LngLatBounds(); C.forEach(function(x){ b.extend(x.g.getLngLat()); });
           m.fitBounds(b, { padding: { top: 140, bottom: 70, left: 150, right: 150 }, maxZoom: 14, duration: 700 }); };
