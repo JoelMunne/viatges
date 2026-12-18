@@ -323,6 +323,8 @@ function geocodifica(q){ q = String(q || '').trim(); if (!q) return Promise.reso
     .then(function(j){ var v = (j || []).map(function(x){ return [+x.lat, +x.lon]; }); GEO[k] = v; try { localStorage.setItem('vw-geo2', JSON.stringify(GEO)); } catch (e) { } return v; })
     .catch(function(){ return []; });
   GEOQ = p.then(function(){ return new Promise(function(ok){ setTimeout(ok, 1100); }); }); return p; }
+function geocodificaAdreca(adr, ref){ return geocodifica(adr).then(function(C){ if (C.length) return C;
+  return cercaPhoton(adr, ref ? { lat: ref[0], lon: ref[1] } : null).then(function(R){ return R.slice(0, 3).map(function(x){ return [x.lat, x.lon]; }); }).catch(function(){ return []; }); }); }
 function km(a, b){ var R = 6371, r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn2 = (b[1] - a[1]) * r;
   var h = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn2 / 2) * Math.sin(dn2 / 2); return 2 * R * Math.asin(Math.sqrt(h)); }
 /* de tots els candidats, el més proper a la parada anterior (si n'hi ha un de raonablement a prop) */
@@ -431,15 +433,20 @@ function dibuixarMapa(){
       P.reduce(function(cad, p, i){ return cad.then(function(){
         if (!viu()) return; var k = p.c.toLowerCase();
         if (vist[k]) { punts[i] = vist[k]; refer(); return; }
-        var fix = llocDe(p.c); if (fix) { punts[i] = vist[k] = [fix.lon, fix.lat]; banner(p.c, punts[i], true); refer(); return; }
-        return geocodifica(p.c).then(function(C){ if (!viu()) return;
-          var ref = null; for (var j = i - 1; j >= 0 && !ref; j--) ref = punts[j];
-          var ll = triaLloc(C, ref ? [ref[1], ref[0]] : null); if (!ll) return;
-          punts[i] = vist[k] = [ll[1], ll[0]]; banner(p.c, punts[i], false); refer(); }); }); }, Promise.resolve())
+        // 1) on l'ha posat algú a mà  2) on és l'hotel d'aquella parada (una adreça és molt més fàcil de trobar que un nom)  3) el nom del lloc
+        var fix = llocDe(p.c) || p.H.map(function(h){ return h.adreca && llocDe('@' + h.adreca); }).filter(Boolean)[0];
+        if (fix) { punts[i] = vist[k] = [fix.lon, fix.lat]; banner(p.c, punts[i], true); refer(); return; }
+        var ref = null; for (var j = i - 1; j >= 0 && !ref; j--) ref = punts[j]; ref = ref ? [ref[1], ref[0]] : null;
+        var adr = p.H.filter(function(h){ return h.adreca; })[0];
+        return (adr ? geocodificaAdreca(adr.adreca, ref) : Promise.resolve([])).then(function(C1){
+          var ll = triaLloc(C1, ref, 5000); if (ll) return ll;
+          return geocodifica(p.c).then(function(C){ return triaLloc(C, ref); }); })
+          .then(function(ll){ if (!ll || !viu()) return;
+            punts[i] = vist[k] = [ll[1], ll[0]]; banner(p.c, punts[i], false); refer(); }); }); }, Promise.resolve())
       .then(function(){ // els hotels, al seu lloc exacte (si l'adreça es troba prop de la ciutat)
         P.forEach(function(p, i){ if (!punts[i]) return; p.H.forEach(function(a){
           var fx = a.adreca && llocDe('@' + a.adreca);
-          (fx ? Promise.resolve([[fx.lat, fx.lon]]) : geocodifica(a.adreca || (a.nom + ', ' + a.ciutat))).then(function(C){ var ll = triaLloc(C, [punts[i][1], punts[i][0]], fx ? 400 : 80); if (!ll || !viu() || km(ll, [punts[i][1], punts[i][0]]) < .3) return;
+          (fx ? Promise.resolve([[fx.lat, fx.lon]]) : a.adreca ? geocodificaAdreca(a.adreca, [punts[i][1], punts[i][0]]) : geocodifica(a.nom + ', ' + a.ciutat)).then(function(C){ var ll = triaLloc(C, [punts[i][1], punts[i][0]], fx ? 400 : 80); if (!ll || !viu() || km(ll, [punts[i][1], punts[i][0]]) < .3) return;
             var d = document.createElement('div'); d.className = 'mk-h'; d.textContent = '🏨'; d.title = a.nom || 'Allotjament';
             var hm2 = new ml.Marker({ element: d }).setLngLat([ll[1], ll[0]]).setPopup(new ml.Popup({ offset: 14 }).setHTML('<b>' + esc(a.nom || 'Allotjament') + '</b><br>' +
               esc([a.ciutat, a.entrada && a.sortida ? curtDia(dn(a.entrada)) + ' – ' + curtDia(dn(a.sortida)) : ''].filter(Boolean).join(' · ')) +
