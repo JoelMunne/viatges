@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Viatge</title>
 <meta name="robots" content="noindex">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -975,6 +975,8 @@ input.gq-auto{background:#F5F7F6 !important;color:var(--ink);font-weight:700;cur
   .tabs button{touch-action:none;overflow:visible;justify-content:center;height:52px;-webkit-tap-highlight-color:transparent}
   .tabs button span{overflow:clip;overflow-clip-margin:2px;text-overflow:ellipsis;white-space:nowrap;line-height:15px;height:15px;display:block;padding:0}
 }
+/* sense zoom de tota la pàgina amb dos dits (el calendari i el mapa tenen el seu) */
+@media (max-width:1024px){ html{touch-action:pan-x pan-y} }
 </style>
 </head>
 <body>
@@ -1013,8 +1015,8 @@ input.gq-auto{background:#F5F7F6 !important;color:var(--ink);font-weight:700;cur
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797605587"></script>
-<script src="js/servidor.js?v=1797605587"></script>
+<script src="js/comu.js?v=1797605732"></script>
+<script src="js/servidor.js?v=1797605732"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = true;
@@ -1763,7 +1765,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797605587"></script>
-<script src="js/extres.js?v=1797605587"></script>
+<script src="js/app-viatge.js?v=1797605732"></script>
+<script src="js/extres.js?v=1797605732"></script>
 </body>
 </html>

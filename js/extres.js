@@ -1215,3 +1215,27 @@ function ordenarConfig(sh){
   sh.addEventListener('invalid', function(e){ var d = e.target.closest('details.cfgg'); if (d) d.open = true; }, true);
 }
 new MutationObserver(function(){ var sh = document.querySelector('#modal .sheet[aria-label="Configuració"]'); if (sh) { seccionsTipus(sh); ordenarConfig(sh); } else CFG_OBERTS = {}; /* en tornar a entrar, tot tancat */ }).observe($('#modal'), { childList: true, subtree: true });
+
+/* =================== ZOOM AMB DOS DITS =================== */
+/* la pàgina sencera no fa zoom (si no, també s'amplien les barres de dalt i de baix);
+   al calendari, pessigar amb dos dits l'amplia o el redueix com els botons − i + */
+(function(){
+  ['gesturestart', 'gesturechange'].forEach(function(t){ document.addEventListener(t, function(e){ if (!e.target.closest || !e.target.closest('.maplibregl-map')) e.preventDefault(); }, { passive: false }); });
+  var P = null, raf = 0;
+  var dist = function(t){ return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); };
+  document.addEventListener('touchstart', function(e){
+    if (e.touches.length !== 2 || TAB !== 'cal' || !petita()) return;
+    var g = e.target.closest && e.target.closest('.calgrid'); if (!g) return;
+    var w = g.parentNode, r = w.getBoundingClientRect(), gr = g.getBoundingClientRect(), cx = (e.touches[0].clientX + e.touches[1].clientX) / 2, cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    P = { g: g, w: w, d0: dist(e.touches), z0: ZOOM || 1, px: cx - r.left + w.scrollLeft, vx: cx - r.left, py: cy - gr.top, y0: window.scrollY };
+  }, { passive: true });
+  document.addEventListener('touchmove', function(e){
+    if (!P || e.touches.length !== 2) return; e.preventDefault();
+    var z = Math.max(1, Math.min(3, P.z0 * dist(e.touches) / P.d0));
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(function(){ if (!P) return; ZOOM = Math.round(z * 100) / 100; var k = ZOOM / P.z0;
+      P.g.style.setProperty('--esc', ZOOM); P.g.classList.toggle('ico-off', ZOOM < 2);
+      P.w.scrollLeft = P.px * k - P.vx; window.scrollTo(0, P.y0 + P.py * (k - 1)); });
+  }, { passive: false });
+  var fi = function(e){ if (!P || (e.touches && e.touches.length >= 2)) return; P = null; cancelAnimationFrame(raf); try { empaquetar(); } catch (x) { } };
+  document.addEventListener('touchend', fi, { passive: true }); document.addEventListener('touchcancel', fi, { passive: true });
+})();
