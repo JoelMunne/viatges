@@ -9,11 +9,11 @@ var CATS_RES = [
   { k: 'transports', n: 'Transport', c: '#E58E1A', ic: '✈️' },
   { k: 'activitats', n: 'Activitats', c: '#8A4FD6', ic: '🎟️' }];
 var SUBS_G = [
-  { sub: 'menjar', n: 'Menjar i beure', c: '#D9485F', ic: '🍜' },
-  { sub: 'despl', n: 'Taxis i desplaçaments', c: '#C98A0B', ic: '🛺' },
-  { sub: 'entrades', n: 'Activitats i entrades', c: '#8A4FD6', ic: '🎟️' },
-  { sub: 'compres', n: 'Compres', c: '#2F7FD1', ic: '🛍️' },
-  { sub: 'altres', n: 'Altres', c: '#7D8896', ic: '💸' }];
+  { sub: 'menjar', n: 'Menjar i beure', c: '#D9485F', ic: '🍜', ph: 'Sopar al mercat, esmorzar, cerveses…' },
+  { sub: 'despl', n: 'Taxis i desplaçaments', c: '#C98A0B', ic: '🛺', ph: 'Grab a l’hotel, tuk-tuk, bus local…' },
+  { sub: 'entrades', n: 'Activitats i entrades', c: '#8A4FD6', ic: '🎟️', ph: 'Excursió en barca, entrada al temple, classe de cuina…' },
+  { sub: 'compres', n: 'Compres', c: '#2F7FD1', ic: '🛍️', ph: 'Mercat nocturn, roba, records, targeta SIM…' },
+  { sub: 'altres', n: 'Altres', c: '#7D8896', ic: '💸', ph: 'Bugaderia, propines, farmàcia…' }];
 var SUB_VELL = { transport: 'despl', allotjament: 'altres' };   // categories de la primera versió
 function subDe(g){ var s = SUB_VELL[g.categoria] || g.categoria; return SUBS_G.filter(function(c){ return c.sub === s; })[0] || SUBS_G[SUBS_G.length - 1]; }
 var CODI_BASE = { '€': 'EUR', '$': 'USD', '£': 'GBP', 'CHF': 'CHF' };
@@ -218,7 +218,7 @@ function formDespesa(g, liq, sub0){
   if (liq) st.entre = [liq.a];
   var cos = '<section><div class="seg" role="group" aria-label="Tipus"><button type="button" data-gt="despesa" aria-pressed="' + (tipus === 'despesa') + '">Despesa</button><button type="button" data-gt="liquidacio" aria-pressed="' + (tipus === 'liquidacio') + '">Tornar diners</button></div></section>' +
     '<section id="g_desp"><div class="mchips" role="group" aria-label="Tipus de despesa" style="margin-top:0">' + SUBS_G.map(function(c){ return '<button type="button" class="mchip' + (st.cat === c.sub ? ' in' : '') + '" data-gcat="' + c.sub + '">' + c.ic + ' ' + esc(c.n) + '</button>'; }).join('') + '</div>' +
-    '<div class="fg" style="margin-top:12px">' + F('g_conc', 'Què és', { v: g ? g.concepte : '', ph: 'Sopar al mercat, Grab a l’hotel…', full: 1 }) + '</div></section>' +
+    '<div class="fg" style="margin-top:12px">' + F('g_conc', 'Què és', { v: g ? g.concepte : '', ph: SUBS_G.filter(function(c){ return c.sub === st.cat; })[0].ph, full: 1 }) + '</div></section>' +
     '<section><div class="fg">' + F('g_q', 'Import', { t: 'number', v: g ? g.quant : (liq ? Math.round(liq.q * 100) / 100 : '') }) +
     '<label class="f"><span>Moneda</span><select id="g_mon">' + MONEDES_G.concat(MONEDES_G.indexOf(mon) < 0 ? [mon] : []).map(function(m){ return '<option' + (m === mon ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label>' +
     '<label class="f" id="g_cv"><span id="g_cvl"></span><input id="g_canvi" type="number" step="any" min="0" inputmode="decimal"></label>' +
@@ -250,7 +250,8 @@ function formDespesa(g, liq, sub0){
   $$('[data-gt]').forEach(function(b){ b.onclick = function(){ st.tipus = b.dataset.gt; $$('[data-gt]').forEach(function(x){ x.setAttribute('aria-pressed', x === b); });
     if (st.tipus === 'despesa' && st.entre.length < 2) st.entre = M.slice(); chips(); }; });
   $('#scrim').addEventListener('click', function(e){
-    var c = e.target.closest('[data-gcat]'); if (c) { st.cat = c.dataset.gcat; $$('[data-gcat]').forEach(function(x){ x.classList.toggle('in', x === c); }); return; }
+    var c = e.target.closest('[data-gcat]'); if (c) { st.cat = c.dataset.gcat; $$('[data-gcat]').forEach(function(x){ x.classList.toggle('in', x === c); });
+      $('#g_conc').placeholder = SUBS_G.filter(function(x){ return x.sub === st.cat; })[0].ph; if (!$('#g_conc').value) $('#g_conc').focus(); return; }
     var p = e.target.closest('[data-gent]'); if (p) { var m = p.dataset.gent;
       if (st.tipus === 'liquidacio') st.entre = [m]; else if (st.entre.indexOf(m) >= 0) st.entre = st.entre.filter(function(x){ return x !== m; }); else st.entre.push(m); chips(); return; }
     if (e.target.closest('[data-gtot]')) { st.entre = st.entre.length === M.length ? [] : M.slice(); chips(); } });
@@ -397,10 +398,20 @@ function dibuixarMapa(){
       if (grups[k]) grups[k].remove();
       var d = document.createElement('div'); d.className = 'mk-ban' + (G.every(function(p){ return !p.nits; }) ? ' tr' : '') + (potEditar() ? ' edit' : ''); d.style.setProperty('--c', G[0].col);
       if (potEditar()) { d.title = (fix ? '' : 'Ubicació trobada automàticament. ') + 'Toca per canviar on és ' + G[0].c; d.setAttribute('role', 'button'); d.tabIndex = 0;
-        d.onclick = function(){ formLloc(G[0].c); }; d.onkeydown = function(e){ if (e.key === 'Enter') formLloc(G[0].c); }; }
+        d.onclick = function(){ if (d.classList.contains('mini')) m.flyTo({ center: ll, zoom: Math.max(m.getZoom() + 2.5, 7), duration: 700 }); else formLloc(G[0].c); }; d.onkeydown = function(e){ if (e.key === 'Enter') formLloc(G[0].c); }; }
       d.innerHTML = '<span class="nums">' + G.map(function(p){ return '<b>' + (p.i + 1) + '</b>'; }).join('') + '</span><span>' + esc(G[0].c) +
         G.map(function(p){ return '<small>' + esc([p.dies, p.estada].filter(Boolean).join(' · ')) + '</small>'; }).join('') + '</span>';
-      grups[k] = new ml.Marker({ element: d, anchor: 'bottom' }).setLngLat(ll).addTo(m); };
+      grups[k] = new ml.Marker({ element: d, anchor: 'bottom' }).setLngLat(ll).addTo(m); grups[k].pes = G.reduce(function(a, p){ return a + p.nits; }, 0) * 100 - G[0].i; endreca(); };
+    // si les etiquetes es trepitgen, les menys importants queden només amb el número (en apropar-s'hi es tornen a veure senceres)
+    var tEnd = null, hotels = [];
+    var endreca = function(){ clearTimeout(tEnd); tEnd = setTimeout(function(){
+      var B = Object.keys(grups).map(function(k){ return grups[k]; }), fets = [];
+      B.forEach(function(g){ g.getElement().classList.remove('mini'); });
+      B.sort(function(a, b){ return b.pes - a.pes; }).forEach(function(g){ var r = g.getElement().getBoundingClientRect();
+        if (fets.some(function(q){ return r.left < q.right + 4 && r.right > q.left - 4 && r.top < q.bottom + 2 && r.bottom > q.top - 2; })) g.getElement().classList.add('mini'); else fets.push(r); });
+      var z = m.getZoom(); hotels.forEach(function(h){ h.getElement().style.display = z >= 8.5 ? '' : 'none'; });
+    }, 60); };
+    m.on('moveend', endreca);
     m.on('load', function(){
       // noms en català o en anglès (no en l'alfabet de cada país)
       (m.getStyle().layers || []).forEach(function(ly){ if (ly.type === 'symbol' && ly.layout && ly.layout['text-field']) {
@@ -430,9 +441,9 @@ function dibuixarMapa(){
           var fx = a.adreca && llocDe('@' + a.adreca);
           (fx ? Promise.resolve([[fx.lat, fx.lon]]) : geocodifica(a.adreca || (a.nom + ', ' + a.ciutat))).then(function(C){ var ll = triaLloc(C, [punts[i][1], punts[i][0]], fx ? 400 : 80); if (!ll || !viu() || km(ll, [punts[i][1], punts[i][0]]) < .3) return;
             var d = document.createElement('div'); d.className = 'mk-h'; d.textContent = '🏨'; d.title = a.nom || 'Allotjament';
-            new ml.Marker({ element: d }).setLngLat([ll[1], ll[0]]).setPopup(new ml.Popup({ offset: 14 }).setHTML('<b>' + esc(a.nom || 'Allotjament') + '</b><br>' +
+            var hm2 = new ml.Marker({ element: d }).setLngLat([ll[1], ll[0]]).setPopup(new ml.Popup({ offset: 14 }).setHTML('<b>' + esc(a.nom || 'Allotjament') + '</b><br>' +
               esc([a.ciutat, a.entrada && a.sortida ? curtDia(dn(a.entrada)) + ' – ' + curtDia(dn(a.sortida)) : ''].filter(Boolean).join(' · ')) +
-              (a.adreca ? '<br><a target="_blank" rel="noopener" href="' + mapaUrl(a.adreca) + '">Obrir a Google Maps</a>' : ''))).addTo(m); }); }); }); });
+              (a.adreca ? '<br><a target="_blank" rel="noopener" href="' + mapaUrl(a.adreca) + '">Obrir a Google Maps</a>' : ''))).addTo(m); hotels.push(hm2); endreca(); }); }); }); });
     });
   }).catch(function(e){ el.innerHTML = '<p class="hint" style="padding:16px">' + esc(e.message) + '</p>'; });
 }
