@@ -105,7 +105,8 @@ pintar = function(){
   $$('#fabmenu .fm-dia').forEach(function(b){ b.hidden = nomesRes && potEditar(); });
   $$('#fabmenu .fm-sep').forEach(function(b){ b.hidden = b.hidden || nomesDia || (nomesRes && potEditar()); });
   // «Tornar diners a algú» només a la pestanya Despeses (i no a l'apartat de reserves)
-  var torna = TAB === 'desp' && !nomesRes;
+  var teD = D && llista('despeses').length > 0, vistaAra = dues ? VISTA_D : (teD ? 'dia' : '');
+  var torna = TAB === 'desp' && vistaAra === 'dia';
   $$('#fabmenu .fm-torna, #fabmenu .fm-tsep').forEach(function(b){ b.hidden = !torna; });
   if (!NOUS_TABS[TAB]) { pintarAnt.apply(this, arguments); fab.classList.remove('hide'); if (TAB === 'iti') pagamentsIti(); return; }
   pintarCap(); fab.classList.remove('hide'); tancarFab();
