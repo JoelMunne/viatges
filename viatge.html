@@ -598,6 +598,78 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .mk-fix{border:0;background:#F1F4F2;border-radius:8px;width:26px;height:26px;display:grid;place-items:center;font-size:13px;cursor:pointer;margin-left:2px;padding:0}
 .mk-fix:hover{background:#DDEFE8}
 .mapa-ajuda{text-align:right}
+/* ===== pestanya Despeses: dos apartats ===== */
+.dsel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
+.dsel-b{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:var(--r-l);padding:14px 16px;font:inherit;color:var(--ink);cursor:pointer}
+.dsel-b:hover{border-color:#B9C7C1}
+.dsel-b[aria-selected="true"]{border:2px solid var(--jade,#0E8C7A);background:#F1F8F5;padding:13.5px 15.5px;box-shadow:0 4px 14px rgba(14,140,122,.12)}
+.dsel-ic{font-size:24px;width:44px;height:44px;border-radius:12px;background:#F1F4F2;display:grid;place-items:center}
+.dsel-b[aria-selected="true"] .dsel-ic{background:#fff}
+.dsel-t,.dsel-q{display:flex;flex-direction:column;min-width:0}
+.dsel-t b{font:700 16px/1.25 var(--display)}
+.dsel-t small,.dsel-q small{color:var(--muted);font-size:12.5px;font-weight:500}
+.dsel-q{text-align:right}
+.dsel-q b{font:800 20px/1.1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.res-cap{margin:0 0 12px}
+.resgrup{margin-bottom:14px;padding-bottom:6px}
+.resgrup h3{display:flex;align-items:baseline;gap:10px}
+.resgrup h3 small{font:500 13px var(--body);color:var(--muted)}
+.resrow{width:100%;display:grid;grid-template-columns:40px minmax(0,1.4fr) minmax(0,1fr) auto auto;gap:14px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid #EEF1EE;padding:12px 2px;font:inherit;color:inherit;cursor:pointer}
+.resrow:hover{background:#F7F9F7}
+.rr-ic{font-size:19px;width:40px;height:40px;border-radius:11px;background:#F1F4F2;display:grid;place-items:center}
+.rr-t,.rr-p,.rr-q{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rr-t b{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rr-t small,.rr-p small,.rr-q small{color:var(--muted);font-size:12.5px}
+.rr-p .pbar{display:block;height:7px;border-radius:99px;background:#E6EBE8;overflow:hidden}
+.rr-p .pbar i{display:block;height:100%;background:var(--ok,#2E8B57);border-radius:99px}
+.rr-q{text-align:right}.rr-q b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rr-e{display:flex;justify-content:flex-end}
+.dia-cap{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;color:var(--muted);font-size:14px}
+@media (max-width:760px){
+  .dsel{gap:8px}
+  .dsel-b{grid-template-columns:1fr;gap:6px;padding:12px}
+  .dsel-b[aria-selected="true"]{padding:11.5px}
+  .dsel-ic{width:36px;height:36px;font-size:20px}
+  .dsel-t b{font-size:14.5px}
+  .dsel-t small{display:none}
+  .dsel-q{text-align:left}.dsel-q b{font-size:18px}
+  .resrow{grid-template-columns:36px minmax(0,1fr) auto;gap:4px 10px}
+  .rr-ic{width:36px;height:36px;grid-row:1/3}
+  .rr-p{grid-column:2/4;grid-row:2}
+  .rr-e{grid-column:2/4;justify-content:flex-start}
+}
+/* ===== botó Afegir al mòbil: un cercle petit i el menú com un full que puja de baix ===== */
+.fab span{transition:transform .18s ease;display:inline-block}
+.fab-menu.hide{display:none}
+@media (max-width:760px){
+  .fab{width:52px;height:52px;padding:0;justify-content:center;border-radius:50%;font-size:0;gap:0;right:14px;bottom:calc(72px + env(safe-area-inset-bottom));box-shadow:0 6px 16px rgba(14,140,122,.38)}
+  .fab span{font-size:30px!important;line-height:1;margin-top:-2px}
+  .fab[aria-expanded="true"] span{transform:rotate(45deg)}
+  .fab-menu{left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch;background:#fff;border-radius:22px 22px 0 0;padding:18px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 0 0 100vmax rgba(15,23,42,.4);z-index:40}
+  .fab-menu::before{content:'Què vols afegir?';grid-column:1/-1;font:800 19px var(--display);color:var(--ink);margin:0 2px 2px}
+  .fab-menu button{border-radius:14px;box-shadow:none;background:#F2F5F3;padding:14px 12px;text-align:left;font-size:15px;color:var(--ink)}
+  .fab-menu button:active{background:#E2EEE9}
+  .fab-menu .fm-sep{grid-column:1/-1;background:none;color:var(--muted);padding:6px 2px 0;font-size:13px;margin:0;border-radius:0}
+}
+@media (max-width:760px){.fab-menu .fm-torna{grid-column:1/-1}}
+/* ===== capçalera més baixa al mòbil ===== */
+@media (max-width:760px){
+  .top{padding-top:8px;padding-bottom:8px}
+  .top-row{gap:8px}
+  .top h1{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 0 1px}
+  .top .meta{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;gap:0 8px;font-size:11.5px}
+  .top .meta span{flex:none}
+  .count b{font-size:17px}
+  .count span{font-size:9px;white-space:nowrap}
+  .gear{width:30px;height:30px;font-size:14px}
+  .gear svg{width:15px;height:15px}
+}
+/* ===== barra de baix del mòbil ben quieta: sense rebot en arribar a dalt o a baix ni desplaçament lateral ===== */
+@media (max-width:760px){
+  html,body{overscroll-behavior:none;overflow-x:clip}
+  .tabs{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
+}
+@media (max-width:420px){.top .meta span:nth-child(3){display:none}}
 </style>
 </head>
 <body>
@@ -622,20 +694,22 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 </div>
 <main id="main"><div class="loading">Carregant el viatge…</div></main>
 <div class="fab-menu hide" id="fabmenu">
-  <span class="fm-sep res" aria-hidden="true">Reserves</span>
-  <button class="res" data-new="transports">✈️ Transport</button>
-  <button class="res" data-new="allotjaments">🏨 Allotjament</button>
-  <span class="fm-sep" aria-hidden="true">Altres despeses</span>
-  <button data-new="dia:menjar">🍜 Menjar i beure</button>
-  <button data-new="dia:despl">🛺 Taxis i desplaçaments</button>
-  <button data-new="dia:entrades">🎟️ Activitats i entrades</button>
-  <button data-new="dia:compres">🛍️ Compres</button>
-  <button data-new="dia:altres">💸 Altres</button>
+  <span class="fm-sep fm-res" aria-hidden="true">Allotjaments i transports</span>
+  <button class="fm-res" data-new="transports">✈️ Transport</button>
+  <button class="fm-res" data-new="allotjaments">🏨 Allotjament</button>
+  <span class="fm-sep fm-dia" aria-hidden="true">Activitats i altres despeses</span>
+  <button class="fm-dia" data-new="dia:menjar">🍜 Menjar i beure</button>
+  <button class="fm-dia" data-new="dia:despl">🛺 Taxis i desplaçaments</button>
+  <button class="fm-dia" data-new="dia:entrades">🎟️ Activitats i entrades</button>
+  <button class="fm-dia" data-new="dia:compres">🛍️ Compres</button>
+  <button class="fm-dia" data-new="dia:altres">💸 Altres</button>
+  <span class="fm-sep fm-dia" aria-hidden="true">Entre vosaltres</span>
+  <button class="fm-dia fm-torna" data-new="dia:tornar">🤝 Tornar diners a algú</button>
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797589690"></script>
-<script src="js/servidor.js?v=1797589690"></script>
+<script src="js/comu.js?v=1797590598"></script>
+<script src="js/servidor.js?v=1797590598"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = false;
@@ -1380,7 +1454,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797589690"></script>
-<script src="js/extres.js?v=1797589690"></script>
+<script src="js/app-viatge.js?v=1797590598"></script>
+<script src="js/extres.js?v=1797590598"></script>
 </body>
 </html>
