@@ -154,7 +154,7 @@ function catVal(c){ return c.sub ? despesesDia().filter(function(g){ return subD
   : llista(c.k).reduce(function(a, o){ return a + totalItem(o); }, 0); }
 pintarDin = function(){
   var C = comptes(), M = membres(), nM = M.length || 1, G = despesesDia(), totDia = G.reduce(function(a, g){ return a + (+g.eur || 0); }, 0), total = C.total + totDia;
-  var h = '<div class="bar bar-xl"><h2>Resum econòmic</h2><button class="chipbtn" data-xlsx="1" title="Descarregar en Excel">⬇ <span class="lt">Descarregar en </span>Excel</button></div>';
+  var h = '<div class="bar bar-xl"><h2>Resum econòmic</h2><button class="chipbtn xlsbtn" data-xlsx="1" title="Descarregar el resum en un Excel"><span class="xls-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7M8.5 15.5h7M12 12.5v6"/></svg><svg class="xls-fl" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5v6M3.5 6.2 6 8.7l2.5-2.5"/></svg></span><span><span class="lt">Descarregar </span>Excel</span></button></div>';
   if (!(llista('transports').length + llista('allotjaments').length + llista('activitats').length + llista('despeses').length))
     return h + '<div class="empty">Encara no hi ha cap despesa. Quan afegiu allotjaments, transports, menjars, taxis… aquí veureu el resum.</div>';
   // capçalera: el cost real de cada persona (cadascú pot anar a reserves diferents i compartir despeses diferents) o la mitjana del grup
@@ -932,13 +932,13 @@ function textPla(html){ var t = document.createElement('div'); t.innerHTML = htm
 function dataXL(n){ return n == null ? null : dd(n); }
 function argb(hex){ return 'FF' + String(hex || '#000000').replace('#', '').toUpperCase(); }
 function descarregarExcel(boto){
-  var txt = boto ? boto.textContent : ''; if (boto) { boto.disabled = true; boto.textContent = 'Preparant l’Excel…'; }
+  var txt = boto ? boto.innerHTML : ''; if (boto) { boto.disabled = true; var lt = boto.querySelector('.lt'); if (lt) lt.textContent = 'Preparant '; }
   carregarExcelJS().then(function(XL){ return ferExcel(XL); }).then(function(r){
     var url = URL.createObjectURL(new Blob([r.buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     var a = document.createElement('a'); a.href = url; a.download = r.nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
     toast('Excel descarregat'); })
     .catch(function(e){ toast('No s’ha pogut fer l’Excel: ' + e.message); })
-    .then(function(){ if (boto) { boto.disabled = false; boto.textContent = txt; } });
+    .then(function(){ if (boto) { boto.disabled = false; boto.innerHTML = txt; } });
 }
 function ferExcel(XL){
   var c = D.config || {}, M = membres(), nM = M.length || 1, C = comptes(), T = trams(), G = despesesDia(), L = llista('despeses');

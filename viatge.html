@@ -977,6 +977,11 @@ input.gq-auto{background:#F5F7F6 !important;color:var(--ink);font-weight:700;cur
 }
 /* sense zoom de tota la pàgina amb dos dits (el calendari i el mapa tenen el seu) */
 @media (max-width:1024px){ html{touch-action:pan-x pan-y} }
+/* botó de l'Excel */
+.chipbtn.xlsbtn{display:inline-flex;align-items:center;gap:8px;background:#E9F6EE;border-color:#BFE3CC;color:#17663B;font-weight:700;padding:7px 14px 7px 9px}
+.chipbtn.xlsbtn:hover{background:#DDF1E5;border-color:#9ED3B2}
+.xls-ic{position:relative;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#1F8A4C;color:#fff}
+.xls-ic .xls-fl{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;padding:2px;border-radius:50%;background:#17663B;box-shadow:0 0 0 2px #E9F6EE}
 </style>
 </head>
 <body>
@@ -1015,8 +1020,8 @@ input.gq-auto{background:#F5F7F6 !important;color:var(--ink);font-weight:700;cur
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797605925"></script>
-<script src="js/servidor.js?v=1797605925"></script>
+<script src="js/comu.js?v=1797606103"></script>
+<script src="js/servidor.js?v=1797606103"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = true;
@@ -1765,7 +1770,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797605925"></script>
-<script src="js/extres.js?v=1797605925"></script>
+<script src="js/app-viatge.js?v=1797606103"></script>
+<script src="js/extres.js?v=1797606103"></script>
 </body>
 </html>
