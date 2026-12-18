@@ -864,6 +864,10 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .dsel-b[data-vd="dia"][aria-selected="true"]::after{background:#D9485F}.dsel-b[data-vd="res"][aria-selected="true"]::after{background:#0E8C7A}
 .dsel{margin-bottom:22px}
 .registre + .quideu{margin-top:16px}
+.bar.bar-xl{flex-wrap:nowrap;align-items:center}
+.bar.bar-xl h2{min-width:0;margin-right:auto}
+.bar.bar-xl [data-xlsx]{flex:none;white-space:nowrap}
+@media (max-width:760px){.bar.bar-xl .lt{display:none}.bar.bar-xl h2{font-size:22px}}
 </style>
 </head>
 <body>
@@ -902,8 +906,8 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797599143"></script>
-<script src="js/servidor.js?v=1797599143"></script>
+<script src="js/comu.js?v=1797599232"></script>
+<script src="js/servidor.js?v=1797599232"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = false;
@@ -1650,7 +1654,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797599143"></script>
-<script src="js/extres.js?v=1797599143"></script>
+<script src="js/app-viatge.js?v=1797599232"></script>
+<script src="js/extres.js?v=1797599232"></script>
 </body>
 </html>

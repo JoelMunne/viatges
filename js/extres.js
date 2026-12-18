@@ -131,7 +131,7 @@ function catVal(c){ return c.sub ? despesesDia().filter(function(g){ return subD
   : llista(c.k).reduce(function(a, o){ return a + totalItem(o); }, 0); }
 pintarDin = function(){
   var C = comptes(), M = membres(), nM = M.length || 1, G = despesesDia(), totDia = G.reduce(function(a, g){ return a + (+g.eur || 0); }, 0), total = C.total + totDia;
-  var h = '<div class="bar"><h2>Resum econòmic</h2><button class="chipbtn" data-xlsx="1">⬇ Descarregar en Excel</button></div>';
+  var h = '<div class="bar bar-xl"><h2>Resum econòmic</h2><button class="chipbtn" data-xlsx="1" title="Descarregar en Excel">⬇ <span class="lt">Descarregar en </span>Excel</button></div>';
   // capçalera: el cost real de cada persona (cadascú pot anar a reserves diferents i compartir despeses diferents) o la mitjana del grup
   var CP = costPersones(), qui = QUI_R && M.indexOf(QUI_R) >= 0 ? QUI_R : '';
   var catsAll = CATS_RES.concat(SUBS_G), ara = catsAll.map(function(c){ return { c: c, v: qui ? CP[qui].cats[c.k || c.sub] || 0 : catVal(c) / nM }; }).filter(function(x){ return x.v > 0.004; }).sort(function(a, b){ return b.v - a.v; });
