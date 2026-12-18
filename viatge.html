@@ -984,8 +984,8 @@ label.opc>span{flex:1;min-width:0}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797603540"></script>
-<script src="js/servidor.js?v=1797603540"></script>
+<script src="js/comu.js?v=1797603751"></script>
+<script src="js/servidor.js?v=1797603751"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = true;
@@ -1007,6 +1007,8 @@ function eur(v){ v = Math.round((+v || 0) * 100) / 100; return v.toLocaleString(
 function num(v){ var x = parseFloat(String(v == null ? '' : v).replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',', '.')); return isNaN(x) ? 0 : x; }
 function hm(h){ var m = /(\d{1,2}):(\d{2})/.exec(h || ''); return m ? +m[1] * 60 + +m[2] : 9999; }
 function toast(t){ var e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(function(){ e.remove(); }, 2600); }
+function aIcon(){ return '🏨'; }
+function nomsTipus(){ return TIPUS_T; }
 function tIcon(t){ var s = String(t || '').toLowerCase();
   return /vol|avi/.test(s) ? '✈️' : /minibus|transfer|furgo/.test(s) ? '🚐' : /bus/.test(s) ? '🚌' : /tren/.test(s) ? '🚆' : /vaixell|ferri|ferry|barca|llanxa/.test(s) ? '⛴️' : /taxi|grab/.test(s) ? '🚕' : /cotxe/.test(s) ? '🚗' : /moto/.test(s) ? '🛵' : '🧭'; }
 
@@ -1732,7 +1734,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797603540"></script>
-<script src="js/extres.js?v=1797603540"></script>
+<script src="js/app-viatge.js?v=1797603751"></script>
+<script src="js/extres.js?v=1797603751"></script>
 </body>
 </html>

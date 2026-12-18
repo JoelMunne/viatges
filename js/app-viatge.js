@@ -271,4 +271,5 @@ document.addEventListener('change', function(e){ var k = e.target && e.target.da
   var n = document.querySelector('[data-vis="' + k + '"]'); n && n.focus(); });
 
 $('#share').onclick = compartir;
-iniciar();
+/* s'obre quan ja s'han carregat tots els scripts (extres.js inclòs): si no, el viatge desat al dispositiu es pintava abans d'hora */
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
