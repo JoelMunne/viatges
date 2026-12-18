@@ -894,6 +894,38 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .dsol-dia{background:#D9485F}.dsol-res{background:#0E8C7A}
 .dsol .dsel-ic{background:#fff}
 .dsol .dsel-t b,.dsol .dsel-q b{color:#fff}.dsol .dsel-q small{color:rgba(255,255,255,.85)}
+#sec_subs .pchip{padding-right:11px}
+#sec_subs .pchip:has(button){padding-right:4px}
+#sec_subs .pchip small{font-weight:500;margin-left:3px}
+.sub-nou{display:flex;gap:8px;margin-top:10px}
+.sub-nou input{border:1px solid var(--line);border-radius:12px;padding:9px 11px;font:inherit;min-width:0;background:#fff}
+.sub-nou input:first-child{width:58px;text-align:center;flex:none}
+.sub-nou input:nth-child(2){flex:1}
+#s_err{color:var(--rose);font-size:13px;margin-top:6px}
+/* configuració en grups desplegables */
+details.cfgg{border:1.5px solid var(--line);border-radius:16px;background:#fff;margin:10px 0;overflow:hidden}
+details.cfgg>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;user-select:none}
+details.cfgg>summary::-webkit-details-marker{display:none}
+details.cfgg>summary:hover{background:#F7F9F8}
+details.cfgg>summary:focus-visible{outline:2px solid var(--jade);outline-offset:-2px;border-radius:16px}
+.cg-ic{width:38px;height:38px;border-radius:12px;background:#EEF5F2;display:grid;place-items:center;font-size:19px;flex:none}
+.cg-t{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
+.cg-t b{font-size:15.5px}
+.cg-t small{color:var(--muted);font-size:12.5px;line-height:1.3}
+details.cfgg>summary .chev{color:var(--soft);transition:transform .2s;font-size:13px}
+details.cfgg[open]>summary .chev{transform:rotate(180deg)}
+details.cfgg[open]>summary{border-bottom:1px solid #EEF1EE}
+.cg-cos{padding:4px 14px 14px}
+.cg-cos>section{margin:0;padding:12px 0 4px;border:0}
+.cg-cos>section+section{border-top:1px dashed #E3E8E5}
+.cg-cos>section>h3{font-size:14px;margin:0 0 8px}
+.cg-cos>section>h3.cg-amaga{display:none}
+details.cfgg.perill .cg-ic{background:#FBE7EA}
+details.cfgg.perill .cg-t b{color:var(--rose)}
+@media (prefers-reduced-motion:reduce){details.cfgg>summary .chev{transition:none}}
+details.cfgg{margin:10px 22px}
+details.cfgg:first-of-type{margin-top:16px}
+@media (max-width:1024px){details.cfgg{margin:8px 14px}}
 </style>
 </head>
 <body>
@@ -932,8 +964,8 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797602278"></script>
-<script src="js/servidor.js?v=1797602278"></script>
+<script src="js/comu.js?v=1797602728"></script>
+<script src="js/servidor.js?v=1797602728"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = true;
@@ -1680,7 +1712,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797602278"></script>
-<script src="js/extres.js?v=1797602278"></script>
+<script src="js/app-viatge.js?v=1797602728"></script>
+<script src="js/extres.js?v=1797602728"></script>
 </body>
 </html>

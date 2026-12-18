@@ -182,7 +182,10 @@ var VW = (function(){
   function slug(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-  return { post: post, obrir: obrir, obrirSessio: obrirSessio, crear: crear, recordar: recordar, retocar: retocar, temporal: temporal, oblidar: oblidar, FOTOS: FOTOS, foto: foto, fotoUrl: fotoUrl, fotoAtzar: fotoAtzar, fons: fons, sessio: sessio, viatgesRecordats: viatgesRecordats,
+  /* tipus d'activitats i altres despeses que es proposen en crear un viatge (el propietari en pot afegir més) */
+  var SUBS_DEF = [{ sub: 'menjar', n: 'Menjar i beure', ic: '🍜' }, { sub: 'despl', n: 'Taxis i desplaçaments', ic: '🛺' }, { sub: 'entrades', n: 'Activitats i entrades', ic: '🎟️' },
+    { sub: 'compres', n: 'Compres', ic: '🛍️' }, { sub: 'altres', n: 'Altres', ic: '💸' }];
+  return { SUBS_DEF: SUBS_DEF, post: post, obrir: obrir, obrirSessio: obrirSessio, crear: crear, recordar: recordar, retocar: retocar, temporal: temporal, oblidar: oblidar, FOTOS: FOTOS, foto: foto, fotoUrl: fotoUrl, fotoAtzar: fotoAtzar, fons: fons, sessio: sessio, viatgesRecordats: viatgesRecordats,
     infoPublica: infoPublica, info: info, restablir: restablir, resumCodi: resumCodi, botoGoogle: botoGoogle, tokenGoogle: tokenGoogle, correuToken: correuToken, sortirGoogle: sortirGoogle, slug: slug, esc: esc, b64: b64, deB64: deB64, ID: /^[a-z0-9][a-z0-9-]{2,39}$/,
     PLATAFORMES: ['Booking', 'Airbnb', 'Trip.com', 'Agoda', 'Hostelworld', 'Expedia', 'Skyscanner', 'Kiwi.com', 'Gotogate', '12Go', 'Klook', 'GetYourGuide', 'Directe'] };
 })();

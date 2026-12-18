@@ -153,6 +153,16 @@ label.f input:focus,label.f select:focus{border-color:var(--jade);outline:none;b
 .padd .btn{padding:10px 18px}
 .cnt{font-size:13.5px;color:var(--muted);font-weight:600}
 /* opcions */
+.subs-h{font:700 16px var(--display);margin:22px 0 4px}
+.subs-p{color:var(--muted);font-size:13.5px;margin:0 0 10px}
+.subs{display:flex;flex-wrap:wrap;gap:8px}
+.subs button{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:#F6F7F6;color:var(--muted);border-radius:999px;padding:7px 13px;font:600 14px var(--body);cursor:pointer}
+.subs button[aria-pressed="true"]{background:#E8F5F1;border-color:#9FD3C5;color:var(--ink)}
+.subs button[aria-pressed="false"]{text-decoration:line-through;opacity:.7}
+.sub-nou{display:flex;gap:8px;margin-top:10px}
+.sub-nou input{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;min-width:0}
+.sub-nou input:first-child{width:62px;text-align:center;flex:none}
+.sub-nou input:nth-child(2){flex:1}
 label.opc{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #EEF1EE;cursor:pointer}
 label.opc input{width:20px;height:20px;margin-top:2px;accent-color:var(--jade);flex:none}
 label.opc span{display:flex;flex-direction:column;gap:2px}
@@ -267,7 +277,11 @@ label.opc small{color:var(--muted);font-size:13.5px;line-height:1.4}
         <label class="opc"><input type="checkbox" data-opc="mitjana" checked><span><b>Amb dues reserves, tothom paga el mateix</b><small>Es reparteix el total entre tothom i surt la diferència que s’han de tornar els pagadors.</small></span></label>
         <label class="opc"><input type="checkbox" data-opc="nomesCreador"><span><b>Només tu afegeixes, edites i elimines reserves</b><small>La resta del grup només pot mirar i marcar els seus pagaments.</small></span></label>
         <div class="g2" style="margin-top:14px"><label class="f"><span>Moneda</span><select id="c_mon"><option value="€">Euro (€)</option><option value="$">Dòlar ($)</option><option value="£">Lliura (£)</option><option value="CHF">Franc suís (CHF)</option></select></label></div>
-        <div class="nota"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Totes aquestes opcions es poden canviar després des de Configuració.</span></div>
+        <h4 class="subs-h">Tipus d’activitats i altres despeses</h4>
+        <p class="subs-p">Els que podreu triar en apuntar un menjar, un taxi, una excursió… Toca’ls per treure’ls o posar-los. Més endavant n’hi podràs afegir més des de la configuració.</p>
+        <div class="subs" id="c_subs"></div>
+        <div class="sub-nou"><input id="c_sic" maxlength="8" placeholder="🏷️" aria-label="Emoji del tipus nou"><input id="c_snom" maxlength="40" placeholder="Un altre tipus (p. ex. Bugaderia)" aria-label="Nom del tipus nou"><button type="button" class="btn sec" id="c_sadd">Afegir</button></div>
+        <div class="nota" style="margin-top:14px"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Totes aquestes opcions es poden canviar després des de Configuració.</span></div>
       </section>
 
       <section class="step" data-step="5" hidden>
@@ -290,7 +304,7 @@ label.opc small{color:var(--muted);font-size:13.5px;line-height:1.4}
   </div>
 </div>
 
-<script src="js/comu.js?v=1797602278"></script>
-<script src="js/app-inici.js?v=1797602278"></script>
+<script src="js/comu.js?v=1797602728"></script>
+<script src="js/app-inici.js?v=1797602728"></script>
 </body>
 </html>

@@ -151,6 +151,16 @@
   $('#p_add').onclick = function(){ afegir($('#p_in').value); $('#p_in').value = ''; $('#p_in').focus(); };
   $('#tags').addEventListener('click', function(e){ var b = e.target.closest('[data-tr]'); if (b) { W.pers.splice(+b.dataset.tr, 1); pintarPers(); $('#p_in').focus(); return; } if (e.target.id === 'tags') $('#p_in').focus(); });
 
+  /* pas 4: tipus d'activitats i altres despeses */
+  W.subs = VW.SUBS_DEF.map(function(x){ return { sub: x.sub, n: x.n, ic: x.ic, on: true }; });
+  function pintarSubs(){ $('#c_subs').innerHTML = W.subs.map(function(x, i){ return '<button type="button" data-si="' + i + '" aria-pressed="' + x.on + '">' + esc(x.ic) + ' ' + esc(x.n) + '</button>'; }).join(''); }
+  pintarSubs();
+  $('#c_subs').addEventListener('click', function(e){ var b = e.target.closest('[data-si]'); if (!b) return; var x = W.subs[+b.dataset.si]; x.on = !x.on; pintarSubs(); });
+  $('#c_sadd').onclick = function(){ var n = $('#c_snom').value.trim(); if (!n) { $('#c_snom').focus(); return; }
+    if (!W.subs.some(function(x){ return x.n.toLowerCase() === n.toLowerCase(); })) W.subs.push({ sub: 'x' + Date.now().toString(36), n: n, ic: $('#c_sic').value.trim() || '🏷️', on: true });
+    $('#c_snom').value = ''; $('#c_sic').value = ''; pintarSubs(); $('#c_snom').focus(); };
+  $('#c_snom').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); $('#c_sadd').click(); } });
+
   /* pas 5: resum */
   function opcions(){ var o = {}; $$('[data-opc]').forEach(function(i){ o[i.dataset.opc] = i.checked; }); o.moneda = $('#c_mon').value; o.pestanya = 'cal'; return o; }
   function resum(){ var p = periode($('#c_ini').value, $('#c_fi').value);
@@ -165,6 +175,7 @@
       if (!VW.ID.test($('#c_id').value)) { $('#c_id').focus(); return 'L’enllaç ha de tenir de 3 a 40 lletres minúscules, números o guions, i començar per una lletra o un número.'; }
       var i = $('#c_ini').value, f = $('#c_fi').value; if (i && f && f < i) return 'L’últim dia no pot ser abans del primer.'; }
     if (n === 3) { if ($('#p_in').value.trim()) { afegir($('#p_in').value); $('#p_in').value = ''; } if (!W.pers.length) { $('#p_in').focus(); return 'Afegeix almenys una persona.'; } }
+    if (n === 4 && !W.subs.some(function(x){ return x.on; })) return 'Deixa almenys un tipus d’activitats i altres despeses.';
     if (n === 5) { var a = $('#c_pass').value; if (a.length < 4) { $('#c_pass').focus(); return 'La contrasenya ha de tenir almenys 4 caràcters.'; }
       if (a !== $('#c_pass2').value) { $('#c_pass2').focus(); return 'Les dues contrasenyes no coincideixen.'; } }
     return '';
@@ -181,7 +192,8 @@
     var id = $('#c_id').value, nom = $('#c_nom').value.trim(), ini = $('#c_ini').value, fi = $('#c_fi').value;
     b.disabled = true; $('#w_ant').disabled = true; b.textContent = 'Creant el viatge…';
     VW.crear(id, $('#c_pass').value, {
-      config: { nom: nom, membres: W.pers.slice(), inici: ini, final: fi, colors: {}, colorsUsats: [], plataformes: VW.PLATAFORMES.slice(), propietari: correu, foto: W.foto, opcions: opcions() },
+      config: { nom: nom, membres: W.pers.slice(), inici: ini, final: fi, colors: {}, colorsUsats: [], plataformes: VW.PLATAFORMES.slice(), propietari: correu, foto: W.foto, opcions: opcions(),
+        subtipus: W.subs.filter(function(x){ return x.on; }).map(function(x){ return { sub: x.sub, n: x.n, ic: x.ic }; }) },
       transports: [], allotjaments: [], activitats: [], seq: {} }, tok, true)
       .then(function(v){ VW.recordar(id, v.auth, v.dekB64, nom, { foto: W.foto, inici: ini, final: fi });
         try { sessionStorage.setItem('vw-creador-' + id, '1'); } catch (e) { } v.publicar(); anar(id); })
