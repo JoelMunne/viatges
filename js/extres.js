@@ -1220,7 +1220,11 @@ new MutationObserver(function(){ var sh = document.querySelector('#modal .sheet[
 /* la pàgina sencera no fa zoom (si no, també s'amplien les barres de dalt i de baix);
    al calendari, pessigar amb dos dits l'amplia o el redueix com els botons − i + */
 (function(){
-  ['gesturestart', 'gesturechange'].forEach(function(t){ document.addEventListener(t, function(e){ if (!e.target.closest || !e.target.closest('.maplibregl-map')) e.preventDefault(); }, { passive: false }); });
+  // Safari de l'iPhone no fa cas de «user-scalable=no»: s'atura el gest de pessigar a mà (menys al mapa, que té el seu zoom).
+  // Si la pàgina ja estava ampliada, sí que es deixa pessigar, perquè es pugui tornar a la mida normal.
+  var lliure = function(e){ var vv = window.visualViewport; return (vv && vv.scale > 1.01) || (e.target && e.target.closest && e.target.closest('.maplibregl-map')); };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function(t){ document.addEventListener(t, function(e){ if (!lliure(e)) e.preventDefault(); }, { passive: false }); });
+  document.addEventListener('touchmove', function(e){ if (e.touches.length > 1 && !lliure(e)) e.preventDefault(); }, { passive: false });
   var P = null, raf = 0;
   var dist = function(t){ return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); };
   document.addEventListener('touchstart', function(e){
