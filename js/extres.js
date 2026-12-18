@@ -385,6 +385,7 @@ function dibuixarMapa(){
       var ok = P.map(function(p, i){ return punts[i] ? { p: p, ll: punts[i] } : null; }).filter(Boolean);
       var feats = [], modes = {}; icones.forEach(function(x){ x.remove(); }); icones = [];
       for (var i = 1; i < ok.length; i++) { var md = modeTram(ok[i - 1].p, ok[i].p), lin = md === 'avio' ? corba(ok[i - 1].ll, ok[i].ll) : [ok[i - 1].ll, ok[i].ll];
+        if (md === 'cap') continue;   // sense transport apuntat: no es dibuixa cap línia
         modes[md] = 1; feats.push({ type: 'Feature', properties: { c: md === 'cap' ? '#9AA5B1' : ok[i - 1].p.col, m: md }, geometry: { type: 'LineString', coordinates: lin } });
         if (md !== 'cap' && km([ok[i - 1].ll[1], ok[i - 1].ll[0]], [ok[i].ll[1], ok[i].ll[0]]) > 25) {
           var mig = md === 'avio' ? lin[10] : [(lin[0][0] + lin[1][0]) / 2, (lin[0][1] + lin[1][1]) / 2], e = document.createElement('div');
