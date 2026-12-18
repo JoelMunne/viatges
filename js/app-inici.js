@@ -104,7 +104,7 @@
     if (n === 1) google();
     if (n === 2) { portada(); if (!$('#c_nom').value) $('#c_nom').focus(); }
     if (n === 3) { pintarPers(); $('#p_in').focus(); }
-    if (n === 5) { resum(); notaPass(); $('#c_pass').focus(); }
+    if (n === 5) { resum(); $('#c_pass').focus(); }
   }
 
   /* pas 1: propietari amb Google */
@@ -152,10 +152,6 @@
   $('#tags').addEventListener('click', function(e){ var b = e.target.closest('[data-tr]'); if (b) { W.pers.splice(+b.dataset.tr, 1); pintarPers(); $('#p_in').focus(); return; } if (e.target.id === 'tags') $('#p_in').focus(); });
 
   /* pas 5: resum */
-  function notaPass(){ var r = $('[data-opc=recuperar]').checked; $('#n_pass').textContent = r ? 'La contrasenya i aquesta opció es poden canviar després des de Configuració.' :
-    'Sense la recuperació, si es perd la contrasenya ningú podrà tornar a obrir el viatge. Es pot activar després des de Configuració.';
-    $('#n_pass').parentNode.classList.toggle('av', !r); }
-  $('[data-opc=recuperar]').addEventListener('change', notaPass);
   function opcions(){ var o = {}; $$('[data-opc]').forEach(function(i){ o[i.dataset.opc] = i.checked; }); o.moneda = $('#c_mon').value; o.pestanya = 'cal'; return o; }
   function resum(){ var p = periode($('#c_ini').value, $('#c_fi').value);
     $('#resum').innerHTML = '<dt>Viatge</dt><dd>' + esc($('#c_nom').value.trim()) + '</dd>' + (p ? '<dt>Dates</dt><dd>' + esc(p) + '</dd>' : '') +
@@ -186,7 +182,7 @@
     b.disabled = true; $('#w_ant').disabled = true; b.textContent = 'Creant el viatge…';
     VW.crear(id, $('#c_pass').value, {
       config: { nom: nom, membres: W.pers.slice(), inici: ini, final: fi, colors: {}, colorsUsats: [], plataformes: VW.PLATAFORMES.slice(), propietari: correu, foto: W.foto, opcions: opcions() },
-      transports: [], allotjaments: [], activitats: [], seq: {} }, tok, opcions().recuperar)
+      transports: [], allotjaments: [], activitats: [], seq: {} }, tok, true)
       .then(function(v){ VW.recordar(id, v.auth, v.dekB64, nom, { foto: W.foto, inici: ini, final: fi });
         try { sessionStorage.setItem('vw-creador-' + id, '1'); } catch (e) { } v.publicar(); anar(id); })
       .catch(function(e){ b.disabled = false; $('#w_ant').disabled = false; b.textContent = 'Crear el viatge';

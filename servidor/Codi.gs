@@ -5,9 +5,9 @@
    una clau derivada de la contrasenya.
    Si les propietats de l'script es perden (per exemple, en fer un script nou), les carpetes es tornen
    a trobar soles pel nom: «viatge » + els 12 primers caràcters del SHA-256 del nom del viatge.
-   Sense la contrasenya no es pot llegir el contingut. L'única excepció és la recuperació: si el propietari
-   la té activada, la clau del viatge es guarda a les propietats privades d'aquest script i només se li
-   torna a ell, quan entra amb el seu compte de Google, perquè hi posi una contrasenya nova. */
+   Sense la contrasenya no es pot llegir el contingut. L'única excepció és la recuperació (sempre activa):
+   la clau del viatge es guarda a les propietats privades d'aquest script i només es torna al propietari,
+   quan entra amb el seu compte de Google, perquè hi posi una contrasenya nova. */
 const VW_CARPETA_ = 'Viatges web (dades xifrades)';
 const VW_ID_ = /^[a-z0-9][a-z0-9-]{2,39}$/;
 const VW_CLIENT_ = '942061935064-1vmhu6mhd3o0erqlulgoo8iomfgeliqm.apps.googleusercontent.com';   // inici de sessió amb Google de la web
@@ -153,11 +153,10 @@ function vwClau_(p) {
 /* ---------- recuperar la contrasenya amb el compte de Google del propietari ---------- */
 const VW_DEK_ = /^[A-Za-z0-9+/]{43}=$/;   // clau de 32 bytes en base64
 function vwClauGuardada_(id) { return PropertiesService.getScriptProperties().getProperty('VWC_' + vwHex_(vwId_(id))); }
-/** El propietari activa (o desactiva) la recuperació: guarda la clau del viatge, que ja té obert. */
+/** El propietari, amb el viatge obert, guarda la clau del viatge perquè sempre es pugui recuperar. */
 function vwCustodia_(p) {
   const o = vwObrir_(p); vwEsPropietari_(o, p.google);
   const pr = PropertiesService.getScriptProperties(), k = 'VWC_' + vwHex_(p.id);
-  if (p.treure) { pr.deleteProperty(k); return { ok: true, rec: false }; }
   if (!VW_DEK_.test(String(p.dek || ''))) throw new Error('Dades incorrectes.');
   pr.setProperty(k, p.dek); return { ok: true, rec: true };
 }
@@ -166,7 +165,7 @@ function vwRecuperar_(p) {
   const carpeta = vwCarpeta_(p.id); if (!carpeta) throw new Error('No existeix cap viatge amb aquest nom.');
   vwEsPropietari_({ r: vwRegistre_(carpeta).r }, p.google);
   const dek = vwClauGuardada_(p.id);
-  if (!dek) throw new Error('Aquest viatge no té activada la recuperació amb Google, i sense la contrasenya no es pot obrir.');
+  if (!dek) throw new Error('Aquest viatge encara no té guardada la clau per recuperar-lo (es guarda sola el primer cop que el propietari entra a Configuració amb Google). Sense la contrasenya no es pot obrir.');
   return { dek: dek };
 }
 /** Contrasenya nova posada pel propietari (amb Google) sense saber l'antiga. */
@@ -176,7 +175,7 @@ function vwRestablir_(p) {
   return vwBloqueig_(() => {
     const carpeta = vwCarpeta_(p.id); if (!carpeta) throw new Error('No existeix cap viatge amb aquest nom.');
     const reg = vwRegistre_(carpeta); vwEsPropietari_({ r: reg.r }, p.google);
-    if (!vwClauGuardada_(p.id)) throw new Error('Aquest viatge no té activada la recuperació amb Google.');
+    if (!vwClauGuardada_(p.id)) throw new Error('Aquest viatge encara no té guardada la clau per recuperar-lo.');
     reg.r.sal = p.sal; reg.r.iter = p.iter; reg.r.ver = p.nouVer; reg.r.emb = emb; reg.r.canviat = new Date().toISOString();
     reg.f.setContent(JSON.stringify(reg.r));
     CacheService.getScriptCache().remove('VWF_' + vwHex_(p.id));

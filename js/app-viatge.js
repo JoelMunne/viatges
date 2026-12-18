@@ -61,7 +61,9 @@ function recuperarAcces(){
   var boto = function(){ VW.botoGoogle($('#r_g'), function(token, correu){
       $('#r_err').textContent = ''; $('#r_g').innerHTML = '<span class="hint">Comprovant ' + esc(correu) + '…</span>';
       VW.post('recuperar', { id: ID, google: token }).then(function(){ novaContrasenya(nom, dat, correu); })
-        .catch(function(e){ VW.sortirGoogle(); $('#r_err').textContent = e.message; $('#r_g').innerHTML = ''; boto(); }); })
+        .catch(function(e){ VW.sortirGoogle(); $('#r_err').textContent = /no té activada/.test(e.message) && !/encara no té/.test(e.message) ?
+          'Aquest viatge encara no té guardada la clau per recuperar-lo (es guarda sola el primer cop que el propietari entra a Configuració amb Google). Sense la contrasenya no es pot obrir.' : e.message;
+          $('#r_g').innerHTML = ''; boto(); }); })
     .catch(function(e){ $('#r_g').innerHTML = ''; $('#r_err').textContent = e.message; }); };
   boto();
 }
@@ -85,14 +87,14 @@ function novaContrasenya(nom, dat, correu){
       .catch(function(e){ b.disabled = false; b.textContent = 'Desar i entrar'; $('#r_err').textContent = e.message;
         if (/sessió de Google/.test(e.message)) { VW.sortirGoogle(); recuperarAcces(); } }); };
 }
-/* el propietari, mentre és dins, deixa la clau guardada perquè la recuperació funcioni (si la té activada) */
+/* el propietari, mentre és dins, deixa la clau guardada perquè la recuperació sempre funcioni */
 var custodiaFeta = false;
-function assegurarCustodia(){ if (!CREADOR || !VIATGE || custodiaFeta || opc('recuperar') === false || !VW.tokenGoogle()) return;
+function assegurarCustodia(){ if (!CREADOR || !VIATGE || custodiaFeta || !VW.tokenGoogle()) return;
   custodiaFeta = true; VIATGE.custodia(true).catch(function(){ custodiaFeta = false; }); }
 
 /* ---------- opcions del viatge ---------- */
 var MONEDES = [{ s: '€', n: 'Euro (€)' }, { s: '$', n: 'Dòlar ($)' }, { s: '£', n: 'Lliura (£)' }, { s: 'CHF', n: 'Franc suís (CHF)' }];
-var OPC_DEF = { comprovant: true, dataPag: true, mitjana: true, nomesCreador: false, moneda: '€', pestanya: 'cal', recuperar: true };
+var OPC_DEF = { comprovant: true, dataPag: true, mitjana: true, nomesCreador: false, moneda: '€', pestanya: 'cal' };
 function opc(k){ var o = (D && D.config && D.config.opcions) || {}; return k in o ? o[k] : OPC_DEF[k]; }
 function potEditar(){ return CREADOR || !opc('nomesCreador'); }
 
@@ -188,7 +190,7 @@ function configuracio(){
     F('c_pest', 'Pestanya en obrir el viatge', { sel: ['Calendari', 'Itinerari', 'Resum econòmic'], v: { cal: 'Calendari', iti: 'Itinerari', din: 'Resum econòmic' }[O.pestanya] || 'Calendari' }) + '</div></section>';
   h += '<section><h3>Contrasenya del viatge</h3><div class="fg">' +
       F('c_pass', 'Contrasenya nova', { t: 'password', ph: 'Deixa-ho buit per no canviar-la' }) + F('c_pass2', 'Repeteix-la', { t: 'password' }) + '</div>' +
-      chk('recuperar', 'Si es perd, el propietari en pot posar una de nova amb Google', 'Des de «He perdut la contrasenya», entrant amb el teu compte de Google. La clau del viatge es guarda al servidor i només es dona a aquest compte. Si ho treus, sense la contrasenya ningú podrà tornar a obrir el viatge.') + '</section>';
+      '<p class="hint">Si es perd, el propietari en pot posar una de nova des de «He perdut la contrasenya», entrant amb el seu compte de Google.</p></section>';
   h += '<section><h3>Propietari</h3><div class="dev"><span class="dev-i">' + ICO_PROP + '</span><div class="dev-t"><b>Has entrat com a ' + esc(VW.correuToken(VW.tokenGoogle()) || '—') + '</b>' +
       '<small>Mentre tinguis aquesta pestanya oberta pots canviar la configuració i desfer pagaments tocant un ✓ verd. Si en surts, el viatge continua obert però com a membre del grup.</small></div>' +
       '<button class="btn sec" type="button" id="c_sortir">Sortir del mode propietari</button></div>';
@@ -230,10 +232,9 @@ function configuracio(){
       if (pass && pass.length < 4) { $('#err').textContent = 'La contrasenya ha de tenir almenys 4 caràcters.'; return; }
     }
     if (!nc.nom) { $('#err').textContent = 'Posa un nom al viatge.'; return; }
-    var b = this, rec0 = opc('recuperar'), rec1 = CFG.opc.recuperar !== false; b.disabled = true; b.textContent = 'Desant…'; guardant(true);
+    var b = this; b.disabled = true; b.textContent = 'Desant…'; guardant(true);
     call('webConfig', nc)
       .then(function(d){ D = d; VER = JSON.stringify(d); if (VW.sessio(ID)) VW.recordar(ID, VIATGE.auth, VIATGE.dekB64, d.config.nom, extraSessio(d.config)); return pass ? VIATGE.canviarContrasenya(pass) : null; })
-      .then(function(){ if (rec1 !== rec0 || (rec1 && pass)) { custodiaFeta = rec1; return VIATGE.custodia(rec1); } })
       .then(function(){ guardant(false); CFG = null; tancar(); pintar(); toast(pass ? 'Desat. Contrasenya canviada: passa-la al grup.' : 'Desat'); })
       .catch(function(e){ guardant(false); $('#err').textContent = e.message; b.disabled = false; b.textContent = 'Desar';
         if (/sessió de Google/.test(e.message)) { CREADOR = false; VW.sortirGoogle(); } });

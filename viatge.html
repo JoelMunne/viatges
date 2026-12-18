@@ -464,6 +464,12 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .dev-i.del{background:#FBE7EA;color:var(--rose)}
 .clau .perdut{align-self:center;font-size:14.5px;margin-top:-2px}
 .clau .dev{margin:2px 0}
+/* calendari: al mòbil la icona va davant del títol (no ocupa una columna) */
+.ic2{display:none;font-style:normal}
+@media (max-width:759px){
+  .calgrid .it > .ic{display:none}
+  .calgrid .it .ic2{display:inline;margin-right:.22em;font-size:1.08em;line-height:1;vertical-align:-.05em}
+}
 </style>
 </head>
 <body>
@@ -491,8 +497,8 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797577724"></script>
-<script src="js/servidor.js?v=1797577724"></script>
+<script src="js/comu.js?v=1797578222"></script>
+<script src="js/servidor.js?v=1797578222"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = false;
@@ -632,7 +638,7 @@ function setmanes(simple){
       var cutL = e < s, cutR = x > s + 6;
       if (c1 - c0 < 2) { if (cutR) c0 = Math.max(0, c1 - 2); else if (cutL) c1 = Math.min(14, c0 + 2); }
       var nits = x - e; its.push({ k: 'A', o: a, c0: c0, c1: c1, pr: 0, h: 0, cutL: cutL, cutR: cutR,
-        html: '<span class="ic">🏨</span><span style="min-width:0"><b>' + esc(a.nom || 'Allotjament') + '</b><small>' + nits + (nits === 1 ? ' nit' : ' nits') + (totalItem(a) && vis('preus') ? ' · ' + eur(perPers(a)) + '/pers.' : '') + '</small>' +
+        html: '<span class="ic">🏨</span><span style="min-width:0"><b><em class="ic2" aria-hidden="true">🏨</em>' + esc(a.nom || 'Allotjament') + '</b><small>' + nits + (nits === 1 ? ' nit' : ' nits') + (totalItem(a) && vis('preus') ? ' · ' + eur(perPers(a)) + '/pers.' : '') + '</small>' +
           (cutL ? '<small class="cnt">‹ des del ' + fdC(e) + '</small>' : '') + (cutR ? '<small class="cnt">fins al ' + fdC(x) + ' ›</small>' : '') + '</span>' +
           (a.adreca ? '<a class="mapbtn" target="_blank" rel="noopener" title="Obrir al mapa" aria-label="Obrir ' + esc(a.nom || '') + ' al mapa" href="' + mapaUrl(a.adreca) + '">📍</a>' : '') }); });
     T.forEach(function(l){ if (l.d1 < s || l.d0 > s + 6 || !vis('transports')) return;
@@ -644,13 +650,13 @@ function setmanes(simple){
       var info = vis('detalls') ? [l.t.companyia, l.num].filter(Boolean).join(' ') : '', pp = !l.torn && totalItem(l.t) && vis('preus') ? eur(perPers(l.t)) + '/pers.' : (l.torn ? 'Tornada' : '');
       its.push({ k: 'T', o: l.t, torn: l.torn, c0: c0, c1: c1, pr: 1, h: hm(l.h0) + 1440 * (l.d0 - s), cutL: tL, cutR: tR,
         html: (function(){ var hores = (l.h0 || l.h1) && vis('hores') ? (l.h0 || '') + (l.h1 ? '–' + l.h1 : '') + plus : '', ample = c1 - c0 > 2;
-          if (simple) return '<span class="ic">' + tIcon(l.t.tipus) + '</span><span style="min-width:0"><b class="rt">' + rutaH([l.o, l.de]) + '</b>' + (hores ? '<small class="hr">' + esc(hores) + '</small>' : '') + '</span>';
-          return '<span class="ic">' + tIcon(l.t.tipus) + '</span><span style="min-width:0"><b class="rt">' + rutaH([l.o, l.de]) + '</b>' + (hores && !ample ? '<small class="hr">' + esc(hores) + '</small>' : '') + (info || pp ? '<small>' + esc([info, pp].filter(Boolean).join(' · ')) + '</small>' : '') +
+          if (simple) return '<span class="ic">' + tIcon(l.t.tipus) + '</span><span style="min-width:0"><b class="rt"><em class="ic2" aria-hidden="true">' + tIcon(l.t.tipus) + '</em>' + rutaH([l.o, l.de]) + '</b>' + (hores ? '<small class="hr">' + esc(hores) + '</small>' : '') + '</span>';
+          return '<span class="ic">' + tIcon(l.t.tipus) + '</span><span style="min-width:0"><b class="rt"><em class="ic2" aria-hidden="true">' + tIcon(l.t.tipus) + '</em>' + rutaH([l.o, l.de]) + '</b>' + (hores && !ample ? '<small class="hr">' + esc(hores) + '</small>' : '') + (info || pp ? '<small>' + esc([info, pp].filter(Boolean).join(' · ')) + '</small>' : '') +
             (tL ? '<small class="cnt">‹ sortida ' + fdC(l.d0) + '</small>' : '') + (tR ? '<small class="cnt">arriba ' + fdC(l.d1) + ' ›</small>' : '') + '</span>' +
           (hores && ample ? '<span class="stub">' + esc(hores) + '</span>' : ''); })() }); });
     if (vis('activitats')) llista('activitats').forEach(function(x){ var n = dn(x.data); if (n == null || n < s || n > s + 6) return;
       its.push({ k: 'X', o: x, c0: col(n, 0), c1: col(n, 2), pr: 2, h: hm(x.hora) + 1440 * (n - s),
-        html: '<span class="ic">🎟️</span><span><b>' + esc((x.hora && vis('hores') ? x.hora + ' ' : '') + (x.nom || 'Activitat')) + '</b><small>' + esc([x.tipus, totalItem(x) && vis('preus') ? eur(perPers(x)) + '/pers.' : ''].filter(Boolean).join(' · ')) + '</small></span>' }); });
+        html: '<span class="ic">🎟️</span><span><b><em class="ic2" aria-hidden="true">🎟️</em>' + esc((x.hora && vis('hores') ? x.hora + ' ' : '') + (x.nom || 'Activitat')) + '</b><small>' + esc([x.tipus, totalItem(x) && vis('preus') ? eur(perPers(x)) + '/pers.' : ''].filter(Boolean).join(' · ')) + '</small></span>' }); });
     its.sort(function(a, b){ return a.pr - b.pr || Math.floor(a.c0 / 2) - Math.floor(b.c0 / 2) || a.h - b.h; });
     var ocup = []; // files ocupades per columna
     its.forEach(function(it){ var row = 0; for (;; row++) { var lliure = true; for (var c = it.c0; c < it.c1; c++) if (ocup[row] && ocup[row][c]) { lliure = false; break; } if (lliure) break; }
@@ -689,7 +695,7 @@ function pintarCal(){
   if (pers) h += '<div class="vistes" role="group" aria-label="Què vols veure al calendari"><span>Què vols veure:</span>' + VISTA.map(function(v){ return '<label class="vchip"><input type="checkbox" data-vis="' + v[0] + '"' + (VISP[v[0]] !== false ? ' checked' : '') + '><span>' + v[1] + '</span></label>'; }).join('') + '</div>';
   if (R.length && vis('ruta')) h += '<p class="ruta">' + R.map(function(c){ return '<b>' + esc(c) + '</b>'; }).join(' <i>→</i> ') + '</p>';
   if (!W.length) return h + '<div class="empty">Encara no hi ha res al viatge. Afegeix el primer transport, allotjament o activitat amb el botó «Afegir».</div>';
-  h += '<div style="overflow-x:auto"><div class="calgrid' + (petita() && ZOOM < 2 ? ' ico-off' : '') + '" style="' + (petita() ? '--esc:' + ZOOM : 'zoom:' + ZOOMD) + '"><div class="dow">' + ['Dilluns','Dimarts','Dimecres','Dijous','Divendres','Dissabte','Diumenge'].map(function(x){ return '<div>' + x + '</div>'; }).join('') + '</div>';
+  h += '<div style="overflow-x:auto"><div class="calgrid' + '' + '" style="' + (petita() ? '--esc:' + ZOOM : 'zoom:' + ZOOMD) + '"><div class="dow">' + ['Dilluns','Dimarts','Dimecres','Dijous','Divendres','Dissabte','Diumenge'].map(function(x){ return '<div>' + x + '</div>'; }).join('') + '</div>';
   W.forEach(function(w){
     h += '<div class="week"><div class="week-bg">';
     w.dies.forEach(function(d){
@@ -999,7 +1005,7 @@ document.addEventListener('click', function(ev){
   if (t.dataset.dtrans) { DTRANS = t.dataset.dtrans === '1'; var y = window.scrollY; pintar(); window.scrollTo(0, y); }
   else if (t.dataset.cmode) { CMODE = t.dataset.cmode; try { localStorage.setItem('vw-cmode', CMODE); } catch (e) { } pintar(); }
   else if (t.dataset.zoom && !petita()) { ZOOMD = Math.max(.5, Math.min(1.6, Math.round((ZOOMD + .1 * +t.dataset.zoom) * 100) / 100)); var g = $('.calgrid'); if (g) { g.style.zoom = ZOOMD; empaquetar(); } }
-  else if (t.dataset.zoom) { ZOOM = Math.max(1, Math.min(3, Math.round((ZOOM + .25 * +t.dataset.zoom) * 100) / 100)); var g = $('.calgrid'); if (g) { g.style.setProperty('--esc', ZOOM); g.classList.toggle('ico-off', ZOOM < 2); empaquetar(); } }
+  else if (t.dataset.zoom) { ZOOM = Math.max(1, Math.min(3, Math.round((ZOOM + .25 * +t.dataset.zoom) * 100) / 100)); var g = $('.calgrid'); if (g) { g.style.setProperty('--esc', ZOOM); empaquetar(); } }
   else if (t.dataset.anar) anarA(t.dataset.anar);
   else if (t.dataset.obre) { var p = t.dataset.obre.split(':'), k = { T: 'transports', A: 'allotjaments', X: 'activitats' }[p[0]]; var o = llista(k).filter(function(x){ return x.id === p.slice(1).join(':'); })[0]; if (o) formulari(k, o); }
   else if (t.dataset.fitxer) veureFitxer(t.dataset.fitxer, t.textContent.replace(/^📄\s*/, ''));
@@ -1237,6 +1243,6 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797577724"></script>
+<script src="js/app-viatge.js?v=1797578222"></script>
 </body>
 </html>
