@@ -161,9 +161,12 @@ function configuracio(){
   var ciutats = ciutatsUsades(), M = membres();
   var h = '<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="Configuració"><header><h2>Configuració</h2><button class="x" id="xf" aria-label="Tancar">✕</button></header>';
   h += '<section><h3>Viatge</h3><div class="fg">' + F('c_nom', 'Nom del viatge', { v: c.nom, full: 1, req: 1 }) + F('c_inici', 'Primer dia', { t: 'date', v: c.inici }) + F('c_final', 'Últim dia', { t: 'date', v: c.final }) + '</div></section>';
-  h += '<section><h3>Foto de portada</h3><p class="hint">Surt a dalt de tot del viatge, a la pantalla de la contrasenya i a la pàgina d’inici.</p><div class="fotos" role="radiogroup" aria-label="Foto de portada">' +
+  var fAra = VW.FOTOS.filter(function(f){ return f.id === CFG.foto; })[0] || VW.FOTOS[0];
+  h += '<section><h3>Foto de portada</h3><p class="hint">Surt a dalt de tot del viatge, a la pantalla de la contrasenya i a la pàgina d’inici.</p>' +
+    '<details class="fotodet"><summary><span class="fd-mini" id="fd_mini" style="background-image:url(&quot;' + VW.fotoUrl(fAra.id, 200) + '&quot;)"></span><span class="fd-t"><b id="fd_nom">' + esc(fAra.nom) + '</b><small>Toca per canviar-la</small></span><span class="chev" aria-hidden="true">▾</span></summary>' +
+    '<div class="fotos" role="radiogroup" aria-label="Foto de portada">' +
     VW.FOTOS.map(function(f){ return '<button type="button" class="fth" role="radio" aria-checked="' + (f.id === CFG.foto) + '" data-foto="' + f.id + '" style="background-image:url(&quot;' + VW.fotoUrl(f.id, 360) + '&quot;)"><span>' + esc(f.nom) + '</span></button>'; }).join('') +
-    '</div><button class="linkbtn" type="button" id="f_atzar">Triar-ne una a l’atzar</button></section>';
+    '</div><button class="linkbtn" type="button" id="f_atzar">Triar-ne una a l’atzar</button></details></section>';
   h += '<section><h3>Compartir</h3><div class="share"><code id="c_link">' + esc(enllac()) + '</code><button class="btn sec" id="c_copia" type="button">Copiar</button></div>' +
     '<p class="hint">Qui tingui l’enllaç haurà d’escriure la contrasenya del viatge. Només veurà aquest viatge.</p></section>';
   h += '<section><h3>Persones del grup</h3>';
@@ -208,7 +211,8 @@ function configuracio(){
   var refer = function(){ guardarNoms(); var v = { nom: val('c_nom'), inici: val('c_inici'), final: val('c_final') }; configuracio(); $('#c_nom').value = v.nom; $('#c_inici').value = v.inici; $('#c_final').value = v.final; };
   $('#xf').onclick = $('#cancel').onclick = function(){ CFG = null; tancar(); posaFoto(); };
   $('#scrim').addEventListener('click', function(e){ if (e.target.id === 'scrim') { CFG = null; tancar(); posaFoto(); } });
-  var triaFoto = function(id){ CFG.foto = id; $$('.fth[data-foto]').forEach(function(b){ b.setAttribute('aria-checked', b.dataset.foto === id); }); posaFoto(id); };
+  var triaFoto = function(id){ CFG.foto = id; $$('.fth[data-foto]').forEach(function(b){ b.setAttribute('aria-checked', b.dataset.foto === id); }); posaFoto(id);
+    var f = VW.FOTOS.filter(function(x){ return x.id === id; })[0]; if (f) { $('#fd_nom').textContent = f.nom; $('#fd_mini').style.backgroundImage = 'url("' + VW.fotoUrl(id, 200) + '")'; } };
   $$('.fth[data-foto]').forEach(function(b){ b.onclick = function(){ triaFoto(b.dataset.foto); }; });
   $('#f_atzar').onclick = function(){ var id = VW.fotoAtzar(CFG.foto); triaFoto(id); var b = $('.fth[data-foto="' + id + '"]'); b && b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
   $('#c_copia').onclick = compartir;

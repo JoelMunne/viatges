@@ -547,19 +547,42 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 @media print{
   body.imprimint > *:not(#informe){display:none!important}
   body.imprimint{background:#fff}
-  body.imprimint #informe{display:block;color:#111;font:11pt/1.45 var(--body)}
-  #informe h1{font:800 22pt/1.1 var(--display);margin:0 0 4pt}
-  #informe h2{font:700 15pt var(--display);margin:16pt 0 6pt;border-bottom:1.5pt solid #0E8C7A;padding-bottom:3pt}
-  #informe h3{font:700 11.5pt var(--display);margin:9pt 0 3pt}
-  #informe .sub{color:#555;margin:0 0 8pt}
-  #informe ul{margin:0;padding-left:16pt}
+  body.imprimint #informe{display:block;color:#1B2640;font:10pt/1.45 var(--body);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #informe .inf-cap{display:flex;justify-content:space-between;align-items:flex-end;gap:12pt;border-bottom:3pt solid #0E8C7A;padding-bottom:8pt;margin-bottom:8pt}
+  #informe h1{font:800 24pt/1.05 var(--display);margin:0 0 4pt;letter-spacing:-.01em}
+  #informe .sub{color:#4A5563;margin:0;font-size:10pt}
+  #informe .inf-data{color:#6B7684;font-size:9pt;margin:0;white-space:nowrap}
+  #informe .inf-ruta{margin:0 0 10pt;font-size:10pt}
+  #informe .inf-caixes{display:grid;grid-template-columns:repeat(3,1fr);gap:8pt;margin:0 0 6pt}
+  #informe .inf-caixes > div{border:1pt solid #DCE3DF;border-radius:8pt;padding:8pt 10pt;border-top:4pt solid #1B2640;break-inside:avoid}
+  #informe .inf-caixes .c-res{border-top-color:#0E8C7A}
+  #informe .inf-caixes .c-dia{border-top-color:#D9485F}
+  #informe .inf-caixes small{display:block;color:#6B7684;font-size:8.5pt;font-weight:600}
+  #informe .inf-caixes b{display:block;font:800 17pt/1.15 var(--display)}
+  #informe .inf-caixes span{font-size:9pt;color:#4A5563}
+  #informe h2{font:800 14pt var(--display);margin:16pt 0 6pt;padding:0 0 3pt;border-bottom:1.2pt solid #1B2640;break-after:avoid}
+  #informe h2.h-res{border-bottom-color:#0E8C7A;color:#0B6F60}
+  #informe h2.h-dia{border-bottom-color:#D9485F;color:#B23246}
+  #informe h3{font:700 10.5pt var(--display);margin:8pt 0 3pt;break-after:avoid}
+  #informe h3 span{font-weight:500;color:#6B7684}
+  #informe ul{margin:0;padding-left:14pt}
   #informe li{margin:1.5pt 0}
-  #informe .inf-dia{break-inside:avoid;text-align:left}
-  #informe table{width:100%;border-collapse:collapse;font-size:10pt}
-  #informe th,#informe td{text-align:left;border-bottom:.5pt solid #ccc;padding:3pt 4pt}
+  #informe .inf-2{display:grid;grid-template-columns:1fr 1fr;gap:14pt}
+  #informe .inf-dia{break-inside:avoid;text-align:left;border-left:2pt solid #DCE3DF;padding-left:8pt;margin:0 0 6pt}
+  #informe table{width:100%;border-collapse:collapse;font-size:9pt}
+  #informe thead{display:table-header-group}
+  #informe th{text-align:left;font-weight:700;color:#4A5563;border-bottom:1pt solid #1B2640;padding:4pt 5pt;font-size:8.5pt}
+  #informe td{text-align:left;border-bottom:.5pt solid #E2E7E4;padding:4pt 5pt;vertical-align:top}
+  #informe tr{break-inside:avoid}
+  #informe tbody tr:nth-child(even) td{background:#F6F8F7}
+  #informe tr.tot td{font-weight:800;border-top:1pt solid #1B2640;background:#fff!important}
   #informe .n{text-align:right;white-space:nowrap}
-  #informe .peu{color:#777;font-size:9pt;margin-top:18pt}
-  @page{margin:16mm 14mm}
+  #informe .z{color:#8A949F}
+  #informe .ok{color:#2E8B57;font-weight:700}
+  #informe .inf-nota{color:#6B7684;font-size:8.5pt;margin:3pt 0 0}
+  html:has(body.imprimint),body.imprimint{background:#fff!important}
+  #informe .peu{color:#8A949F;font-size:8pt;margin-top:18pt;border-top:.5pt solid #DCE3DF;padding-top:5pt}
+  @page{margin:14mm 13mm}
 }
 
 /* botó d'eliminar dels formularis */
@@ -670,6 +693,56 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
   .tabs{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
 }
 @media (max-width:420px){.top .meta span:nth-child(3){display:none}}
+
+/* ===== Resum: dos blocs ben separats ===== */
+.bloc{border-radius:var(--r-l);padding:16px 16px 4px;margin:22px 0 10px;border:1px solid var(--line)}
+.bloc-res{background:#F1F8F5;border-color:#CFE7DF}
+.bloc-dia{background:#FCF3F4;border-color:#F2D6DB}
+.bloc-h{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.bloc-ic{font-size:22px;width:44px;height:44px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none}
+.bloc-t{display:flex;flex-direction:column;min-width:0;flex:1}
+.bloc-t b{font:800 20px/1.15 var(--display)}
+.bloc-t small{color:var(--muted);font-size:13px}
+.bloc-q{display:flex;flex-direction:column;text-align:right}
+.bloc-q b{font:800 22px/1.1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.bloc-q small{color:var(--muted);font-size:12.5px}
+.bloc-res .bloc-q b{color:#0B6F60}.bloc-dia .bloc-q b{color:#B23246}
+.bloc .panel{margin-bottom:12px}
+.bloc .grid2.mb{margin-bottom:0}
+.tipus-b{display:flex;flex-direction:column;gap:10px}
+.tb-r{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) auto;gap:10px;align-items:center}
+.tb-n{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-t{height:10px;background:#EEF1EF;border-radius:99px;overflow:hidden}.tb-t i{display:block;height:100%;border-radius:99px}
+.tb-q{display:flex;flex-direction:column;text-align:right}.tb-q b{font-size:14px}.tb-q small{font-size:12px;color:var(--muted)}
+.chipbtn.fet{background:#E8F5EE;border-color:#BFE0CD;color:#1F7A4A;font-weight:700}
+.chipbtn.fet:hover{background:#2E8B57;color:#fff;border-color:#2E8B57}
+.g-q .clip{font-size:12px;opacity:.75}
+.opc{font:500 12.5px var(--body);color:var(--muted);margin-left:6px}
+.drop.mini{padding:12px;flex-direction:row;gap:10px;justify-content:center}
+.drop.mini .gran{font-size:18px}
+@media (max-width:760px){.bloc{padding:12px 10px 2px;margin-left:-4px;margin-right:-4px}.bloc-t b{font-size:17px}.bloc-q b{font-size:18px}.bloc-t small{display:none}.tb-r{grid-template-columns:minmax(0,120px) minmax(0,1fr) auto}}
+/* ===== botons d'informació ===== */
+.ibtn{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;border:1.5px solid #AEB8B3;background:#fff;color:#5B6672;font:italic 700 11.5px/1 Georgia,serif;padding:0;margin-left:6px;vertical-align:middle;cursor:pointer;position:relative;top:-1px;flex:none}
+.ibtn:hover,.ibtn[aria-expanded="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.ipop{position:absolute;z-index:65;background:var(--ink);color:#fff;font:500 13.5px/1.45 var(--body);padding:10px 13px;border-radius:11px;box-shadow:0 10px 28px rgba(15,23,42,.28)}
+.ipop::before{content:'';position:absolute;top:-6px;left:calc(var(--fx,20px) - 6px);border:6px solid transparent;border-top:0;border-bottom-color:var(--ink)}
+.ipop b{color:#fff}
+/* ===== calendari: «Personalitzat» com a desplegable ===== */
+.calbar{position:relative}
+.vistes.vdrop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:6px;width:250px;margin:0;padding:12px;box-shadow:0 14px 34px rgba(15,23,42,.18)}
+.vistes.vdrop > span{margin:0 0 2px}
+.vistes.vdrop .vchip span{width:100%}
+.seg .chev{font-size:10px;margin-left:2px}
+/* ===== configuració: foto plegable ===== */
+.fotodet{border:1px solid var(--line);border-radius:14px;background:#fff}
+.fotodet summary{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;cursor:pointer;list-style:none}
+.fotodet summary::-webkit-details-marker{display:none}
+.fd-mini{width:72px;height:46px;border-radius:9px;background-size:cover;background-position:center;flex:none}
+.fd-t{display:flex;flex-direction:column;flex:1;min-width:0}.fd-t b{font-size:14.5px}.fd-t small{color:var(--muted);font-size:12.5px}
+.fotodet .chev{color:var(--muted);transition:transform .15s}
+.fotodet[open] .chev{transform:rotate(180deg)}
+.fotodet .fotos{padding:4px 10px 0}
+.fotodet #f_atzar{margin:6px 12px 10px}
 </style>
 </head>
 <body>
@@ -708,8 +781,8 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797590610"></script>
-<script src="js/servidor.js?v=1797590610"></script>
+<script src="js/comu.js?v=1797595635"></script>
+<script src="js/servidor.js?v=1797595635"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = false;
@@ -792,6 +865,7 @@ function pintarCap(){
 
 /* =================== model del calendari =================== */
 var VISTA = [['transports', 'Transports'], ['allotjaments', 'Allotjaments'], ['activitats', 'Activitats'], ['hores', 'Hores'], ['detalls', 'Companyia i número'], ['preus', 'Preus'], ['ciutats', 'Ciutat de cada dia'], ['colors', 'Colors de les ciutats'], ['ruta', 'Ruta del viatge']];
+var VOBERT = false;   // desplegable de «Personalitzat» obert
 var VISP = (function(){ try { return JSON.parse(localStorage.getItem('vw-cvis') || '{}') || {}; } catch (e) { return {}; } })();
 function vis(k){ return CMODE !== 'pers' || VISP[k] !== false; }
 function trams(){ // cada tram de transport (anada i, si n'hi ha, tornada)
@@ -902,8 +976,9 @@ function pintarCal(){
     '<div class="zoom" role="group" aria-label="Mida del calendari"><button data-zoom="-1" aria-label="Fer-lo més petit">−</button><button data-zoom="1" aria-label="Fer-lo més gran">+</button></div>' +
     '' +
     '<div class="seg" role="group" aria-label="Què es veu al calendari">' +
-    '<button data-cmode="complet" aria-pressed="' + !pers + '">Complet</button><button data-cmode="pers" aria-pressed="' + pers + '">Personalitzat</button></div></div>';
-  if (pers) h += '<div class="vistes" role="group" aria-label="Què vols veure al calendari"><span>Què vols veure:</span>' + VISTA.filter(function(v){ return v[0] !== 'activitats' || llista('activitats').length; }).map(function(v){ return '<label class="vchip"><input type="checkbox" data-vis="' + v[0] + '"' + (VISP[v[0]] !== false ? ' checked' : '') + '><span>' + v[1] + '</span></label>'; }).join('') + '</div>';
+    '<button data-cmode="complet" aria-pressed="' + !pers + '">Complet</button><button data-cmode="pers" aria-pressed="' + pers + '" aria-expanded="' + !!(pers && VOBERT) + '">Personalitzat<span class="chev"> ▾</span></button></div>';
+  if (pers && VOBERT) h += '<div class="vistes vdrop" role="group" aria-label="Què vols veure al calendari"><span>Què vols veure</span>' + VISTA.filter(function(v){ return v[0] !== 'activitats' || llista('activitats').length; }).map(function(v){ return '<label class="vchip"><input type="checkbox" data-vis="' + v[0] + '"' + (VISP[v[0]] !== false ? ' checked' : '') + '><span>' + v[1] + '</span></label>'; }).join('') + '</div>';
+  h += '</div>';
   if (R.length && vis('ruta')) h += '<p class="ruta">' + R.map(function(c){ return '<b>' + esc(c) + '</b>'; }).join(' <i>→</i> ') + '</p>';
   if (!W.length) return h + '<div class="empty">Encara no hi ha res al viatge. Afegeix el primer transport o allotjament amb el botó «Afegir».</div>';
   h += '<div style="overflow-x:auto"><div class="calgrid' + '' + '" style="' + (petita() ? '--esc:' + ZOOM : 'zoom:' + ZOOMD) + '"><div class="dow">' + ['Dilluns','Dimarts','Dimecres','Dijous','Divendres','Dissabte','Diumenge'].map(function(x){ return '<div>' + x + '</div>'; }).join('') + '</div>';
@@ -1150,7 +1225,7 @@ function pagamentsReserves(){
   L.sort(function(a, b){ return (!!a.r.pagada - !!b.r.pagada) || ((a.d == null ? 1e9 : a.d) - (b.d == null ? 1e9 : b.d)); });
   var obertes = L.filter(function(x){ return !x.r.pagada; }), avui = Math.floor(Date.now() / 864e5);
   var tard = obertes.filter(function(x){ return x.d != null && x.d < avui; }).length, perTornar = L.reduce(function(a, x){ return a + x.falta; }, 0);
-  var h = '<div class="panel"><h3>Pagaments de les reserves</h3><p class="hint">' +
+  var h = '<div class="panel"><h3>Pagaments de les reserves</h3><p class="hint" data-noinfo="1">' +
     (obertes.length ? '<b>' + obertes.length + '</b> ' + (obertes.length === 1 ? 'reserva per pagar' : 'reserves per pagar') + (tard ? ', <b class="neg">' + tard + ' amb el termini passat</b>' : '') + '. ' : 'Totes les reserves estan pagades. ') +
     (perTornar > .004 ? 'Encara queden <b>' + eur(perTornar) + '</b> de parts per tornar als pagadors.' : 'Tothom ha pagat la seva part.') + ' Toca una reserva per anar-hi.</p><div class="pagllista">';
   L.forEach(function(x){ var pc = x.P.length ? Math.round(x.fets / x.P.length * 100) : 100;
@@ -1214,7 +1289,7 @@ document.addEventListener('click', function(ev){
   if (!t) { if (!ev.target.closest('#fab,#fabmenu')) tancarFab(); return; }
   if (t.dataset.desfer && CREADOR) { menuDesfer(t); return; }
   if (t.dataset.dtrans) { DTRANS = t.dataset.dtrans === '1'; var y = window.scrollY; pintar(); window.scrollTo(0, y); }
-  else if (t.dataset.cmode) { CMODE = t.dataset.cmode; try { localStorage.setItem('vw-cmode', CMODE); } catch (e) { } pintar(); }
+  else if (t.dataset.cmode) { VOBERT = t.dataset.cmode === 'pers' && (CMODE !== 'pers' || !VOBERT); CMODE = t.dataset.cmode; try { localStorage.setItem('vw-cmode', CMODE); } catch (e) { } pintar(); }
   else if (t.dataset.zoom && !petita()) { ZOOMD = Math.max(.5, Math.min(1.6, Math.round((ZOOMD + .1 * +t.dataset.zoom) * 100) / 100)); var g = $('.calgrid'); if (g) { g.style.zoom = ZOOMD; empaquetar(); } }
   else if (t.dataset.zoom) { ZOOM = Math.max(1, Math.min(3, Math.round((ZOOM + .25 * +t.dataset.zoom) * 100) / 100)); var g = $('.calgrid'); if (g) { g.style.setProperty('--esc', ZOOM); empaquetar(); } }
   else if (t.dataset.anar) anarA(t.dataset.anar);
@@ -1454,7 +1529,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797590610"></script>
-<script src="js/extres.js?v=1797590610"></script>
+<script src="js/app-viatge.js?v=1797595635"></script>
+<script src="js/extres.js?v=1797595635"></script>
 </body>
 </html>
