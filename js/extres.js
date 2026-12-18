@@ -103,7 +103,7 @@ pintar = function(){
   $$('#fabmenu .fm-res').forEach(function(b){ b.hidden = !potEditar() || nomesDia; });
   $$('#fabmenu .fm-dia').forEach(function(b){ b.hidden = nomesRes && potEditar(); });
   $$('#fabmenu .fm-sep').forEach(function(b){ b.hidden = b.hidden || nomesDia || (nomesRes && potEditar()); });
-  if (!NOUS_TABS[TAB]) { pintarAnt.apply(this, arguments); fab.classList.remove('hide'); return; }
+  if (!NOUS_TABS[TAB]) { pintarAnt.apply(this, arguments); fab.classList.remove('hide'); if (TAB === 'iti') pagamentsIti(); return; }
   pintarCap(); fab.classList.remove('hide'); tancarFab();
   $('#main').innerHTML = NOUS_TABS[TAB]();
   if (TAB === 'mapa') dibuixarMapa();
@@ -136,11 +136,11 @@ pintarDin = function(){
   var gA = { ic: '🍜', n: 'Activitats i altres despeses', v: totDia, L: SUBS_G }, gB = { ic: '🏨', n: 'Allotjaments i transports', v: C.total, L: CATS_RES };
   [gA, gB].forEach(function(g){ g.L = g.L.map(function(c){ return { c: c, v: catVal(c) }; }).filter(function(x){ return x.v > 0; }).sort(function(a, b){ return b.v - a.v; }); });
   var pcT = function(v){ var pc = total ? v / total * 100 : 0; return pc > 0 && pc < 1 ? '<1%' : Math.round(pc) + '%'; };
-  var segs = gA.L.concat(gB.L);
+  var segs = gB.L.concat(gA.L);
   h += '<div class="rhero"><div class="rh-top"><div class="rh-xifres"><small>Per persona</small><div class="rh-big">' + eur(total / nM) + '</div>' +
     '<div class="rh-tot"><small>Total del viatge</small><b>' + eur(total) + '</b><span> · ' + nM + (nM === 1 ? ' persona' : ' persones') + '</span></div></div>' +
     '<div class="rh-donut">' + donut(segs.map(function(x){ return { n: x.c.n, c: x.c.c, v: x.v }; }), total) + '</div></div>';
-  h += '<div class="rh-grups">' + [gA, gB].map(function(g){
+  h += '<div class="rh-grups">' + [gB, gA].map(function(g){
     return '<div class="rh-g"><div class="rh-gh"><span>' + g.ic + ' ' + esc(g.n) + '</span><b>' + eur(g.v / nM) + ' <small>p.p.</small></b></div><div class="rh-tiles">' +
       (g.L.length ? g.L.map(function(x){ return '<div class="rh-tile" style="--c:' + x.c.c + '"><span class="rt-n">' + x.c.ic + ' ' + esc(x.c.n) + '</span><b>' + eur(x.v / nM) + '</b><small>' + eur(x.v) + ' en total · ' + pcT(x.v) + '</small></div>'; }).join('')
         : '<p class="hint" style="margin:4px 0">Encara res.</p>') + '</div></div>'; }).join('') + '</div></div>';
@@ -223,7 +223,7 @@ function vistaReserves(C){
         : gr.k === 'transports' ? [o.tipus, dn(o.dataSortida) != null ? curtDia(dn(o.dataSortida)) + (o.horaSortida ? ' ' + o.horaSortida : '') : '', o.tornada && o.tornada.activa ? 'anada i tornada' : ''].filter(Boolean).join(' · ')
         : [o.tipus, dn(o.data) != null ? curtDia(dn(o.data)) : ''].filter(Boolean).join(' · ');
       var obre = potEditar() ? 'data-obre="' + KIND[gr.k] + ':' + esc(o.id) + '" title="Editar o eliminar"' : 'data-anar="' + cardId(KIND[gr.k], o.id) + '" title="Veure-la a l’itinerari"';
-      h += '<div class="resitem"><button class="resrow" ' + obre + '><span class="rr-ic" aria-hidden="true">' + (gr.k === 'transports' ? tIcon(o.tipus) : gr.ic) + '</span>' +
+      h += '<div class="resitem" id="r-' + KIND[gr.k] + '-' + idNet(o.id) + '"><button class="resrow" ' + obre + '><span class="rr-ic" aria-hidden="true">' + (gr.k === 'transports' ? tIcon(o.tipus) : gr.ic) + '</span>' +
         '<span class="rr-t"><b>' + esc(tit) + '</b><small>' + esc(quan) + '</small></span>' +
         '<span class="rr-p">' + (parts ? '<span class="pbar"><i style="width:' + pc + '%"></i></span><small>' + (fets === parts ? 'Tothom ha pagat la seva part' : fets + ' de ' + parts + ' han pagat · falten ' + eur(falta)) + '</small>' : '<small>Sense gent assignada</small>') + '</span>' +
         '<span class="rr-q"><b>' + (tot ? eur(tot) : 'Sense preu') + '</b>' + (tot && n ? '<small>' + eur(tot / n) + ' per persona</small>' : '') + '</span>' +
@@ -233,6 +233,23 @@ function vistaReserves(C){
     (perTornar > .004 ? 'Encara queden <b>' + eur(perTornar) + '</b> de parts per tornar als pagadors. ' : '') + (potEditar() ? 'Toca una reserva per editar-la o eliminar-la.' : 'Toca una reserva per veure-la a l’itinerari.') + '</p>';
   return cap + h;
 }
+/* a l'itinerari, en lloc de la llista de pagaments, només quanta gent falta per pagar i un botó cap a aquella reserva a Despeses */
+function idNet(id){ return String(id).replace(/[^\w-]/g, ''); }
+function pagamentsIti(){
+  $$('#main .card[id^="c-"]').forEach(function(card){
+    var m = /^c-([TAX])-(.+?)(-t)?$/.exec(card.id); if (!m) return;
+    var k = { T: 'transports', A: 'allotjaments', X: 'activitats' }[m[1]], o = llista(k).filter(function(x){ return idNet(x.id) === m[2]; })[0];
+    var pg = card.querySelector('.pags'); if (!o || !pg) return;
+    var E = estatRes(o); if (!E.parts) { pg.remove(); return; }
+    var falten = E.parts - E.fets;
+    pg.outerHTML = '<div class="pags-res' + (falten ? '' : ' ok') + '"><span class="pr-bar"><i style="width:' + Math.round(E.fets / E.parts * 100) + '%"></i></span>' +
+      '<span class="pr-t">' + (falten ? 'Falten <b>' + falten + ' de ' + E.parts + '</b> per pagar la seva part · ' + eur(E.falta) : '✓ Tothom ha pagat la seva part') + '</span>' +
+      '<button class="chipbtn' + (falten ? ' pr-go' : '') + '" data-anarres="' + m[1] + '|' + esc(m[2]) + '">' + (falten ? 'Pagar a Despeses →' : 'Veure a Despeses →') + '</button></div>'; });
+}
+document.addEventListener('click', function(e){ var b = e.target.closest('[data-anarres]'); if (!b || !D) return;
+  VISTA_D = 'res'; memo('vistaD', 'res'); TAB = 'desp'; $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.tab === 'desp'); }); pintar();
+  var p = b.dataset.anarres.split('|'), el = document.getElementById('r-' + p[0] + '-' + p[1]); if (!el) { window.scrollTo(0, 0); return; }
+  el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); });
 /* les parts de cada persona i els comprovants, exactament com a la targeta de l'itinerari */
 var TMP_CARD = document.createElement('div');
 function pagsDe(k, o){ var e = { k: KIND[k], o: o };

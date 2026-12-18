@@ -813,6 +813,19 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .rh-donut{line-height:0;margin-left:auto}.rh-donut svg{width:150px;height:150px}
 .rh-top + .rh-grups{margin-top:16px}
 @media (max-width:760px){.rh-donut svg{width:110px;height:110px}}
+
+/* itinerari: estat dels pagaments en una línia */
+.card .pags-res{grid-column:1/-1;display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+.pr-bar{width:120px;height:7px;border-radius:99px;background:#F3E3C8;overflow:hidden;flex:none}
+.pr-bar i{display:block;height:100%;background:var(--ok,#2E8B57);border-radius:99px}
+.pags-res.ok .pr-bar{background:#DDEFE4}
+.pr-t{font-size:14px;color:var(--muted);flex:1;min-width:180px}
+.pr-t b{color:var(--warn,#B86E00)}
+.pags-res.ok .pr-t{color:var(--ok,#2E8B57);font-weight:600}
+.chipbtn.pr-go{border-color:#F0C98F;background:#FFF6E8;color:#8A5300;font-weight:700}
+.chipbtn.pr-go:hover{background:#F2A23A;border-color:#F2A23A;color:#fff}
+.resitem.flash{animation:flashr 1.6s ease}
+@keyframes flashr{0%,30%{background:#FFF3D6;box-shadow:0 0 0 3px #F4C76B inset}100%{background:transparent;box-shadow:none}}
 </style>
 </head>
 <body>
@@ -851,8 +864,8 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797596752"></script>
-<script src="js/servidor.js?v=1797596752"></script>
+<script src="js/comu.js?v=1797596876"></script>
+<script src="js/servidor.js?v=1797596876"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = false;
@@ -1084,7 +1097,7 @@ function pintarIti(){
   ev.sort(function(a, b){ return a.n - b.n || a.h - b.h; });
   var h = '<div class="bar"><h2>Itinerari</h2></div>';
   if (!ev.length) return h + '<div class="empty">L’itinerari és buit. Prem «Afegir» per posar-hi el primer pla.</div>';
-  h += '<p class="hint" style="margin-top:-6px">Sota cada reserva hi ha qui hi va. Toca un nom en taronja per pagar la seva part amb el comprovant; toca un ✓ amb el clip per veure’l.</p>';
+  h += '<p class="hint" style="margin-top:-6px">Tots els plans del viatge, dia per dia. A cada reserva veus quanta gent falta per pagar la seva part; tocant «Pagar a Despeses» vas a aquella reserva, on cadascú marca el seu pagament amb el comprovant.</p>';
   var cur = null, T = trams();
   ev.forEach(function(e){
     if (e.n !== cur) { if (cur != null) h += '</div>'; cur = e.n; var d = infoDia(e.n, T); h += '<div class="iti-day"><h3>' + esc(fdL(e.n).replace(/^./, function(c){ return c.toUpperCase(); })) + (d.titol ? '<span>' + esc(d.titol) + '</span>' : '') + '</h3>'; }
@@ -1599,7 +1612,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797596752"></script>
-<script src="js/extres.js?v=1797596752"></script>
+<script src="js/app-viatge.js?v=1797596876"></script>
+<script src="js/extres.js?v=1797596876"></script>
 </body>
 </html>
