@@ -1,13 +1,19 @@
-/* ═════════════════════ API de la web de viatges (GitHub Pages) ═════════════════════
-   Cada viatge es xifra al navegador amb la seva contrasenya: aquí només es guarden dades
-   xifrades a Drive (una carpeta per viatge) i es comprova una clau derivada de la contrasenya.
+/* ═════════════════════ Organitzador de viatges · servidor (Apps Script independent) ═════════════════════
+   La web és a GitHub Pages (joelmunne.github.io/viatges). Aquest script no depèn de cap Excel:
+   cada viatge es xifra al navegador amb la seva contrasenya i aquí només es guarden dades xifrades
+   a Drive, a la carpeta «Viatges web (dades xifrades)» (una subcarpeta per viatge), i es comprova
+   una clau derivada de la contrasenya.
+   Si les propietats de l'script es perden (per exemple, en fer un script nou), les carpetes es tornen
+   a trobar soles pel nom: «viatge » + els 12 primers caràcters del SHA-256 del nom del viatge.
    Sense la contrasenya no es pot llegir el contingut. L'única excepció és la recuperació: si el propietari
    la té activada, la clau del viatge es guarda a les propietats privades d'aquest script i només se li
    torna a ell, quan entra amb el seu compte de Google, perquè hi posi una contrasenya nova. */
 const VW_CARPETA_ = 'Viatges web (dades xifrades)';
-const VW_EXPORT_ = '__EXPORT_TOKEN__';   // temporal: només per copiar el viatge de l'Excel a la web nova
 const VW_ID_ = /^[a-z0-9][a-z0-9-]{2,39}$/;
 const VW_CLIENT_ = '942061935064-1vmhu6mhd3o0erqlulgoo8iomfgeliqm.apps.googleusercontent.com';   // inici de sessió amb Google de la web
+
+/** Per comprovar que el servidor és en marxa: obre l'URL /exec al navegador. */
+function doGet() { return ContentService.createTextOutput('Organitzador de viatges: el servidor funciona.'); }
 
 function doPost(e) {
   let out;
@@ -32,22 +38,29 @@ function vwRuta_(p) {
     case 'recuperar': return vwRecuperar_(p);
     case 'restablir': return vwRestablir_(p);
     case 'pub': return vwPub_(p);
-    case 'exportar': return vwExportar_(p);
   }
   throw new Error('Petició desconeguda.');
 }
 
 function vwHex_(s) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(s), Utilities.Charset.UTF_8).map(b => ('0' + (b & 255).toString(16)).slice(-2)).join(''); }
-function vwArrel_() {
+/** Carpeta arrel de les dades. Si no se sap, es busca pel nom; només es crea quan cal (crear un viatge). */
+function vwArrel_(crear) {
   const pr = PropertiesService.getScriptProperties(), id = pr.getProperty('VW_ARREL');
   if (id) { try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) { } }
+  const it = DriveApp.getFoldersByName(VW_CARPETA_);
+  while (it.hasNext()) { const f = it.next(); if (!f.isTrashed()) { pr.setProperty('VW_ARREL', f.getId()); return f; } }
+  if (crear === false) return null;
   const f = DriveApp.createFolder(VW_CARPETA_); pr.setProperty('VW_ARREL', f.getId()); return f;
 }
 function vwId_(id) { id = String(id || ''); if (!VW_ID_.test(id)) throw new Error('Nom de viatge incorrecte.'); return id; }
 function vwCarpeta_(id) {
-  const fid = PropertiesService.getScriptProperties().getProperty('VW_' + vwHex_(vwId_(id)));
-  if (!fid) return null;
-  try { return DriveApp.getFolderById(fid); } catch (e) { return null; }
+  const pr = PropertiesService.getScriptProperties(), h = vwHex_(vwId_(id)), fid = pr.getProperty('VW_' + h);
+  if (fid) { try { const f = DriveApp.getFolderById(fid); if (!f.isTrashed()) return f; } catch (e) { } }
+  // sense la propietat (script nou): es busca la carpeta del viatge pel nom dins l'arrel
+  const arrel = vwArrel_(false); if (!arrel) return null;
+  const it = arrel.getFoldersByName('viatge ' + h.slice(0, 12));
+  while (it.hasNext()) { const f = it.next(); if (!f.isTrashed() && f.getFilesByName('viatge.json').hasNext()) { pr.setProperty('VW_' + h, f.getId()); return f; } }
+  return null;
 }
 function vwRegistre_(carpeta) {
   const it = carpeta.getFilesByName('viatge.json'); if (!it.hasNext()) throw new Error('El viatge està malmès.');
@@ -203,10 +216,11 @@ function vwEliminar_(p) {
   });
 }
 
-/** Temporal: dona les dades i els arxius de l'Excel per copiar-les (xifrades) a la web nova. */
-function vwExportar_(p) {
-  if (!VW_EXPORT_ || VW_EXPORT_.indexOf('__') === 0 || p.token !== VW_EXPORT_) throw new Error('No autoritzat.');
-  if (p.fid) return webObrirFitxer(p.fid);
-  CacheService.getScriptCache().remove('WEB_DADES');
-  return webDades();
+/** Per fer-lo servir des de l'editor: diu quants viatges troba a Drive. */
+function comprovar() {
+  const arrel = vwArrel_(false);
+  if (!arrel) { Logger.log('No hi ha cap carpeta «' + VW_CARPETA_ + '» a Drive.'); return; }
+  const it = arrel.getFolders(); let n = 0;
+  while (it.hasNext()) { const f = it.next(); if (!f.isTrashed() && f.getFilesByName('viatge.json').hasNext()) n++; }
+  Logger.log('Carpeta: ' + arrel.getUrl() + ' · viatges: ' + n);
 }
