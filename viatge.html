@@ -946,6 +946,19 @@ label.opc>span{flex:1;min-width:0}
 .sub-nou{flex-wrap:wrap}
 .sub-nou select{border:1px solid var(--line);border-radius:12px;padding:0 10px;font:inherit;background:#fff;order:5;flex:1 1 100%;height:42px}
 .sub-nou input{height:46px}
+/* com es reparteix una despesa */
+.gmode{display:inline-flex;background:#EEF1EF;border-radius:12px;padding:3px;margin:0 0 10px;gap:2px}
+.gmode button{border:0;background:none;border-radius:9px;padding:7px 13px;font:600 13.5px var(--body);color:var(--muted);cursor:pointer}
+.gmode button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(20,30,50,.14)}
+.gparts{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:10px}
+.gparts .gp{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;background:#fff}
+.gparts .gp>span:first-child{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gp-in{display:flex;align-items:center;gap:4px}
+.gp-in input{width:84px;border:1px solid var(--line);border-radius:9px;padding:7px 8px;font:inherit;text-align:right}
+.gp-in small{color:var(--muted);font-size:11.5px}
+.gparts .linkbtn{grid-column:1/-1;justify-self:start;font-size:13px}
+.gp-ok{color:#1F7A4A !important;font-weight:600}
+.gp-ko{color:#B4542C !important;font-weight:600}
 </style>
 </head>
 <body>
@@ -984,8 +997,8 @@ label.opc>span{flex:1;min-width:0}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797603751"></script>
-<script src="js/servidor.js?v=1797603751"></script>
+<script src="js/comu.js?v=1797604145"></script>
+<script src="js/servidor.js?v=1797604145"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = true;
@@ -1734,7 +1747,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797603751"></script>
-<script src="js/extres.js?v=1797603751"></script>
+<script src="js/app-viatge.js?v=1797604145"></script>
+<script src="js/extres.js?v=1797604145"></script>
 </body>
 </html>
