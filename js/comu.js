@@ -185,7 +185,35 @@ var VW = (function(){
   /* tipus d'activitats i altres despeses que es proposen en crear un viatge (el propietari en pot afegir més) */
   var SUBS_DEF = [{ sub: 'menjar', n: 'Menjar i beure', ic: '🍜' }, { sub: 'despl', n: 'Taxis i desplaçaments', ic: '🛺' }, { sub: 'entrades', n: 'Activitats i entrades', ic: '🎟️' },
     { sub: 'compres', n: 'Compres', ic: '🛍️' }, { sub: 'altres', n: 'Altres', ic: '💸' }];
-  return { SUBS_DEF: SUBS_DEF, post: post, obrir: obrir, obrirSessio: obrirSessio, crear: crear, recordar: recordar, retocar: retocar, temporal: temporal, oblidar: oblidar, FOTOS: FOTOS, foto: foto, fotoUrl: fotoUrl, fotoAtzar: fotoAtzar, fons: fons, sessio: sessio, viatgesRecordats: viatgesRecordats,
+  var TIPUS_T_DEF = [{ n: 'Vol', ic: '✈️', m: 'avio' }, { n: 'Bus', ic: '🚌', m: 'carretera' }, { n: 'Tren', ic: '🚆', m: 'tren' }, { n: 'Vaixell / ferri', ic: '⛴️', m: 'vaixell' },
+    { n: 'Minibus / transfer', ic: '🚐', m: 'carretera' }, { n: 'Taxi / Grab', ic: '🚕', m: 'carretera' }, { n: 'Cotxe de lloguer', ic: '🚗', m: 'carretera' }, { n: 'Moto', ic: '🛵', m: 'carretera' }, { n: 'Altres', ic: '🧭', m: 'carretera' }];
+  var TIPUS_A_DEF = [{ n: 'Hotel', ic: '🏨' }, { n: 'Hostal / alberg', ic: '🛏️' }, { n: 'Apartament', ic: '🏢' }, { n: 'Casa / Airbnb', ic: '🏡' },
+    { n: 'Resort', ic: '🏝️' }, { n: 'Homestay', ic: '🛖' }, { n: 'Càmping', ic: '🏕️' }, { n: 'Altres', ic: '🏠' }];
+  /* selector d'emojis: es tria tocant-ne un (no cal copiar-lo ni enganxar-lo) */
+  var EMOJIS = ['🍜','🍣','🍕','🍔','🥗','🥐','🍦','☕','🍹','🍺','🍷','🥥',
+    '✈️','🚆','🚇','🚌','🚐','🚕','🚗','🛵','🚲','🛺','⛴️','🚤','🛶','🚠','🚁','🧭',
+    '🏨','🏢','🏠','🏡','🏝️','🛖','🏕️','⛺','🏯','🏰','🛏️','🛌',
+    '🎟️','🏛️','🛕','⛩️','🗺️','🏖️','🌋','🤿','🏄','🧗','🥾','🎢','🎭','🎤','💆','🐘','🐒','📸',
+    '🛍️','🎁','👕','🕶️','💊','🧴','🧺','🚿','✂️','📱','🔌','📦','🧳','💸','💶','💳','🧾','🏷️','⭐','❤️','🎉','⚽'];
+  function triaEmoji(btn, cb){
+    var vell = document.getElementById('emojipop'); if (vell) { var era = vell._btn === btn; vell.remove(); if (era) return; }
+    var pop = document.createElement('div'); pop.id = 'emojipop'; pop._btn = btn; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Tria una icona');
+    pop.innerHTML = EMOJIS.map(function(e){ return '<button type="button" data-em="' + e + '" aria-label="' + e + '">' + e + '</button>'; }).join('');
+    document.body.appendChild(pop);
+    var r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
+    var x = Math.max(8, Math.min(r.left, vw - w - 8)), y = r.bottom + 6; if (y + h > vh - 8) y = Math.max(8, r.top - h - 6);
+    pop.style.left = x + 'px'; pop.style.top = y + 'px';
+    var tanca = function(){ pop.remove(); document.removeEventListener('mousedown', fora, true); document.removeEventListener('keydown', esc2, true); window.removeEventListener('scroll', tanca, true); };
+    var fora = function(e){ if (!pop.contains(e.target) && e.target !== btn && !btn.contains(e.target)) tanca(); };
+    var esc2 = function(e){ if (e.key === 'Escape') { e.stopPropagation(); tanca(); btn.focus(); } };
+    pop.addEventListener('click', function(e){ var b = e.target.closest('[data-em]'); if (!b) return; cb(b.dataset.em); tanca(); btn.focus(); });
+    setTimeout(function(){ document.addEventListener('mousedown', fora, true); document.addEventListener('keydown', esc2, true); window.addEventListener('scroll', tanca, true); }, 0);
+    var p0 = pop.querySelector('button'); if (p0) p0.focus();
+  }
+  /* un botó amb l'emoji triat: guarda el valor a data-v */
+  function botoEmoji(btn, def){ btn.dataset.v = btn.dataset.v || def || '🏷️'; btn.textContent = btn.dataset.v;
+    btn.onclick = function(){ triaEmoji(btn, function(e){ btn.dataset.v = e; btn.textContent = e; }); }; }
+  return { SUBS_DEF: SUBS_DEF, TIPUS_T_DEF: TIPUS_T_DEF, TIPUS_A_DEF: TIPUS_A_DEF, EMOJIS: EMOJIS, triaEmoji: triaEmoji, botoEmoji: botoEmoji, post: post, obrir: obrir, obrirSessio: obrirSessio, crear: crear, recordar: recordar, retocar: retocar, temporal: temporal, oblidar: oblidar, FOTOS: FOTOS, foto: foto, fotoUrl: fotoUrl, fotoAtzar: fotoAtzar, fons: fons, sessio: sessio, viatgesRecordats: viatgesRecordats,
     infoPublica: infoPublica, info: info, restablir: restablir, resumCodi: resumCodi, botoGoogle: botoGoogle, tokenGoogle: tokenGoogle, correuToken: correuToken, sortirGoogle: sortirGoogle, slug: slug, esc: esc, b64: b64, deB64: deB64, ID: /^[a-z0-9][a-z0-9-]{2,39}$/,
     PLATAFORMES: ['Booking', 'Airbnb', 'Trip.com', 'Agoda', 'Hostelworld', 'Expedia', 'Skyscanner', 'Kiwi.com', 'Gotogate', '12Go', 'Klook', 'GetYourGuide', 'Directe'] };
 })();

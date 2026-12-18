@@ -84,7 +84,7 @@
       .catch(function(e){ $('#o_err').textContent = e.message; b.disabled = false; b.textContent = 'Obrir el viatge'; }); });
 
   /* ---------- crear un viatge, en cinc passos ---------- */
-  var W = { pas: 1, foto: VW.fotoAtzar(), pers: [], tocat: false }, NP = 5;
+  var W = { pas: 1, foto: VW.fotoAtzar(), pers: [], tocat: false }, NP = 6;
   var fotosFetes = false;
   var BASE_TXT = base.replace(/^https?:\/\//, '') + 'viatge.html#';
   function url(){ $('#c_url').innerHTML = esc(BASE_TXT) + '<b>' + esc($('#c_id').value || '…') + '</b>'; }
@@ -104,7 +104,7 @@
     if (n === 1) google();
     if (n === 2) { portada(); if (!$('#c_nom').value) $('#c_nom').focus(); }
     if (n === 3) { pintarPers(); $('#p_in').focus(); }
-    if (n === 5) { resum(); $('#c_pass').focus(); }
+    if (n === 6) { resum(); $('#c_pass').focus(); }
   }
 
   /* pas 1: propietari amb Google */
@@ -151,15 +151,21 @@
   $('#p_add').onclick = function(){ afegir($('#p_in').value); $('#p_in').value = ''; $('#p_in').focus(); };
   $('#tags').addEventListener('click', function(e){ var b = e.target.closest('[data-tr]'); if (b) { W.pers.splice(+b.dataset.tr, 1); pintarPers(); $('#p_in').focus(); return; } if (e.target.id === 'tags') $('#p_in').focus(); });
 
-  /* pas 4: tipus d'activitats i altres despeses */
-  W.subs = VW.SUBS_DEF.map(function(x){ return { sub: x.sub, n: x.n, ic: x.ic, on: true }; });
-  function pintarSubs(){ $('#c_subs').innerHTML = W.subs.map(function(x, i){ return '<button type="button" data-si="' + i + '" aria-pressed="' + x.on + '">' + esc(x.ic) + ' ' + esc(x.n) + '</button>'; }).join(''); }
-  pintarSubs();
-  $('#c_subs').addEventListener('click', function(e){ var b = e.target.closest('[data-si]'); if (!b) return; var x = W.subs[+b.dataset.si]; x.on = !x.on; pintarSubs(); });
-  $('#c_sadd').onclick = function(){ var n = $('#c_snom').value.trim(); if (!n) { $('#c_snom').focus(); return; }
-    if (!W.subs.some(function(x){ return x.n.toLowerCase() === n.toLowerCase(); })) W.subs.push({ sub: 'x' + Date.now().toString(36), n: n, ic: $('#c_sic').value.trim() || '🏷️', on: true });
-    $('#c_snom').value = ''; $('#c_sic').value = ''; pintarSubs(); $('#c_snom').focus(); };
-  $('#c_snom').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); $('#c_sadd').click(); } });
+  /* pas 5: els tipus de despeses, transports i allotjaments (es poden treure, tornar a posar o afegir-ne) */
+  var TL = {
+    subs: VW.SUBS_DEF.map(function(x){ return { sub: x.sub, n: x.n, ic: x.ic, on: true }; }),
+    tt: VW.TIPUS_T_DEF.map(function(x){ return { n: x.n, ic: x.ic, m: x.m, on: true }; }),
+    ta: VW.TIPUS_A_DEF.map(function(x){ return { n: x.n, ic: x.ic, on: true }; }) };
+  W.subs = TL.subs;
+  $$('[data-tl]').forEach(function(bl){ var k = bl.dataset.tl, L = TL[k], cx = bl.querySelector('.subs'), em = bl.querySelector('.embtn'), inp = bl.querySelector('input'), sel = bl.querySelector('select'), add = bl.querySelector('.btn');
+    var pinta = function(){ cx.innerHTML = L.map(function(x, i){ return '<button type="button" data-si="' + i + '" aria-pressed="' + x.on + '">' + esc(x.ic) + ' ' + esc(x.n) + '</button>'; }).join(''); };
+    VW.botoEmoji(em, k === 'ta' ? '🏠' : k === 'tt' ? '🧭' : '🏷️'); pinta();
+    cx.addEventListener('click', function(e){ var b = e.target.closest('[data-si]'); if (!b) return; var x = L[+b.dataset.si]; x.on = !x.on; pinta(); });
+    add.onclick = function(){ var n = inp.value.trim(); if (!n) { inp.focus(); return; }
+      if (!L.some(function(x){ return x.n.toLowerCase() === n.toLowerCase(); })) { var x = { n: n, ic: em.dataset.v, on: true }; if (k === 'subs') x.sub = 'x' + Date.now().toString(36); if (sel) x.m = sel.value; L.push(x); }
+      inp.value = ''; pinta(); inp.focus(); };
+    inp.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); add.click(); } }); });
+  function triats(k){ return TL[k].filter(function(x){ return x.on; }).map(function(x){ var o = Object.assign({}, x); delete o.on; return o; }); }
 
   /* pas 5: resum */
   function opcions(){ var o = {}; $$('[data-opc]').forEach(function(i){ o[i.dataset.opc] = i.checked; }); o.moneda = $('#c_mon').value; o.pestanya = 'cal'; return o; }
@@ -175,8 +181,9 @@
       if (!VW.ID.test($('#c_id').value)) { $('#c_id').focus(); return 'L’enllaç ha de tenir de 3 a 40 lletres minúscules, números o guions, i començar per una lletra o un número.'; }
       var i = $('#c_ini').value, f = $('#c_fi').value; if (i && f && f < i) return 'L’últim dia no pot ser abans del primer.'; }
     if (n === 3) { if ($('#p_in').value.trim()) { afegir($('#p_in').value); $('#p_in').value = ''; } if (!W.pers.length) { $('#p_in').focus(); return 'Afegeix almenys una persona.'; } }
-    if (n === 4 && !W.subs.some(function(x){ return x.on; })) return 'Deixa almenys un tipus d’activitats i altres despeses.';
-    if (n === 5) { var a = $('#c_pass').value; if (a.length < 4) { $('#c_pass').focus(); return 'La contrasenya ha de tenir almenys 4 caràcters.'; }
+    if (n === 5) { if (!TL.subs.some(function(x){ return x.on; })) return 'Deixa almenys un tipus d’activitats i altres despeses.';
+      if (!TL.tt.some(function(x){ return x.on; })) return 'Deixa almenys un tipus de transport.'; if (!TL.ta.some(function(x){ return x.on; })) return 'Deixa almenys un tipus d’allotjament.'; }
+    if (n === 6) { var a = $('#c_pass').value; if (a.length < 4) { $('#c_pass').focus(); return 'La contrasenya ha de tenir almenys 4 caràcters.'; }
       if (a !== $('#c_pass2').value) { $('#c_pass2').focus(); return 'Les dues contrasenyes no coincideixen.'; } }
     return '';
   }
@@ -193,7 +200,7 @@
     b.disabled = true; $('#w_ant').disabled = true; b.textContent = 'Creant el viatge…';
     VW.crear(id, $('#c_pass').value, {
       config: { nom: nom, membres: W.pers.slice(), inici: ini, final: fi, colors: {}, colorsUsats: [], plataformes: VW.PLATAFORMES.slice(), propietari: correu, foto: W.foto, opcions: opcions(),
-        subtipus: W.subs.filter(function(x){ return x.on; }).map(function(x){ return { sub: x.sub, n: x.n, ic: x.ic }; }) },
+        subtipus: triats('subs'), tipusT: triats('tt'), tipusA: triats('ta') },
       transports: [], allotjaments: [], activitats: [], seq: {} }, tok, true)
       .then(function(v){ VW.recordar(id, v.auth, v.dekB64, nom, { foto: W.foto, inici: ini, final: fi });
         try { sessionStorage.setItem('vw-creador-' + id, '1'); } catch (e) { } v.publicar(); anar(id); })

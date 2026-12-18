@@ -106,7 +106,7 @@ label.f input:focus,label.f select:focus{border-color:var(--jade);outline:none;b
 .wiz h2{font:800 24px/1.1 var(--display);margin:0;flex:1}
 .x{border:0;background:#EEF1EE;width:36px;height:36px;border-radius:50%;font-size:15px;color:var(--muted)}
 .x:hover{background:#E3E8E4;color:var(--ink)}
-.pasos{list-style:none;display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0 0;padding:0}
+.pasos{list-style:none;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:14px 0 0;padding:0}
 .pasos li{font-size:12.5px;font-weight:700;color:var(--soft);padding-top:8px;border-top:4px solid #E3E8E4}
 .pasos li.fet{color:var(--jade);border-color:var(--jade)}
 .pasos li[aria-current=step]{color:var(--ink);border-color:var(--ink)}
@@ -153,15 +153,18 @@ label.f input:focus,label.f select:focus{border-color:var(--jade);outline:none;b
 .padd .btn{padding:10px 18px}
 .cnt{font-size:13.5px;color:var(--muted);font-weight:600}
 /* opcions */
-.subs-h{font:700 16px var(--display);margin:22px 0 4px}
+.subs-h{font:700 15px var(--display);margin:22px 0 8px}
 .subs-p{color:var(--muted);font-size:13.5px;margin:0 0 10px}
 .subs{display:flex;flex-wrap:wrap;gap:8px}
 .subs button{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:#F6F7F6;color:var(--muted);border-radius:999px;padding:7px 13px;font:600 14px var(--body);cursor:pointer}
 .subs button[aria-pressed="true"]{background:#E8F5F1;border-color:#9FD3C5;color:var(--ink)}
 .subs button[aria-pressed="false"]{text-decoration:line-through;opacity:.7}
 .sub-nou{display:flex;gap:8px;margin-top:10px}
+.tbloc{padding:12px 0 14px;border-bottom:1px solid #EEF1EE}
+.tbloc .subs-h{margin-top:4px}
+.sub-nou{flex-wrap:wrap}
+.sub-nou select{border:1px solid var(--line);border-radius:12px;padding:0 10px;font:inherit;background:#fff;order:5;flex:1 1 100%;height:42px}
 .sub-nou input{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;min-width:0}
-.sub-nou input:first-child{width:62px;text-align:center;flex:none}
 .sub-nou input:nth-child(2){flex:1}
 label.opc{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #EEF1EE;cursor:pointer}
 label.opc input{width:20px;height:20px;margin-top:2px;accent-color:var(--jade);flex:none}
@@ -186,6 +189,22 @@ label.opc small{color:var(--muted);font-size:13.5px;line-height:1.4}
   .g2{grid-template-columns:minmax(0,1fr)}
   .port{aspect-ratio:2/1}
 }
+/* botó i selector d'emojis */
+.embtn{width:52px;flex:none;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;position:relative}
+.embtn::after{content:'▾';position:absolute;right:4px;bottom:3px;font-size:9px;color:var(--soft)}
+.embtn:hover{background:#F4F8F6}
+#emojipop{position:fixed;z-index:9999;width:min(340px,calc(100vw - 16px));max-height:260px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(20,40,60,.22);padding:8px;display:grid;grid-template-columns:repeat(8,1fr);gap:2px}
+#emojipop button{border:0;background:none;font-size:22px;height:38px;border-radius:10px;cursor:pointer;padding:0}
+#emojipop button:hover,#emojipop button:focus-visible{background:#EEF5F2;outline:none}
+/* interruptors com els de l'iPhone en comptes de caselles */
+label.opc{align-items:center}
+label.opc input[type=checkbox]{-webkit-appearance:none;appearance:none;order:2;margin:0 0 0 auto;width:51px;height:31px;flex:none;border-radius:999px;background:#E1E5E3;position:relative;cursor:pointer;transition:background .2s;box-shadow:inset 0 0 0 1px rgba(0,0,0,.04)}
+label.opc input[type=checkbox]::before{content:'';position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.22),0 0 1px rgba(0,0,0,.15);transition:transform .2s cubic-bezier(.3,.7,.4,1)}
+label.opc input[type=checkbox]:checked{background:#34C759}
+label.opc input[type=checkbox]:checked::before{transform:translateX(20px)}
+label.opc input[type=checkbox]:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+label.opc>span{flex:1;min-width:0}
+@media (prefers-reduced-motion:reduce){label.opc input[type=checkbox],label.opc input[type=checkbox]::before{transition:none}}
 </style>
 </head>
 <body>
@@ -234,7 +253,7 @@ label.opc small{color:var(--muted);font-size:13.5px;line-height:1.4}
   <div class="wiz" role="dialog" aria-modal="true" aria-labelledby="w_tit">
     <header>
       <div class="top"><h2 id="w_tit">Crear un viatge</h2><button class="x" type="button" id="w_x" aria-label="Tancar">✕</button></div>
-      <ol class="pasos" id="pasos"><li>Propietari</li><li>Viatge</li><li>Qui hi va</li><li>Pagaments</li><li>Contrasenya</li></ol>
+      <ol class="pasos" id="pasos"><li>Propietari</li><li>Viatge</li><li>Qui hi va</li><li>Pagaments</li><li>Tipus</li><li>Contrasenya</li></ol>
     </header>
     <div class="cos" id="w_cos">
       <section class="step" data-step="1">
@@ -277,14 +296,22 @@ label.opc small{color:var(--muted);font-size:13.5px;line-height:1.4}
         <label class="opc"><input type="checkbox" data-opc="mitjana" checked><span><b>Amb dues reserves, tothom paga el mateix</b><small>Es reparteix el total entre tothom i surt la diferència que s’han de tornar els pagadors.</small></span></label>
         <label class="opc"><input type="checkbox" data-opc="nomesCreador"><span><b>Només tu afegeixes, edites i elimines reserves</b><small>La resta del grup només pot mirar i marcar els seus pagaments.</small></span></label>
         <div class="g2" style="margin-top:14px"><label class="f"><span>Moneda</span><select id="c_mon"><option value="€">Euro (€)</option><option value="$">Dòlar ($)</option><option value="£">Lliura (£)</option><option value="CHF">Franc suís (CHF)</option></select></label></div>
-        <h4 class="subs-h">Tipus d’activitats i altres despeses</h4>
-        <p class="subs-p">Els que podreu triar en apuntar un menjar, un taxi, una excursió… Toca’ls per treure’ls o posar-los. Més endavant n’hi podràs afegir més des de la configuració.</p>
-        <div class="subs" id="c_subs"></div>
-        <div class="sub-nou"><input id="c_sic" maxlength="8" placeholder="🏷️" aria-label="Emoji del tipus nou"><input id="c_snom" maxlength="40" placeholder="Un altre tipus (p. ex. Bugaderia)" aria-label="Nom del tipus nou"><button type="button" class="btn sec" id="c_sadd">Afegir</button></div>
-        <div class="nota" style="margin-top:14px"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Totes aquestes opcions es poden canviar després des de Configuració.</span></div>
+<div class="nota"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Totes aquestes opcions es poden canviar després des de Configuració.</span></div>
       </section>
 
       <section class="step" data-step="5" hidden>
+        <h3>Quins tipus fareu servir?</h3>
+        <p>Són les opcions que sortiran en apuntar despeses i reserves. Toca’ls per treure’ls o tornar-los a posar, i afegeix-ne si en falta algun.</p>
+        <div class="tbloc" data-tl="subs"><h4 class="subs-h">🍜 Activitats i altres despeses</h4><div class="subs"></div>
+          <div class="sub-nou"><button type="button" class="embtn" aria-label="Triar la icona" title="Triar la icona"></button><input maxlength="40" placeholder="Un altre (p. ex. Bugaderia)" aria-label="Nom del tipus nou"><button type="button" class="btn sec">Afegir</button></div></div>
+        <div class="tbloc" data-tl="tt"><h4 class="subs-h">✈️ Transports</h4><div class="subs"></div>
+          <div class="sub-nou"><button type="button" class="embtn" aria-label="Triar la icona" title="Triar la icona"></button><input maxlength="40" placeholder="Un altre (p. ex. Llanxa ràpida)" aria-label="Nom del tipus nou"><select aria-label="Com es mou"><option value="carretera">🚌 Per carretera</option><option value="avio">✈️ En avió</option><option value="tren">🚆 En tren</option><option value="vaixell">⛴️ En vaixell</option></select><button type="button" class="btn sec">Afegir</button></div></div>
+        <div class="tbloc" data-tl="ta"><h4 class="subs-h">🏨 Allotjaments</h4><div class="subs"></div>
+          <div class="sub-nou"><button type="button" class="embtn" aria-label="Triar la icona" title="Triar la icona"></button><input maxlength="40" placeholder="Un altre (p. ex. Ryokan)" aria-label="Nom del tipus nou"><button type="button" class="btn sec">Afegir</button></div></div>
+        <div class="nota"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Més endavant en pots afegir més des de la configuració.</span></div>
+      </section>
+
+      <section class="step" data-step="6" hidden>
         <h3>La contrasenya del viatge</h3>
         <p>La passaràs al grup juntament amb l’enllaç. Qui no la tingui no podrà veure res.</p>
         <div class="g2">
@@ -304,7 +331,7 @@ label.opc small{color:var(--muted);font-size:13.5px;line-height:1.4}
   </div>
 </div>
 
-<script src="js/comu.js?v=1797602871"></script>
-<script src="js/app-inici.js?v=1797602871"></script>
+<script src="js/comu.js?v=1797603109"></script>
+<script src="js/app-inici.js?v=1797603109"></script>
 </body>
 </html>
