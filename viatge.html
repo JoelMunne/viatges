@@ -586,18 +586,17 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
   <span class="fm-sep res" aria-hidden="true">Reserves</span>
   <button class="res" data-new="transports">✈️ Transport</button>
   <button class="res" data-new="allotjaments">🏨 Allotjament</button>
-  <button class="res" data-new="activitats">🎟️ Activitat</button>
-  <span class="fm-sep" aria-hidden="true">Dia a dia</span>
+  <span class="fm-sep" aria-hidden="true">Altres despeses</span>
   <button data-new="dia:menjar">🍜 Menjar i beure</button>
   <button data-new="dia:despl">🛺 Taxis i desplaçaments</button>
-  <button data-new="dia:entrades">🎫 Entrades</button>
+  <button data-new="dia:entrades">🎟️ Activitats i entrades</button>
   <button data-new="dia:compres">🛍️ Compres</button>
-  <button data-new="dia:altres">💸 Altres despeses</button>
+  <button data-new="dia:altres">💸 Altres</button>
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797588068"></script>
-<script src="js/servidor.js?v=1797588068"></script>
+<script src="js/comu.js?v=1797588175"></script>
+<script src="js/servidor.js?v=1797588175"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = false;
@@ -791,9 +790,9 @@ function pintarCal(){
     '' +
     '<div class="seg" role="group" aria-label="Què es veu al calendari">' +
     '<button data-cmode="complet" aria-pressed="' + !pers + '">Complet</button><button data-cmode="pers" aria-pressed="' + pers + '">Personalitzat</button></div></div>';
-  if (pers) h += '<div class="vistes" role="group" aria-label="Què vols veure al calendari"><span>Què vols veure:</span>' + VISTA.map(function(v){ return '<label class="vchip"><input type="checkbox" data-vis="' + v[0] + '"' + (VISP[v[0]] !== false ? ' checked' : '') + '><span>' + v[1] + '</span></label>'; }).join('') + '</div>';
+  if (pers) h += '<div class="vistes" role="group" aria-label="Què vols veure al calendari"><span>Què vols veure:</span>' + VISTA.filter(function(v){ return v[0] !== 'activitats' || llista('activitats').length; }).map(function(v){ return '<label class="vchip"><input type="checkbox" data-vis="' + v[0] + '"' + (VISP[v[0]] !== false ? ' checked' : '') + '><span>' + v[1] + '</span></label>'; }).join('') + '</div>';
   if (R.length && vis('ruta')) h += '<p class="ruta">' + R.map(function(c){ return '<b>' + esc(c) + '</b>'; }).join(' <i>→</i> ') + '</p>';
-  if (!W.length) return h + '<div class="empty">Encara no hi ha res al viatge. Afegeix el primer transport, allotjament o activitat amb el botó «Afegir».</div>';
+  if (!W.length) return h + '<div class="empty">Encara no hi ha res al viatge. Afegeix el primer transport o allotjament amb el botó «Afegir».</div>';
   h += '<div style="overflow-x:auto"><div class="calgrid' + '' + '" style="' + (petita() ? '--esc:' + ZOOM : 'zoom:' + ZOOMD) + '"><div class="dow">' + ['Dilluns','Dimarts','Dimecres','Dijous','Divendres','Dissabte','Diumenge'].map(function(x){ return '<div>' + x + '</div>'; }).join('') + '</div>';
   W.forEach(function(w){
     h += '<div class="week"><div class="week-bg">';
@@ -1342,7 +1341,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797588068"></script>
-<script src="js/extres.js?v=1797588068"></script>
+<script src="js/app-viatge.js?v=1797588175"></script>
+<script src="js/extres.js?v=1797588175"></script>
 </body>
 </html>
