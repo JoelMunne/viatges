@@ -255,8 +255,8 @@ var TMP_CARD = document.createElement('div');
 function pagsDe(k, o){ var e = { k: KIND[k], o: o };
   if (k === 'transports') { e.l = trams().filter(function(l){ return l.t.id === o.id && !l.torn; })[0]; if (!e.l) return ''; }
   try { TMP_CARD.innerHTML = targeta(e); } catch (er) { return ''; }
-  var p = TMP_CARD.querySelector('.pags'), f = TMP_CARD.querySelector('.files'); TMP_CARD.innerHTML = '';
-  return (p ? p.outerHTML : '') + (f ? f.outerHTML.replace('class="files"', 'class="files rr-files"') : ''); }
+  var p = TMP_CARD.querySelector('.pags'); TMP_CARD.innerHTML = '';
+  return p ? p.outerHTML : ''; }   // només els pagaments: els documents de la reserva són a l'itinerari
 function vistaDia(G){
   var M = membres(), base = monedaBase(), L = llista('despeses');
   if (!L.length) return '<div class="empty">Encara no hi ha cap despesa. Amb el botó verd «Afegir» pots apuntar un sopar, un taxi, una excursió… Al final, la web et dirà qui ha de tornar diners a qui.</div>';
