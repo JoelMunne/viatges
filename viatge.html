@@ -889,6 +889,11 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 @media (max-width:1024px){.mapa-gran{height:max(380px,calc(100vh - 250px));height:max(380px,calc(100dvh - 250px))}}
 .mapa-gran{height:max(460px,calc(100dvh - 250px))}
 @media (max-width:1024px){.mapa-gran{height:max(380px,calc(100vh - 250px));height:max(380px,calc(100dvh - 250px))}}
+/* Despeses amb un sol tipus: títol fix, sense haver de triar */
+.dsol{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;border-radius:var(--r-l);padding:14px 16px;margin:0 0 16px;color:#fff}
+.dsol-dia{background:#D9485F}.dsol-res{background:#0E8C7A}
+.dsol .dsel-ic{background:#fff}
+.dsol .dsel-t b,.dsol .dsel-q b{color:#fff}.dsol .dsel-q small{color:rgba(255,255,255,.85)}
 </style>
 </head>
 <body>
@@ -927,11 +932,11 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797601171"></script>
-<script src="js/servidor.js?v=1797601171"></script>
+<script src="js/comu.js?v=1797602095"></script>
+<script src="js/servidor.js?v=1797602095"></script>
 <script>
 /* =================== dades i utilitats =================== */
-var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = false;
+var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = true;
 var $ = function(s, r){ return (r || document).querySelector(s); };
 var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -1675,7 +1680,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797601171"></script>
-<script src="js/extres.js?v=1797601171"></script>
+<script src="js/app-viatge.js?v=1797602095"></script>
+<script src="js/extres.js?v=1797602095"></script>
 </body>
 </html>
