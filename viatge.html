@@ -968,6 +968,13 @@ label.opc>span{flex:1;min-width:0}
 input.gq-auto{background:#F5F7F6 !important;color:var(--ink);font-weight:700;cursor:default}
 .gp-ok{color:#1F7A4A !important;font-weight:600}
 .gp-ko{color:#B4542C !important;font-weight:600}
+/* ===== barra de baix del mòbil: fixa del tot. No s'hi pot arrossegar res (ni la pàgina ni el text de dins)
+   i el text de cada botó no pot quedar desplaçat ni tallat ===== */
+@media (max-width:1024px){
+  .tabs{touch-action:none;overscroll-behavior:none;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .tabs button{touch-action:none;overflow:visible;justify-content:center;height:52px;-webkit-tap-highlight-color:transparent}
+  .tabs button span{overflow:clip;overflow-clip-margin:2px;text-overflow:ellipsis;white-space:nowrap;line-height:15px;height:15px;display:block;padding:0}
+}
 </style>
 </head>
 <body>
@@ -1006,8 +1013,8 @@ input.gq-auto{background:#F5F7F6 !important;color:var(--ink);font-weight:700;cur
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797604589"></script>
-<script src="js/servidor.js?v=1797604589"></script>
+<script src="js/comu.js?v=1797605587"></script>
+<script src="js/servidor.js?v=1797605587"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = true;
@@ -1756,7 +1763,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797604589"></script>
-<script src="js/extres.js?v=1797604589"></script>
+<script src="js/app-viatge.js?v=1797605587"></script>
+<script src="js/extres.js?v=1797605587"></script>
 </body>
 </html>
