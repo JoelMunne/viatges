@@ -10,9 +10,9 @@ var CATS_RES = [
   { k: 'activitats', n: 'Activitats', c: '#8A4FD6', ic: '🎟️' }];
 var SUBS_G = [
   { sub: 'menjar', n: 'Menjar i beure', c: '#D9485F', ic: '🍜', ph: 'Sopar al mercat, esmorzar, cerveses…' },
-  { sub: 'despl', n: 'Taxis i desplaçaments', c: '#C98A0B', ic: '🛺', ph: 'Grab a l’hotel, tuk-tuk, bus local…' },
+  { sub: 'despl', n: 'Taxis i desplaçaments', c: '#3F8FD2', ic: '🛺', ph: 'Grab a l’hotel, tuk-tuk, bus local…' },
   { sub: 'entrades', n: 'Activitats i entrades', c: '#8A4FD6', ic: '🎟️', ph: 'Excursió en barca, entrada al temple, classe de cuina…' },
-  { sub: 'compres', n: 'Compres', c: '#2F7FD1', ic: '🛍️', ph: 'Mercat nocturn, roba, records, targeta SIM…' },
+  { sub: 'compres', n: 'Compres', c: '#C2A30C', ic: '🛍️', ph: 'Mercat nocturn, roba, records, targeta SIM…' },
   { sub: 'altres', n: 'Altres', c: '#7D8896', ic: '💸', ph: 'Bugaderia, propines, farmàcia…' }];
 var SUB_VELL = { transport: 'despl', allotjament: 'altres' };   // categories de la primera versió
 function subDe(g){ var s = SUB_VELL[g.categoria] || g.categoria; return SUBS_G.filter(function(c){ return c.sub === s; })[0] || SUBS_G[SUBS_G.length - 1]; }
@@ -133,10 +133,14 @@ pintarDin = function(){
   var C = comptes(), M = membres(), nM = M.length || 1, G = despesesDia(), totDia = G.reduce(function(a, g){ return a + (+g.eur || 0); }, 0), total = C.total + totDia;
   var h = '<div class="bar"><h2>Resum econòmic</h2><button class="chipbtn" data-pdf="1">⬇ Descarregar en PDF</button></div>';
   var parts = CATS_RES.concat(SUBS_G).map(function(c){ return { n: c.n, c: c.c, ic: c.ic, v: catVal(c) }; });
-  h += '<div class="money-top"><div class="mt-main"><div class="big">' + eur(total / nM) + '</div><div class="lbl">per persona tot el viatge</div><div class="tot">Total: ' + eur(total) + '</div></div>' +
-    '<div class="mt-cats">' + [{ n: 'Allotjaments i transports', c: '#0E8C7A', v: C.total }, { n: 'Activitats i altres despeses', c: '#D9485F', v: totDia }].map(function(p){ var pc = total ? Math.round(p.v / total * 100) : 0;
-      return '<div class="mt-cat"><div class="big">' + eur(p.v / nM) + '</div><div class="lbl"><i style="background:' + p.c + '"></i>' + esc(p.n) + '</div><div class="tot">Total: ' + eur(p.v) + ' (' + pc + '%)</div></div>'; }).join('') + '</div>' +
-    '<div class="mt-donut">' + donut(parts, total) + '</div></div>';
+  var grup = function(ic, nom, v, cats){ var L = cats.map(function(c){ return { c: c, v: catVal(c) }; }).filter(function(x){ return x.v > 0; });
+    return '<div class="dg"><div class="dg-h"><span>' + ic + ' ' + esc(nom) + '</span><b>' + eur(v / nM) + '<small> p.p.</small></b></div>' +
+      (L.length ? L.map(function(x){ var pc = total ? x.v / total * 100 : 0;
+        return '<div class="dg-r"><span class="dg-n"><i style="background:' + x.c.c + '"></i>' + esc(x.c.n) + '</span><span class="dg-t"><i style="width:' + Math.max(pc, 1.5) + '%;background:' + x.c.c + '"></i></span>' +
+          '<span class="dg-v"><b>' + eur(x.v / nM) + '</b><small>' + eur(x.v) + ' · ' + (pc < 1 && pc > 0 ? '<1' : Math.round(pc)) + '%</small></span></div>'; }).join('') : '<p class="hint" style="margin:4px 0">Encara res.</p>') + '</div>'; };
+  h += '<div class="money-top mt2"><div class="mt-main"><div class="big">' + eur(total / nM) + '</div><div class="lbl">per persona tot el viatge</div><div class="tot">Total: ' + eur(total) + '</div>' +
+    '<div class="mt-donut">' + donut(parts, total) + '</div></div>' +
+    '<div class="mt-desg">' + grup('🍜', 'Activitats i altres despeses', totDia, SUBS_G) + grup('🏨', 'Allotjaments i transports', C.total, CATS_RES) + '</div></div>';
   h += grafDies();
   // ---- activitats i altres despeses
   h += '<section class="bloc bloc-dia"><header class="bloc-h"><span class="bloc-ic" aria-hidden="true">🍜</span><span class="bloc-t"><b>Activitats i altres despeses</b><small>Menjar, taxis, entrades, compres… sense comprovant</small></span>' +
@@ -158,8 +162,8 @@ pintarDin = function(){
         return '<div class="bar-row" title="' + esc(L.c) + ': ' + eur(L.a) + ' per nit i persona"><div class="lab">' + esc(L.c) + '<small>' + L.nits + (L.nits === 1 ? ' nit' : ' nits') + '</small></div>' +
           '<div class="trk trk2"><span class="seg-b" style="width:' + pc + '%;background:#0E8C7A"><em>' + t + '</em></span><span class="fora" hidden><b style="color:#0E8C7A">' + t + '</b></span></div></div>'; }).join('') + '</div></div>';
       h += (llista('activitats').length ? grafActivitats() : '') + '</div>'; }
-    h += pagamentsReserves();
   }
+  if (llista('transports').length + llista('allotjaments').length + llista('activitats').length) h += pagamentsReserves();
   h += '</section>';
   window.__C = C;
   return h;
@@ -169,21 +173,19 @@ function quiDeuHtml(ambFet){
   var tr = transferencies(saldosDesp()); window.__TR = tr;
   if (!tr.length) return '<p class="hint">Tothom està en paus amb aquestes despeses.</p>';
   return '<ul class="deutes">' + tr.map(function(t, i){ return '<li><span><b>' + esc(t.de) + '</b> ha de tornar <b>' + eur(t.q) + '</b> a <b>' + esc(t.a) + '</b></span>' +
-    (ambFet ? '<button class="chipbtn fet" data-liquidar="' + i + '">✓ Fet</button>' : '') + '</li>'; }).join('') + '</ul>';
+    (ambFet ? '<button class="chipbtn marcar" data-liquidar="' + i + '">Marcar com a tornat</button>' : '') + '</li>'; }).join('') + '</ul>';
 }
-function saldosHtml(){ var b = saldosDesp();
-  return '<ul class="saldos">' + membres().map(function(m){ var v = Math.round(b[m] * 100) / 100;
-    return '<li><span>' + esc(m) + '</span><b class="' + (v > .009 ? 'pos' : v < -.009 ? 'neg' : '') + '">' + (v > .009 ? 'Li han de tornar ' + eur(v) : v < -.009 ? 'Ha de tornar ' + eur(-v) : 'En paus') + '</b></li>'; }).join('') + '</ul>'; }
+function saldosHtml(){ var b = saldosDesp(), M = membres(), mx = M.reduce(function(a, m){ return Math.max(a, Math.abs(b[m])); }, 0) || 1;
+  return '<ul class="saldos sb">' + M.map(function(m){ var v = Math.round(b[m] * 100) / 100, w = Math.abs(v) / mx * 50;
+    return '<li><span class="sb-n">' + esc(m) + '</span><span class="sb-t"><i class="' + (v > 0 ? 'p' : 'n') + '" style="width:' + w + '%"></i></span>' +
+      '<b class="' + (v > .009 ? 'pos' : v < -.009 ? 'neg' : '') + '">' + (v > .009 ? '+' + eur(v) : v < -.009 ? '−' + eur(-v) : 'En paus') + '</b></li>'; }).join('') + '</ul>' +
+    '<p class="sb-ll"><span class="pos">+ li han de tornar</span><span class="neg">− ha de tornar</span></p>'; }
 function seccioDia(){
   var G = despesesDia(), nM = membres().length || 1;
   if (!llista('despeses').length) return '<div class="empty">Encara no hi ha cap despesa d’aquest tipus. Les pots apuntar amb el botó verd «Afegir».</div>';
-  var tipus = SUBS_G.map(function(c){ return { c: c, v: G.filter(function(g){ return subDe(g) === c; }).reduce(function(a, g){ return a + (+g.eur || 0); }, 0) }; }).filter(function(x){ return x.v > 0; });
-  var mx = tipus.reduce(function(a, x){ return Math.max(a, x.v); }, 0);
-  var h = '<div class="grid2 mb"><div class="panel"><h3>Per tipus</h3><div class="tipus-b">' + tipus.map(function(x){
-    return '<div class="tb-r"><span class="tb-n">' + x.c.ic + ' ' + esc(x.c.n) + '</span><span class="tb-t"><i style="width:' + (mx ? x.v / mx * 100 : 0) + '%;background:' + x.c.c + '"></i></span><span class="tb-q"><b>' + eur(x.v) + '</b><small>' + eur(x.v / nM) + ' p.p.</small></span></div>'; }).join('') + '</div></div>';
-  h += '<div class="panel"><h3>Qui ha de tornar diners a qui</h3>' + quiDeuHtml(false) +
-    '<button class="chipbtn" data-anartab="desp" data-vdset="dia">Marcar-ho com a pagat a Despeses →</button>' +
-    '<h3 style="margin-top:16px">Saldo de cadascú</h3>' + saldosHtml() + '</div></div>';
+  var h = '<div class="grid2 mb"><div class="panel"><h3>Qui ha de tornar diners a qui</h3>' + quiDeuHtml(false) +
+    '<button class="chipbtn anar" data-anartab="desp" data-vdset="dia">Marcar els pagaments a Despeses →</button></div>' +
+    '<div class="panel"><h3>Saldo de cadascú</h3>' + saldosHtml() + '</div></div>';
   return h;
 }
 /* =================== PESTANYA «DESPESES» =================== */
@@ -196,8 +198,8 @@ function pintarRegistre(){
   var opc2 = function(v, ic, t, sub, tot){ return '<button role="tab" class="dsel-b" data-vd="' + v + '" aria-selected="' + (VISTA_D === v) + '"><span class="dsel-ic" aria-hidden="true">' + ic + '</span>' +
     '<span class="dsel-t"><b>' + t + '</b><small>' + sub + '</small></span><span class="dsel-q"><b>' + eur(tot) + '</b><small>' + eur(tot / nM) + ' per persona</small></span></button>'; };
   var h = '<div class="bar"><h2>Despeses</h2></div><div class="dsel" role="tablist" aria-label="Quines despeses">' +
-    opc2('res', '🏨', 'Allotjaments i transports', 'Reserves: cadascú paga la seva part amb comprovant', C.total) +
-    opc2('dia', '🍜', 'Activitats i altres despeses', 'Menjar, taxis, entrades, compres… com Tricount', totDia) + '</div>';
+    opc2('dia', '🍜', 'Activitats i altres despeses', 'Menjar, taxis, entrades, compres… com Tricount', totDia) +
+    opc2('res', '🏨', 'Allotjaments i transports', 'Reserves: cadascú paga la seva part amb comprovant', C.total) + '</div>';
   return h + (VISTA_D === 'res' ? vistaReserves(C) : vistaDia(G));
 }
 function vistaReserves(C){
@@ -234,7 +236,7 @@ function vistaDia(G){
   var M = membres(), base = monedaBase(), L = llista('despeses');
   if (!L.length) return '<div class="empty">Encara no hi ha cap despesa. Amb el botó verd «Afegir» pots apuntar un sopar, un taxi, una excursió… Al final, la web et dirà qui ha de tornar diners a qui.</div>';
   var h = '<div class="grid2 mb quideu"><div class="panel"><h3>Qui ha de tornar diners a qui</h3>' + quiDeuHtml(true) +
-    '<p class="hint expl">Són els mínims pagaments perquè tothom quedi en paus. Quan algú torni els diners, toca «Fet» i quedarà apuntat.</p></div>' +
+    '<p class="hint expl">Són els mínims pagaments perquè tothom quedi en paus. Quan algú torni els diners, toca «Marcar com a tornat» i quedarà apuntat.</p></div>' +
     '<div class="panel"><h3>Saldo de cadascú</h3>' + saldosHtml() + '</div></div>';
   var tipus = SUBS_G.map(function(c){ return { f: c.sub, n: c.n, ic: c.ic }; }).concat([{ f: 'liq', n: 'Diners tornats', ic: '🤝' }])
     .filter(function(t){ return L.some(function(g){ return (g.tipus === 'liquidacio' ? 'liq' : subDe(g).sub) === t.f; }); });

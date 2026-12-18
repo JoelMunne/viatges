@@ -743,6 +743,40 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .fotodet[open] .chev{transform:rotate(180deg)}
 .fotodet .fotos{padding:4px 10px 0}
 .fotodet #f_atzar{margin:6px 12px 10px}
+
+/* ===== Resum: desglossament per subcategories ===== */
+.money-top.mt2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 36px;align-items:start}
+.mt2 .mt-main{display:flex;flex-direction:column}
+.mt2 .mt-donut{margin:14px 0 0;align-self:flex-start}
+.mt2 .mt-donut svg{width:130px;height:130px}
+.mt-desg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dg{background:#fff;border:1px solid var(--line);border-radius:var(--r-l);padding:14px 16px 8px}
+.dg-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid #EEF1EE}
+.dg-h span{font:700 15px var(--display)}
+.dg-h b{font:800 19px var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dg-h b small{font:600 12px var(--body);color:var(--muted)}
+.dg-r{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(40px,1fr) auto;gap:10px;align-items:center;padding:7px 0}
+.dg-n{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dg-n i{width:10px;height:10px;border-radius:3px;flex:none}
+.dg-t{height:8px;background:#EEF1EF;border-radius:99px;overflow:hidden}.dg-t i{display:block;height:100%;border-radius:99px}
+.dg-v{display:flex;flex-direction:column;text-align:right}
+.dg-v b{font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dg-v small{font-size:11.5px;color:var(--muted);white-space:nowrap}
+@media (max-width:900px){.money-top.mt2{grid-template-columns:1fr}.mt2 .mt-main{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 18px}.mt2 .mt-donut{margin:0 0 0 auto}.mt2 .mt-donut svg{width:96px;height:96px}}
+@media (max-width:640px){.mt-desg{grid-template-columns:1fr}}
+/* saldos amb barra */
+.saldos.sb li{display:grid;grid-template-columns:minmax(0,110px) minmax(0,1fr) 92px;gap:10px;align-items:center}
+.sb-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-t{position:relative;height:10px;background:#F1F3F2;border-radius:99px}
+.sb-t::before{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:#B9C3BC}
+.sb-t i{position:absolute;top:0;bottom:0;border-radius:99px}
+.sb-t i.p{left:50%;background:#2E8B57}.sb-t i.n{right:50%;background:#D9485F}
+.saldos.sb b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sb-ll{display:flex;gap:14px;justify-content:flex-end;font-size:12px;font-weight:600;margin:6px 0 0}
+/* «Marcar com a tornat»: encara no està fet */
+.chipbtn.marcar{background:#fff;border:1.5px solid #C9D3CE;color:var(--ink);font-weight:700;white-space:nowrap}
+.chipbtn.marcar:hover{border-color:var(--jade,#0E8C7A);color:var(--jade,#0E8C7A);background:#F1F8F5}
+.chipbtn.anar{margin-top:10px}
 </style>
 </head>
 <body>
@@ -767,9 +801,6 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 </div>
 <main id="main"><div class="loading">Carregant el viatge…</div></main>
 <div class="fab-menu hide" id="fabmenu">
-  <span class="fm-sep fm-res" aria-hidden="true">Allotjaments i transports</span>
-  <button class="fm-res" data-new="transports">✈️ Transport</button>
-  <button class="fm-res" data-new="allotjaments">🏨 Allotjament</button>
   <span class="fm-sep fm-dia" aria-hidden="true">Activitats i altres despeses</span>
   <button class="fm-dia" data-new="dia:menjar">🍜 Menjar i beure</button>
   <button class="fm-dia" data-new="dia:despl">🛺 Taxis i desplaçaments</button>
@@ -778,11 +809,14 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
   <button class="fm-dia" data-new="dia:altres">💸 Altres</button>
   <span class="fm-sep fm-dia" aria-hidden="true">Entre vosaltres</span>
   <button class="fm-dia fm-torna" data-new="dia:tornar">🤝 Tornar diners a algú</button>
+  <span class="fm-sep fm-res" aria-hidden="true">Allotjaments i transports</span>
+  <button class="fm-res" data-new="transports">✈️ Transport</button>
+  <button class="fm-res" data-new="allotjaments">🏨 Allotjament</button>
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797595635"></script>
-<script src="js/servidor.js?v=1797595635"></script>
+<script src="js/comu.js?v=1797596215"></script>
+<script src="js/servidor.js?v=1797596215"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = false;
@@ -1529,7 +1563,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797595635"></script>
-<script src="js/extres.js?v=1797595635"></script>
+<script src="js/app-viatge.js?v=1797596215"></script>
+<script src="js/extres.js?v=1797596215"></script>
 </body>
 </html>
