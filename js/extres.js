@@ -146,12 +146,6 @@ pintarDin = function(){
   h += '<div class="rh-tiles rh-totes">' + (ara.length ? ara.map(function(x){ return '<div class="rh-tile" style="--c:' + x.c.c + '"><span class="rt-n">' + x.c.ic + ' ' + esc(x.c.n) + '</span><b>' + eur(x.v) + '</b><small>' +
       (qui ? pcM(x.v) + ' del que li costa' : eur(x.v * nM) + ' en total · ' + pcM(x.v)) + '</small></div>'; }).join('')
     : '<p class="hint" style="margin:4px 0">Encara no hi ha cap despesa.</p>') + '</div></div>';
-  // el cost de cadascú, de més a menys, amb el desglossament per tipus
-  var ordre = M.slice().sort(function(a, b){ return CP[b].total - CP[a].total; }), mxP = ordre.length ? CP[ordre[0]].total : 0;
-  if (M.length > 1 && total) h += '<div class="panel mb2 cost-pers"><h3>Cost real de cada persona</h3><div class="cp-llista">' + ordre.map(function(m){ var P = CP[m];
-    return '<button class="cp-r' + (m === qui ? ' sel' : '') + '" data-quir="' + esc(m) + '"><span class="cp-n">' + esc(m) + '</span><span class="cp-t" style="width:' + (mxP ? P.total / mxP * 100 : 0) + '%">' +
-      catsAll.filter(function(c){ return P.cats[c.k || c.sub] > 0; }).map(function(c){ var v = P.cats[c.k || c.sub]; return '<i style="flex:' + v + ' 1 0;background:' + c.c + '" title="' + esc(c.n) + ': ' + eur(v) + '"></i>'; }).join('') + '</span>' +
-      '<span class="cp-q">' + eur(P.total) + '</span></button>'; }).join('') + '</div></div>';
   h += grafDies();
   // ---- activitats i altres despeses
   h += '<section class="bloc bloc-dia"><header class="bloc-h"><span class="bloc-ic" aria-hidden="true">🍜</span><span class="bloc-t"><b>Activitats i altres despeses</b><small>Menjar, taxis, entrades, compres… sense comprovant</small></span>' +
