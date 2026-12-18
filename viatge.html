@@ -522,8 +522,8 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .chipbtn .xs:hover{color:var(--rose)}
 .chipbtn.nou{border-style:dashed}
 /* ===== Mapa de la ruta ===== */
-.mapa-gran{height:max(440px,calc(100vh - 330px));border-radius:var(--r-l);overflow:hidden;background:#E8ECE9;border:1px solid var(--line);position:relative}
-@media (max-width:760px){.mapa-gran{height:max(380px,calc(100vh - 300px));border-radius:var(--r-m)}}
+.mapa-gran{height:max(460px,calc(100vh - 250px));border-radius:var(--r-l);overflow:hidden;background:#E8ECE9;border:1px solid var(--line);position:relative}
+@media (max-width:760px){.mapa-gran{height:max(400px,calc(100vh - 250px));border-radius:var(--r-m)}.mapa-ajuda{display:none}}
 .mk-ban{display:flex;align-items:center;gap:7px;background:#fff;border:2px solid var(--c);border-radius:12px;padding:4px 10px 4px 4px;box-shadow:0 4px 14px rgba(20,30,50,.25);font:600 13px/1.15 var(--body);color:var(--ink);white-space:nowrap;position:relative;cursor:default;margin-bottom:9px}
 .mk-ban::after{content:'';position:absolute;left:50%;bottom:-9px;width:12px;height:12px;background:#fff;border-right:2px solid var(--c);border-bottom:2px solid var(--c);transform:translateX(-50%) rotate(45deg)}
 .mk-ban b{display:grid;place-items:center;min-width:24px;height:24px;border-radius:8px;background:var(--c);color:#fff;font:800 13px var(--body)}
@@ -561,6 +561,37 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
   #informe .peu{color:#777;font-size:9pt;margin-top:18pt}
   @page{margin:16mm 14mm}
 }
+
+/* botó d'eliminar dels formularis */
+.foot .btn.del{display:inline-flex;align-items:center;gap:7px;background:#FDF0F2;color:var(--rose);border:1px solid #F5CDD4;box-shadow:none}
+.foot .btn.del svg{width:17px;height:17px;flex:none}
+.foot .btn.del:hover{background:var(--rose);border-color:var(--rose);color:#fff}
+.sheet .drop{background:#F7F9F8;border-color:#D5DDD9}
+.sheet .drop:hover,.sheet .drop:focus-within{background:#EEF7F4;border-color:var(--jade,#0E8C7A)}
+/* cercador de llocs */
+.sug{display:flex;flex-direction:column;margin-top:4px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 8px 24px rgba(20,30,50,.12);max-height:290px;overflow:auto}
+.sug[hidden]{display:none}
+.sug-i{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;background:none;border:0;border-bottom:1px solid #EEF1EE;padding:9px 12px;font:inherit;color:var(--ink);cursor:pointer}
+.sug-i:last-child{border-bottom:0}
+.sug-i:hover,.sug-i.act{background:#EEF7F4}
+.sug-i b{font-weight:700;font-size:14.5px}
+.sug-i small{font-weight:500;font-size:12.5px;color:var(--muted)}
+.sug .hint{padding:10px 12px;margin:0}
+.sug-fix{box-shadow:none;max-height:none;margin-top:10px}
+.loc-ok{font-weight:600;font-size:12px;color:var(--jade,#0E8C7A);margin-top:2px}
+.loc-ok[hidden]{display:none}
+.mapa-ajuda{margin:0 0 0 auto;font-size:13.5px}
+.mk-ban.edit{cursor:pointer}
+.mk-ban.edit:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,30,50,.3)}
+.mk-m{width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid var(--c);display:grid;place-items:center;font-size:15px;box-shadow:0 2px 8px rgba(20,30,50,.25);cursor:default}
+.mapa-llegenda{position:absolute;left:10px;bottom:10px;z-index:2;display:flex;flex-wrap:wrap;gap:4px 12px;background:rgba(255,255,255,.94);border-radius:10px;padding:6px 10px;font:600 12.5px var(--body);color:var(--ink);box-shadow:0 2px 10px rgba(20,30,50,.15);max-width:calc(100% - 120px)}
+.mapa-llegenda[hidden]{display:none}
+.mapa-llegenda span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.mapa-llegenda i{display:inline-block;width:22px;height:0;border-top:3px solid #4A5563}
+.mapa-llegenda .ll-avio{border-top-style:dashed}
+.mapa-llegenda .ll-tren{border-top:5px double #4A5563;height:0}
+.mapa-llegenda .ll-vaixell{border-top:4px dotted #4A5563}
+.mapa-llegenda .ll-cap{border-top:2px dotted #8D99A6}
 </style>
 </head>
 <body>
@@ -596,8 +627,8 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797588436"></script>
-<script src="js/servidor.js?v=1797588436"></script>
+<script src="js/comu.js?v=1797588880"></script>
+<script src="js/servidor.js?v=1797588880"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = false;
@@ -1250,7 +1281,7 @@ function formulari(k, o){
   }
   h += '<section><h3>Pagament</h3><div id="reserves"></div>' + (k === 'transports' ? '<button class="linkbtn" id="addres">＋ Afegir una segona reserva (si una part del grup l’ha pagat per separat)</button>' : '') + '</section>';
   h += '<section><h3>Arxius</h3><div class="filelist" id="files"></div><label class="f" style="margin-top:8px">Afegir PDF o imatges<input type="file" id="f_files" multiple accept="application/pdf,image/*"></label></section>';
-  h += '<div class="err" id="err"></div><div class="foot">' + (nou ? '' : '<button class="btn del" id="del">Eliminar</button>') + '<span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button><button class="btn pri" id="save">' + (nou ? 'Afegir' : 'Desar els canvis') + '</button></div></div></div>';
+  h += '<div class="err" id="err"></div><div class="foot">' + (nou ? '' : '<button class="btn del" id="del">' + ICO_PAPERERA + 'Eliminar</button>') + '<span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button><button class="btn pri" id="save">' + (nou ? 'Afegir' : 'Desar els canvis') + '</button></div></div></div>';
   $('#modal').innerHTML = h;
   pintarReserves(); pintarFitxers();
   $('#xf').onclick = $('#cancel').onclick = tancar;
@@ -1342,7 +1373,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797588436"></script>
-<script src="js/extres.js?v=1797588436"></script>
+<script src="js/app-viatge.js?v=1797588880"></script>
+<script src="js/extres.js?v=1797588880"></script>
 </body>
 </html>
