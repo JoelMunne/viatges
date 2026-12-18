@@ -527,6 +527,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .mk-ban{display:flex;align-items:center;gap:7px;background:#fff;border:2px solid var(--c);border-radius:12px;padding:4px 10px 4px 4px;box-shadow:0 4px 14px rgba(20,30,50,.25);font:600 13px/1.15 var(--body);color:var(--ink);white-space:nowrap;position:relative;cursor:default;margin-bottom:9px}
 .mk-ban::after{content:'';position:absolute;left:50%;bottom:-9px;width:12px;height:12px;background:#fff;border-right:2px solid var(--c);border-bottom:2px solid var(--c);transform:translateX(-50%) rotate(45deg)}
 .mk-ban b{display:grid;place-items:center;min-width:24px;height:24px;border-radius:8px;background:var(--c);color:#fff;font:800 13px var(--body)}
+.mk-ban .nums{display:flex;gap:3px;flex-direction:row}
 .mk-ban span{display:flex;flex-direction:column}
 .mk-ban small{font:500 11.5px var(--body);color:var(--muted)}
 .mk-h{font-size:15px;width:26px;height:26px;line-height:26px;text-align:center;background:#fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer}
@@ -595,8 +596,8 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 </div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797588175"></script>
-<script src="js/servidor.js?v=1797588175"></script>
+<script src="js/comu.js?v=1797588286"></script>
+<script src="js/servidor.js?v=1797588286"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = false;
@@ -1341,7 +1342,7 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797588175"></script>
-<script src="js/extres.js?v=1797588175"></script>
+<script src="js/app-viatge.js?v=1797588286"></script>
+<script src="js/extres.js?v=1797588286"></script>
 </body>
 </html>
