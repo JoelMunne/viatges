@@ -272,9 +272,10 @@ function pagsDe(k, o){ var e = { k: KIND[k], o: o };
 function vistaDia(G){
   var M = membres(), base = monedaBase(), L = llista('despeses');
   if (!L.length) return '<div class="empty">Encara no hi ha cap despesa. Amb el botó verd «Afegir» pots apuntar un sopar, un taxi, una excursió… Al final, la web et dirà qui ha de tornar diners a qui.</div>';
-  var h = '<div class="grid2 mb quideu"><div class="panel"><h3>Qui ha de tornar diners a qui</h3>' + quiDeuHtml(true) +
-    '<p class="hint expl">Són els mínims pagaments perquè tothom quedi en paus. Quan algú torni els diners, toca «Marcar com a tornat» i quedarà apuntat.</p></div>' +
-    '<div class="panel"><h3>Saldo de cadascú</h3>' + saldosHtml() + '</div></div>';
+  var h = '';
+  // a sota de la llista: qui ha de tornar diners a qui (el saldo de cadascú és al Resum)
+  var quiDeu = '<div class="panel quideu mb2"><h3>Qui ha de tornar diners a qui</h3>' + quiDeuHtml(true) +
+    '<p class="hint expl">Són els mínims pagaments perquè tothom quedi en paus. Quan algú torni els diners, toca «Marcar com a tornat» i quedarà apuntat.</p></div>';
   var tipus = SUBS_G.map(function(c){ return { f: c.sub, n: c.n, ic: c.ic }; }).concat([{ f: 'liq', n: 'Diners tornats', ic: '🤝' }])
     .filter(function(t){ return L.some(function(g){ return (g.tipus === 'liquidacio' ? 'liq' : subDe(g).sub) === t.f; }); });
   if (FILTRE_R !== 'tot' && !tipus.some(function(t){ return t.f === FILTRE_R; })) FILTRE_R = 'tot';
@@ -290,7 +291,7 @@ function vistaDia(G){
     h += '<button class="g-row" data-desp="' + esc(g.id) + '"><i aria-hidden="true" style="background:' + (liq ? '#E3F3EA' : c.c + '1F') + '">' + (liq ? '🤝' : c.ic) + '</i><span class="g-t"><b>' + esc(liq ? g.pagador + ' ha tornat diners a ' + g.entre[0] : g.concepte) + '</b>' +
       '<small>' + esc(liq ? 'Diners tornats' : 'Ha pagat ' + g.pagador + ' · ' + (g.entre.length === M.length ? 'entre tothom' : 'entre ' + g.entre.join(', '))) + '</small></span>' +
       '<span class="g-q"><b>' + ((g.arxius || []).length ? '<span class="clip" title="Té tiquet">📎</span> ' : '') + eur(g.eur) + '</b>' + (loc ? '<small>' + esc(loc) + '</small>' : '') + '</span></button>'; });
-  return h + '</div>';
+  return h + '</div>' + quiDeu;
 }
 /* despesa de cada dia per persona: ara també les del dia a dia */
 /* qui = una persona: el que li toca a ella cada dia; sense: el que toca a qui hi va */
