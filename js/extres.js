@@ -61,6 +61,12 @@ SERV.webDespesa = function(o){
         categoria: subsG(S).some(function(c){ return c.sub === o.categoria; }) ? o.categoria : (subsG(S)[0] || {}).sub || 'altres', ciutat: String(o.ciutat || '').trim().slice(0, 80),
         quant: q, moneda: mon, canvi: canvi, eur: Math.round(q / canvi * 100) / 100, pagador: o.pagador, entre: entre, arxius: arxius };
       if (parts) nou.parts = parts;
+      if (tipus !== 'liquidacio' && o.pagament === 'comprovant') {   // cadascú paga la seva part a qui ha pagat, amb comprovant
+        nou.pagament = 'comprovant'; nou.estats = {}; nou.comprovants = {};
+        entre.forEach(function(m){ if (m === o.pagador) return; var ant = v && v.estats && v.estats[m];
+          nou.estats[m] = ant === 'pagat' && v.pagador === o.pagador ? 'pagat' : 'pendent';
+          if (nou.estats[m] === 'pagat' && v.comprovants && v.comprovants[m]) nou.comprovants[m] = v.comprovants[m]; }); }
+      if (v && v.comprovants) Object.keys(v.comprovants).forEach(function(m){ if (!nou.comprovants || nou.comprovants[m] !== v.comprovants[m]) (v.comprovants[m] || []).forEach(function(c){ if (c.id) fora.push(c.id); }); });
       if (v) { nou.id = v.id; nou.creat = v.creat; L[L.indexOf(v)] = nou; }
       else { nou.id = nouIdG(S, 'despeses', 'G'); nou.creat = new Date().toISOString(); L.push(nou); }
       if (mon !== base) { S.config.canvis = S.config.canvis || {}; S.config.canvis[mon] = canvi; }
@@ -69,7 +75,8 @@ SERV.webDespesa = function(o){
   });
 };
 SERV.webEliminarDespesa = function(id){ var fora = [];
-  return VIATGE.canviar(function(S){ var o = elementG(S, 'despeses', id); fora = (o.arxius || []).map(function(a){ return a.id; }); S.despeses.splice(S.despeses.indexOf(o), 1); })
+  return VIATGE.canviar(function(S){ var o = elementG(S, 'despeses', id); fora = (o.arxius || []).map(function(a){ return a.id; });
+    Object.keys(o.comprovants || {}).forEach(function(m){ (o.comprovants[m] || []).forEach(function(c){ if (c.id) fora.push(c.id); }); }); S.despeses.splice(S.despeses.indexOf(o), 1); })
     .then(function(){ VIATGE.esborrar(fora); return SV.copia(VIATGE.estat); }); };
 SERV.webNota = function(o){
   var nous = o.fitxersNous || [], treure = o.treure || [];
@@ -117,14 +124,14 @@ pintar = function(){
   var fab = $('#fab'), nota = TAB === 'notes';
   fab.innerHTML = '<span style="font-size:20px;line-height:1">＋</span> ' + (nota ? 'Nota' : 'Afegir'); fab.dataset.nou = nota ? 'notes' : '';
   menuSubtipus();
-  var dues = D && llista('despeses').length > 0 && llista('transports').length + llista('allotjaments').length + llista('activitats').length > 0;
-  var nomesDia = TAB === 'desp' && dues && VISTA_D === 'dia', nomesRes = TAB === 'desp' && dues && VISTA_D === 'res';
+  var Ss = TAB === 'desp' ? seccionsDesp() : [], SA = TAB === 'desp' ? seccioActual(Ss) : null;
+  var dues = Ss.some(function(x){ return x.t !== 'res'; }) && Ss.some(function(x){ return x.t === 'res'; });
+  var nomesDia = dues && SA && SA.t !== 'res', nomesRes = dues && SA && SA.t === 'res';
   $$('#fabmenu .fm-res').forEach(function(b){ b.hidden = !potEditar() || nomesDia; });
   $$('#fabmenu .fm-dia').forEach(function(b){ b.hidden = nomesRes && potEditar(); });
   $$('#fabmenu .fm-sep').forEach(function(b){ b.hidden = b.hidden || nomesDia || (nomesRes && potEditar()); });
   // «Tornar diners a algú» només a la pestanya Despeses (i no a l'apartat de reserves)
-  var teD = D && llista('despeses').length > 0, vistaAra = dues ? VISTA_D : (teD ? 'dia' : '');
-  var torna = TAB === 'desp' && vistaAra === 'dia';
+  var torna = TAB === 'desp' && !!SA && SA.t !== 'res';
   $$('#fabmenu .fm-torna, #fabmenu .fm-tsep').forEach(function(b){ b.hidden = !torna; });
   if (!NOUS_TABS[TAB]) { pintarAnt.apply(this, arguments); fab.classList.remove('hide'); if (TAB === 'iti') pagamentsIti(); return; }
   pintarCap(); fab.classList.remove('hide'); tancarFab();
@@ -138,8 +145,13 @@ $('#fab').onclick = function(){
 
 /* =================== DESPESES =================== */
 /* dia a dia: el saldo de cadascú i el mínim de pagaments per quedar en paus (com Tricount) */
+function ambComprovant(g){ return !!g && g.tipus !== 'liquidacio' && g.pagament === 'comprovant'; }
+/* els comptes del final: les despeses i reserves «al comptat» i els diners tornats (les que es paguen amb comprovant van a part) */
 function saldosDesp(){ var M = membres(), b = {}; M.forEach(function(m){ b[m] = 0; });
-  llista('despeses').forEach(function(g){ var v = +g.eur || 0, n = (g.entre || []).length; if (!n) return;
+  ['transports', 'allotjaments', 'activitats'].forEach(function(k){ llista(k).forEach(function(o){ if (!alComptat(o)) return;
+    (o.reserves || []).forEach(function(r){ var preu = num(r.preu); if (!preu || !r.pagador) return; if (r.pagador in b) b[r.pagador] += preu;
+      partics(r).forEach(function(m){ if (m in b) b[m] -= quota(o, r); }); }); }); });
+  llista('despeses').forEach(function(g){ var v = +g.eur || 0, n = (g.entre || []).length; if (!n || ambComprovant(g)) return;
     if (g.pagador in b) b[g.pagador] += v; g.entre.forEach(function(m){ if (m in b) b[m] -= partEur(g, m); }); });
   return b; }
 function transferencies(b){
@@ -235,35 +247,49 @@ function seccioDia(){
    i les activitats i altres despeses del dia a dia (com Tricount). Tocar una despesa l'obre per editar-la o eliminar-la */
 var VISTA_D = memo('vistaD') === 'dia' ? 'dia' : 'res', FILTRE_R = 'tot', DUES_D = true;
 function isoDe(n){ return dd(n).toISOString().slice(0, 10); }
+/* apartats de la pestanya Despeses: un per cada tipus (menjar, taxis…, allotjaments, transports) que tingui alguna cosa, i «Comptes» */
+var SECC_D = memo('seccD') || '';
+var RES_SECC = [{ k: 'allotjaments', n: 'Allotjaments', ic: '🏨', c: '#0E8C7A' }, { k: 'transports', n: 'Transports', ic: '✈️', c: '#E58E1A' }, { k: 'activitats', n: 'Activitats reservades', ic: '🎟️', c: '#8A4FD6' }];
+function seccionsDesp(){
+  var S = [], G = despesesDia(), vist = {};
+  subsG().concat(G.map(subDe)).forEach(function(c){ if (vist[c.sub]) return; vist[c.sub] = 1;
+    var L = G.filter(function(g){ return subDe(g).sub === c.sub; }); if (!L.length) return;
+    S.push({ v: 'g:' + c.sub, t: 'dia', ic: c.ic, n: c.n, c: c.c, L: L, tot: L.reduce(function(a, g){ return a + (+g.eur || 0); }, 0) }); });
+  RES_SECC.forEach(function(x){ var L = llista(x.k); if (!L.length) return;
+    S.push({ v: x.k, t: 'res', ic: x.ic, n: x.n, c: x.c, k: x.k, tot: L.reduce(function(a, o){ return a + totalItem(o); }, 0) }); });
+  var comptes = llista('despeses').some(function(g){ return !ambComprovant(g); }) || RES_SECC.some(function(x){ return llista(x.k).some(alComptat); });
+  if (comptes) { var tr = transferencies(saldosDesp()); S.push({ v: 'comptes', t: 'comptes', ic: '⚖️', n: 'Comptes', c: '#1B2640', tot: tr.reduce(function(a, t){ return a + t.q; }, 0), tr: tr }); }
+  return S; }
+function seccioActual(S){ S = S || seccionsDesp(); return S.filter(function(x){ return x.v === SECC_D; })[0] || S[0] || null; }
 function pintarRegistre(){
-  var C = comptes(), nM = membres().length || 1, G = despesesDia(), totDia = G.reduce(function(a, g){ return a + (+g.eur || 0); }, 0);
-  var opc2 = function(v, ic, t, sub, tot){ return '<button role="tab" class="dsel-b" data-vd="' + v + '" aria-selected="' + (VISTA_D === v) + '"><span class="dsel-ic" aria-hidden="true">' + ic + '</span>' +
-    '<span class="dsel-t"><b>' + t + '</b><small>' + sub + '</small></span><span class="dsel-q"><b>' + eur(tot) + '</b><small>' + eur(tot / nM) + ' per persona</small></span></button>'; };
-  var teDia = llista('despeses').length > 0, teRes = llista('transports').length + llista('allotjaments').length + llista('activitats').length > 0;
-  DUES_D = teDia && teRes;
-  var h = '<div class="bar"><h2>Despeses</h2></div>';
-  if (!teDia && !teRes) return h + '<div class="empty">Encara no hi ha cap despesa. Amb el botó verd «Afegir» pots afegir un allotjament, un transport, un sopar, un taxi… Al final, la web et dirà qui ha de tornar diners a qui.</div>';
-  var vista = DUES_D ? VISTA_D : (teDia ? 'dia' : 'res');
-  // només un tipus: no cal triar, se'n mostra directament el títol
-  if (DUES_D) h += '<div class="dsel" role="tablist" aria-label="Quines despeses">' +
-    opc2('dia', '🍜', 'Activitats i altres despeses', 'Menjar, taxis, entrades, compres… com Tricount', totDia) +
-    opc2('res', '🏨', 'Allotjaments i transports', 'Reserves: cadascú paga la seva part amb comprovant', C.total) + '</div>';
-  else h += '<div class="dsol dsol-' + vista + '"><span class="dsel-ic" aria-hidden="true">' + (vista === 'dia' ? '🍜' : '🏨') + '</span><span class="dsel-t"><b>' + (vista === 'dia' ? 'Activitats i altres despeses' : 'Allotjaments i transports') + '</b></span>' +
-    '<span class="dsel-q"><b>' + eur(vista === 'dia' ? totDia : C.total) + '</b><small>' + eur((vista === 'dia' ? totDia : C.total) / nM) + ' per persona</small></span></div>';
-  return h + (vista === 'res' ? vistaReserves(C) : vistaDia(G));
+  var S = seccionsDesp(), nM = membres().length || 1, h = '<div class="bar"><h2>Despeses</h2></div>';
+  if (!S.length) return h + '<div class="empty">Encara no hi ha cap despesa. Amb el botó verd «Afegir» pots afegir un allotjament, un transport, un sopar, un taxi… Al final, la web et dirà qui ha de tornar diners a qui.</div>';
+  var A = seccioActual(S);
+  var resum = function(x){ return x.t === 'comptes' ? (x.tot > .009 ? eur(x.tot) + ' per tornar' : 'Tothom en paus') : eur(x.tot); };
+  if (S.length > 1) h += '<div class="dsec" role="tablist" aria-label="Apartats de despeses">' + S.map(function(x){
+    return '<button role="tab" class="dsec-b' + (x.t === 'comptes' ? ' cpt' : '') + '" data-dsec="' + esc(x.v) + '" aria-selected="' + (x === A) + '" style="--c:' + x.c + '"><span class="dsec-ic" aria-hidden="true">' + x.ic + '</span>' +
+      '<span class="dsec-t"><b>' + esc(x.n) + '</b><small>' + resum(x) + '</small></span></button>'; }).join('') + '</div>';
+  h += '<div class="dsec-cap" style="--c:' + A.c + '"><span class="dsel-ic" aria-hidden="true">' + A.ic + '</span><span class="dsel-t"><b>' + esc(A.t === 'comptes' ? 'Qui ha de tornar diners a qui' : A.n) + '</b>' +
+    '<small>' + (A.t === 'dia' ? A.L.length + (A.L.length === 1 ? ' despesa' : ' despeses') : A.t === 'res' ? llista(A.k).length + (llista(A.k).length === 1 ? ' reserva' : ' reserves') : 'Les despeses al comptat i els diners que ja s’han tornat') + '</small></span>' +
+    (A.t === 'comptes' ? '<span class="dsel-q"><b>' + resum(A) + '</b></span>' : '<span class="dsel-q"><b>' + eur(A.tot) + '</b><small>' + eur(A.tot / nM) + ' per persona</small></span>') + '</div>';
+  if (A.t === 'res') return h + vistaReserves(comptes(), A.k);
+  if (A.t === 'comptes') return h + vistaComptes();
+  var teComptes = S.some(function(x){ return x.t === 'comptes'; }) && A.L.some(function(g){ return !ambComprovant(g); });
+  return h + llistaDespeses(A.L) + (teComptes ? '<button class="chipbtn anar" data-dsec="comptes">⚖️ Veure qui ha de tornar diners a qui →</button>' : '');
 }
-function vistaReserves(C){
+function vistaReserves(C, nomes){
   var grups = [{ k: 'allotjaments', n: 'Allotjaments', ic: '🏨' }, { k: 'transports', n: 'Transports', ic: '✈️' }, { k: 'activitats', n: 'Activitats reservades', ic: '🎟️' }]
-    .filter(function(g){ return llista(g.k).length; });
+    .filter(function(g){ return llista(g.k).length && (!nomes || g.k === nomes); });
   if (!grups.length) return '<div class="empty">Encara no hi ha cap allotjament ni transport. Afegeix-ne amb el botó verd «Afegir».</div>';
-  var obertes = 0, perTornar = 0, h = '';
+  var obertes = 0, perTornar = 0, h = '', senseCpt = 0;
   grups.forEach(function(gr){
     var L = llista(gr.k).slice().sort(function(a, b){ return (dataItem(gr.k, a) || 9e9) - (dataItem(gr.k, b) || 9e9); });
     var sub = L.reduce(function(a, o){ return a + totalItem(o); }, 0);
-    h += '<div class="panel resgrup"><h3><span>' + gr.ic + ' ' + gr.n + '</span><small>' + L.length + (L.length === 1 ? ' reserva' : ' reserves') + ' · ' + eur(sub) + '</small></h3>';
+    h += '<div class="panel resgrup">' + (nomes ? '' : '<h3><span>' + gr.ic + ' ' + gr.n + '</span><small>' + L.length + (L.length === 1 ? ' reserva' : ' reserves') + ' · ' + eur(sub) + '</small></h3>');
     L.forEach(function(o){
       var R = o.reserves || [], tot = totalItem(o), P = {}, fets = 0, parts = 0, falta = 0;
-      R.forEach(function(r){ var Pr = partics(r), q = quota(o, r); Pr.forEach(function(m){ P[m] = 1; parts++; if (m === r.pagador || r.estats[m] === 'pagat') fets++; else falta += q; }); if (!r.pagada && (Pr.length || num(r.preu))) obertes++; });
+      var cpt = alComptat(o); if (!cpt) senseCpt++;
+      R.forEach(function(r){ var Pr = partics(r), q = quota(o, r); Pr.forEach(function(m){ P[m] = 1; if (cpt) return; parts++; if (m === r.pagador || r.estats[m] === 'pagat') fets++; else falta += q; }); if (!cpt && !r.pagada && (Pr.length || num(r.preu))) obertes++; });
       perTornar += falta;
       var n = Object.keys(P).length, pc = parts ? Math.round(fets / parts * 100) : 0, pag = R.map(function(r){ return r.pagador; }).filter(Boolean);
       var tit = gr.k === 'transports' ? (o.origen || '') + ' → ' + (o.desti || '') : (o.nom || 'Allotjament') + (o.ciutat ? ' · ' + o.ciutat : '');
@@ -273,11 +299,11 @@ function vistaReserves(C){
       var obre = potEditar() ? 'data-obre="' + KIND[gr.k] + ':' + esc(o.id) + '" title="Editar o eliminar"' : 'data-anar="' + cardId(KIND[gr.k], o.id) + '" title="Veure-la a l’itinerari"';
       h += '<div class="resitem" id="r-' + KIND[gr.k] + '-' + idNet(o.id) + '"><button class="resrow" ' + obre + '><span class="rr-ic" aria-hidden="true">' + (gr.k === 'transports' ? tIcon(o.tipus) : gr.k === 'allotjaments' ? aIcon(o.tipus) : gr.ic) + '</span>' +
         '<span class="rr-t"><b>' + esc(tit) + '</b><small>' + esc(quan) + '</small></span>' +
-        '<span class="rr-p">' + (parts ? '<span class="pbar"><i style="width:' + pc + '%"></i></span><small>' + (fets === parts ? 'Tothom ha pagat la seva part' : fets + ' de ' + parts + ' han pagat · falten ' + eur(falta)) + '</small>' : '<small>Sense gent assignada</small>') + '</span>' +
+        '<span class="rr-p">' + (cpt ? '<small class="rr-cpt">🧮 Al comptat · es salda als comptes del final</small>' : parts ? '<span class="pbar"><i style="width:' + pc + '%"></i></span><small>' + (fets === parts ? 'Tothom ha pagat la seva part' : fets + ' de ' + parts + ' han pagat · falten ' + eur(falta)) + '</small>' : '<small>Sense gent assignada</small>') + '</span>' +
         '<span class="rr-q"><b>' + (tot ? eur(tot) : 'Sense preu') + '</b>' + (tot && n ? '<small>' + eur(tot / n) + ' per persona</small>' : '') + '</span>' +
         (potEditar() ? '<span class="rr-ed" aria-hidden="true">Editar</span>' : '') + '</button>' + pagsDe(gr.k, o) + '</div>'; });
     h += '</div>'; });
-  var cap = '<p class="hint res-cap">' + (obertes ? '<b>' + obertes + '</b> ' + (obertes === 1 ? 'reserva per pagar' : 'reserves per pagar') + '. ' : 'Totes les reserves estan pagades. ') +
+  var cap = '<p class="hint res-cap">' + (!senseCpt ? '' : obertes ? '<b>' + obertes + '</b> ' + (obertes === 1 ? 'reserva per pagar' : 'reserves per pagar') + '. ' : 'Totes les reserves estan pagades. ') +
     (perTornar > .004 ? 'Encara queden <b>' + eur(perTornar) + '</b> de parts per tornar als pagadors. ' : '') + (potEditar() ? 'Toca una reserva per editar-la o eliminar-la.' : 'Toca una reserva per veure-la a l’itinerari.') + '</p>';
   return cap + h;
 }
@@ -289,14 +315,18 @@ function pagamentsIti(){
     var k = { T: 'transports', A: 'allotjaments', X: 'activitats' }[m[1]], o = llista(k).filter(function(x){ return idNet(x.id) === m[2]; })[0];
     $$('.state.falta', card).forEach(function(x){ x.remove(); });   // els avisos de pagament ja són a Despeses
     var pg = card.querySelector('.pags'); if (!o || !pg) return;
-    var E = estatRes(o); if (!E.parts) { pg.remove(); return; }
+    var E = estatRes(o);
+    if (E.comptat) { var pg2 = (o.reserves || []).map(function(r){ return r.pagador; }).filter(Boolean);
+      pg.outerHTML = '<div class="pags-res ok cpt"><span class="pr-t">🧮 <b>Al comptat</b>' + (pg2.length ? ' · ha pagat ' + esc(pg2.join(' + ')) : '') + ' · es salda als comptes del final</span>' +
+        '<button class="chipbtn" data-anarres="' + m[1] + '|' + esc(m[2]) + '">Veure a Despeses →</button></div>'; return; }
+    if (!E.parts) { pg.remove(); return; }
     var falten = E.parts - E.fets;
     pg.outerHTML = '<div class="pags-res' + (falten ? '' : ' ok') + '"><span class="pr-bar"><i style="width:' + Math.round(E.fets / E.parts * 100) + '%"></i></span>' +
       '<span class="pr-t">' + (falten ? 'Falten <b>' + falten + ' de ' + E.parts + '</b> per pagar la seva part · ' + eur(E.falta) : '✓ Tothom ha pagat la seva part') + '</span>' +
       '<button class="chipbtn' + (falten ? ' pr-go' : '') + '" data-anarres="' + m[1] + '|' + esc(m[2]) + '">' + (falten ? 'Pagar a Despeses →' : 'Veure a Despeses →') + '</button></div>'; });
 }
 document.addEventListener('click', function(e){ var b = e.target.closest('[data-anarres]'); if (!b || !D) return;
-  VISTA_D = 'res'; memo('vistaD', 'res'); TAB = 'desp'; $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.tab === 'desp'); }); pintar();
+  SECC_D = { T: 'transports', A: 'allotjaments', X: 'activitats' }[b.dataset.anarres.split('|')[0]] || SECC_D; memo('seccD', SECC_D); TAB = 'desp'; $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.tab === 'desp'); }); pintar();
   var p = b.dataset.anarres.split('|'), el = document.getElementById('r-' + p[0] + '-' + p[1]); if (!el) { window.scrollTo(0, 0); return; }
   el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); });
 /* les parts de cada persona i els comprovants, exactament com a la targeta de l'itinerari */
@@ -306,30 +336,54 @@ function pagsDe(k, o){ var e = { k: KIND[k], o: o };
   try { TMP_CARD.innerHTML = targeta(e); } catch (er) { return ''; }
   var p = TMP_CARD.querySelector('.pags'); TMP_CARD.innerHTML = '';
   return p ? p.outerHTML : ''; }   // només els pagaments: els documents de la reserva són a l'itinerari
-function vistaDia(G){
-  var M = membres(), base = monedaBase(), L = llista('despeses');
-  if (!L.length) return '<div class="empty">Encara no hi ha cap despesa. Amb el botó verd «Afegir» pots apuntar un sopar, un taxi, una excursió… Al final, la web et dirà qui ha de tornar diners a qui.</div>';
-  var h = '';
-  // a sota de la llista: qui ha de tornar diners a qui (el saldo de cadascú és al Resum)
-  var quiDeu = '<div class="panel quideu mb2"><h3>Qui ha de tornar diners a qui</h3>' + quiDeuHtml(true) +
-    '<p class="hint expl">Són els mínims pagaments perquè tothom quedi en paus. Quan algú torni els diners, toca «Marcar com a tornat» i quedarà apuntat.</p></div>';
-  var tipus = subsG().map(function(c){ return { f: c.sub, n: c.n, ic: c.ic }; }).concat([{ f: 'liq', n: 'Diners tornats', ic: '🤝' }])
-    .filter(function(t){ return L.some(function(g){ return (g.tipus === 'liquidacio' ? 'liq' : subDe(g).sub) === t.f; }); });
-  if (FILTRE_R !== 'tot' && !tipus.some(function(t){ return t.f === FILTRE_R; })) FILTRE_R = 'tot';
-  if (tipus.length > 1) h += '<div class="mchips g-filtre" role="group" aria-label="Quines despeses es veuen"><button class="mchip' + (FILTRE_R === 'tot' ? ' in' : '') + '" data-rfil="tot">Totes</button>' +
-    tipus.map(function(t){ return '<button class="mchip' + (FILTRE_R === t.f ? ' in' : '') + '" data-rfil="' + t.f + '">' + t.ic + ' ' + esc(t.n) + '</button>'; }).join('') + '</div>';
-  var V = L.filter(function(g){ return FILTRE_R === 'tot' || (g.tipus === 'liquidacio' ? 'liq' : subDe(g).sub) === FILTRE_R; })
-    .sort(function(a, b){ return (b.data || '').localeCompare(a.data || '') || (b.creat || '').localeCompare(a.creat || ''); });
-  h += '<div class="panel registre"><h3>Despeses apuntades</h3>';
-  var cur = null;
-  V.forEach(function(g){
-    if (g.data !== cur) { cur = g.data; h += '<div class="g-dia">' + esc(dataLlarga(dn(g.data))) + '</div>'; }
-    var c = subDe(g), liq = g.tipus === 'liquidacio', loc = g.moneda !== base ? eur2(g.quant) + ' ' + g.moneda : '';
-    h += '<button class="g-row" data-desp="' + esc(g.id) + '"><i aria-hidden="true" style="background:' + (liq ? '#E3F3EA' : c.c + '1F') + '">' + (liq ? '🤝' : c.ic) + '</i><span class="g-t"><b>' + esc(liq ? g.pagador + ' ha tornat diners a ' + g.entre[0] : g.concepte) + '</b>' +
-      '<small>' + esc(liq ? 'Diners tornats' : 'Ha pagat ' + g.pagador + ' · ' + (g.parts ? 'imports diferents entre ' + (g.entre.length === M.length ? 'tothom' : g.entre.join(', ')) : g.entre.length === M.length ? 'entre tothom' : 'entre ' + g.entre.join(', '))) + '</small></span>' +
-      '<span class="g-q"><b>' + ((g.arxius || []).length ? '<span class="clip" title="Té tiquet">📎</span> ' : '') + eur(g.eur) + '</b>' + (loc ? '<small>' + esc(loc) + '</small>' : '') + '</span></button>'; });
-  return h + '</div>' + quiDeu;
-}
+/* la llista de despeses d'un apartat (per dies, la més nova a dalt) */
+function filaDespesa(g){
+  var M = membres(), base = monedaBase(), c = subDe(g), liq = g.tipus === 'liquidacio', loc = g.moneda !== base ? eur2(g.quant) + ' ' + g.moneda : '';
+  var qui = g.entre.length === M.length ? 'tothom' : g.entre.join(', ');
+  return '<div class="g-item"><button class="g-row" data-desp="' + esc(g.id) + '"><i aria-hidden="true" style="background:' + (liq ? '#E3F3EA' : c.c + '1F') + '">' + (liq ? '🤝' : c.ic) + '</i><span class="g-t"><b>' + esc(liq ? g.pagador + ' ha tornat diners a ' + g.entre[0] : g.concepte) + '</b>' +
+    '<small>' + esc(liq ? 'Diners tornats' : 'Ha pagat ' + g.pagador + ' · ' + (g.parts ? 'imports diferents entre ' + qui : 'entre ' + qui)) + (liq ? '' : ambComprovant(g) ? ' · <span class="g-mode">💳 amb comprovant</span>' : ' · <span class="g-mode">🧮 al comptat</span>') + '</small></span>' +
+    '<span class="g-q"><b>' + ((g.arxius || []).length ? '<span class="clip" title="Té tiquet">📎</span> ' : '') + eur(g.eur) + '</b>' + (loc ? '<small>' + esc(loc) + '</small>' : '') + '</span></button>' + pagsDespesa(g) + '</div>'; }
+function llistaDespeses(L, titol){
+  var V = L.slice().sort(function(a, b){ return (b.data || '').localeCompare(a.data || '') || (b.creat || '').localeCompare(a.creat || ''); }), cur = null;
+  var h = '<div class="panel registre">' + (titol ? '<h3>' + titol + '</h3>' : '');
+  V.forEach(function(g){ if (g.data !== cur) { cur = g.data; h += '<div class="g-dia">' + esc(dataLlarga(dn(g.data))) + '</div>'; } h += filaDespesa(g); });
+  return h + '</div>'; }
+/* despeses amb comprovant: cadascú paga la seva part a qui ha pagat, com a les reserves */
+function pagsDespesa(g){ if (!ambComprovant(g)) return '';
+  var est = g.estats || {}, cmp = g.comprovants || {}, fets = g.entre.filter(function(m){ return m === g.pagador || est[m] === 'pagat'; }).length;
+  return '<div class="pags gpags"><div class="ph"><span>' + (fets === g.entre.length ? '✓ Tothom ha pagat la seva part' : fets + ' de ' + g.entre.length + ' han pagat la seva part') + '</span></div><div class="parts">' +
+    g.entre.map(function(m){ var cl = cmp[m] || [], c = cl[cl.length - 1];
+      if (m === g.pagador) return '<button class="part pagat payer" disabled title="Ha pagat la despesa">' + esc(m) + ' ✓</button>';
+      if (est[m] === 'pagat') return c && c.id ? '<button class="part pagat" data-comp="' + esc(c.id) + '" data-nom="' + esc('Comprovant de ' + m) + '" title="Veure el comprovant">' + esc(m) + ' ✓<span class="clip">' + CLIP + '</span></button>'
+        : '<button class="part pagat sense" title="Pagat">' + esc(m) + ' ✓</button>';
+      return '<button class="part pendent" data-gpagar="' + esc(g.id) + '|' + esc(m) + '" title="Marcar que ha pagat la seva part">' + esc(m) + ' · ' + eur(partEur(g, m)) + '</button>'; }).join('') + '</div></div>'; }
+document.addEventListener('click', function(e){ var b = e.target.closest('[data-gpagar]'); if (!b || !D) return; e.stopPropagation();
+  var p = b.dataset.gpagar.split('|'), g = llista('despeses').filter(function(x){ return x.id === p[0]; })[0]; if (!g) return;
+  dialegComprovant({ despesa: true, id: g.id, m: p[1] }, '<b>' + esc(p[1]) + '</b> paga <b>' + eur(partEur(g, p[1])) + '</b> a <b>' + esc(g.pagador) + '</b> per «' + esc(g.concepte) + '».'); }, true);
+var webPagarAnt = SERV.webPagar;
+SERV.webPagar = function(p){
+  if (!p || !p.despesa) return webPagarAnt(p);
+  var senseArxiu = !p.fitxer || typeof p.fitxer.b64 !== 'string' || !p.fitxer.b64;
+  if (senseArxiu && opcS(VIATGE.estat, 'comprovant')) throw new Error('Cal adjuntar un comprovant.');
+  var f = p.fitxer || {}, mime = String(f.mime || '');
+  if (!senseArxiu && !/^application\/pdf$|^image\/[\w.+-]+$|^application\/(msword|vnd\.openxmlformats-officedocument\.wordprocessingml\.document)$/.test(mime)) throw new Error('El comprovant ha de ser una imatge, un PDF o un document de Word.');
+  if (!senseArxiu && f.b64.length > 21 * 1024 * 1024) throw new Error('El comprovant és massa gran (màxim 15 MB).');
+  return (senseArxiu ? Promise.resolve(null) : VIATGE.pujar({ nom: 'Comprovant - ' + (f.nom || 'pagament'), mime: mime, b64: f.b64 })).then(function(fid){
+    var c = fid ? { id: fid, data: SV.avui() } : { data: SV.avui() };
+    return VIATGE.canviar(function(S){ var g = elementG(S, 'despeses', p.id), m = String(p.m || '');
+      if (g.pagament !== 'comprovant') throw new Error('Aquesta despesa es paga al comptat.');
+      if (m === g.pagador) return; if (!g.estats || !(m in g.estats)) throw new Error(m + ' no participa en aquesta despesa.');
+      if (g.estats[m] === 'pagat') throw new Error('Ja consta com a pagat.');
+      g.estats[m] = 'pagat'; if (fid) { g.comprovants = g.comprovants || {}; (g.comprovants[m] = g.comprovants[m] || []).push(c); }
+    }).then(function(){ return SV.copia(VIATGE.estat); }).catch(function(e){ if (fid) VIATGE.esborrar([fid]); throw e; });
+  }); };
+/* l'apartat «Comptes»: qui ha de tornar diners a qui i els diners que ja s'han tornat */
+function vistaComptes(){
+  var liq = llista('despeses').filter(function(g){ return g.tipus === 'liquidacio'; });
+  var resA = RES_SECC.reduce(function(a, x){ return a.concat(llista(x.k).filter(alComptat)); }, []);
+  return '<div class="panel quideu mb2">' + quiDeuHtml(true) +
+    '<p class="hint expl">Són els mínims pagaments perquè tothom quedi en paus, comptant les despeses i reserves <b>al comptat</b>' + (resA.length ? ' (també ' + resA.length + (resA.length === 1 ? ' reserva' : ' reserves') + ')' : '') + '. Quan algú torni els diners, toca «Marcar com a tornat» i quedarà apuntat. Les despeses <b>amb comprovant</b> no hi entren: cadascú les paga directament.</p></div>' +
+    (liq.length ? llistaDespeses(liq, 'Diners ja tornats') : ''); }
 /* despesa de cada dia per persona: ara també les del dia a dia */
 /* qui = una persona: el que li toca a ella cada dia; sense: el que toca a qui hi va */
 despesaDies = function(qui){
@@ -385,7 +439,7 @@ function formDespesa(g, liq, sub0){
   var cos = liqM ? quiSec + impSec + arxSec('Comprovant', 'Afegir una captura del bizum o de la transferència') :
     '<section><div class="mchips" role="group" aria-label="Tipus de despesa" style="margin-top:0">' + subsG().map(function(c){ return '<button type="button" class="mchip' + (st.cat === c.sub ? ' in' : '') + '" data-gcat="' + c.sub + '">' + c.ic + ' ' + esc(c.n) + '</button>'; }).join('') + '</div>' +
     '<div class="fg" style="margin-top:12px">' + F('g_conc', 'Què és', { v: g ? g.concepte : '', ph: (subsG().filter(function(c){ return c.sub === st.cat; })[0] || {}).ph || 'Descriu la despesa…', full: 1 }) + '</div></section>' +
-    impSec + quiSec + arxSec('Tiquet o factura', 'Afegir una foto del tiquet o un PDF');
+    impSec + quiSec + '<section><h3>Com es paga</h3>' + modePagHtml(ambComprovant(g) ? 'comprovant' : 'comptat', 'dia') + '</section>' + arxSec('Tiquet o factura', 'Afegir una foto del tiquet o un PDF');
   obrirFull(g ? (liqM ? 'Diners tornats' : 'Despesa') : (liqM ? 'Tornar diners' : 'Nova despesa'), cos,
     (g ? '<button class="btn del" id="g_del">' + ICO_PAPERERA + 'Eliminar</button>' : '') + '<span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button><button class="btn pri" id="save">Desar</button>');
   var arx = function(){ if (!$('#g_arx')) return; var vells = ((g && g.arxius) || []).filter(function(a){ return treure.indexOf(a.id) < 0; });
@@ -456,7 +510,8 @@ function formDespesa(g, liq, sub0){
   arx(); chips(); if (!(g && g.moneda !== base)) posaCanvi(); else { $('#g_cvl').textContent = 'Canvi: quants ' + g.moneda + ' fan 1 ' + base; eq(); }
   if (!g && !liqM) setTimeout(function(){ var c = $('#g_conc'); c && c.focus(); }, 30);
   $('#save').onclick = function(){ var b = this, mon2 = $('#g_mon').value; b.disabled = true; if (nous.length) b.textContent = 'Pujant…';
-    var o = { id: g ? g.id : '', tipus: st.tipus, concepte: liqM ? '' : val('g_conc'), categoria: st.cat, quant: $('#g_q').value, moneda: mon2, canvi: mon2 === base ? 1 : $('#g_canvi').value, data: val('g_data'), pagador: $('#g_pag').value, entre: st.entre, treure: treure };
+    var o = { id: g ? g.id : '', tipus: st.tipus, concepte: liqM ? '' : val('g_conc'), categoria: st.cat, quant: $('#g_q').value, moneda: mon2, canvi: mon2 === base ? 1 : $('#g_canvi').value, data: val('g_data'), pagador: $('#g_pag').value, entre: st.entre, treure: treure, pagament: liqM ? '' : modePagTriat() };
+    if (TAB === 'desp') { SECC_D = liqM ? 'comptes' : 'g:' + st.cat; memo('seccD', SECC_D); }
     if (!liqM && st.mode === 'imports') { o.parts = {}; st.entre.forEach(function(m){ o.parts[m] = st.parts[m]; });
       var sm2 = Math.round(sumaParts() * 100) / 100; o.quant = sm2;
       if (!(sm2 > 0)) { $('#err').textContent = 'Posa l’import de cada persona.'; b.disabled = false; b.textContent = 'Desar'; return; } }
@@ -505,7 +560,7 @@ document.addEventListener('click', function(ev){
   else if (t.dataset.liquidar != null) { var tr = (window.__TR || [])[+t.dataset.liquidar]; if (tr) formDespesa(null, tr); }
   else if (t.dataset.rfil) { FILTRE_R = t.dataset.rfil; var y = window.scrollY; pintar(); window.scrollTo(0, y); }
   else if (t.dataset.vd) { VISTA_D = t.dataset.vd; memo('vistaD', VISTA_D); var y2 = window.scrollY; pintar(); window.scrollTo(0, y2); }
-  else if (t.dataset.anartab) { if (t.dataset.vdset) { VISTA_D = t.dataset.vdset; memo('vistaD', VISTA_D); } TAB = t.dataset.anartab; $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.tab === TAB); }); pintar(); window.scrollTo(0, 0); }
+  else if (t.dataset.anartab) { if (t.dataset.vdset) { SECC_D = t.dataset.vdset === 'dia' ? 'comptes' : SECC_D; memo('seccD', SECC_D); } TAB = t.dataset.anartab; $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.tab === TAB); }); pintar(); window.scrollTo(0, 0); }
   else if (t.dataset.nedit) { var n = llista('notes').filter(function(x){ return x.id === t.dataset.nedit; })[0]; if (n) formNota(n); }
   else if (t.dataset.pdf) resumPdf();
 });
@@ -784,7 +839,7 @@ function formLloc(nom, hotel){
 }
 
 /* =================== RESUM EN PDF =================== */
-function estatRes(o){ var R = o.reserves || [], fets = 0, parts = 0, falta = 0;
+function estatRes(o){ var R = o.reserves || [], fets = 0, parts = 0, falta = 0; if (alComptat(o)) return { fets: 0, parts: 0, falta: 0, comptat: true };
   R.forEach(function(r){ var q = quota(o, r); partics(r).forEach(function(m){ parts++; if (m === r.pagador || r.estats[m] === 'pagat') fets++; else falta += q; }); });
   return { fets: fets, parts: parts, falta: falta, pagada: R.length && R.every(function(r){ return r.pagada; }) }; }
 function resumPdf(){
@@ -870,7 +925,7 @@ function infoitza(arrel){
 /* ajudes per als títols de tota la web (s'afegeixen soles al costat de cada títol) */
 var AJUDES = {
   'Calendari': 'Cada setmana és una fila. Les barres són els allotjaments i els transports, i el color de cada dia és la ciutat on sou. Toca qualsevol cosa per anar-la a veure a l’itinerari. Amb − i + canvies la mida; a «Personalitzat» tries què es veu.',
-  'Despeses': 'Totes les despeses del viatge, en dos apartats.<br><br><b>Activitats i altres despeses</b>: el dia a dia (menjar, taxis, entrades…). Cadascú apunta el que paga i la web calcula qui ha de tornar diners a qui, com Tricount.<br><br><b>Allotjaments i transports</b>: les reserves grans. Qui la paga avança els diners i cadascú li torna la seva part amb un comprovant.<br><br>Per afegir-ne, el botó verd «Afegir».',
+  'Despeses': 'Totes les despeses del viatge, separades per apartats: menjar, taxis, entrades, compres…, allotjaments i transports. Només surten els apartats que tenen alguna cosa.<br><br>Cada despesa es paga d’una de dues maneres:<br><b>💳 Amb comprovant</b>: cadascú paga la seva part a qui ho ha pagat i adjunta el comprovant (per defecte, als allotjaments i transports).<br><b>🧮 Al comptat</b>: ho paga un i es fan comptes al final del viatge (per defecte, a la resta). A <b>⚖️ Comptes</b> hi ha qui ha de tornar diners a qui.',
   'Resum econòmic': 'Quant costa el viatge per persona i en què se’n van els diners. «p.p.» vol dir per persona. Amb «Descarregar en Excel» tens un full de càlcul amb tot el detall (resum, reserves, pagaments de cadascú, altres despeses, despesa per dia, itinerari i notes) per mirar-lo o enviar-lo.',
   'Cost real de cada persona': 'No tothom paga el mateix: cadascú paga la seva part de les reserves on va i de les despeses on entra. Aquí veus el que li costa el viatge a cada persona, de més a menys, amb els colors de cada tipus de despesa. Toca una persona per veure-ho en detall a dalt.',
   'Despesa per dia i persona': 'Quant gasta cada persona cada dia. L’allotjament es reparteix entre les nits i els transports compten el dia que surten (amb «Sense transports» els amagues, perquè els vols fan pujar molt la barra). Toca un dia per veure’n el detall.',
@@ -880,7 +935,8 @@ var AJUDES = {
   'Qui ha de tornar diners a qui': 'Els mínims pagaments perquè tothom quedi en paus amb les activitats i altres despeses. Es marquen com a fets a la pestanya Despeses, amb «Marcar com a tornat».',
   'Saldo de cadascú': 'Comptant les activitats i altres despeses: <b>+</b> vol dir que aquesta persona ha pagat més del que li tocava (li han de tornar diners) i <b>−</b> que n’ha pagat menys (n’ha de tornar).',
   'Notes i documents': 'Informació útil per a tothom: l’assegurança, telèfons, adreces, enllaços… Hi pots adjuntar PDF o fotos. Tot es desa xifrat amb la contrasenya del viatge.',
-  'Pagament': 'Qui ha pagat la reserva i quant ha costat. Després, cadascú li torna la seva part amb el comprovant. Si l’han pagat persones diferents, pots afegir-hi més d’una reserva.',
+  'Pagament': 'Qui ha pagat la reserva i quant ha costat. <b>Amb comprovant</b>: després, cadascú li torna la seva part i adjunta el comprovant. <b>Al comptat</b>: no cal tornar-li ara; entra als comptes del final (⚖️ Comptes, a Despeses). Si l’han pagat persones diferents, pots afegir-hi més d’una reserva.',
+  'Com es paga': '<b>Al comptat</b>: ho paga un i es fan comptes al final del viatge (⚖️ Comptes, a Despeses). <b>Amb comprovant</b>: cadascú paga la seva part a qui ho ha pagat i ho marca adjuntant el comprovant.',
   'Arxius': 'Bitllets, confirmacions, factures… en PDF o foto. Es desen xifrats i tothom del viatge els pot obrir.',
   'Tornada': 'Si el bitllet inclou la tornada, posa-la aquí i sortirà també al calendari, a l’itinerari i al mapa.',
   'Habitacions i llits': 'Opcional: quantes habitacions hi ha i de quin tipus, per saber com us repartiu.',
@@ -1007,15 +1063,15 @@ function ferExcel(XL){
   RES.forEach(function(x){ var o = x.o, k = x.k;
     (o.reserves && o.reserves.length ? o.reserves : [null]).forEach(function(rr, ri){
       var P = rr ? partics(rr) : [], q = rr ? quota(o, rr) : 0, fets = 0, falta = 0;
-      P.forEach(function(m){ if (m === rr.pagador || rr.estats[m] === 'pagat') fets++; else falta += q; });
+      var cpt = alComptat(o); if (!cpt) P.forEach(function(m){ if (m === rr.pagador || rr.estats[m] === 'pagat') fets++; else falta += q; });
       var imp = rr ? num(rr.preu) : 0; totR += imp || 0;
       var tipus = k === 'transports' ? (o.tipus || 'Transport') : k === 'allotjaments' ? 'Allotjament' : 'Activitat';
       var desc = k === 'transports' ? (o.origen || '') + ' → ' + (o.desti || '') : (o.nom || '') + (o.ciutat ? ', ' + o.ciutat : '');
       var ini = k === 'transports' ? dn(o.dataSortida) : k === 'allotjaments' ? dn(o.entrada) : dn(o.data), fi = k === 'transports' ? dn(o.dataArribada) : k === 'allotjaments' ? dn(o.sortida) : null;
-      var est = rr ? textPla(etiquetaPag(rr)) : '';
+      var est = rr ? (cpt ? 'Al comptat: es salda als comptes del final' : textPla(etiquetaPag(rr))) : '';
       filesR.push([{ v: tipus, bold: true }, desc, k === 'transports' ? [o.companyia, o.num].filter(Boolean).join(' · ') : (o.tipus || ''), dataXL(ini), dataXL(fi),
         k === 'allotjaments' && ini != null && fi != null ? fi - ini : null, (o.tornada && o.tornada.activa) ? 'Sí' : '', o.reserves && o.reserves.length > 1 ? ri + 1 : null,
-        rr ? rr.pagador || '' : '', imp || null, P.length || null, q || null, P.length ? fets + ' de ' + P.length : '', falta ? { v: falta, color: '#B86E00', bold: true } : null,
+        rr ? rr.pagador || '' : '', imp || null, P.length || null, q || null, cpt ? 'Al comptat' : P.length ? fets + ' de ' + P.length : '', falta ? { v: falta, color: '#B86E00', bold: true } : null,
         { v: est, color: rr && rr.pagada ? '#1F7A4A' : '#8A5300' }, o.plataforma || '', locs(o) || '']); }); });
   taula(ws, 4, [{ t: 'Tipus', a: 14 }, { t: 'Què', a: 32 }, { t: 'Detall', a: 20 }, { t: 'Inici', f: FMTD, a: 12 }, { t: 'Fi / arribada', f: FMTD, a: 13 }, { t: 'Nits', n: 1, a: 7 }, { t: 'Anada i tornada', c: 1, a: 10, w: 1 },
     { t: 'Reserva', n: 1, a: 9 }, { t: 'Ha pagat', a: 14 }, { t: 'Import', n: 1, f: FMT }, { t: 'Persones', n: 1, a: 10 }, { t: 'Per persona', n: 1, f: FMT }, { t: 'Parts pagades', a: 13 },
@@ -1026,7 +1082,7 @@ function ferExcel(XL){
   // ---------- 4. Pagaments (qui ha pagat la seva part de cada reserva)
   ws = full('Pagaments', '#2E8B57'); titol(ws, 'Pagaments de cada reserva', 'Verd: ja ha pagat la seva part · Taronja: encara ha de pagar · Blau: va pagar la reserva · —: no hi va.');
   var filesP = [];
-  RES.forEach(function(x){ var o = x.o; (o.reserves || []).forEach(function(rr, ri){ var P = partics(rr); if (!P.length) return; var q = quota(o, rr), cmp = rr.comprovants || {};
+  RES.forEach(function(x){ var o = x.o; if (alComptat(o)) return; (o.reserves || []).forEach(function(rr, ri){ var P = partics(rr); if (!P.length) return; var q = quota(o, rr), cmp = rr.comprovants || {};
     var desc = (x.k === 'transports' ? (o.origen || '') + ' → ' + (o.desti || '') : o.nom || '') + (o.reserves.length > 1 ? ' (reserva ' + (ri + 1) + ')' : '');
     filesP.push([desc, rr.pagador || '', q || null].concat(M.map(function(m){
       if (P.indexOf(m) < 0) return { v: '—', color: '#9AA5B1' };
@@ -1243,3 +1299,18 @@ new MutationObserver(function(){ var sh = document.querySelector('#modal .sheet[
   var fi = function(e){ if (!P || (e.touches && e.touches.length >= 2)) return; P = null; cancelAnimationFrame(raf); try { empaquetar(); } catch (x) { } };
   document.addEventListener('touchend', fi, { passive: true }); document.addEventListener('touchcancel', fi, { passive: true });
 })();
+
+/* triar apartat a Despeses */
+document.addEventListener('click', function(e){ var b = e.target.closest('[data-dsec]'); if (!b || !D) return;
+  SECC_D = b.dataset.dsec; memo('seccD', SECC_D); var y = window.scrollY; pintar(); window.scrollTo(0, Math.min(y, (($('.dsec') || {}).offsetTop || 0)));
+  var sel = $('.dsec-b[aria-selected="true"]'); if (sel && sel.scrollIntoView) sel.scrollIntoView({ inline: 'nearest', block: 'nearest' }); });
+/* com es paga: amb comprovant o al comptat (a les despeses del dia a dia i a les reserves) */
+function modePagHtml(v, ctx){
+  var O = [['comprovant', '💳', 'Amb comprovant', 'Cadascú paga la seva part a qui ho ha pagat i adjunta el comprovant'],
+           ['comptat', '🧮', 'Al comptat', 'Ho paga un i es fan comptes al final del viatge, sense comprovants']];
+  return '<div class="pmode" role="radiogroup" aria-label="Com es paga" data-pctx="' + ctx + '">' + O.map(function(x){
+    return '<button type="button" role="radio" data-pmode="' + x[0] + '" aria-checked="' + (v === x[0]) + '"><span class="pm-ic" aria-hidden="true">' + x[1] + '</span><span class="pm-t"><b>' + x[2] + '</b><small>' + x[3] + '</small></span></button>'; }).join('') + '</div>'; }
+document.addEventListener('click', function(e){ var b = e.target.closest('[data-pmode]'); if (!b) return; var g = b.closest('.pmode');
+  $$('[data-pmode]', g).forEach(function(x){ x.setAttribute('aria-checked', x === b); });
+  if (g.dataset.pctx === 'res' && typeof FRM !== 'undefined' && FRM) { llegirReserves(); if (b.dataset.pmode === 'comptat') FRM.o.pagament = 'comptat'; else delete FRM.o.pagament; pintarReserves(); } });
+function modePagTriat(){ var b = $('#modal [data-pmode][aria-checked="true"]'); return b ? b.dataset.pmode : ''; }
