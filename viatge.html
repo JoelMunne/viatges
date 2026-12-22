@@ -206,9 +206,6 @@ main{max-width:1500px;margin:0 auto;padding:20px clamp(10px,3vw,40px) 120px}
 /* ---------- agenda (llista per dies) ---------- */
 
 /* ---------- itinerari ---------- */
-.iti-day{margin:0 0 20px}
-.iti-day h3{font:700 18px/1.25 var(--display);margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px}
-.iti-day h3 span{font:500 14px var(--body);color:var(--muted)}
 .chipbtn{border:1px solid var(--line);background:#F7F9F7;border-radius:999px;padding:5px 11px;font-size:13.5px;font-weight:600}
 .chipbtn:hover{border-color:var(--ink)}
 a.chipbtn{color:var(--ink);text-decoration:none}
@@ -990,6 +987,7 @@ label.f select:disabled{background-color:#F2F5F3;color:var(--muted);opacity:1}
 .fab-menu button{display:flex;align-items:center;gap:10px;border:0;border-radius:14px;background:#F4F7F5;padding:9px 10px 9px 9px;text-align:left;font-weight:700;font-size:14.5px;line-height:1.2;color:var(--ink)}
 .fab-menu button:hover{background:#E8F1ED}
 .fab-menu i{font-style:normal;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px;flex:none;background:color-mix(in srgb,var(--c) 14%,#fff)}
+.fab-menu button.sol{grid-column:1/-1}
 .fab-menu .fm-torna{grid-column:1/-1;background:#fff;border:1.5px solid var(--line)}
 
 @media (max-width:1024px){
@@ -1039,7 +1037,8 @@ label.f select:disabled{background-color:#F2F5F3;color:var(--muted);opacity:1}
   .fg-que{grid-template-columns:1fr!important}
   .fg-hores{grid-template-columns:minmax(0,3fr) minmax(0,2fr)!important}
 }
-@media (max-width:380px){.d-tot{gap:4px 12px}.d-tot b{font-size:15.5px}.segp button{padding:6px 8px;white-space:nowrap}.dx-q small,.tg-q small{font-size:12px}.foot .btn.del{font-size:0;gap:0;padding:12px}.foot .btn.del svg{width:20px;height:20px}}
+@media (max-width:340px){.tg-cap{gap:8px!important;padding:11px 9px!important}.tg-t small{font-size:12px}.tg-q b{font-size:15px!important}}
+@media (max-width:380px){.tg-t em{white-space:normal}.d-tot{gap:4px 12px}.d-tot b{font-size:15.5px}.segp button{padding:6px 8px;white-space:nowrap}.dx-q small,.tg-q small{font-size:12px}.foot .btn.del{font-size:0;gap:0;padding:12px}.foot .btn.del svg{width:20px;height:20px}}
 @media (prefers-reduced-motion:reduce){.chv{transition:none}.dx.flash{animation:none}}
 @media (max-width:1024px){.rh-qui{margin-bottom:6px}}
 .btn.pri.perill{background:#CF2F4A}
@@ -1047,49 +1046,139 @@ label.f select:disabled{background-color:#F2F5F3;color:var(--muted);opacity:1}
 .dia .dl small.fv{font-size:11px;font-weight:600;padding:3px 0 9px}
 
 /* ==================================================================
-   Itinerari: què es fa i quan (els diners són a Despeses)
+   Itinerari: la ruta, parada per parada (els diners són a Despeses)
+   L'eix de la ruta passa pel centre dels números i de les icones: 14 px de marge + 16 de mig cercle
    ================================================================== */
-.pls{background:#fff;border:1px solid var(--line);border-radius:18px;padding:0 16px}
-.pla{display:grid;grid-template-columns:56px 40px minmax(0,1fr) auto;gap:0 14px;padding-top:14px;scroll-margin:90px}
-.pla-h{text-align:right;font-variant-numeric:tabular-nums;padding-top:1px}
-.pla-h b{display:block;font:700 17px/1.25 var(--display)}
-.pla-h small{display:block;color:var(--muted);font-size:13.5px;line-height:1.3;white-space:nowrap}
-.pla-h i{font:600 10px/1 var(--body);vertical-align:4px;margin-left:1px}
-.pla-i{display:flex;flex-direction:column;align-items:center}
-.pla:not(:last-child) .pla-i::after{content:'';flex:1;width:2px;margin:6px 0 -8px;background:#E3E9E5;border-radius:2px}
-.pla .badge{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none}
-.pla.k-T .badge{background:var(--mango-l)}.pla.k-A .badge{background:var(--jade-l)}.pla.k-X .badge{background:var(--orchid-l)}
-.pla-c{min-width:0;padding-bottom:16px}
-.pla h4{margin:0;font:700 17.5px/1.25 var(--display);overflow-wrap:anywhere}
-.pla .sub{color:var(--muted);font-size:14.5px;line-height:1.4}
-.pla-ll{display:inline-flex;gap:6px;margin-top:4px;font-size:14.5px;line-height:1.4;color:var(--ink);text-decoration:none}
-.pla-ll span{text-decoration:underline;text-decoration-color:#B9C6BF;text-underline-offset:3px;overflow-wrap:anywhere}
-.pla-ll:hover span{text-decoration-color:currentColor}
-.pla .facts{display:flex;flex-wrap:wrap;gap:3px 18px;font-size:14px;margin-top:6px}
-.pla .facts b{font-weight:600;color:var(--muted);margin-right:5px}
-.pla .facts a{color:var(--ink);text-underline-offset:3px}
-.peu-p{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:9px}
-.peu-p .vlink{margin:0}
+.it-res{margin:-2px 0 18px;font-size:14.5px;color:var(--muted)}
+.it-res>div{display:flex;justify-content:space-between;gap:4px 18px;flex-wrap:wrap}
+.it-res b{color:var(--ink)}
+.it-res i{display:block;height:7px;border-radius:99px;background:#DFE6E1;overflow:hidden;margin-top:7px}
+.it-res u{display:block;height:100%;min-width:7px;border-radius:99px;background:var(--jade)}
+/* la ciutat de sortida i la de tornada */
+.rv-casa{display:flex;align-items:center;gap:0 10px;flex-wrap:wrap;padding-left:14px;line-height:1.3}
+.rv-casa i{width:16px;height:16px;border-radius:50%;border:4px solid var(--ink);background:#fff;margin:0 10px 0 8px;flex:none}
+.rv-casa b{font:700 17px/1.3 var(--display)}
+.rv-casa span{color:var(--muted);font-size:14px}
+.rv-casa+.rv-p{margin-top:8px}
+/* una parada */
+.rv-p{background:#fff;border:1px solid var(--line);border-top:5px solid var(--c,#A9B4BF);border-radius:16px;scroll-margin:80px}
+.rv-p>header,.rv-pas{display:flex;align-items:center;gap:12px;padding:10px 14px}
+.rv-num{width:32px;height:32px;flex:none;border-radius:50%;border:3px solid var(--ink);background:var(--ink);color:#fff;font:700 15px/1 var(--body);padding:0;font-variant-numeric:tabular-nums}
+.rv-num.buit{background:#fff;color:var(--ink)}
+.rv-num:hover{background:var(--jade);border-color:var(--jade);color:#fff}
+.rv-p h3,.rv-pas h3{font:700 19px/1.2 var(--display);margin:0;flex:1;min-width:0;overflow-wrap:anywhere}
+.rv-p h3 em{display:inline-block;font:600 12.5px/1 var(--body);color:#0a6a5c;background:var(--jade-l);border-radius:999px;padding:5px 9px;margin-left:6px;vertical-align:3px;white-space:nowrap}
+.rv-p.ara{box-shadow:0 0 0 2.5px var(--jade)}
+.rv-d{text-align:right;line-height:1.3;white-space:nowrap}
+.rv-d b{display:block;font-size:14.5px}
+.rv-d small{color:var(--muted);font-size:13px}
+.rv-pas{position:relative;padding-top:0;padding-bottom:0;scroll-margin:80px}
+.rv-pas h3{flex:none;max-width:60%;font-size:17px}
+.rv-pas>span{color:var(--muted);font-size:14px;min-width:0}
+/* què hi ha a cada lloc i com s'hi va: es toca per veure'n els detalls */
+.rv-f{position:relative;scroll-margin:120px}
+.rv-p>.rv-f,.rv-p>.rv-buit{border-top:1px solid #EDF1EE}
+.rv-p>.rv-f:first-child{border-top:0}
+.rv-cap{display:flex;align-items:flex-start;gap:12px;width:100%;padding:11px 14px;background:none;border:0;border-radius:14px;color:inherit;text-align:left;font-size:15px}
+button.rv-cap:hover .rv-t b{text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}
+.rv-ic{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:17px;background:var(--jade-l)}
+.k-X .rv-ic{background:var(--orchid-l)}
+.rv-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;align-self:center}
+.rv-t>b{font-size:16px;line-height:1.3;overflow-wrap:anywhere}
+.rv-t small{color:var(--muted);font-size:14px;line-height:1.4}
+.rv-h{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.rv-h sup{font-size:10px;line-height:0;margin-left:1px}
+.rv-clip{color:var(--muted);font-size:15px;line-height:1;margin-top:9px}
+.rv-cap>.chv{margin-top:10px;flex:none}
+.rv-f.obert>.rv-cap>.chv{transform:rotate(180deg)}
+.rv-peu{display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;padding:0 14px 12px 58px}
+.rv-f.amb-peu>.rv-cap{padding-bottom:6px}
+.rv-ll{display:inline-flex;gap:6px;font-size:14.5px;line-height:1.4;color:var(--ink);text-decoration:none;flex:1 1 100%}
+.rv-ll span{text-decoration:underline;text-decoration-color:#B9C6BF;text-underline-offset:3px;overflow-wrap:anywhere}
+.rv-ll:hover span{text-decoration-color:currentColor}
 .pin.anar{border:0;font-size:13px;padding:7px 12px;cursor:pointer}
 .pin.anar:hover{background:#F2A23A;color:#fff}
-.pla-ed{display:inline-flex;align-items:center;gap:6px;align-self:start}
-.pla-ed svg{display:none}
-.pla.flash{animation:plaf 2s ease;border-radius:12px}
-@keyframes plaf{0%,45%{background:#E3F3EC;box-shadow:0 0 0 8px #E3F3EC}100%{background:transparent;box-shadow:0 0 0 8px transparent}}
-@media (max-width:640px){
-  .pls{padding:0 12px;border-radius:16px}
-  .pla{grid-template-columns:48px minmax(0,1fr) auto;gap:0 11px;padding-top:13px;align-content:start;grid-template-rows:auto 1fr}
-  .pla+.pla{border-top:1px solid #F0F3F1}
-  .pla-i{grid-column:1;grid-row:1}
-  .pla-h{grid-column:1;grid-row:2;text-align:center;padding:5px 0 12px}
-  .pla-h b{font-size:15.5px}
-  .pla-h small{font-size:12.5px}
-  .pla-c{grid-column:2;grid-row:1/3;padding-bottom:14px}
-  .pla:not(:last-child) .pla-i::after{content:none}
-  .pla-ed{grid-column:3;grid-row:1;width:36px;height:36px;padding:0;justify-content:center;border-radius:50%}
-  .pla-ed svg{display:block}.pla-ed span{display:none}
+.rv-det{display:none;padding:0 14px 14px 58px}
+.rv-f.obert>.rv-det{display:block}
+.rv-det .facts{display:flex;flex-direction:column;gap:4px;font-size:14.5px;margin:0 0 10px}
+.rv-det .facts span{overflow-wrap:anywhere;white-space:pre-line}
+.rv-det .facts b{font-weight:600;color:var(--muted);margin-right:7px}
+.rv-det .facts a{color:var(--ink);text-underline-offset:3px}
+.peu-p{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.peu-p .vlink{margin:0}
+/* els trajectes van sobre la línia de la ruta, dibuixada com al mapa: avió a ratlles, tren com una via, vaixell a punts */
+.rv>.rv-f{padding:9px 0}
+.rv>.rv-f::before{content:'';position:absolute;left:28.5px;top:0;bottom:0;border-left:3px solid var(--ink)}
+.rv>.m-avio::before{border-left-style:dashed}
+.rv>.m-tren::before{left:27px;border-left:6px double var(--ink)}
+.rv>.m-vaixell::before{border-left-style:dotted;border-left-width:4px;left:28px}
+.rv>.rv-f>.rv-cap{padding-top:3px;padding-bottom:5px}
+.rv>.rv-f .rv-ic{position:relative;border-radius:50%;background:#fff;border:1.5px solid var(--line);font-size:16px;box-shadow:0 0 0 4px var(--bg-ruta,#F3F5F2)}
+.rv>.rv-f.amb-peu>.rv-cap{padding-bottom:4px}
+.rv>.rv-f>.rv-peu{padding-bottom:4px}
+.rv>.rv-f>.rv-det{padding-bottom:4px}
+/* el que encara falta per reservar */
+.rv-falta{position:relative;padding:12px 0}
+.rv-falta::before,.rv-prop{content:'';border-left:3px dotted #B4BFB8}
+.rv-falta::before{position:absolute;left:28.5px;top:0;bottom:0}
+.rv-prop{height:22px;margin-left:28.5px}
+.rv-falta>div{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:9px 14px;background:#FBFCFB;border:1.5px dashed #BCC7C0;border-radius:14px;padding:11px 14px 12px}
+.rv-falta b{display:block;font-size:15.5px;line-height:1.3}
+.rv-falta small{color:var(--muted);font-size:13.5px;line-height:1.4}
+.rv-bts{display:flex;flex-wrap:wrap;gap:7px}
+.chipbtn.mes{display:inline-flex;align-items:center;gap:5px;background:#fff;color:#0a6a5c;border-color:#A8D3C8;padding:7px 13px;white-space:nowrap}
+.chipbtn.mes i{font-style:normal;font-size:13px;line-height:1}
+.chipbtn.mes:hover{background:var(--jade-l)}
+.rv-buit{display:flex;align-items:center;gap:12px;padding:10px 14px}
+.rv-buit .rv-ic{background:#F1F4F2}
+.rv-buit>span:nth-child(2){flex:1;min-width:0}
+.rv-buit b{display:block;font-size:15px;line-height:1.3}
+.rv-buit small{color:var(--muted);font-size:13.5px}
+.rv-f.flash,.rv-pas.flash,.rv-p.flash{animation:rvf 2.2s ease}
+@keyframes rvf{0%,45%{background-color:#DDF1EA}100%{background-color:transparent}}
+.rv-p.flash{animation-name:rvp}
+@keyframes rvp{0%,45%{box-shadow:0 0 0 4px var(--jade)}100%{box-shadow:0 0 0 4px transparent}}
+@media (prefers-reduced-motion:reduce){.rv-f.flash,.rv-p.flash,.rv-pas.flash{animation:none}}
+/* a l'ordinador, el mapa al costat, sempre a la vista */
+.it-mapa{display:none}
+@media (min-width:1100px){
+  .it-cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+  .it-mapa{display:block;position:sticky;top:18px}
+  .it-cols.sense-mapa{display:block}
+  .sense-mapa>.it-mapa{display:none}
+  .it-mapa .mapa-gran{height:clamp(420px,calc(100vh - 256px),760px)}   /* que hi càpiga sencer sense haver de baixar */
 }
-@media (prefers-reduced-motion:reduce){.pla.flash{animation:none}}
+/* ==================================================================
+   Despeses: el que et toca a tu, en una línia; a l'ordinador, la llista i «Qui deu a qui» de costat
+   ================================================================== */
+.jo{display:flex;align-items:center;gap:6px 10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px;margin:0 0 14px;font-size:15px;line-height:1.35}
+.jo select{height:36px;border:0;border-radius:10px;background-color:#EFF3F0;color:var(--ink);font:700 15px var(--body);padding:0 30px 0 12px;max-width:44%;flex:none}
+.jo>span{color:var(--muted)}
+.jo button{flex:1;min-width:0;min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:0;background:none;color:var(--ink);text-align:left;padding:2px 8px 2px 2px;border-radius:10px}
+.jo button:hover{background:#F4F7F5}
+.jo .chv{transform:rotate(-90deg);flex:none}
+.jo b{white-space:nowrap}
+.jo.deu b{color:#9A5200}.jo.ok b{color:var(--ok)}
+.dm.v-llista>.dm-q,.dm.v-deutes>.dm-l,.dm-t{display:none}
+@media (min-width:1100px){
+  .bar-d .segv,.dm .jo{display:none}
+  .dm{display:grid;grid-template-columns:minmax(0,1fr) minmax(370px,410px);gap:28px;align-items:start}
+  .dm.v-llista>.dm-q,.dm.v-deutes>.dm-l{display:block}
+  .dm>.dm-q{position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto;padding-bottom:84px;margin-top:-46px}
+  .dm-l .dx-peu [data-vm]{display:none}   /* ja es veu al costat */
+  .dm-t{display:block;font:700 19px/36px var(--display);margin:0}
+  .dm-q .qd-qui{position:absolute;right:0;top:0;margin:0}.dm-q .qd-qui>span{display:none}
+  .dm-q>.dm-t+*+*{margin-top:12px}
+  .dm-q .qd{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start}
+  .dm-q .qd-t{grid-row:1/3}
+  .dm-q .qd-q{grid-column:2;text-align:right}
+  .dm-q .qd .chipbtn{grid-column:2}
+  .dm-q .qd-p{padding:14px 16px 4px;border-radius:16px}
+}
+/* una activitat també porta hora */
+.fg-imp.amb-hora{grid-template-columns:minmax(0,1fr) minmax(0,.85fr) minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.15fr)}
+@media (max-width:640px){.sheet .fg.fg-imp.amb-hora>label:last-child{grid-column:1/-1}}
+#g_plan{margin:8px 0 0}
 /* noms per tocar: una mica més grans a les pantalles tàctils */
 @media (max-width:1024px){.mchips{gap:7px}.mchip{padding:7px 13px;font-size:14.5px;min-height:38px}.ibtn{position:relative}.ibtn::after{content:'';position:absolute;inset:-9px}}
 /* dades separades per punts: el punt va davant de cada dada i, si comença línia, queda fora i no es veu */
@@ -1139,6 +1228,19 @@ label.f select:disabled{background-color:#F2F5F3;color:var(--muted);opacity:1}
 .sheet::-webkit-scrollbar-thumb:hover,.fab-menu::-webkit-scrollbar-thumb:hover,.viewer .vb::-webkit-scrollbar-thumb:hover,#emojipop::-webkit-scrollbar-thumb:hover,.sug::-webkit-scrollbar-thumb:hover{background-color:#9FADA5}
 }
 @supports not selector(::-webkit-scrollbar){.sheet,.fab-menu,.viewer .vb,#emojipop,.sug{scrollbar-width:thin;scrollbar-color:#C6D0CA transparent}}
+
+/* qui deu a qui, de tothom: agrupat per qui cobra */
+.qd-g{display:flex;align-items:baseline;flex-wrap:wrap;gap:1px 9px;padding:8px 12px;margin:0 -4px;background:#F3F6F4;border-radius:11px;font-size:15px}
+.qd-g small{flex:1 1 auto;min-width:0;color:var(--muted);font-size:13px}
+.qd-g .qd-q{margin-left:auto;font-size:15px}
+.qd-g+ul{padding:0 0 4px}
+.qd-g+ul>.qd:first-child{border-top:0}
+ul+.qd-g{margin-top:6px}
+.qd.curt,.dm-q .qd.curt{grid-template-columns:minmax(0,1fr) auto auto;gap:1px 12px;align-items:center;padding:7px 0}
+.qd.curt .qd-n{font-size:15.5px;font-weight:600;overflow-wrap:anywhere}
+.qd.curt .qd-q,.dm-q .qd.curt .qd-q{grid-column:2;text-align:right}
+.qd.curt .chipbtn,.dm-q .qd.curt .chipbtn{grid-column:3}
+.qd.curt small{grid-column:1/-1;color:var(--muted);font-size:13px}
 </style>
 </head>
 <body>
@@ -1166,8 +1268,8 @@ label.f select:disabled{background-color:#F2F5F3;color:var(--muted);opacity:1}
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797975420"></script>
-<script src="js/servidor.js?v=1797975420"></script>
+<script src="js/comu.js?v=1797978897"></script>
+<script src="js/servidor.js?v=1797978897"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = true;
@@ -1328,6 +1430,9 @@ function setmanes(simple){
     if (vis('activitats')) llista('activitats').forEach(function(x){ var n = dn(x.data); if (n == null || n < s || n > s + 6) return;
       its.push({ k: 'X', o: x, c0: col(n, 0), c1: col(n, 2), pr: 2, h: hm(x.hora) + 1440 * (n - s),
         html: '<span class="ic">🎟️</span><span><b><em class="ic2" aria-hidden="true">🎟️</em>' + esc((x.hora && vis('hores') ? x.hora + ' ' : '') + (x.nom || 'Activitat')) + '</b><small class="dp">' + punts([x.tipus, totalItem(x) && vis('preus') ? eur(perPers(x)) + '/pers.' : '']) + '</small></span>' }); });
+    if (vis('activitats')) plansDesp().forEach(function(x){ var n = dn(x.data), g = x.desp; if (n < s || n > s + 6) return;
+      its.push({ k: 'G', o: x, c0: col(n, 0), c1: col(n, 2), pr: 2, h: hm(x.hora) + 1440 * (n - s),
+        html: '<span class="ic">🎟️</span><span><b><em class="ic2" aria-hidden="true">🎟️</em>' + esc((x.hora && vis('hores') ? x.hora + ' ' : '') + x.nom) + '</b>' + (vis('preus') && g.eur && g.entre.length && !g.parts ? '<small class="dp">' + eur(g.eur / g.entre.length) + '/pers.</small>' : '') + '</span>' }); });
     its.sort(function(a, b){ return a.pr - b.pr || Math.floor(a.c0 / 2) - Math.floor(b.c0 / 2) || a.h - b.h; });
     var ocup = []; // files ocupades per columna
     its.forEach(function(it){ var row = 0; for (;; row++) { var lliure = true; for (var c = it.c0; c < it.c1; c++) if (ocup[row] && ocup[row][c]) { lliure = false; break; } if (lliure) break; }
@@ -1339,20 +1444,7 @@ function setmanes(simple){
 
 /* =================== pestanya Calendari =================== */
 function mapaUrl(q){ return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
-/* ordre dels llocs de la ruta: transports i allotjaments per data, sense la ciutat de sortida ni aeroports/estacions */
-function ruta(){
-  var ev = [], T = trams();
-  T.forEach(function(l){ ev.push({ n: l.d0, h: hm(l.h0), c: l.o }); ev.push({ n: l.d1, h: hm(l.h1) + .5, c: l.de }); });
-  llista('allotjaments').forEach(function(a){ if (dn(a.entrada) != null) ev.push({ n: dn(a.entrada), h: 2000, c: a.ciutat }); });
-  ev.sort(function(a, b){ return a.n - b.n || a.h - b.h; });
-  var L = [];
-  ev.forEach(function(e){ var c = String(e.c || '').trim(); if (!c || /aeroport|airport|aeropuerto|estació|estacion|station/i.test(c)) return;
-    if (!L.length || L[L.length - 1].toLowerCase() !== c.toLowerCase()) L.push(c); });
-  var casa = T.length ? String(T[0].o || '').toLowerCase() : '';
-  while (L.length && L[0].toLowerCase() === casa) L.shift();
-  while (L.length && L[L.length - 1].toLowerCase() === casa) L.pop();
-  return L;
-}
+function ruta(){ return paradesRuta().map(function(p){ return p.c; }); }   // les mateixes parades que el mapa i l'itinerari
 function petita(){ return window.innerWidth < 1025; }
 function zoomInicial(){ return 1; }   // al mòbil la mida ja s'adapta a l'amplada de la pantalla; amb + i − es canvia
 function pintarCal(){
@@ -1363,7 +1455,7 @@ function pintarCal(){
     '' +
     '<div class="seg" role="group" aria-label="Què es veu al calendari">' +
     '<button data-cmode="complet" aria-pressed="' + !pers + '">Complet</button><button data-cmode="pers" aria-pressed="' + pers + '" aria-expanded="' + !!(pers && VOBERT) + '">Personalitzat<span class="chev"> ▾</span></button></div>';
-  if (pers && VOBERT) h += '<div class="vistes vdrop" role="group" aria-label="Què vols veure al calendari"><span>Què vols veure</span>' + VISTA.filter(function(v){ return v[0] !== 'activitats' || llista('activitats').length; }).map(function(v){ return '<label class="vchip"><input type="checkbox" data-vis="' + v[0] + '"' + (VISP[v[0]] !== false ? ' checked' : '') + '><span>' + v[1] + '</span></label>'; }).join('') + '</div>';
+  if (pers && VOBERT) h += '<div class="vistes vdrop" role="group" aria-label="Què vols veure al calendari"><span>Què vols veure</span>' + VISTA.filter(function(v){ return v[0] !== 'activitats' || llista('activitats').length || plansDesp().length; }).map(function(v){ return '<label class="vchip"><input type="checkbox" data-vis="' + v[0] + '"' + (VISP[v[0]] !== false ? ' checked' : '') + '><span>' + v[1] + '</span></label>'; }).join('') + '</div>';
   h += '</div>';
   if (R.length && vis('ruta')) h += '<p class="ruta">' + R.map(function(c){ return '<b>' + esc(c) + '</b>'; }).join(' <i>→</i> ') + '</p>';
   if (!W.length) return h + '<div class="empty">Encara no hi ha res al viatge. Afegeix el primer transport o allotjament amb el botó verd.</div>';
@@ -1385,28 +1477,8 @@ function pintarCal(){
   return h + '</div></div>';
 }
 function cardId(k, id, torn){ return 'c-' + k + '-' + String(id).replace(/[^\w-]/g, '') + (torn ? '-t' : ''); }
-function anarA(idc){
-  TAB = 'iti'; $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.tab === 'iti'); }); pintar();
-  var el = document.getElementById(idc); if (!el) return;
-  el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
-}
-
-/* =================== pestanya Itinerari =================== */
-function pintarIti(){
-  var ev = [];
-  trams().forEach(function(l){ ev.push({ n: l.d0, h: hm(l.h0), k: 'T', o: l.t, l: l }); });
-  llista('allotjaments').forEach(function(a){ if (dn(a.entrada) != null) ev.push({ n: dn(a.entrada), h: 2000, k: 'A', o: a }); });
-  llista('activitats').forEach(function(x){ if (dn(x.data) != null) ev.push({ n: dn(x.data), h: hm(x.hora), k: 'X', o: x }); });
-  ev.sort(function(a, b){ return a.n - b.n || a.h - b.h; });
-  var h = '<div class="bar"><h2>Itinerari</h2></div>';
-  if (!ev.length) return h + '<div class="empty">L’itinerari és buit. Toca el botó verd per posar-hi el primer pla.</div>';
-  var cur = null, T = trams();
-  ev.forEach(function(e){
-    if (e.n !== cur) { if (cur != null) h += '</div></section>'; cur = e.n; var d = infoDia(e.n, T); h += '<section class="iti-day"><h3>' + esc(fdL(e.n).replace(/^./, function(c){ return c.toUpperCase(); })) + (d.titol ? '<span>' + esc(d.titol) + '</span>' : '') + '</h3><div class="pls">'; }
-    h += pla(e);
-  });
-  return h + '</div></section>';
-}
+/* anarA i la pestanya Itinerari són a js/itinerari.js */
+var anarA;
 function habit(o){ var p = []; if (+o.habitacions) p.push(o.habitacions + ' hab.'); if (+o.dobles) p.push(o.dobles + ' dobles'); if (+o.individuals) p.push(o.individuals + ' indiv.'); if (+o.sofas) p.push(o.sofas + ' sofà llit'); if (+o.supletoris) p.push(o.supletoris + ' supletoris'); return p.join(', '); }
 function locs(o){ return (o.reserves || []).map(function(r){ return r.localitzador; }).filter(Boolean).join(' · '); }
 function fet(lbl, v){ return v ? '<span><b>' + esc(lbl) + '</b>' + esc(v) + '</span>' : ''; }
@@ -1415,24 +1487,6 @@ var CLIP = '<svg class="ico-clip" viewBox="0 0 24 24" width="1em" height="1em" f
 function parella(e){ var o = e.o, l = e.l, r = o.tornada; if (e.k !== 'T' || !l || !r || !r.activa || dn(r.dataSortida) == null) return '';
   var vol = /^vol/i.test(o.tipus || ''), anar = l.torn ? (vol ? 'Vol d’anada' : 'Anada') : (vol ? 'Vol de tornada' : 'Tornada'), d = l.torn ? dn(o.dataSortida) : dn(r.dataSortida);
   return '<button class="vlink" data-anar="' + cardId('T', o.id, !l.torn) + '" title="Anar-hi">' + (l.torn ? '<i aria-hidden="true">↑</i>' : '<i aria-hidden="true">↓</i>') + esc(anar) + (d != null ? ' · ' + fdC(d) : '') + '</button>'; }
-/* un pla de l'itinerari: l'hora (o les nits), què és i el que cal tenir a mà aquell dia. Els diners són a Despeses */
-function pla(e){
-  var o = e.o, k = e.k, ic, tit, h1 = '', h2 = '', sub = [], facts = '', lloc = '', torn = e.l && e.l.torn;
-  if (k === 'T') { var l = e.l, mes = l.d1 - l.d0; ic = tIcon(o.tipus); tit = l.o + ' → ' + l.de; h1 = l.h0; h2 = l.h1 ? esc(l.h1) + (mes > 0 ? '<i title="Arriba ' + esc(fdC(l.d1)) + '">+' + mes + '</i>' : '') : '';
-    sub = [torn ? 'Tornada' : o.tipus, [o.companyia, l.num].filter(Boolean).join(' '), mes > 0 ? 'arriba ' + fdC(l.d1) : '', torn ? '' : o.plataforma];
-    facts = fet('Localitzador', locs(o)) + fet('Equipatge', o.equipatge);
-  } else if (k === 'A') { var nits = dn(o.sortida) - dn(o.entrada); ic = aIcon(o.tipus); tit = o.nom || 'Allotjament'; if (nits > 0) { h1 = String(nits); h2 = nits === 1 ? 'nit' : 'nits'; }
-    sub = [o.ciutat, dn(o.sortida) != null ? 'fins ' + fdC(dn(o.sortida)) : '', o.plataforma, o.esmorzar ? 'esmorzar inclòs' : '']; lloc = o.adreca;
-    facts = fet('Núm. reserva', locs(o)) + fet('PIN', (o.reserves || []).map(function(r){ return r.pin; }).filter(Boolean).join(' · ')) + telefon(o.telefon) + fet('Habitacions', habit(o));
-  } else { ic = '🎟️'; tit = o.nom || 'Activitat'; h1 = o.hora; sub = [o.tipus, o.ciutat, o.plataforma]; lloc = o.puntTrobada;
-    facts = fet('Núm. reserva', locs(o)) + telefon(o.telefon); }
-  facts += torn ? '' : fet('Cancel·lació gratis fins', o.cancelFins ? fdC(dn(o.cancelFins)) : '') + fet('Notes', o.notes);
-  var peu = (torn ? '' : (o.arxius || []).map(function(f){ return f.id ? '<button class="chipbtn" data-fitxer="' + esc(f.id) + '">📄 ' + esc(f.nom) + '</button>' : '<a class="chipbtn" target="_blank" rel="noopener" href="' + esc(f.url) + '">📄 ' + esc(f.nom) + '</a>'; }).join('')) + parella(e) + (torn ? '' : avisPagament(KIND_INV[k], o));
-  return '<article class="pla k-' + k + '" id="' + cardId(k, o.id, torn) + '"><div class="pla-h">' + (h1 ? '<b>' + esc(h1) + '</b>' : '') + (h2 ? '<small>' + h2 + '</small>' : '') + '</div><div class="pla-i"><span class="badge" aria-hidden="true">' + ic + '</span></div>' +
-    '<div class="pla-c"><h4>' + esc(tit) + '</h4><div class="sub">' + punts(sub) + '</div>' + (lloc ? '<a class="pla-ll" target="_blank" rel="noopener" title="Obrir-ho a Google Maps" href="' + mapaUrl(lloc) + '">📍 <span>' + esc(lloc) + '</span></a>' : '') +
-    (facts ? '<div class="facts">' + facts + '</div>' : '') + (peu ? '<div class="peu-p">' + peu + '</div>' : '') + '</div>' +
-    (potEditar() ? '<button class="chipbtn pla-ed" data-obre="' + k + ':' + esc(o.id) + '" aria-label="Editar ' + esc(tit) + '">' + LLAPIS + '<span>Editar</span></button>' : '') + '</article>';
-}
 var LLAPIS = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"/></svg>';
 function telefon(t){ return t ? '<span><b>Telèfon</b><a href="tel:' + esc(String(t).replace(/[^\d+]/g, '')) + '">' + esc(t) + '</a></span>' : ''; }
 
@@ -1777,8 +1831,9 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797975420"></script>
-<script src="js/extres.js?v=1797975420"></script>
-<script src="js/diners.js?v=1797975420"></script>
+<script src="js/app-viatge.js?v=1797978897"></script>
+<script src="js/extres.js?v=1797978897"></script>
+<script src="js/diners.js?v=1797978897"></script>
+<script src="js/itinerari.js?v=1797978897"></script>
 </body>
 </html>
