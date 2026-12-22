@@ -456,7 +456,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .mp-t[data-p=a]{top:auto;bottom:calc(100% + var(--g,3px))}
 .mp-h .mp-n{min-width:16px;width:16px;height:16px;padding:0}
 .mk-m{width:28px;height:28px;padding:0;border:0;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:15px;line-height:1;box-shadow:0 1px 5px rgba(20,30,50,.35);cursor:pointer;z-index:1}
-.mfit{position:absolute;left:12px;bottom:12px;z-index:5;width:min(370px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 12px 34px rgba(15,24,42,.32);animation:mfit .18s ease-out}
+.mfit{position:absolute;left:12px;bottom:12px;z-index:5;width:min(370px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:#fff;border-radius:18px;padding:12px 14px;box-shadow:0 12px 34px rgba(15,24,42,.32);font:15px/1.4 var(--body);color:var(--ink);animation:mfit .18s ease-out}
 @keyframes mfit{from{transform:translateY(10px);opacity:0}}
 .mf-cap{display:flex;align-items:center;gap:6px}
 .mf-cap .mp-n{background:var(--jade);box-shadow:none;border:0;min-width:30px;height:30px;font-size:14px;margin-right:3px}
@@ -1098,8 +1098,8 @@ label.f select:disabled{background:#F2F5F3;color:var(--muted);opacity:1}
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797972404"></script>
-<script src="js/servidor.js?v=1797972404"></script>
+<script src="js/comu.js?v=1797972543"></script>
+<script src="js/servidor.js?v=1797972543"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = true;
@@ -1694,8 +1694,8 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797972404"></script>
-<script src="js/extres.js?v=1797972404"></script>
-<script src="js/diners.js?v=1797972404"></script>
+<script src="js/app-viatge.js?v=1797972543"></script>
+<script src="js/extres.js?v=1797972543"></script>
+<script src="js/diners.js?v=1797972543"></script>
 </body>
 </html>
