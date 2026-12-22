@@ -291,9 +291,9 @@ label.opc>span{flex:1;min-width:0}
       <section class="step" data-step="4" hidden>
         <h3>Com voleu els pagaments?</h3>
         <p>Si no ho tens clar, deixa-ho així: és el més habitual.</p>
-        <label class="opc"><input type="checkbox" data-opc="comprovant" checked><span><b>Comprovant obligatori per marcar un pagament</b><small>Per marcar que algú ha pagat la seva part cal adjuntar el comprovant.</small></span></label>
-        <label class="opc"><input type="checkbox" data-opc="dataPag" checked><span><b>Data de pagament obligatòria</b><small>Cada reserva diu fins quan es pot pagar, i surt un avís si ha passat.</small></span></label>
-        <label class="opc"><input type="checkbox" data-opc="mitjana" checked><span><b>Amb dues reserves, tothom paga el mateix</b><small>Es reparteix el total entre tothom i surt la diferència que s’han de tornar els pagadors.</small></span></label>
+        <label class="opc"><input type="checkbox" data-opc="comprovant" checked><span><b>Cal el comprovant per marcar un pagament</b><small>La captura del bizum, de la transferència o la factura.</small></span></label>
+        <label class="opc"><input type="checkbox" data-opc="dataPag" checked><span><b>Cada reserva diu fins quan es pot pagar</b><small>I surt un avís si passa la data i encara no està pagada.</small></span></label>
+        <label class="opc"><input type="checkbox" data-opc="mitjana" checked><span><b>Un transport en dues reserves costa igual a tothom</b><small>Si una part del grup treu els bitllets a un altre preu, la web calcula la diferència que s’han de tornar.</small></span></label>
         <label class="opc"><input type="checkbox" data-opc="nomesCreador"><span><b>Només tu afegeixes, edites i elimines reserves</b><small>La resta del grup només pot mirar i marcar els seus pagaments.</small></span></label>
         <div class="g2" style="margin-top:14px"><label class="f"><span>Moneda</span><select id="c_mon"><option value="€">Euro (€)</option><option value="$">Dòlar ($)</option><option value="£">Lliura (£)</option><option value="CHF">Franc suís (CHF)</option></select></label></div>
 <div class="nota"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Totes aquestes opcions es poden canviar després des de Configuració.</span></div>
@@ -302,7 +302,7 @@ label.opc>span{flex:1;min-width:0}
       <section class="step" data-step="5" hidden>
         <h3>Quins tipus fareu servir?</h3>
         <p>Són les opcions que sortiran en apuntar despeses i reserves. Toca’ls per treure’ls o tornar-los a posar, i afegeix-ne si en falta algun.</p>
-        <div class="tbloc" data-tl="subs"><h4 class="subs-h">🍜 Activitats i altres despeses</h4><div class="subs"></div>
+        <div class="tbloc" data-tl="subs"><h4 class="subs-h">🍜 Despeses del dia a dia</h4><div class="subs"></div>
           <div class="sub-nou"><button type="button" class="embtn" aria-label="Triar la icona" title="Triar la icona"></button><input maxlength="40" placeholder="Un altre (p. ex. Bugaderia)" aria-label="Nom del tipus nou"><button type="button" class="btn sec">Afegir</button></div></div>
         <div class="tbloc" data-tl="tt"><h4 class="subs-h">✈️ Transports</h4><div class="subs"></div>
           <div class="sub-nou"><button type="button" class="embtn" aria-label="Triar la icona" title="Triar la icona"></button><input maxlength="40" placeholder="Un altre (p. ex. Llanxa ràpida)" aria-label="Nom del tipus nou"><select aria-label="Com es mou"><option value="carretera">🚌 Per carretera</option><option value="avio">✈️ En avió</option><option value="tren">🚆 En tren</option><option value="vaixell">⛴️ En vaixell</option></select><button type="button" class="btn sec">Afegir</button></div></div>
@@ -331,7 +331,7 @@ label.opc>span{flex:1;min-width:0}
   </div>
 </div>
 
-<script src="js/comu.js?v=1797665171"></script>
-<script src="js/app-inici.js?v=1797665171"></script>
+<script src="js/comu.js?v=1797963644"></script>
+<script src="js/app-inici.js?v=1797963644"></script>
 </body>
 </html>

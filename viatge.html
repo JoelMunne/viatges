@@ -122,27 +122,12 @@ main{max-width:1500px;margin:0 auto;padding:20px clamp(10px,3vw,40px) 120px}
 .card .pags .ph{font-size:15px;color:var(--muted);margin-bottom:8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .card .pags .ph b{color:var(--ink);font-weight:700}
 .card .pags .ph .imp{color:var(--ink);font-weight:700}
-.termini{margin-left:auto;border:1px solid transparent;border-left-width:4px;border-radius:6px;padding:5px 12px 5px 9px;font:700 13.5px var(--body,inherit);cursor:pointer;display:inline-flex;align-items:center;gap:8px;box-shadow:0 1px 0 rgba(27,38,64,.06)}
-.termini .ti{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:5px;font-size:12px;font-weight:800;color:#fff;flex:none}
-.termini .tc{font-size:13px}
-.termini.wait{background:#FFF7DB;border-color:#F2D27A;border-left-color:#D4A017;color:#7A5300}.termini.wait .ti{background:#D4A017;font-size:11px}
-.termini.ok{background:#E7F5EC;border-color:#A9D8BC;border-left-color:var(--ok);color:#1F6B42}.termini.ok .ti{background:var(--ok)}
-.termini.ko{background:#FDEBEE;border-color:#F0B5C0;border-left-color:var(--rose);color:#A3243B}.termini.ko .ti{background:var(--rose)}
+
 .pagllista{margin-top:6px}
-.pagrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 300px;gap:8px 18px;align-items:center;width:100%;padding:12px 4px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
-.pagrow:hover{background:rgba(27,38,64,.03)} .pagrow:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.pagrow .pt b{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pagrow small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
-.pagrow .pbar{display:block;height:8px;border-radius:99px;background:#E6EAEE;overflow:hidden}
-.pagrow .pbar i{display:block;height:100%;background:var(--ok);border-radius:99px}
-.pagrow .termini{margin-left:0;cursor:inherit;justify-self:end}
-.pagrow .termini .ti{font-size:11px}
-@media (max-width:1024px){.pagrow{grid-template-columns:1fr}.pagrow .termini{justify-self:start}}
-.termini:hover{filter:brightness(.97)} .termini:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-@media (max-width:1024px){.termini{margin-left:0;font-size:12.5px}}
+
 .part.pagat .clip{margin-left:4px;font-size:13px;display:inline-flex;vertical-align:-2px}
 .ico-clip{display:block}
-.termini .tc{display:inline-flex}
+
 .part.pagat.sense{cursor:default}
 .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:2px dashed var(--line);border-radius:14px;padding:22px 14px;text-align:center;cursor:pointer;background:var(--soft,#f4f6f8);color:var(--muted);font-weight:600}
 .drop:hover,.drop:focus-within{border-color:var(--jade,#0E8C7A);color:var(--ink)}
@@ -228,17 +213,6 @@ main{max-width:1500px;margin:0 auto;padding:20px clamp(10px,3vw,40px) 120px}
 .it.tr .stub{border-left:1.5px dashed var(--soft);margin-left:auto;padding-left:7px;font-weight:700;font-size:11px;white-space:nowrap;align-self:stretch;display:flex;align-items:center}
 
 /* ---------- agenda (llista per dies) ---------- */
-.ag-day{display:grid;grid-template-columns:88px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
-.ag-day:first-child{border-top:0}
-.ag-date{position:relative;padding-left:12px}
-.ag-date::before{content:"";position:absolute;left:0;top:3px;bottom:3px;width:5px;border-radius:4px;background:var(--band,#CBD3CC)}
-.ag-date .w{font-size:13px;color:var(--muted)}
-.ag-date .n{font:800 26px/1 var(--display)}
-.ag-date .m{font-size:13px;color:var(--muted)}
-.ag-body h3{font:700 17px/1.2 var(--display);margin:0 0 8px}
-.ag-body h3 i{font-style:normal;color:var(--muted);font-weight:500}
-.ag-body .it{margin:0 0 6px;font-size:14px}
-.ag-empty{color:var(--soft);font-size:14px}
 
 /* ---------- itinerari ---------- */
 .iti-day{margin:0 0 22px}
@@ -255,21 +229,10 @@ main{max-width:1500px;margin:0 auto;padding:20px clamp(10px,3vw,40px) 120px}
 .card .files{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chipbtn{border:1px solid var(--line);background:#F7F9F7;border-radius:999px;padding:5px 11px;font-size:13.5px;font-weight:600}
 .chipbtn:hover{border-color:var(--ink)}
-.state{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12.5px;font-weight:700}
-.state.ok{background:var(--ok-l);color:var(--ok)} .state.falta{background:#EEF1F5;color:#4A5563;border:1px dashed #A9B4BF} .state.no{background:var(--warn-l);color:var(--warn)}
+a.chipbtn{color:var(--ink);text-decoration:none}
 
 /* ---------- despeses ---------- */
-.money-top{display:flex;flex-wrap:wrap;gap:28px 48px;align-items:flex-end;margin:6px 0 24px}
-.money-top .big{font:800 clamp(38px,6vw,64px)/1 var(--display);letter-spacing:-.02em}
-.money-top .lbl{color:var(--muted);font-size:14px;margin-top:4px;display:flex;align-items:center;gap:6px}
-.money-top .lbl i{width:10px;height:10px;border-radius:3px;flex:none}
-.money-top .mt-cat .lbl{align-items:flex-start}.money-top .mt-cat .lbl i{margin-top:.3em}
-.money-top .tot{color:#8A94A3;font-size:12.5px;margin-top:2px;font-variant-numeric:tabular-nums}
-.money-top .mt-cat .big{font-size:clamp(24px,3.4vw,36px)}
-.money-top .mt-donut{margin-left:auto;align-self:center;line-height:0}
-.money-top .mt-donut svg{width:150px;height:150px}
-@media (min-width:1025px){.money-top{flex-wrap:nowrap;gap:clamp(14px,2.4vw,44px)}.money-top .mt-main{flex:none}.money-top .mt-cat{flex:0 1 auto;min-width:0}.money-top .mt-cat .big{white-space:nowrap}.money-top .mt-donut{flex:none;margin-left:auto}.money-top .mt-donut svg{width:clamp(92px,11vw,150px);height:auto}}
-@media (max-width:1024px){.money-top{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px 14px;align-items:start}.money-top .mt-main{grid-column:1/3;grid-row:1}.money-top .mt-donut{grid-column:3;grid-row:1;margin:0;justify-self:end}.money-top .mt-donut svg{width:min(26vw,110px);height:auto}.money-top .mt-cat .big{font-size:clamp(17px,5.2vw,24px)}.money-top .lbl{font-size:12px}.money-top .tot{font-size:11px}}
+
 .grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px}
 @media (max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:480px){table{font-size:12.5px;width:100%}td,th{padding:8px 4px}th{font-size:11.5px;line-height:1.2}th small{font-size:10px}}
@@ -278,20 +241,12 @@ main{max-width:1500px;margin:0 auto;padding:20px clamp(10px,3vw,40px) 120px}
 table{width:100%;border-collapse:collapse;font-size:14.5px}
 th{text-align:left;font-weight:600;color:var(--muted);font-size:13px;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:bottom}
 th small{font-weight:500;font-size:11px}
-.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+
 td{padding:9px 8px;border-bottom:1px solid #EEF1EE;vertical-align:middle}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tr:last-child td{border-bottom:0}
 .pos{color:var(--ok);font-weight:700} .neg{color:var(--rose);font-weight:700}
-.debt{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #EEF1EE}
-.debt:last-child{border-bottom:0}
-.debt .who{flex:1}
-.debt .amt{font:700 17px var(--display);font-variant-numeric:tabular-nums}
-.booking{border-top:1px solid #EEF1EE;padding:12px 0}
-.booking:first-of-type{border-top:0}
-.booking .bh{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.booking .bh b{font-weight:700}
-.booking .bh span{color:var(--muted);font-size:14px}
+
 .parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .part{border:0;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
 .part.pagat{background:var(--ok-l);color:var(--ok)}
@@ -302,8 +257,6 @@ tr:last-child td{border-bottom:0}
 /* ---------- botó afegir i menú ---------- */
 .fab{position:fixed;right:clamp(16px,3vw,36px);bottom:calc(22px + env(safe-area-inset-bottom));z-index:20;background:var(--jade);color:#fff;border:0;border-radius:999px;padding:15px 22px;font-weight:700;font-size:16px;box-shadow:0 10px 24px rgba(14,140,122,.35);display:flex;align-items:center;gap:8px}
 .fab:hover{background:#0b7466}
-.fab-menu{position:fixed;right:clamp(16px,3vw,36px);bottom:calc(86px + env(safe-area-inset-bottom));z-index:20;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
-.fab-menu button{border:0;border-radius:999px;padding:11px 18px;font-weight:700;background:#fff;box-shadow:0 6px 18px rgba(27,38,64,.18);font-size:15px}
 
 /* ---------- finestra (formularis) ---------- */
 .scrim{position:fixed;inset:0;background:rgba(27,38,64,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
@@ -341,9 +294,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--jade)}
 .btn.sec{background:#EEF1EE}
 .btn.del{background:#FBE7EA;color:var(--rose)}
 .err{color:var(--rose);font-weight:600;padding:8px 22px 0}
-.filelist{display:flex;flex-direction:column;gap:6px}
-.filerow{display:flex;align-items:center;gap:8px;font-size:14px}
-.filerow span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:60;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .loading{display:grid;place-items:center;min-height:50vh;color:var(--muted);font-weight:600}
 .empty{background:#fff;border:1.5px dashed var(--line);border-radius:var(--r-l);padding:28px;text-align:center;color:var(--muted)}
@@ -355,10 +306,10 @@ label.chk input{width:20px;height:20px;accent-color:var(--jade)}
 .viewer embed,.viewer iframe{width:100%;height:100%;border:0}
 .viewer .vb.pdf{display:block;text-align:center;padding:12px}
 .viewer .vb.pdf canvas{display:block;margin:0 auto 12px;box-shadow:0 2px 10px rgba(27,38,64,.15);background:#fff}
-.lnk{cursor:pointer}
+
 .sheet.conf{width:min(440px,100%);padding:22px 0 18px}
 .sheet.conf p{margin:0 22px;font-size:17px;font-weight:600}
-.lnk:hover{text-decoration:underline}
+
 .colorrow{display:flex;align-items:center;gap:10px;padding:6px 0}
 .colorrow input[type=color]{width:44px;height:32px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff}
 .colorrow span{flex:1}
@@ -376,10 +327,9 @@ label.chk input{width:20px;height:20px;accent-color:var(--jade)}
   .tabs button[aria-selected=true]{background:rgba(255,255,255,.14);color:#fff}
   main{padding-top:14px;padding-bottom:90px}
   .fab{bottom:calc(60px + env(safe-area-inset-bottom))}
-  .fab-menu{bottom:calc(120px + env(safe-area-inset-bottom))}
   .card{grid-template-columns:40px 1fr auto}
   .card .badge{width:40px;height:40px;font-size:20px}
-  .ag-day{grid-template-columns:70px 1fr}
+  
 }
 @media (prefers-reduced-motion:no-preference){
   .sheet{animation:up .22s ease-out}
@@ -482,31 +432,12 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 }
 .bar .chipbtn{white-space:nowrap}
 /* ===== botó Afegir: reserves i dia a dia ===== */
-.fab-menu .fm-sep{font:700 12px var(--body);color:#fff;background:rgba(27,38,64,.72);border-radius:999px;padding:3px 10px;margin-top:4px}
+
 .fab-menu button[hidden]{display:none}
 /* ===== Despeses ===== */
-.money-top .mt-cats{flex:1 1 auto;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:18px 28px;align-items:end}
-.money-top .mt-cats .big{font-size:clamp(22px,2.6vw,32px)}
-@media (max-width:1024px){.money-top .mt-cats{grid-column:1/-1;grid-template-columns:1fr 1fr;gap:14px 16px}.money-top .mt-cats .big{font-size:22px}}
-.fab-menu .fm-sep[hidden]{display:none}
-.sec-t{display:flex;flex-direction:column;gap:2px;margin:30px 0 14px;padding-top:18px;border-top:1px solid var(--line)}
-.sec-t span{font:800 24px/1.1 var(--display)}
-.sec-t small{font:500 14px var(--body);color:var(--muted);max-width:760px}
+
 .empty.mb{margin-bottom:10px}
-.deutes,.saldos{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-direction:column}
-.deutes li,.saldos li{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:9px 0;border-bottom:1px solid #EEF1EE;font-size:15px}
-.deutes li:last-child,.saldos li:last-child{border-bottom:0}
-.saldos li b{font-size:14px}
-.g-filtre{margin:0 0 10px}
-.g-dia{font:700 13px var(--body);color:var(--muted);margin:14px 0 4px}
-.g-dia:first-of-type{margin-top:4px}
-.g-row{width:100%;display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid #EEF1EE;padding:9px 2px;font:inherit;color:inherit}
-.g-row:hover{background:#F7F9F7}
-.g-row i{font-style:normal;font-size:19px;width:38px;height:38px;border-radius:11px;display:grid;place-items:center}
-.g-t,.g-q{display:flex;flex-direction:column;min-width:0}
-.g-t b{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.g-t small,.g-q small{color:var(--muted);font-size:13px}
-.g-q{text-align:right}.g-q b{font-variant-numeric:tabular-nums}
+
 .mchip.tot{border-style:dashed;color:var(--muted)}
 .mchip:disabled{opacity:.4;cursor:not-allowed}
 /* ===== Notes ===== */
@@ -523,7 +454,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .chipbtn.nou{border-style:dashed}
 /* ===== Mapa de la ruta ===== */
 .mapa-gran{height:max(460px,calc(100vh - 250px));border-radius:var(--r-l);overflow:hidden;background:#E8ECE9;border:1px solid var(--line);position:relative}
-@media (max-width:1024px){.mapa-gran{height:max(400px,calc(100vh - 250px));border-radius:var(--r-m)}.mapa-ajuda{display:none}}
+@media (max-width:1024px){.mapa-gran{height:max(400px,calc(100vh - 250px));border-radius:var(--r-m)}}
 .mk-ban{display:flex;align-items:center;gap:7px;background:#fff;border:2px solid var(--c);border-radius:12px;padding:4px 10px 4px 4px;box-shadow:0 4px 14px rgba(20,30,50,.25);font:600 13px/1.15 var(--body);color:var(--ink);white-space:nowrap;position:relative;cursor:default;margin-bottom:9px}
 .mk-ban::after{content:'';position:absolute;left:50%;bottom:-9px;width:12px;height:12px;background:#fff;border-right:2px solid var(--c);border-bottom:2px solid var(--c);transform:translateX(-50%) rotate(45deg)}
 .mk-ban b{display:grid;place-items:center;min-width:24px;height:24px;border-radius:8px;background:var(--c);color:#fff;font:800 13px var(--body)}
@@ -531,44 +462,23 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .mk-ban span{display:flex;flex-direction:column}
 .mk-ban small{font:500 11.5px var(--body);color:var(--muted)}
 .mk-h{font-size:15px;width:26px;height:26px;line-height:26px;text-align:center;background:#fff;border-radius:50%;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer}
-.parades{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
-.parada{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;padding:7px 12px 7px 8px;font:inherit;color:inherit;text-align:left}
-.parada:hover{border-color:var(--c)}
-.parada .pn{display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:var(--c);color:#fff;font:800 13px var(--body)}
-.parada .pt{display:flex;flex-direction:column}
-.parada b{font-size:14.5px}
-.parada small{color:var(--muted);font-size:12.5px}
-.parada .pe{margin-left:6px;font:700 12.5px var(--body);color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);border-radius:999px;padding:3px 9px;white-space:nowrap}
-.parada .pe.tr{color:var(--muted);background:#F0F2F1;font-style:italic}
+
 .mk-ban.tr{border-style:dashed}
 .maplibregl-popup-content{font:14px/1.4 var(--body);border-radius:12px;padding:10px 14px}
 /* ===== Resum en PDF (només en imprimir) ===== */
 #informe{display:none}
 @media print{
-  body.imprimint > *:not(#informe){display:none!important}
-  body.imprimint{background:#fff}
-  body.imprimint #informe{display:block;color:#1B2640;font:10pt/1.45 var(--body);-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  #informe .inf-cap{display:flex;justify-content:space-between;align-items:flex-end;gap:12pt;border-bottom:3pt solid #0E8C7A;padding-bottom:8pt;margin-bottom:8pt}
+
   #informe h1{font:800 24pt/1.05 var(--display);margin:0 0 4pt;letter-spacing:-.01em}
   #informe .sub{color:#4A5563;margin:0;font-size:10pt}
-  #informe .inf-data{color:#6B7684;font-size:9pt;margin:0;white-space:nowrap}
-  #informe .inf-ruta{margin:0 0 10pt;font-size:10pt}
-  #informe .inf-caixes{display:grid;grid-template-columns:repeat(3,1fr);gap:8pt;margin:0 0 6pt}
-  #informe .inf-caixes > div{border:1pt solid #DCE3DF;border-radius:8pt;padding:8pt 10pt;border-top:4pt solid #1B2640;break-inside:avoid}
-  #informe .inf-caixes .c-res{border-top-color:#0E8C7A}
-  #informe .inf-caixes .c-dia{border-top-color:#D9485F}
-  #informe .inf-caixes small{display:block;color:#6B7684;font-size:8.5pt;font-weight:600}
-  #informe .inf-caixes b{display:block;font:800 17pt/1.15 var(--display)}
-  #informe .inf-caixes span{font-size:9pt;color:#4A5563}
+
   #informe h2{font:800 14pt var(--display);margin:16pt 0 6pt;padding:0 0 3pt;border-bottom:1.2pt solid #1B2640;break-after:avoid}
-  #informe h2.h-res{border-bottom-color:#0E8C7A;color:#0B6F60}
-  #informe h2.h-dia{border-bottom-color:#D9485F;color:#B23246}
+
   #informe h3{font:700 10.5pt var(--display);margin:8pt 0 3pt;break-after:avoid}
   #informe h3 span{font-weight:500;color:#6B7684}
   #informe ul{margin:0;padding-left:14pt}
   #informe li{margin:1.5pt 0}
-  #informe .inf-2{display:grid;grid-template-columns:1fr 1fr;gap:14pt}
-  #informe .inf-dia{break-inside:avoid;text-align:left;border-left:2pt solid #DCE3DF;padding-left:8pt;margin:0 0 6pt}
+
   #informe table{width:100%;border-collapse:collapse;font-size:9pt}
   #informe thead{display:table-header-group}
   #informe th{text-align:left;font-weight:700;color:#4A5563;border-bottom:1pt solid #1B2640;padding:4pt 5pt;font-size:8.5pt}
@@ -577,11 +487,9 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
   #informe tbody tr:nth-child(even) td{background:#F6F8F7}
   #informe tr.tot td{font-weight:800;border-top:1pt solid #1B2640;background:#fff!important}
   #informe .n{text-align:right;white-space:nowrap}
-  #informe .z{color:#8A949F}
+  
   #informe .ok{color:#2E8B57;font-weight:700}
-  #informe .inf-nota{color:#6B7684;font-size:8.5pt;margin:3pt 0 0}
-  html:has(body.imprimint),body.imprimint{background:#fff!important}
-  #informe .peu{color:#8A949F;font-size:8pt;margin-top:18pt;border-top:.5pt solid #DCE3DF;padding-top:5pt}
+
   @page{margin:14mm 13mm}
 }
 
@@ -603,7 +511,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .sug-fix{box-shadow:none;max-height:none;margin-top:10px}
 .loc-ok{font-weight:600;font-size:12px;color:var(--jade,#0E8C7A);margin-top:2px}
 .loc-ok[hidden]{display:none}
-.mapa-ajuda{margin:0 0 0 auto;font-size:13.5px}
+
 .mk-ban.edit{cursor:pointer}
 .mk-ban.edit:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,30,50,.3)}
 .mk-m{width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid var(--c);display:grid;place-items:center;font-size:15px;box-shadow:0 2px 8px rgba(20,30,50,.25);cursor:default}
@@ -620,25 +528,13 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .mk-ban.grup:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(20,30,50,.3)}
 .mk-fix{border:0;background:#F1F4F2;border-radius:8px;width:26px;height:26px;display:grid;place-items:center;font-size:13px;cursor:pointer;margin-left:2px;padding:0}
 .mk-fix:hover{background:#DDEFE8}
-.mapa-ajuda{text-align:right}
+
 /* ===== pestanya Despeses: dos apartats ===== */
-.dsel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
-.dsel-b{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:var(--r-l);padding:14px 16px;font:inherit;color:var(--ink);cursor:pointer}
-.dsel-b:hover{border-color:#B9C7C1}
-.dsel-b[aria-selected="true"]{border:2px solid var(--jade,#0E8C7A);background:#F1F8F5;padding:13.5px 15.5px;box-shadow:0 4px 14px rgba(14,140,122,.12)}
-.dsel-ic{font-size:24px;width:44px;height:44px;border-radius:12px;background:#F1F4F2;display:grid;place-items:center}
-.dsel-b[aria-selected="true"] .dsel-ic{background:#fff}
-.dsel-t,.dsel-q{display:flex;flex-direction:column;min-width:0}
-.dsel-t b{font:700 16px/1.25 var(--display)}
-.dsel-t small,.dsel-q small{color:var(--muted);font-size:12.5px;font-weight:500}
-.dsel-q{text-align:right}
-.dsel-q b{font:800 20px/1.1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
-.res-cap{margin:0 0 12px}
+
 .resgrup{margin-bottom:14px;padding-bottom:6px}
 .resgrup h3{display:flex;align-items:baseline;gap:10px}
 .resgrup h3 small{font:500 13px var(--body);color:var(--muted)}
-.resrow{width:100%;display:grid;grid-template-columns:40px minmax(0,1.4fr) minmax(0,1fr) 140px auto;gap:14px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid #EEF1EE;padding:12px 2px;font:inherit;color:inherit;cursor:pointer}
-.resrow:hover{background:#F7F9F7}
+
 .rr-ic{font-size:19px;width:40px;height:40px;border-radius:11px;background:#F1F4F2;display:grid;place-items:center}
 .rr-t,.rr-p,.rr-q{display:flex;flex-direction:column;gap:2px;min-width:0}
 .rr-t b{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -647,16 +543,9 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .rr-p .pbar i{display:block;height:100%;background:var(--ok,#2E8B57);border-radius:99px}
 .rr-q{text-align:right}.rr-q b{font-variant-numeric:tabular-nums;white-space:nowrap}
 .rr-e{display:flex;justify-content:flex-end}
-.dia-cap{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px;color:var(--muted);font-size:14px}
+
 @media (max-width:1024px){
-  .dsel{gap:8px}
-  .dsel-b{grid-template-columns:1fr;gap:6px;padding:12px}
-  .dsel-b[aria-selected="true"]{padding:11.5px}
-  .dsel-ic{width:36px;height:36px;font-size:20px}
-  .dsel-t b{font-size:14.5px}
-  .dsel-t small{display:none}
-  .dsel-q{text-align:left}.dsel-q b{font-size:18px}
-  .resrow{grid-template-columns:36px minmax(0,1fr) auto;gap:4px 10px}
+
   .rr-ic{width:36px;height:36px;grid-row:1/3}
   .rr-p{grid-column:2/4;grid-row:2}
   .rr-e{grid-column:2/4;justify-content:flex-start}
@@ -668,13 +557,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
   .fab{width:52px;height:52px;padding:0;justify-content:center;border-radius:50%;font-size:0;gap:0;right:14px;bottom:calc(72px + env(safe-area-inset-bottom));box-shadow:0 6px 16px rgba(14,140,122,.38)}
   .fab span{font-size:30px!important;line-height:1;margin-top:-2px}
   .fab[aria-expanded="true"] span{transform:rotate(45deg)}
-  .fab-menu{left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:stretch;background:#fff;border-radius:22px 22px 0 0;padding:18px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 0 0 100vmax rgba(15,23,42,.4);z-index:40}
-  .fab-menu::before{content:'Què vols afegir?';grid-column:1/-1;font:800 19px var(--display);color:var(--ink);margin:0 2px 2px}
-  .fab-menu button{border-radius:14px;box-shadow:none;background:#F2F5F3;padding:14px 12px;text-align:left;font-size:15px;color:var(--ink)}
-  .fab-menu button:active{background:#E2EEE9}
-  .fab-menu .fm-sep{grid-column:1/-1;background:none;color:var(--muted);padding:6px 2px 0;font-size:13px;margin:0;border-radius:0}
 }
-@media (max-width:1024px){.fab-menu .fm-torna{grid-column:1/-1}}
 /* ===== capçalera més baixa al mòbil ===== */
 @media (max-width:1024px){
   .top{padding-top:8px;padding-bottom:8px}
@@ -695,20 +578,9 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 @media (max-width:420px){.top .meta span:nth-child(3){display:none}}
 
 /* ===== Resum: dos blocs ben separats ===== */
-.bloc{border-radius:var(--r-l);padding:16px 16px 4px;margin:22px 0 10px;border:1px solid var(--line)}
-.bloc-res{background:#F1F8F5;border-color:#CFE7DF}
-.bloc-dia{background:#FCF3F4;border-color:#F2D6DB}
-.bloc-h{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+
 .bloc-ic{font-size:22px;width:44px;height:44px;border-radius:12px;background:#fff;display:grid;place-items:center;flex:none}
-.bloc-t{display:flex;flex-direction:column;min-width:0;flex:1}
-.bloc-t b{font:800 20px/1.15 var(--display)}
-.bloc-t small{color:var(--muted);font-size:13px}
-.bloc-q{display:flex;flex-direction:column;text-align:right}
-.bloc-q b{font:800 22px/1.1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
-.bloc-q small{color:var(--muted);font-size:12.5px}
-.bloc-res .bloc-q b{color:#0B6F60}.bloc-dia .bloc-q b{color:#B23246}
-.bloc .panel{margin-bottom:12px}
-.bloc .grid2.mb{margin-bottom:0}
+
 .tipus-b{display:flex;flex-direction:column;gap:10px}
 .tb-r{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) auto;gap:10px;align-items:center}
 .tb-n{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -716,11 +588,11 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .tb-q{display:flex;flex-direction:column;text-align:right}.tb-q b{font-size:14px}.tb-q small{font-size:12px;color:var(--muted)}
 .chipbtn.fet{background:#E8F5EE;border-color:#BFE0CD;color:#1F7A4A;font-weight:700}
 .chipbtn.fet:hover{background:#2E8B57;color:#fff;border-color:#2E8B57}
-.g-q .clip{font-size:12px;opacity:.75}
+
 .opc{font:500 12.5px var(--body);color:var(--muted);margin-left:6px}
 .drop.mini{padding:12px;flex-direction:row;gap:10px;justify-content:center}
 .drop.mini .gran{font-size:18px}
-@media (max-width:1024px){.bloc{padding:12px 10px 2px;margin-left:-4px;margin-right:-4px}.bloc-t b{font-size:17px}.bloc-q b{font-size:18px}.bloc-t small{display:none}.tb-r{grid-template-columns:minmax(0,120px) minmax(0,1fr) auto}}
+@media (max-width:1024px){.tb-r{grid-template-columns:minmax(0,120px) minmax(0,1fr) auto}}
 /* ===== botons d'informació ===== */
 .ibtn{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;border:1.5px solid #AEB8B3;background:#fff;color:#5B6672;font:italic 700 11.5px/1 Georgia,serif;padding:0;margin-left:6px;vertical-align:middle;cursor:pointer;position:relative;top:-1px;flex:none}
 .ibtn:hover,.ibtn[aria-expanded="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
@@ -739,79 +611,43 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .fotodet summary::-webkit-details-marker{display:none}
 .fd-mini{width:72px;height:46px;border-radius:9px;background-size:cover;background-position:center;flex:none}
 .fd-t{display:flex;flex-direction:column;flex:1;min-width:0}.fd-t b{font-size:14.5px}.fd-t small{color:var(--muted);font-size:12.5px}
-.fotodet .chev{color:var(--muted);transition:transform .15s}
-.fotodet[open] .chev{transform:rotate(180deg)}
 .fotodet .fotos{padding:4px 10px 0}
 .fotodet #f_atzar{margin:6px 12px 10px}
 
 /* ===== Resum: desglossament per subcategories ===== */
-.money-top.mt2{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 36px;align-items:start}
-.mt2 .mt-main{display:flex;flex-direction:column}
-.mt2 .mt-donut{margin:14px 0 0;align-self:flex-start}
-.mt2 .mt-donut svg{width:130px;height:130px}
-.mt-desg{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
 .dg{background:#fff;border:1px solid var(--line);border-radius:var(--r-l);padding:14px 16px 8px}
-.dg-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;padding-bottom:8px;border-bottom:1px solid #EEF1EE}
-.dg-h span{font:700 15px var(--display)}
-.dg-h b{font:800 19px var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
-.dg-h b small{font:600 12px var(--body);color:var(--muted)}
-.dg-r{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(40px,1fr) auto;gap:10px;align-items:center;padding:7px 0}
-.dg-n{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dg-n i{width:10px;height:10px;border-radius:3px;flex:none}
-.dg-t{height:8px;background:#EEF1EF;border-radius:99px;overflow:hidden}.dg-t i{display:block;height:100%;border-radius:99px}
-.dg-v{display:flex;flex-direction:column;text-align:right}
-.dg-v b{font-size:14.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.dg-v small{font-size:11.5px;color:var(--muted);white-space:nowrap}
-@media (max-width:900px){.money-top.mt2{grid-template-columns:1fr}.mt2 .mt-main{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 18px}.mt2 .mt-donut{margin:0 0 0 auto}.mt2 .mt-donut svg{width:96px;height:96px}}
-@media (max-width:640px){.mt-desg{grid-template-columns:1fr}}
+
 /* saldos amb barra */
-.saldos.sb li{display:grid;grid-template-columns:minmax(0,110px) minmax(0,1fr) 92px;gap:10px;align-items:center}
-.sb-n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sb-t{position:relative;height:10px;background:#F1F3F2;border-radius:99px}
-.sb-t::before{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:#B9C3BC}
-.sb-t i{position:absolute;top:0;bottom:0;border-radius:99px}
-.sb-t i.p{left:50%;background:#2E8B57}.sb-t i.n{right:50%;background:#D9485F}
-.saldos.sb b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.sb-ll{display:flex;gap:14px;justify-content:flex-end;font-size:12px;font-weight:600;margin:6px 0 0}
+
 /* «Marcar com a tornat»: encara no està fet */
 .chipbtn.marcar{background:#fff;border:1.5px solid #C9D3CE;color:var(--ink);font-weight:700;white-space:nowrap}
 .chipbtn.marcar:hover{border-color:var(--jade,#0E8C7A);color:var(--jade,#0E8C7A);background:#F1F8F5}
 .chipbtn.anar{margin-top:10px}
 
 /* Despeses → reserves: parts de cadascú i comprovants, com a l'itinerari */
-.resitem{border-top:1px solid #EEF1EE}
-.resitem .resrow{border-top:0}
-.resitem .pags{margin:0 0 12px 54px;padding:9px 0 0;border-top:1px dashed var(--line)}
-.resitem .pags .ph{font-size:14px;color:var(--muted);margin-bottom:7px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
-.resitem .pags .ph b,.resitem .pags .ph .imp{color:var(--ink);font-weight:700}
-.resitem .pags .parts{margin:0 0 7px}
-.resitem .rr-files{margin:-4px 0 12px 54px;display:flex;flex-wrap:wrap;gap:6px}
+
 .rr-ed{font-size:12.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 11px;background:#fff;white-space:nowrap}
-.resrow:hover .rr-ed{color:var(--jade,#0E8C7A);border-color:var(--jade,#0E8C7A)}
-@media (max-width:1024px){.resitem .pags,.resitem .rr-files{margin-left:0}.rr-ed{display:none}}
+
+@media (max-width:1024px){.rr-ed{display:none}}
 /* ===== Resum: capçalera ===== */
 .rhero{background:#fff;border:1px solid var(--line);border-radius:var(--r-l);padding:20px 22px 18px;margin:4px 0 20px}
 .rh-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .rh-top small{display:block;color:var(--muted);font-size:13px;font-weight:600}
 .rh-big{font:800 clamp(40px,5.5vw,60px)/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .rh-tot{text-align:right}.rh-tot b{display:block;font:800 22px/1.15 var(--display);font-variant-numeric:tabular-nums}.rh-tot span{color:var(--muted);font-size:13px}
-.rh-bar{display:flex;gap:2px;height:30px;border-radius:10px;overflow:hidden;margin:16px 0 18px;background:#E6EBE8}
-.rh-bar span{min-width:4px;display:flex;align-items:center;justify-content:center;color:#fff;font:700 12px var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
-.rh-grups{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px}
-.rh-gh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px;padding:0 0 8px;border-bottom:1px solid #EEF1EE}
-.rh-gh span{font:700 15px var(--display)}
-.rh-gh b{font:800 18px var(--display);white-space:nowrap;font-variant-numeric:tabular-nums}.rh-gh b small{font:600 12px var(--body);color:var(--muted)}
+
 .rh-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .rh-tile{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;background:#FCFDFC}
 .rt-n{font-size:13px;font-weight:600;color:var(--muted);line-height:1.25}
 .rh-tile b{font:800 20px/1.15 var(--display);font-variant-numeric:tabular-nums}
 .rh-tile small{font-size:11.5px;color:var(--muted)}
-@media (max-width:1024px){.rhero{padding:16px 14px}.rh-grups{grid-template-columns:1fr;gap:16px}.rh-tiles{grid-template-columns:1fr 1fr}.rh-tot{text-align:left}.rh-tile b{font-size:17px}}
+@media (max-width:1024px){.rhero{padding:16px 14px}.rh-tiles{grid-template-columns:1fr 1fr}.rh-tot{text-align:left}.rh-tile b{font-size:17px}}
 .rh-top{align-items:center}
 .rh-xifres{display:flex;flex-direction:column}
 .rh-xifres .rh-tot{text-align:left;margin-top:10px}.rh-xifres .rh-tot b{display:inline;font-size:20px}.rh-xifres .rh-tot span{font-size:14px}
 .rh-donut{line-height:0;margin-left:auto}.rh-donut svg{width:150px;height:150px}
-.rh-top + .rh-grups{margin-top:16px}
+
 @media (max-width:1024px){.rh-donut svg{width:110px;height:110px}}
 
 /* itinerari: estat dels pagaments en una línia */
@@ -824,7 +660,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .pags-res.ok .pr-t{color:var(--ok,#2E8B57);font-weight:600}
 .chipbtn.pr-go{border-color:#F0C98F;background:#FFF6E8;color:#8A5300;font-weight:700}
 .chipbtn.pr-go:hover{background:#F2A23A;border-color:#F2A23A;color:#fff}
-.resitem.flash{animation:flashr 1.6s ease}
+
 @keyframes flashr{0%,30%{background:#FFF3D6;box-shadow:0 0 0 3px #F4C76B inset}100%{background:transparent;box-shadow:none}}
 .rh-tiles.rh-totes{margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 @media (max-width:1024px){.rh-tiles.rh-totes{grid-template-columns:1fr 1fr}}
@@ -852,18 +688,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .chipbtn.marcar{border-color:#F0C98F;background:#FFF6E8;color:#8A5300}
 .chipbtn.marcar:hover{background:#F2A23A;border-color:#F2A23A;color:#fff}
 /* Despeses: l'apartat triat ben clar */
-.dsel-b{position:relative;transition:background .15s,border-color .15s,box-shadow .15s}
-.dsel-b[aria-selected="false"]{background:#F7F8F7;border-color:#E2E7E4}
-.dsel-b[aria-selected="false"] .dsel-t b,.dsel-b[aria-selected="false"] .dsel-q b{color:#5B6672}
-.dsel-b[aria-selected="false"]:hover{background:#fff;border-color:#B9C7C1}
-.dsel-b[data-vd="dia"][aria-selected="true"]{background:#D9485F;border-color:#D9485F;box-shadow:0 8px 22px rgba(217,72,95,.28)}
-.dsel-b[data-vd="res"][aria-selected="true"]{background:#0E8C7A;border-color:#0E8C7A;box-shadow:0 8px 22px rgba(14,140,122,.28)}
-.dsel-b[aria-selected="true"],.dsel-b[aria-selected="true"] .dsel-t b,.dsel-b[aria-selected="true"] .dsel-q b{color:#fff}
-.dsel-b[aria-selected="true"] .dsel-t small,.dsel-b[aria-selected="true"] .dsel-q small{color:rgba(255,255,255,.85)}
-.dsel-b[aria-selected="true"]::after{content:'';position:absolute;left:50%;bottom:-9px;transform:translateX(-50%) rotate(45deg);width:16px;height:16px;background:inherit;border-radius:3px}
-.dsel-b[data-vd="dia"][aria-selected="true"]::after{background:#D9485F}.dsel-b[data-vd="res"][aria-selected="true"]::after{background:#0E8C7A}
-.dsel{margin-bottom:22px}
-.registre + .quideu{margin-top:16px}
+
 .bar.bar-xl{flex-wrap:nowrap;align-items:center}
 .bar.bar-xl h2{min-width:0;margin-right:auto}
 .bar.bar-xl [data-xlsx]{flex:none;white-space:nowrap}
@@ -882,26 +707,19 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 @media (max-width:1024px){
   #desant{top:auto;bottom:calc(78px + env(safe-area-inset-bottom))}
   #main{padding-bottom:calc(150px + env(safe-area-inset-bottom))}
-  .sheet .fg{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
-  .tscroll table{font-size:13.5px}.tscroll th{white-space:nowrap}
+  
   .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
 }
 @media (max-width:1024px){.mapa-gran{height:max(380px,calc(100vh - 250px));height:max(380px,calc(100dvh - 250px))}}
 .mapa-gran{height:max(460px,calc(100dvh - 250px))}
 @media (max-width:1024px){.mapa-gran{height:max(380px,calc(100vh - 250px));height:max(380px,calc(100dvh - 250px))}}
 /* Despeses amb un sol tipus: títol fix, sense haver de triar */
-.dsol{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;border-radius:var(--r-l);padding:14px 16px;margin:0 0 16px;color:#fff}
-.dsol-dia{background:#D9485F}.dsol-res{background:#0E8C7A}
-.dsol .dsel-ic{background:#fff}
-.dsol .dsel-t b,.dsol .dsel-q b{color:#fff}.dsol .dsel-q small{color:rgba(255,255,255,.85)}
-#sec_subs .pchip{padding-right:11px}
-#sec_subs .pchip:has(button){padding-right:4px}
-#sec_subs .pchip small{font-weight:500;margin-left:3px}
+
 .sub-nou{display:flex;gap:8px;margin-top:10px}
 .sub-nou input{border:1px solid var(--line);border-radius:12px;padding:9px 11px;font:inherit;min-width:0;background:#fff}
 .sub-nou input:first-child{width:58px;text-align:center;flex:none}
 .sub-nou input:nth-child(2){flex:1}
-#s_err{color:var(--rose);font-size:13px;margin-top:6px}
+
 /* configuració en grups desplegables */
 details.cfgg{border:1.5px solid var(--line);border-radius:16px;background:#fff;margin:10px 0;overflow:hidden}
 details.cfgg>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;user-select:none}
@@ -912,8 +730,6 @@ details.cfgg>summary:focus-visible{outline:2px solid var(--jade);outline-offset:
 .cg-t{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
 .cg-t b{font-size:15.5px}
 .cg-t small{color:var(--muted);font-size:12.5px;line-height:1.3}
-details.cfgg>summary .chev{color:var(--soft);transition:transform .2s;font-size:13px}
-details.cfgg[open]>summary .chev{transform:rotate(180deg)}
 details.cfgg[open]>summary{border-bottom:1px solid #EEF1EE}
 .cg-cos{padding:4px 14px 14px}
 .cg-cos>section{margin:0;padding:12px 0 4px;border:0}
@@ -922,11 +738,10 @@ details.cfgg[open]>summary{border-bottom:1px solid #EEF1EE}
 .cg-cos>section>h3.cg-amaga{display:none}
 details.cfgg.perill .cg-ic{background:#FBE7EA}
 details.cfgg.perill .cg-t b{color:var(--rose)}
-@media (prefers-reduced-motion:reduce){details.cfgg>summary .chev{transition:none}}
 details.cfgg{margin:10px 22px}
 details.cfgg:first-of-type{margin-top:16px}
 @media (max-width:1024px){details.cfgg{margin:8px 14px}}
-.mk-hb{font-style:normal;font-size:.9em;margin-right:4px}
+
 /* botó i selector d'emojis */
 .embtn{width:52px;flex:none;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;position:relative}
 .embtn::after{content:'▾';position:absolute;right:4px;bottom:3px;font-size:9px;color:var(--soft)}
@@ -966,8 +781,7 @@ label.opc>span{flex:1;min-width:0}
 .gp-tot small{color:var(--muted);font-size:12.5px;margin-left:auto}
 .gp-tot.buit{display:block;background:#F5F7F6;color:var(--muted);font-size:13.5px}
 input.gq-auto{background:#F5F7F6 !important;color:var(--ink);font-weight:700;cursor:default}
-.gp-ok{color:#1F7A4A !important;font-weight:600}
-.gp-ko{color:#B4542C !important;font-weight:600}
+
 /* ===== barra de baix del mòbil: fixa del tot. No s'hi pot arrossegar res (ni la pàgina ni el text de dins)
    i el text de cada botó no pot quedar desplaçat ni tallat ===== */
 @media (max-width:1024px){
@@ -983,57 +797,256 @@ input.gq-auto{background:#F5F7F6 !important;color:var(--ink);font-weight:700;cur
 .xls-ic{position:relative;display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#1F8A4C;color:#fff}
 .xls-ic .xls-fl{position:absolute;right:-4px;bottom:-4px;width:15px;height:15px;padding:2px;border-radius:50%;background:#17663B;box-shadow:0 0 0 2px #E9F6EE}
 /* ===== Despeses per apartats ===== */
-.dsec{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 0 6px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
-.dsec-b{flex:none;display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);background:#fff;border-radius:16px;padding:9px 14px 9px 9px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);transition:background .15s,border-color .15s}
-.dsec-b:hover{border-color:color-mix(in srgb,var(--c) 45%,#fff)}
-.dsec-b .dsec-ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:19px;background:color-mix(in srgb,var(--c) 13%,#fff);flex:none}
-.dsec-t{display:flex;flex-direction:column;line-height:1.2}
-.dsec-t b{font-size:14.5px;white-space:nowrap}
-.dsec-t small{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap}
-.dsec-b[aria-selected="true"]{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--c) 30%,transparent)}
-.dsec-b[aria-selected="true"] .dsec-ic{background:rgba(255,255,255,.95)}
-.dsec-b[aria-selected="true"] small{color:rgba(255,255,255,.85)}
-.dsec-b:focus-visible{outline:2px solid var(--c);outline-offset:2px}
-.dsec-cap{display:flex;align-items:center;gap:12px;padding:12px 4px 12px;margin:2px 0 8px;border-bottom:2px solid color-mix(in srgb,var(--c) 30%,#fff)}
-.dsec-cap .dsel-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:color-mix(in srgb,var(--c) 13%,#fff);flex:none}
-.dsec-cap .dsel-t{flex:1;min-width:0;display:flex;flex-direction:column}
-.dsec-cap .dsel-t b{font:700 18px var(--display)}
-.dsec-cap .dsel-t small{color:var(--muted);font-size:13px}
-.dsec-cap .dsel-q{text-align:right;display:flex;flex-direction:column}
-.dsec-cap .dsel-q b{font-size:18px}
-.dsec-cap .dsel-q small{color:var(--muted);font-size:12.5px}
+
 .chipbtn.anar[data-dsec]{margin:4px 0 18px}
 /* com es paga */
-.pmode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 12px}
-.pmode button{display:flex;align-items:flex-start;gap:10px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px 12px;cursor:pointer;font:inherit;color:var(--ink)}
-.pmode button[aria-checked="true"]{border-color:#0E8C7A;background:#EAF6F2;box-shadow:inset 0 0 0 1px #0E8C7A}
-.pm-ic{font-size:20px;line-height:1.1}
-.pm-t{display:flex;flex-direction:column;gap:2px}
-.pm-t b{font-size:14.5px}
-.pm-t small{color:var(--muted);font-size:12.5px;line-height:1.35}
-@media (max-width:520px){.pmode{grid-template-columns:1fr}}
+
 /* despeses amb comprovant i al comptat */
-.g-item{border-bottom:1px solid #EEF1EE}
-.g-item:last-child{border-bottom:0}
-.g-item .g-row{border-bottom:0}
-.g-mode{white-space:nowrap}
-.gpags{margin:-2px 0 10px 50px}
-.gpags .ph{font-size:13px;color:var(--muted);margin-bottom:6px}
-.rr-cpt{color:#3B4A63;font-weight:600}
-.termini.comptat{background:#EEF1F6;color:#3B4A63;border-color:#D5DBE6}
+
 .part.comptat{background:#F2F4F7;color:#3B4A63;border:1px solid #E0E4EA;cursor:default}
-.pags-res.cpt{background:#F2F4F8}
-@media (max-width:1024px){.gpags{margin-left:0}}
-.dsec{flex-wrap:wrap;overflow:visible;padding:2px 0 8px}
+
+/* ==================================================================
+   Els diners: Despeses (totes · qui deu a qui), Resum i formularis
+   ================================================================== */
+.chv{flex:none;color:var(--soft);transition:transform .18s}
+[aria-expanded="true"]>.chv,details[open]>summary>.chv{transform:rotate(180deg)}
+.bar-d{margin-bottom:14px}
+.segv button{padding:8px 18px;font-size:15px}
+.segv .nb{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;margin-left:7px;border-radius:999px;background:#E58E1A;color:#fff;font:700 12px/1 var(--body)}
+.d-tot{display:flex;align-items:center;flex-wrap:wrap;gap:4px 20px;margin:0 0 14px;color:var(--muted);font-size:15px;min-height:36px}
+.d-tot b{color:var(--ink);font:700 18px var(--display);font-variant-numeric:tabular-nums}
+.segp{margin-left:auto}
+.segp button{padding:5px 12px;font-size:13.5px}
+
+/* un apartat per tipus (o per dia) */
+.tg{background:#fff;border:1px solid var(--line);border-radius:18px;margin:0 0 12px;overflow:hidden}
+.tg-cap{width:100%;display:flex;align-items:center;gap:12px;padding:12px 16px;background:none;border:0;text-align:left;color:inherit}
+button.tg-cap:hover{background:#FAFBFA}
+.tg.obert>.tg-cap{border-bottom:1px solid #EBEFEC}
+.tg-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none;background:color-mix(in srgb,var(--c) 14%,#fff)}
+.tg-t{flex:1;min-width:0;display:flex;flex-direction:column}
+.tg-t b{font:700 17px/1.25 var(--display)}
+.tg-t small,.tg-q small{color:var(--muted);font-size:13px}
+.tg-t em{font-style:normal;font-weight:600;color:var(--warn);white-space:nowrap}
+.tg-q{display:flex;flex-direction:column;text-align:right;white-space:nowrap}
+.tg-q b{font:700 17px/1.25 var(--display);font-variant-numeric:tabular-nums}
+.tg-cap.fix{padding:10px 16px}
+.tg-cap.fix .tg-t b,.tg-cap.fix .tg-q b{font-size:15px}
+.tg-mes{display:block;width:100%;padding:12px;border-top:1px solid #F0F3F1;text-align:center}
+
+/* una despesa, del tipus que sigui */
+.dx{border-top:1px solid #F0F3F1}
+.dx:first-child{border-top:0}
+.dx-cap{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr) auto minmax(96px,auto) 12px;gap:4px 14px;align-items:center;padding:11px 16px;background:none;border:0;text-align:left;color:inherit}
+.dx-cap:hover{background:#FAFBFA}
+.dx-dt,.dx-ic{width:40px;height:40px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#F2F5F3;color:var(--muted);font:600 11px/1.1 var(--body)}
+.dx-dt b{font:700 16px/1.1 var(--display);color:var(--ink)}
+.dx-ic{font-size:19px;background:color-mix(in srgb,var(--c) 13%,#fff)}
+.dx-t{display:flex;flex-direction:column;min-width:0}
+.dx-t b{font-size:15.5px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.dx-t small,.dx-q small{color:var(--muted);font-size:13px;line-height:1.35}
+.dx-e{display:flex;flex-wrap:wrap;align-items:center;gap:5px;justify-content:flex-end}
+.dx-q{display:flex;flex-direction:column;text-align:right;white-space:nowrap}
+.dx-q b{font-size:15.5px;font-variant-numeric:tabular-nums}
+.pin{display:inline-block;font:600 12.5px/1.2 var(--body);padding:4px 9px;border-radius:999px;white-space:nowrap}
+.pin.ok{background:var(--ok-l);color:#23703F}
+.pin.falta{background:var(--warn-l);color:#94530A}
+.pin.fi{background:#EDF0F6;color:#43516B}
+.pin.rsv{background:#FFF6D6;color:#735000}
+.pin.ko{background:#FDE8EC;color:#A3243B}
+.dx.obert{background:#FAFBFA}
+.dx-cos{padding:2px 16px 16px 70px}
+.dx-h{display:flex;align-items:baseline;justify-content:space-between;gap:4px 14px;flex-wrap:wrap;font-size:14.5px;color:var(--muted);margin-top:8px}
+.dx-h b,.dx-p b,.dx-nota b,.dx-r b{color:var(--ink)}
+.dx-h small{font-size:13px}
+.dx-p{font-size:14.5px;color:var(--muted);margin:8px 0 0}
+.dx-nota{font-size:13px;color:var(--muted);margin:8px 0 0}
+.dx-cos .parts{margin-top:8px}
+.dx-r{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;border-radius:12px;padding:8px 8px 8px 14px;margin:4px 0 6px;font-size:14px;min-height:46px}
+.dx-r.rsv{background:#FFF9E5}.dx-r.ko{background:#FDF0F2;color:#8C2236}.dx-r.ok{background:#F0F8F3;color:#23703F}
+.dx-r.ko b{color:inherit}
+.dx-r.ok{flex-wrap:nowrap}
+.dx-r .chipbtn{flex:none}
+.dx-peu{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.dx.flash{animation:dxf 2s ease}
+@keyframes dxf{0%,45%{background:#FFF3D6}100%{background:#FAFBFA}}
+/* els noms: en taronja, qui falta (cercle buit); en verd, qui ja ha pagat */
+.part{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;font-size:13.5px;min-height:32px}
+.part.pendent{background:#fff;color:#94530A;box-shadow:inset 0 0 0 1.5px #EDBE82}
+.part.pendent::before{content:'';width:11px;height:11px;border-radius:50%;border:1.6px solid currentColor;flex:none}
+.part.pendent:hover{background:var(--warn-l)}
+.part.pagat{color:#23703F}
+.part.payer{outline:0;box-shadow:inset 0 0 0 1.5px #9ACBAE}
+.part.pagat.sense{cursor:default}
+.part.comptat{background:#EDF0F6;color:#43516B;border:0}
+
+/* qui deu a qui */
+.qd-qui{display:inline-flex;align-items:center;gap:10px;font-size:14.5px;font-weight:600;color:var(--muted);margin:0 0 14px}
+.qd-qui select{font:600 15px var(--body);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;background:#fff}
+.qd-res{display:flex;flex-wrap:wrap;gap:10px 34px;margin:0 0 16px}
+.qd-res div{display:flex;flex-direction:column}
+.qd-res small{font-size:13.5px;color:var(--muted);font-weight:600}
+.qd-res b{font:800 26px/1.15 var(--display);font-variant-numeric:tabular-nums}
+.qd-p{background:#fff;border:1px solid var(--line);border-radius:18px;margin:0 0 14px;padding:14px 18px 4px}
+.qd-p>header{display:flex;align-items:flex-start;gap:14px;padding:0 0 10px}
+.qd-p>header>div{flex:1;min-width:0}
+.qd-p h3{font:700 18px/1.25 var(--display);margin:0}
+.qd-p header p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.qd-p>header>b{font:700 19px/1.25 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}
+.qd-p.ara>header>b{color:#94530A}
+.qd-p ul{list-style:none;margin:0;padding:0}
+.qd{display:grid;grid-template-columns:minmax(0,1fr) auto 128px;gap:2px 16px;align-items:center;padding:10px 0;border-top:1px solid #F0F3F1}
+.qd-t{display:flex;flex-direction:column;min-width:0;font-size:15.5px}
+.qd-t small{color:var(--muted);font-size:13px}
+.qd-q{font-size:15.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qd .chipbtn{justify-self:end}
+.qd-ok{margin:0;padding:10px 0 12px;color:#23703F;font-weight:600;font-size:14.5px}
+.qd-cap{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;padding:0 0 10px;text-align:left;color:inherit}
+.qd-cap small{color:var(--muted);font-size:13.5px;flex:1}
+.qd-p.fets .qd-t{font-size:14.5px}
+.chipbtn.marcar{padding:7px 14px}
+
+/* itinerari: el pagament en una línia */
+.pags-res.fi .pr-t b{color:var(--ink)}
+
+/* resum: un compte per persona */
+.cps{padding-bottom:14px}
+.cps ul{list-style:none;margin:0;padding:0}
+.cps-h,.cp-cap{display:grid;grid-template-columns:minmax(90px,1.1fr) 104px 104px minmax(60px,1.4fr) minmax(190px,auto) 12px;gap:4px 16px;align-items:center}
+.cps-h{color:var(--muted);font-size:13px;font-weight:600;padding:0 0 6px}
+.cps-h span:nth-child(2),.cps-h span:nth-child(3),.cps-h span:nth-child(5),.cp-v,.cp-s{text-align:right;font-variant-numeric:tabular-nums}
+.cp{border-top:1px solid #F0F3F1}
+.cp-cap{width:100%;background:none;border:0;padding:10px 0;text-align:left;color:inherit;font-size:14.5px}
+.cp-cap:hover .cp-n{text-decoration:underline;text-underline-offset:3px}
+.cp-n{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cp-v{color:var(--muted)}
+.cp-v small{display:none}
+.cp-b{position:relative;height:8px;background:#F0F3F1;border-radius:99px}
+.cp-b::before{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:#C3CCC6}
+.cp-b i{position:absolute;top:0;bottom:0}
+.cp-b i.p{left:50%;background:var(--ok);border-radius:0 99px 99px 0}.cp-b i.n{right:50%;background:#D9485F;border-radius:99px 0 0 99px}
+.cp-s{font-weight:700;white-space:nowrap}
+.cp-s small{font-weight:500;font-size:13px;color:var(--muted)}
+.cp-s.zero{color:var(--muted);font-weight:600}
+.cp-d{padding:0 0 10px!important}
+.cp-d li{display:flex;flex-wrap:wrap;gap:0 10px;padding:3px 0;font-size:14px}
+.cp-d small{color:var(--muted);font-size:13px}
+.cps .chipbtn.anar{margin-top:12px}
+
+/* formularis: quan paga la resta */
+.quan{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
+.quan button{display:flex;align-items:flex-start;gap:11px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:12px 14px;color:var(--ink)}
+.quan button>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.quan b{font-size:15px}
+.quan small{color:var(--muted);font-size:13.5px;line-height:1.4}
+.quan small b{font-size:inherit;color:var(--ink)}
+.quan i{width:20px;height:20px;border-radius:50%;border:2px solid #B8C3BD;flex:none;margin-top:1px}
+.quan [aria-checked="true"]{border-color:var(--jade);background:#F1F9F6}
+.quan [aria-checked="true"] i{border:6px solid var(--jade)}
+@media (max-width:640px){.quan{grid-template-columns:1fr;gap:8px}}
+.fg-que{grid-template-columns:minmax(0,230px) minmax(0,1fr)}
+.fg-res{display:contents}
+.fg-hores{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sheet h4{font:700 14px var(--display);margin:18px 0 8px}
+.res1{margin-bottom:4px}
+.qhv{font-size:13.5px;font-weight:600;color:var(--muted);margin:14px 0 0}
+.ja-pag{margin:10px 0 0;font-size:15px;font-weight:600;color:#23703F}
+.drop small{font:500 12.5px var(--body);color:var(--muted);margin-left:3px}
+.fg-imp{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fg-imp #g_cv{grid-column:span 2;order:5}
+.sheet section>.fg+h3{margin-top:18px}
+@media (max-width:640px){.fg .fm{grid-column:1/-1}.sheet .fg.fg-imp{grid-template-columns:repeat(2,minmax(0,1fr))}.fg-imp #g_cv{order:0}}
+.avis{margin:10px 0 0;padding:9px 13px;border-radius:12px;background:#FFF6D6;color:#735000;font-size:13.5px}
+.fdet{border:1.5px solid var(--line);border-radius:14px;margin:4px 0 8px}
+.fdet>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}
+.fdet>summary::-webkit-details-marker{display:none}
+.fdet>summary>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.fdet>summary b{font-size:15px}
+.fdet>summary small{color:var(--muted);font-size:13px}
+.fdet>summary i{font:600 12.5px var(--body);color:#23703F;background:var(--ok-l);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.fdet>div{padding:4px 14px 14px}
+.sheet label.opc{padding:8px 0;margin:6px 0 0;border:0}
+.sheet label.opc b{color:var(--ink)}
+.files:empty{display:none}
+/* els botons de desar sempre a la vista, encara que el formulari sigui llarg */
+.sheet{padding-bottom:0}
+.sheet>.foot{position:sticky;bottom:0;background:#fff;z-index:2;border-top:1px solid var(--line);margin-top:12px;padding:12px 22px calc(12px + env(safe-area-inset-bottom))}
+.sheet>.err:not(:empty){position:sticky;bottom:70px;z-index:2;background:#FDEBEE;margin:10px 22px 0;padding:10px 14px;border-radius:12px}
+.sheet.conf>.foot{border-top:0;margin-top:4px}
+.sheet.mini{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+label.f select:disabled{background:#F2F5F3;color:var(--muted);opacity:1}
+/* marcar com a pagat */
+.pg-its{display:flex;flex-direction:column;margin:0 0 12px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pg-its label{display:flex;align-items:center;gap:11px;padding:11px 14px;border-top:1px solid #F0F3F1;font-size:15px;cursor:pointer}
+.pg-its label:first-child{border-top:0}
+.pg-its span{flex:1;min-width:0}
+.pg-its input{width:20px;height:20px;accent-color:var(--jade);flex:none}
+.pg-nota{color:var(--muted);font-size:13.5px;margin:10px 0 4px}
+
+/* menú «Afegir»: tots els tipus junts. A l'ordinador, una targeta sobre el botó; al mòbil i la tauleta, un full a baix */
+.fab-bg{position:fixed;inset:0;z-index:19}
+.fab-bg.hide,.fab-menu.hide{display:none}
+.fab-menu{position:fixed;right:clamp(16px,3vw,36px);bottom:calc(86px + env(safe-area-inset-bottom));z-index:20;width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - 110px);overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 14px 14px;box-shadow:0 18px 44px rgba(20,34,56,.22)}
+.fab-menu .fm-t{grid-column:1/-1;font:700 18px var(--display);margin:0 2px 2px}
+.fab-menu button{display:flex;align-items:center;gap:10px;border:0;border-radius:14px;background:#F4F7F5;padding:9px 10px 9px 9px;text-align:left;font-weight:700;font-size:14.5px;line-height:1.2;color:var(--ink)}
+.fab-menu button:hover{background:#E8F1ED}
+.fab-menu i{font-style:normal;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px;flex:none;background:color-mix(in srgb,var(--c) 14%,#fff)}
+.fab-menu .fm-torna{grid-column:1/-1;background:#fff;border:1.5px solid var(--line)}
+
 @media (max-width:1024px){
-  .dsec{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-  .dsec-b{padding:8px 10px 8px 8px;gap:8px;min-width:0}
-  .dsec-b .dsec-ic{width:32px;height:32px;font-size:17px}
-  .dsec-t{min-width:0}
-  .dsec-t b{font-size:13.5px;overflow:hidden;text-overflow:ellipsis}
-  .dsec-t small{font-size:12px}
-  .dsec-cap .dsel-t b{font-size:16.5px}
+  .bar-d{flex-wrap:wrap}
+  .segv{width:100%}
+  .segv button{flex:1;padding:9px 6px}
+  .tg{border-radius:16px}
+  .part{padding:7px 13px;min-height:36px;font-size:14px}
+  .cps-h,.cp-cap{grid-template-columns:minmax(90px,1.1fr) 92px 92px minmax(40px,1fr) minmax(180px,auto) 12px;gap:4px 14px}
+  .sheet>.foot{padding-left:14px;padding-right:14px;gap:8px}
+  .foot .btn{padding:12px 16px}
+  .fab-bg{z-index:38;background:rgba(15,24,42,.45)}
+  .fab-menu{left:0;right:0;bottom:0;width:auto;max-height:85dvh;border:0;border-radius:22px 22px 0 0;padding:18px 14px calc(18px + env(safe-area-inset-bottom));z-index:40}
+  .fab-menu .fm-t{font-size:19px;margin-bottom:4px}
+  .fab-menu button{padding:10px}
 }
+/* al mòbil, cada fila en dues línies */
+@media (max-width:640px){
+  .d-tot{gap:4px 16px;font-size:13px;flex-wrap:nowrap}
+  .d-tot>span:not(.seg){display:flex;flex-direction:column;white-space:nowrap;line-height:1.3}
+  .d-tot b{font-size:16.5px}
+  .segp button{padding:6px 10px;font-size:13px}
+  .tg-cap{padding:11px 12px;gap:10px}
+  .tg-ic{width:38px;height:38px}
+  .tg-t b,.tg-q b{font-size:16px}
+  .dx-cap{grid-template-columns:40px minmax(0,1fr) auto 12px;gap:3px 11px;padding:11px 12px;align-items:start}
+  .dx-e{grid-column:2/4;grid-row:2;justify-content:flex-start}
+  .dx-e:empty{display:none}
+  .dx-q{grid-column:3;grid-row:1}
+  .dx-cap>.chv{grid-column:4;grid-row:1;margin-top:6px}
+  .dx-cos{padding:2px 12px 14px}
+  .qd-p{padding:13px 14px 2px;border-radius:16px}
+  .qd{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:start}
+  .qd-t{grid-row:1/3}
+  .qd-q{grid-column:2;text-align:right}
+  .qd .chipbtn{grid-column:2}
+  .qd-res{gap:10px 26px}.qd-res b{font-size:23px}
+  .cps-h{display:none}
+  .cp-cap{grid-template-columns:auto minmax(0,1fr) auto 12px;gap:1px 12px}
+  .cp-n{grid-column:1/3;grid-row:1}
+  .cp-s{grid-column:3;grid-row:1}
+  .cp-cap>.chv{grid-column:4;grid-row:1}
+  .cp-v{grid-row:2;grid-column:1;font-size:13px;text-align:left;white-space:nowrap}
+  .cp-v+.cp-v{grid-column:2/5}
+  .cp-v small{display:inline;font-size:13px}
+  .cp-b{display:none}
+  .sheet .fg{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
+  .fg-que{grid-template-columns:1fr!important}
+  .fg-hores{grid-template-columns:3fr 2fr!important}
+}
+@media (max-width:380px){.dx-q small,.tg-q small{font-size:12px}.foot .btn.del{font-size:0;gap:0;padding:12px}.foot .btn.del svg{width:20px;height:20px}}
+@media (prefers-reduced-motion:reduce){.chv{transition:none}.dx.flash{animation:none}}
+@media (max-width:1024px){.rh-qui{margin-bottom:6px}}
+.btn.pri.perill{background:#CF2F4A}
+.btn.pri.perill:hover{background:#B4233C}
+.dia .dl small.fv{font-size:11px;font-weight:600;padding:3px 0 9px}
 </style>
 </head>
 <body>
@@ -1057,23 +1070,12 @@ input.gq-auto{background:#F5F7F6 !important;color:var(--ink);font-weight:700;cur
   </nav>
 </div>
 <main id="main"><div class="loading">Carregant el viatge…</div></main>
-<div class="fab-menu hide" id="fabmenu">
-  <span class="fm-sep fm-dia" aria-hidden="true">Activitats i altres despeses</span>
-  <button class="fm-dia" data-new="dia:menjar">🍜 Menjar i beure</button>
-  <button class="fm-dia" data-new="dia:despl">🛺 Taxis i desplaçaments</button>
-  <button class="fm-dia" data-new="dia:entrades">🎟️ Activitats i entrades</button>
-  <button class="fm-dia" data-new="dia:compres">🛍️ Compres</button>
-  <button class="fm-dia" data-new="dia:altres">💸 Altres</button>
-  <span class="fm-sep fm-dia fm-tsep" aria-hidden="true">Entre vosaltres</span>
-  <button class="fm-dia fm-torna" data-new="dia:tornar">🤝 Tornar diners a algú</button>
-  <span class="fm-sep fm-res" aria-hidden="true">Allotjaments i transports</span>
-  <button class="fm-res" data-new="transports">✈️ Transport</button>
-  <button class="fm-res" data-new="allotjaments">🏨 Allotjament</button>
-</div>
+<div class="fab-bg hide" id="fabbg"></div>
+<div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797665171"></script>
-<script src="js/servidor.js?v=1797665171"></script>
+<script src="js/comu.js?v=1797963644"></script>
+<script src="js/servidor.js?v=1797963644"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = true;
@@ -1087,21 +1089,14 @@ function dn(s){ if (!s) return null; var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
 function dd(n){ return new Date(n * 864e5); }
 function ds(n){ return dd(n).toISOString().slice(0,10); }
 function wd(n){ return dd(n).getUTCDay(); }
-var MOL = ['gener','febrer','març','abril','maig','juny','juliol','agost','setembre','octubre','novembre','desembre'];
 function fdM(n){ var d = dd(n), m = MOL[d.getUTCMonth()]; return WD[d.getUTCDay()] + ' ' + d.getUTCDate() + (/^[aeiou]/.test(m) ? ' d’' : ' de ') + m; }
 function fdC(n){ var d = dd(n); return WD[d.getUTCDay()] + ' ' + d.getUTCDate() + ' ' + MO[d.getUTCMonth()]; }
-function fdL(n){ var d = dd(n); return WDL[d.getUTCDay()] + ' ' + d.getUTCDate() + ' de ' + MOL[d.getUTCMonth()]; }
-function eur(v){ v = Math.round((+v || 0) * 100) / 100; return v.toLocaleString('ca-ES', {minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2}) + ' ' + opc('moneda'); }
+function fdL(n){ var d = dd(n), m = MOL[d.getUTCMonth()]; return WDL[d.getUTCDay()] + ' ' + d.getUTCDate() + (/^[aeiou]/.test(m) ? ' d’' : ' de ') + m; }
+function eur(v){ v = Math.round((+v || 0) * 100) / 100; return v.toLocaleString('ca-ES', {minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2}) + '\u00a0' + opc('moneda'); }   // espai que no es parteix: «23 €» sempre junt
 function num(v){ var x = parseFloat(String(v == null ? '' : v).replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',', '.')); return isNaN(x) ? 0 : x; }
 function hm(h){ var m = /(\d{1,2}):(\d{2})/.exec(h || ''); return m ? +m[1] * 60 + +m[2] : 9999; }
 function toast(t){ var e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(function(){ e.remove(); }, 2600); }
 function aIcon(){ return '🏨'; }
-function alComptat(o){ return !!o && o.pagament === 'comptat'; }
-function pagsComptat(o){ var R = o.reserves || [];
-  return R.map(function(r, ri){ var P = partics(r); if (!P.length || !r.pagador) return '';
-    return '<div class="ph"><span>' + (R.length > 1 ? 'Reserva ' + (ri + 1) + ' · ' : '') + 'Pagat per <b>' + esc(r.pagador) + '</b>' + (num(r.preu) ? ' · <span class="imp">' + eur(quota(o, r)) + ' cadascú</span>' : '') + '</span>' +
-      '<span class="termini comptat"><span class="ti" aria-hidden="true">🧮</span>Al comptat · es salda als comptes del final</span></div><div class="parts">' +
-      P.map(function(m){ return '<span class="part ' + (m === r.pagador ? 'pagat payer' : 'comptat') + '">' + esc(m) + (m === r.pagador ? ' ✓' : '') + '</span>'; }).join('') + '</div>'; }).join(''); }
 function nomsTipus(){ return TIPUS_T; }
 function tIcon(t){ var s = String(t || '').toLowerCase();
   return /vol|avi/.test(s) ? '✈️' : /minibus|transfer|furgo/.test(s) ? '🚐' : /bus/.test(s) ? '🚌' : /tren/.test(s) ? '🚆' : /vaixell|ferri|ferry|barca|llanxa/.test(s) ? '⛴️' : /taxi|grab/.test(s) ? '🚕' : /cotxe/.test(s) ? '🚗' : /moto/.test(s) ? '🛵' : '🧭'; }
@@ -1324,27 +1319,13 @@ function pintarIti(){
 function habit(o){ var p = []; if (+o.habitacions) p.push(o.habitacions + ' hab.'); if (+o.dobles) p.push(o.dobles + ' dobles'); if (+o.individuals) p.push(o.individuals + ' indiv.'); if (+o.sofas) p.push(o.sofas + ' sofà llit'); if (+o.supletoris) p.push(o.supletoris + ' supletoris'); return p.join(', '); }
 function locs(o){ return (o.reserves || []).map(function(r){ return r.localitzador; }).filter(Boolean).join(' · '); }
 function fet(lbl, v){ return v ? '<span><b>' + esc(lbl) + '</b>' + esc(v) + '</span>' : ''; }
-function estatPag(o){ var rs = (o.reserves || []).filter(function(r){ return r.estatPagament; }); if (!rs.length) return ''; var alt = rs.filter(function(r){ return r.estatPagament !== 'Pagat'; })[0];
-  return '<span class="state ' + (alt ? 'no' : 'ok') + '">' + esc(alt ? (alt.estatPagament === 'Pendent' ? 'Pendent de pagar' : alt.estatPagament) : 'Pagat') + '</span>'; }
-/* estat del pagament de la reserva: groc mentre falta gent o encara no s'ha pagat, verd si està pagada, vermell si ha passat la data */
-function pendentsRes(r){ return partics(r).filter(function(m){ return m !== r.pagador && r.estats[m] !== 'pagat'; }); }
-function termini(r, ref){
-  var d = dn(r.dataPagament), avui = Math.floor(Date.now() / 864e5);
-  if (r.pagada) return '<button class="termini ok" data-desfer="' + ref + '|*"' + (r.pagada.id ? ' data-comp="' + esc(r.pagada.id) + '"' : '') + ' data-nom="Comprovant del pagament de la reserva" title="Veure el comprovant"><span class="ti" aria-hidden="true">✓</span>Reserva pagada' + (r.pagada.id ? '<span class="tc">' + CLIP + '</span>' : '') + '</button>';
-  if (d == null) return '';   // sense data de pagament: només l'avís de dalt («Falta data»)
-  var tard = d != null && avui > d;
-  return '<button class="termini ' + (tard ? 'ko' : 'wait') + '" data-pagres="' + ref + '" title="Marcar la reserva com a pagada (cal el comprovant)">' +
-    '<span class="ti" aria-hidden="true">' + (tard ? '!' : '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>') + '</span>' + (tard ? 'No pagada · el termini era el ' + fdM(d) : 'Pendent de pagar' + (d != null ? ' · abans del ' + fdM(d) : '')) + '</button>';
-}
 /* clip dibuixat (l'emoji 📎 es veu diferent a cada ordinador) */
 var CLIP = '<svg class="ico-clip" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></svg>';
-function faltaData(o){ if (!opc('dataPag') || alComptat(o)) return ''; return (o.reserves || []).some(function(r){ return !r.pagada && dn(r.dataPagament) == null && partics(r).length; }) ? ' <span class="state falta" title="Posa la data de pagament editant la reserva">Falta data de pagament</span>' : ''; }
 function parella(e){ var o = e.o, l = e.l, r = o.tornada; if (e.k !== 'T' || !l || !r || !r.activa || dn(r.dataSortida) == null) return '';
   var vol = /^vol/i.test(o.tipus || ''), anar = l.torn ? (vol ? 'Vol d’anada' : 'Anada') : (vol ? 'Vol de tornada' : 'Tornada'), d = l.torn ? dn(o.dataSortida) : dn(r.dataSortida);
   return '<button class="vlink" data-anar="' + cardId('T', o.id, !l.torn) + '" title="Anar-hi">' + (l.torn ? '<i aria-hidden="true">↑</i>' : '<i aria-hidden="true">↓</i>') + esc(anar) + (d != null ? ' · ' + fdC(d) : '') + '</button>'; }
 function targeta(e){
   var o = e.o, k = e.k, ic, tit, sub, facts = '';
-  var pag = (o.reserves || []).map(function(r){ return r.pagador; }).filter(Boolean).join(' + ');
   var preu = totalItem(o) ? eur(totalItem(o)) + ' (' + eur(perPers(o)) + '/pers.)' : '';
   if (k === 'T') { var l = e.l; ic = tIcon(o.tipus); tit = l.o + ' → ' + l.de;
     sub = [l.torn ? 'Tornada' : o.tipus, (l.h0 || '') + (l.h1 ? ' – ' + l.h1 : '') + (l.d1 > l.d0 ? ' (arriba ' + fdC(l.d1) + ')' : '')].filter(Boolean).join(' · ');
@@ -1358,50 +1339,14 @@ function targeta(e){
     facts = fet('Punt de trobada', o.puntTrobada) + fet('Preu', preu) + fet('Telèfon', o.telefon) + fet('Plataforma', o.plataforma) + fet('Núm. reserva', locs(o)) + fet('Cancel·lació gratis fins', o.cancelFins ? fdC(dn(o.cancelFins)) : '') + fet('Notes', o.notes); }
   var mapa = (k === 'A' && o.adreca) || (k === 'X' && o.puntTrobada) ? '<a class="chipbtn" target="_blank" rel="noopener" style="text-decoration:none" href="' + mapaUrl(k === 'A' ? o.adreca : o.puntTrobada) + '">📍 Mapa</a>' : '';
   var files = (o.arxius || []).map(function(f){ return f.id ? '<button class="chipbtn" data-fitxer="' + esc(f.id) + '">📄 ' + esc(f.nom) + '</button>' : '<a class="chipbtn" style="text-decoration:none" target="_blank" rel="noopener" href="' + esc(f.url) + '">📄 ' + esc(f.nom) + '</a>'; }).join('');
-  var pags = e.l && e.l.torn ? '' : alComptat(o) ? pagsComptat(o) : (o.reserves || []).map(function(r, ri){ var P = partics(r); if (!P.length) return '';
-    var q = quota(o, r);
-    var ref = KIND_INV[k] + '|' + esc(o.id) + '|' + ri, cmp = r.comprovants || {};
-    return '<div class="ph"><span>' + (o.reserves.length > 1 ? 'Reserva ' + (ri + 1) + ' · ' : '') + 'Pagat per <b>' + esc(r.pagador || '?') + '</b>' + (num(r.preu) ? ' · <span class="imp">' + eur(q) + ' cadascú</span>' : '') + '</span>' + termini(r, ref) + '</div><div class="parts">' +
-      P.map(function(m){ var st = r.estats[m], cl = cmp[m] || [], c = cl[cl.length - 1];   // si n'hi ha més d'un, el més nou
-        if (m === r.pagador) return '<button class="part pagat payer" disabled title="Ha pagat la reserva">' + esc(m) + ' ✓</button>';
-        if (st === 'pagat') return c ? '<button class="part pagat" data-desfer="' + ref + '|' + esc(m) + '" data-comp="' + esc(c.id) + '" data-nom="' + esc('Comprovant de ' + m) + '" title="Veure el comprovant">' + esc(m) + ' ✓<span class="clip">' + CLIP + '</span></button>'
-          : '<button class="part pagat sense" data-desfer="' + ref + '|' + esc(m) + '" title="Pagat (sense comprovant)">' + esc(m) + ' ✓</button>';
-        return '<button class="part pendent" data-pagar="' + ref + '|' + esc(m) + '" title="Marcar com a pagat (cal el comprovant)">' + esc(m) + '</button>'; }).join('') + '</div>'; }).join('');
-  var dif = e.l && e.l.torn || alComptat(o) ? null : diferencia(o);
-  if (dif) pags += '<div class="ph dif"><span>Diferència entre reserves · <b>' + esc(dif.de) + '</b> torna <span class="imp">' + eur(dif.q) + '</span> a <b>' + esc(dif.a) + '</b></span></div><div class="parts">' +
-    (dif.fet ? (dif.comp ? '<button class="part pagat" data-desfer="' + KIND_INV[k] + '|' + esc(o.id) + '|0|~" data-comp="' + esc(dif.comp.id) + '" data-nom="Comprovant de la diferència" title="Veure el comprovant">Tornat ✓<span class="clip">' + CLIP + '</span></button>' : '<button class="part pagat sense" data-desfer="' + KIND_INV[k] + '|' + esc(o.id) + '|0|~" title="Saldada">Tornat ✓</button>')
-      : '<button class="part pendent" data-dif="' + KIND_INV[k] + '|' + esc(o.id) + '" title="Marcar com a tornat (cal el comprovant)">' + esc(dif.de) + ' → ' + esc(dif.a) + '</button>') + '</div>';
-  if (!pags && pag && !(e.l && e.l.torn)) facts += fet('Pagat per', pag);   // si no hi ha la llista de pagaments, almenys qui ha pagat
-  return '<div class="card k-' + k + '" id="' + cardId(k, o.id, e.l && e.l.torn) + '"><div class="badge">' + ic + '</div><div><h4>' + esc(tit) + '</h4><div class="sub">' + esc(sub) + ' ' + (e.l && e.l.torn ? '' : faltaData(o)) + parella(e) + '</div></div>' +
+  var pags = e.l && e.l.torn ? '' : liniaPagament(KIND_INV[k], o);
+  return '<div class="card k-' + k + '" id="' + cardId(k, o.id, e.l && e.l.torn) + '"><div class="badge">' + ic + '</div><div><h4>' + esc(tit) + '</h4><div class="sub">' + esc(sub) + ' ' + parella(e) + '</div></div>' +
     (potEditar() ? '<div class="acts"><button class="chipbtn" data-obre="' + k + ':' + esc(o.id) + '">Editar</button></div>' : '') +
-    '<div class="facts">' + facts + '</div>' + ((files || mapa) ? '<div class="files">' + mapa + files + '</div>' : '') + (pags ? '<div class="pags">' + pags + '</div>' : '') + '</div>';
+    '<div class="facts">' + facts + '</div>' + ((files || mapa) ? '<div class="files">' + mapa + files + '</div>' : '') + pags + '</div>';
 }
 
-/* =================== pestanya Despeses =================== */
-function comptes(){
-  var M = membres(), per = {}, deutes = {}, total = 0, llistat = [], retorn = { fet: 0, total: 0 };
-  M.forEach(function(m){ per[m] = { part: 0, avancat: 0, deu: 0, li_deuen: 0 }; });
-  ['transports','allotjaments','activitats'].forEach(function(k){ llista(k).forEach(function(o){
-    (o.reserves || []).forEach(function(r, ri){
-      var P = partics(r), preu = num(r.preu); if (!preu) return; total += preu;
-      if (per[r.pagador]) per[r.pagador].avancat += preu;
-      var q = quota(o, r);   // amb dues reserves, tothom paga el mateix
-      P.forEach(function(m){ per[m].part += q; if (m !== r.pagador && r.pagador && !alComptat(o)) { retorn.total += q; if (r.estats[m] === 'pagat') retorn.fet += q; }
-        if (m !== r.pagador && r.estats[m] === 'pendent' && r.pagador && !alComptat(o)) {
-        per[m].deu += q; if (per[r.pagador]) per[r.pagador].li_deuen += q;
-        var key = m + '→' + r.pagador; deutes[key] = deutes[key] || { de: m, a: r.pagador, q: 0, parts: [] }; deutes[key].q += q; deutes[key].parts.push({ k: k, id: o.id, ri: ri, m: m }); } });
-      llistat.push({ k: k, o: o, r: r, ri: ri, q: q });
-    });
-    var dif = alComptat(o) ? null : diferencia(o);
-    if (dif && !dif.fet && per[dif.de] && per[dif.a]) { per[dif.de].deu += dif.q; per[dif.a].li_deuen += dif.q;
-      var kd = dif.de + '→' + dif.a; deutes[kd] = deutes[kd] || { de: dif.de, a: dif.a, q: 0, parts: [] }; deutes[kd].q += dif.q; }
-  }); });
-  return { per: per, deutes: Object.keys(deutes).map(function(x){ return deutes[x]; }).sort(function(a, b){ return b.q - a.q; }), total: total, llistat: llistat, retorn: retorn };
-}
-function nomItem(k, o){ return k === 'transports' ? tIcon(o.tipus) + ' ' + (o.origen || '') + ' → ' + (o.desti || '') : k === 'allotjaments' ? aIcon(o.tipus) + ' ' + (o.nom || '') + (o.ciutat ? ', ' + o.ciutat : '') : '🎟️ ' + (o.nom || ''); }
-function dataItem(k, o){ return dn(k === 'transports' ? o.dataSortida : k === 'allotjaments' ? o.entrada : o.data) || 0; }
-var CATS = [{ k: 'allotjaments', n: 'Allotjament', c: '#0E8C7A' }, { k: 'transports', n: 'Transport', c: '#E58E1A' }, { k: 'activitats', n: 'Activitats', c: '#8A4FD6' }];
-function donut(parts, total){
+/* =================== gràfics del resum (la resta és a diners.js) =================== */
+function donut(parts, total, txt){
   var R = 70, r = 46, cx = 80, cy = 80, a0 = -Math.PI / 2, out = '';
   if (!total) return '<svg width="160" height="160" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="58" fill="none" stroke="#EEF1EE" stroke-width="24"/></svg>';
   var vis = parts.filter(function(p){ return p.v > 0; });
@@ -1412,14 +1357,9 @@ function donut(parts, total){
     out += '<path d="M' + P(R, s0) + ' A' + R + ' ' + R + ' 0 ' + big + ' 1 ' + P(R, s1) + ' L' + P(r, s1) + ' A' + r + ' ' + r + ' 0 ' + big + ' 0 ' + P(r, s0) + 'Z" fill="' + p.c + '"><title>' + p.n + ': ' + Math.round(f * 100) + '%</title></path>';
     a0 = a1; });
   return '<svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="Repartiment de les despeses">' + out +
-    '<text x="80" y="76" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="19" fill="#1B2640">' + eur(total).replace(/,\d+ (\S+)$/, ' $1') + '</text><text x="80" y="96" text-anchor="middle" font-size="11.5" fill="#5E6B7E">total</text></svg>';
+    '<text x="80" y="76" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="19" fill="#1B2640">' + eur(total).replace(/,\d+\s(\S+)$/, ' $1') + '</text><text x="80" y="96" text-anchor="middle" font-size="11.5" fill="#5E6B7E">' + (txt || 'total') + '</text></svg>';
 }
 /* cost per nit i persona a cada lloc on es dorm: només allotjament */
-/* tros de barra amb el seu valor a dins; si és massa estret, el valor es posa just al costat de la barra */
-function segment(v, mx, c, nom){ if (!(v > 0) || !mx) return ''; var p = v / mx * 100;
-  return '<span class="seg-b" style="width:' + p + '%;background:' + c + '" title="' + nom + ': ' + eur(v) + '">' + (p >= 22 ? '<em>' + eur(v) + '</em>' : '') + '</span>'; }
-function fora(L){ var t = L.filter(function(x){ return x[0] > 0 && x[0] / x[1] * 100 < 22; }).map(function(x){ return '<b style="color:' + x[3] + '" title="' + x[2] + '">' + eur(x[0]) + '</b>'; });
-  return t.length ? '<span class="fora">' + t.join(' ') + '</span>' : ''; }
 function costPerLloc(){
   var llocs = [], idx = {};
   llista('allotjaments').slice().sort(function(a, b){ return dn(a.entrada) - dn(b.entrada); }).forEach(function(a){
@@ -1428,42 +1368,6 @@ function costPerLloc(){
     var L = llocs[idx[k]]; L.nits += nits; L.allot += perPers(a); });
   llista('activitats').forEach(function(x){ var k = String(x.ciutat || '').trim().toLowerCase(); if (idx[k] != null) llocs[idx[k]].act += perPers(x); });
   return llocs.map(function(L){ return { c: L.c, nits: L.nits, a: L.allot / L.nits, x: L.act / L.nits }; });
-}
-/* despesa de cada dia per persona: allotjament repartit per nits, transport el dia que es surt, activitats el seu dia */
-function despesaDies(){
-  var r = rang(); if (!r) return [];
-  var D2 = {}; for (var n = r[0]; n <= r[1]; n++) D2[n] = { n: n, a: 0, t: 0, x: 0 };
-  llista('allotjaments').forEach(function(a){ var e = dn(a.entrada), x = dn(a.sortida); if (e == null || x == null || x <= e) return;
-    var q = perPers(a) / (x - e); for (var n = e; n < x; n++) if (D2[n]) D2[n].a += q; });
-  llista('transports').forEach(function(t){ var n = dn(t.dataSortida); if (n != null && D2[n]) D2[n].t += perPers(t); });
-  llista('activitats').forEach(function(x){ var n = dn(x.data); if (n != null && D2[n]) D2[n].x += perPers(x); });
-  return Object.keys(D2).map(function(k){ return D2[k]; }).sort(function(a, b){ return a.n - b.n; });
-}
-function grafDies(){
-  var L = despesaDies(); if (!L.length) return '';
-  if (!DTRANS) L = L.map(function(d){ return { n: d.n, a: d.a, t: 0, x: d.x, tr: d.t }; });
-  var mx = L.reduce(function(m, d){ return Math.max(m, d.a + d.t + d.x); }, 0) || 1, cara = L.reduce(function(m, d){ return d.a + d.t + d.x > m.a + m.t + m.x ? d : m; }, L[0]);
-  var mitj = L.reduce(function(s, d){ return s + d.a + d.x; }, 0) / L.length;
-  var h = '<div class="panel mb2"><div class="bar" style="margin:0 0 4px"><h3 style="margin:0;margin-right:auto">Despesa per dia i persona</h3><div class="seg" role="group" aria-label="Transports al gràfic">' +
-    '<button data-dtrans="0" aria-pressed="' + !DTRANS + '">Sense transports</button><button data-dtrans="1" aria-pressed="' + DTRANS + '">Amb transports</button></div></div>' +
-    '<div class="dies-wrap"><div class="dies">';
-  L.forEach(function(d){ var t = d.a + d.t + d.x, dt = dd(d.n);
-    h += '<div class="dia" title="' + esc(fdC(d.n)) + ': ' + eur(t) + ' (allotjament ' + eur(d.a) + ', transport ' + eur(d.t) + ', activitats ' + eur(d.x) + ')">' +
-      '<div class="cw"><div class="col"><span style="height:' + (d.x / mx * 100) + '%;background:#8A4FD6"></span><span style="height:' + (d.t / mx * 100) + '%;background:#E58E1A"></span><span style="height:' + (d.a / mx * 100) + '%;background:#0E8C7A"></span></div>' +
-      (t >= .005 ? '<div class="pic" style="bottom:calc(' + (t / mx * 100) + '% + 3px)">' + (t >= 10 ? Math.round(t).toLocaleString('ca-ES') : eur(t).replace(/\s?\S+$/, '')) + '<i> ' + opc('moneda') + '</i></div>' : '') + '</div>' +
-      '<div class="dl">' + dt.getUTCDate() + '<small>' + (dt.getUTCDate() === 1 || d === L[0] ? MO[dt.getUTCMonth()] : WD[dt.getUTCDay()]) + '</small></div>' +
-      '</div>'; });
-  return h + '</div></div><div class="chart-legend"><span><i style="background:#0E8C7A"></i>Allotjament</span>' + (DTRANS ? '<span><i style="background:#E58E1A"></i>Transport</span>' : '') + '<span><i style="background:#8A4FD6"></i>Activitats</span><span style="color:var(--muted)">Toca un dia o passa-hi el ratolí per sobre per veure’n el detall.</span></div></div>';
-}
-/* balanç de cada persona: a la dreta a qui li han de tornar diners, a l'esquerra qui n'ha de tornar */
-function grafBalanc(C, M){
-  var B = M.map(function(m){ var p = C.per[m]; return { m: m, b: p.li_deuen - p.deu }; }), mx = B.reduce(function(a, x){ return Math.max(a, Math.abs(x.b)); }, 0) || 1;
-  var h = '<div class="panel balp"><h3>Balanç de cada persona</h3><div class="bal">';
-  B.forEach(function(x){ var w = Math.abs(x.b) / mx * 50, pos = x.b > .004, neg = x.b < -.004;
-    h += '<div class="bal-row"><div class="lab">' + esc(x.m) + '</div><div class="bal-trk"><i></i>' +
-      (pos ? '<span style="left:50%;width:' + w + '%;background:var(--ok)"></span>' : neg ? '<span style="right:50%;width:' + w + '%;background:var(--rose)"></span>' : '') + '</div>' +
-      '<div class="v ' + (pos ? 'pos' : neg ? 'neg' : '') + '">' + (pos ? '<small>Ha de cobrar</small>+' + eur(x.b) : neg ? '<small>Deu</small>' + eur(x.b) : '<small>Al dia</small>0 €') + '</div></div>'; });
-  return h + '</div></div>';
 }
 /* preu per persona de cada activitat, de la més cara a la més barata */
 function grafActivitats(){
@@ -1477,66 +1381,9 @@ function grafActivitats(){
       '<div class="trk trk2"><span class="seg-b" style="width:' + (mx ? x.v / mx * 100 : 0) + '%;background:#8A4FD6"><em>' + eur(x.v) + ' <small>p.p.</small></em></span><span class="fora" hidden><b style="color:#8A4FD6">' + eur(x.v) + ' <small>p.p.</small></b></span></div></div>'; });
   return h + '</div>' + (sense ? '<p class="hint" style="margin-top:10px">' + sense + (sense === 1 ? ' activitat encara no té preu.' : ' activitats encara no tenen preu.') + '</p>' : '') + '</div>';
 }
-function pintarDin(){
-  var C = comptes(), M = membres(), pend = C.deutes.reduce(function(a, d){ return a + d.q; }, 0);
-  var h = '<div class="bar"><h2>Resum econòmic</h2></div>';
-  var parts = CATS.map(function(c){ return { k: c.k, n: c.n, c: c.c, v: llista(c.k).reduce(function(a, o){ return a + totalItem(o); }, 0) }; }), nM = M.length || 1;
-  var ord = ['transports', 'allotjaments', 'activitats'].map(function(k){ return parts.filter(function(p){ return p.k === k; })[0]; });
-  h += '<div class="money-top"><div class="mt-main"><div class="big">' + eur(C.total / nM) + '</div><div class="lbl">per persona tot el viatge</div><div class="tot">Total: ' + eur(C.total) + '</div></div>' +
-    ord.map(function(p){ var pc = C.total ? Math.round(p.v / C.total * 100) : 0; return '<div class="mt-cat"><div class="big">' + eur(p.v / nM) + '</div><div class="lbl"><i style="background:' + p.c + '"></i>' + p.n + ' per persona</div><div class="tot">Total: ' + eur(p.v) + ' (' + pc + '%)</div></div>'; }).join('') +
-    '<div class="mt-donut">' + donut(ord, C.total) + '</div></div>';
-  h += '<div class="grid2 mb">';
-  // cost per nit i persona a cada lloc (només allotjament)
-  var LL = costPerLloc(), mx = LL.reduce(function(a, L){ return Math.max(a, L.a); }, 0);
-  h += '<div class="panel"><h3>Cost per nit i persona a cada lloc</h3>';
-  if (!LL.length) h += '<p class="hint">Quan hi hagi allotjaments, aquí veuràs quant costa cada nit per persona a cada lloc.</p>';
-  else h += '<div class="bars nit fit">' + LL.map(function(L){
-      var pc = mx ? L.a / mx * 100 : 0, t = eur(L.a) + ' <small>/ nit p.p.</small>';
-      return '<div class="bar-row" title="' + esc(L.c) + ': ' + eur(L.a) + ' per nit i persona"><div class="lab">' + esc(L.c) + '<small>' + L.nits + (L.nits === 1 ? ' nit' : ' nits') + '</small></div>' +
-        '<div class="trk trk2"><span class="seg-b" style="width:' + pc + '%;background:#0E8C7A"><em>' + t + '</em></span><span class="fora" hidden><b style="color:#0E8C7A">' + t + '</b></span></div></div>'; }).join('') + '</div>';
-  h += '</div>' + grafActivitats() + '</div>';
-  h += grafDies();
-  h += '<div class="grid2 mb">' + grafBalanc(C, M) + '<div class="panel"><h3>Per persona</h3><div class="tscroll"><table><thead><tr><th>Persona</th><th class="num">La seva part</th><th class="num">Total pagat</th><th class="num">Pendent ara</th></tr></thead><tbody>';
-  M.forEach(function(m){ var p = C.per[m], bal = p.li_deuen - p.deu;
-    h += '<tr><td>' + esc(m) + '</td><td class="num">' + eur(p.part) + '</td><td class="num">' + eur(p.avancat) + '</td><td class="num ' + (bal > .004 ? 'pos' : bal < -.004 ? 'neg' : '') + '">' + (bal > .004 ? '+' : '') + eur(bal) + '</td></tr>'; });
-  h += '</tbody></table></div><p class="hint"><b>Total pagat</b>: tot el que ha pagat a les agències o hotels al llarg del viatge, encara que ja li hagin tornat. <b>Pendent ara</b>: el que encara li han de tornar (+) o el que encara ha de tornar (−).</p></div></div>';
-  h += pagamentsReserves();
-  window.__C = C;
-  return h;
-}
-
-/* estat del pagament de cada reserva: què falta per pagar i fins quan */
-function etiquetaPag(r){
-  var d = dn(r.dataPagament), avui = Math.floor(Date.now() / 864e5);
-  if (r.pagada) return '<span class="termini ok"><span class="ti" aria-hidden="true">✓</span>Reserva pagada</span>';
-  if (d == null) return '<span class="termini wait"><span class="ti" aria-hidden="true">?</span>Falta data de pagament</span>';
-  return d < avui ? '<span class="termini ko"><span class="ti" aria-hidden="true">!</span>Termini passat · ' + fdM(d) + '</span>'
-    : '<span class="termini wait"><span class="ti" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>' + (d === avui ? 'Avui és l’últim dia' : 'Abans del ' + fdM(d) + ' · ' + (d - avui) + (d - avui === 1 ? ' dia' : ' dies')) + '</span>';
-}
-function pagamentsReserves(){
-  var L = [];
-  ['transports', 'allotjaments', 'activitats'].forEach(function(k){ llista(k).forEach(function(o){ (o.reserves || []).forEach(function(r, ri){
-    var P = partics(r); if (!P.length && !num(r.preu)) return;
-    var q = quota(o, r);
-    var fets = P.filter(function(m){ return m === r.pagador || r.estats[m] === 'pagat'; }).length;
-    L.push({ k: k, o: o, r: r, ri: ri, P: P, fets: fets, falta: (P.length - fets) * q, d: dn(r.dataPagament) }); }); }); });
-  if (!L.length) return '';
-  L.sort(function(a, b){ return (!!a.r.pagada - !!b.r.pagada) || ((a.d == null ? 1e9 : a.d) - (b.d == null ? 1e9 : b.d)); });
-  var obertes = L.filter(function(x){ return !x.r.pagada; }), avui = Math.floor(Date.now() / 864e5);
-  var tard = obertes.filter(function(x){ return x.d != null && x.d < avui; }).length, perTornar = L.reduce(function(a, x){ return a + x.falta; }, 0);
-  var h = '<div class="panel"><h3>Pagaments de les reserves</h3><p class="hint" data-noinfo="1">' +
-    (obertes.length ? '<b>' + obertes.length + '</b> ' + (obertes.length === 1 ? 'reserva per pagar' : 'reserves per pagar') + (tard ? ', <b class="neg">' + tard + ' amb el termini passat</b>' : '') + '. ' : 'Totes les reserves estan pagades. ') +
-    (perTornar > .004 ? 'Encara queden <b>' + eur(perTornar) + '</b> de parts per tornar als pagadors.' : 'Tothom ha pagat la seva part.') + ' Toca una reserva per anar-hi.</p><div class="pagllista">';
-  L.forEach(function(x){ var pc = x.P.length ? Math.round(x.fets / x.P.length * 100) : 100;
-    h += '<button class="pagrow" data-anar="' + cardId(KIND[x.k], x.o.id) + '"><span class="pt"><b>' + esc(titolItem(x.k, x.o)) + '</b><small>' + (x.o.reserves.length > 1 ? 'Reserva ' + (x.ri + 1) + ' · ' : '') + 'paga ' + esc(x.r.pagador || '?') + (num(x.r.preu) ? ' · ' + eur(num(x.r.preu)) : '') + '</small></span>' +
-      '<span class="pp"><span class="pbar" role="img" aria-label="' + x.fets + ' de ' + x.P.length + ' parts pagades"><i style="width:' + pc + '%"></i></span><small>' + x.fets + ' de ' + x.P.length + ' parts pagades' + (x.falta > .004 ? ' · falten ' + eur(x.falta) : '') + '</small></span>' +
-      etiquetaPag(x.r) + '</button>'; });
-  return h + '</div></div>';
-}
-
 /* =================== pintar =================== */
 function pintar(){
-  if (!D) return; pintarCap(); $('#fab').classList.toggle('hide', !potEditar()); if (!potEditar()) $('#fabmenu').classList.add('hide');
+  if (!D) return; pintarCap(); $('#fab').classList.toggle('hide', !potEditar()); if (!potEditar()) tancarFab();
   $('#main').innerHTML = TAB === 'cal' ? pintarCal() : TAB === 'iti' ? pintarIti() : pintarDin();
   if (TAB === 'cal') empaquetar(); else if (TAB === 'din') ajustarBarres();
 }
@@ -1584,7 +1431,7 @@ $$('.tabs button').forEach(function(b){ b.onclick = function(){ TAB = b.dataset.
 document.addEventListener('click', function(ev){
   if (ev.target.closest('a[href]')) return;   // enllaços (mapa): s'obren tal qual
   var dia = ev.target.closest('.dia'); if (dia) { toast(dia.title); return; }   // al mòbil no hi ha «passar per sobre»
-  var t = ev.target.closest('[data-dtrans],[data-cmode],[data-zoom],[data-anar],[data-obre],[data-fitxer],[data-saldar],[data-dif],[data-pagar],[data-pagres],[data-comp],[data-desfer],[data-new]');
+  var t = ev.target.closest('[data-dtrans],[data-cmode],[data-zoom],[data-anar],[data-obre],[data-fitxer],[data-comp],[data-desfer],[data-new]');
   if (!t) { if (!ev.target.closest('#fab,#fabmenu')) tancarFab(); return; }
   if (t.dataset.desfer && CREADOR) { menuDesfer(t); return; }
   if (t.dataset.dtrans) { DTRANS = t.dataset.dtrans === '1'; var y = window.scrollY; pintar(); window.scrollTo(0, y); }
@@ -1594,17 +1441,6 @@ document.addEventListener('click', function(ev){
   else if (t.dataset.anar) anarA(t.dataset.anar);
   else if (t.dataset.obre) { var p = t.dataset.obre.split(':'), k = { T: 'transports', A: 'allotjaments', X: 'activitats' }[p[0]]; var o = llista(k).filter(function(x){ return x.id === p.slice(1).join(':'); })[0]; if (o) formulari(k, o); }
   else if (t.dataset.fitxer) veureFitxer(t.dataset.fitxer, t.textContent.replace(/^📄\s*/, ''));
-  else if (t.dataset.saldar != null) { var d = window.__C.deutes[+t.dataset.saldar];
-    dialegComprovant({ parts: d.parts.map(function(x){ return { k: x.k, id: x.id, ri: x.ri, m: x.m }; }) }, '<b>' + esc(d.de) + '</b> paga <b>' + eur(d.q) + '</b> a <b>' + esc(d.a) + '</b>' + (d.parts.length > 1 ? ' (' + d.parts.length + ' reserves).' : '.')); }
-  else if (t.dataset.dif) { var qd = t.dataset.dif.split('|'), od = llista(qd[0]).filter(function(x){ return x.id === qd[1]; })[0], dd2 = diferencia(od); if (!dd2) return;
-    dialegComprovant({ diferencia: true, k: qd[0], id: qd[1] }, '<b>' + esc(dd2.de) + '</b> torna <b>' + eur(dd2.q) + '</b> a <b>' + esc(dd2.a) + '</b>: és la diferència entre les dues reserves de «' + esc(titolItem(qd[0], od)) + '», perquè tothom pagui el mateix.'); }
-  else if (t.dataset.pagar) { var q = t.dataset.pagar.split('|'), o2 = llista(q[0]).filter(function(x){ return x.id === q[1]; })[0], r2 = o2 && o2.reserves[+q[2]]; if (!r2) return;
-    var q2 = quota(o2, r2);
-    dialegComprovant({ parts: [{ k: q[0], id: q[1], ri: +q[2], m: q[3] }] }, '<b>' + esc(q[3]) + '</b> paga ' + (q2 ? '<b>' + eur(q2) + '</b> ' : '') + 'a <b>' + esc(r2.pagador) + '</b> per «' + esc(titolItem(q[0], o2)) + '».'); }
-  else if (t.dataset.pagres) { var q3 = t.dataset.pagres.split('|'), o3 = llista(q3[0]).filter(function(x){ return x.id === q3[1]; })[0], r3 = o3 && o3.reserves[+q3[2]]; if (!r3) return;
-    var falten = pendentsRes(r3);
-    dialegComprovant({ reserva: true, k: q3[0], id: q3[1], ri: +q3[2] }, '<b>' + esc(r3.pagador) + '</b> ha pagat la reserva «' + esc(titolItem(q3[0], o3)) + '»' + (num(r3.preu) ? ' (' + eur(num(r3.preu)) + ')' : '') + '. Adjunta el comprovant del pagament.' +
-      (falten.length ? '<br><span class="hint">Encara ha de pagar la seva part: ' + esc(falten.join(', ')) + '. Ho podran fer igualment després.</span>' : '')); }
   else if (t.dataset.comp) veureFitxer(t.dataset.comp, t.dataset.nom || 'Comprovant');
   else if (t.dataset.new) { tancarFab(); formulari(t.dataset.new, null); }
 });
@@ -1613,10 +1449,6 @@ document.addEventListener('keydown', function(ev){ if ((ev.key === 'Enter' || ev
 function guardant(on){ var e = $('#saving');
   if (on && !e) { e = document.createElement('div'); e.id = 'saving'; e.className = 'saving'; e.setAttribute('role', 'status'); e.innerHTML = '<div><i></i>Guardant informació…</div>'; document.body.appendChild(e); }
   if (!on && e) e.remove(); }
-function canviarParts(c){
-  var y = window.scrollY; guardant(true);
-  call('webEstats', c).then(function(d){ D = d; VER = JSON.stringify(d); pintar(); window.scrollTo(0, y); guardant(false); toast('Desat'); })
-    .catch(function(e){ guardant(false); toast('No s’ha pogut desar: ' + e.message); carregar(); }); }
 function titolItem(k, o){ return k === 'transports' ? (o.origen || '') + ' → ' + (o.desti || '') : (o.nom || (k === 'allotjaments' ? 'Allotjament' : 'Activitat')); }
 /* fotos grans: es redueixen abans d'enviar-les perquè es desi de pressa */
 function reduirImatge(f){
@@ -1626,29 +1458,10 @@ function reduirImatge(f){
       c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
       ok({ nom: f.name.replace(/\.\w+$/, '') + '.jpg', mime: 'image/jpeg', b64: c.toDataURL('image/jpeg', .85).split(',')[1] }); };
     im.onerror = function(){ URL.revokeObjectURL(u); ok(llegirArxiu(f)); }; im.src = u; }); }
-/* diàleg per adjuntar el comprovant: sense arxiu no es pot marcar com a pagat */
-function dialegComprovant(peticio, desc){
-  OBERT = true;
-  $('#modal').innerHTML = '<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="Comprovant del pagament"><header><h2>Comprovant del pagament</h2><button class="x" id="xf" aria-label="Tancar">✕</button></header>' +
-    '<section><p class="pdesc">' + desc + '</p><label class="drop" id="drop"><span class="gran">' + CLIP + '</span><span id="cnom">Tria una foto, una captura o un PDF del bizum o de la transferència</span>' +
-    '<input type="file" id="cfile" accept="image/*,application/pdf,.pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>' +
-    '<p class="hint">' + (opc('comprovant') ? 'Sense comprovant no es pot marcar com a pagat. ' : 'El comprovant és opcional, però va bé per tenir-ho tot apuntat. ') + 'Un cop marcat, només el propietari del viatge ho pot desfer.</p></section>' +
-    '<div class="err" id="err"></div><div class="foot"><span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button><button class="btn pri" id="save"' + (opc('comprovant') ? ' disabled' : '') + '>Marcar com a pagat</button></div></div></div>';
-  $('#xf').onclick = $('#cancel').onclick = tancar;
-  $('#scrim').addEventListener('click', function(e){ if (e.target.id === 'scrim') tancar(); });
-  var fx = null;
-  $('#cfile').onchange = function(){ fx = this.files && this.files[0] || null;
-    if (fx && fx.size > 15 * 1024 * 1024) { fx = null; $('#err').textContent = 'L’arxiu és massa gran (màxim 15 MB).'; }
-    else $('#err').textContent = '';
-    $('#cnom').textContent = fx ? fx.name : 'Tria una foto, una captura o un PDF del bizum o de la transferència';
-    $('#drop').classList.toggle('ple', !!fx); $('#save').disabled = !fx && opc('comprovant'); };
-  $('#save').onclick = function(){ if (!fx && opc('comprovant')) return; var b = this; b.disabled = true; b.textContent = 'Desant…'; guardant(true); var y = window.scrollY;
-    (fx ? reduirImatge(fx) : Promise.resolve(null)).then(function(f){ if (f) peticio.fitxer = f; return call('webPagar', peticio); })
-      .then(function(d){ D = d; VER = JSON.stringify(d); guardant(false); tancar(); pintar(); window.scrollTo(0, y); toast('Pagament desat amb el comprovant'); })
-      .catch(function(e){ guardant(false); $('#err').textContent = e.message; b.disabled = false; b.textContent = 'Marcar com a pagat'; }); };
-}
-function tancarFab(){ $('#fabmenu').classList.add('hide'); $('#fab').setAttribute('aria-expanded', 'false'); }
-$('#fab').onclick = function(){ var m = $('#fabmenu'); m.classList.toggle('hide'); $('#fab').setAttribute('aria-expanded', !m.classList.contains('hide')); };
+function tancarFab(){ obrirFab(false); }
+function obrirFab(ob){ $('#fabmenu').classList.toggle('hide', !ob); $('#fabbg').classList.toggle('hide', !ob); $('#fab').setAttribute('aria-expanded', String(!!ob)); }
+$('#fab').onclick = function(){ obrirFab($('#fabmenu').classList.contains('hide')); };
+$('#fabbg').onclick = tancarFab;
 $('#gear').onclick = function(){ configuracio(); };
 
 /* =================== fitxers =================== */
@@ -1682,10 +1495,11 @@ function pintarPdf(arr){
 /* confirmació dins la pàgina (els diàlegs del navegador no funcionen dins la web de Google) */
 function confirmar(text, ok, fet){
   var d = document.createElement('div'); d.className = 'scrim'; d.style.zIndex = 70;
-  d.innerHTML = '<div class="sheet conf" role="alertdialog" aria-modal="true"><p>' + esc(text) + '</p><div class="foot"><span class="sp"></span><button class="btn sec">Cancel·lar</button><button class="btn pri">' + esc(ok) + '</button></div></div>';
-  document.body.appendChild(d); var bs = d.querySelectorAll('button'); bs[1].focus();
-  bs[0].onclick = function(){ d.remove(); }; bs[1].onclick = function(){ d.remove(); fet(); };
-  d.addEventListener('click', function(e){ if (e.target === d) d.remove(); });
+  d.innerHTML = '<div class="sheet conf" role="alertdialog" aria-modal="true"><p>' + esc(text) + '</p><div class="foot"><span class="sp"></span><button class="btn sec">Cancel·lar</button><button class="btn pri' + (/^(Elimina|Esborra|Treu|Desfe)/.test(ok) ? ' perill' : '') + '">' + esc(ok) + '</button></div></div>';
+  var tanca = function(){ d.remove(); document.removeEventListener('keydown', tecla, true); }, tecla = function(e){ if (e.key === 'Escape') { e.stopPropagation(); tanca(); } };   // Esc només tanca la pregunta, no el formulari de sota
+  document.body.appendChild(d); document.addEventListener('keydown', tecla, true); var bs = d.querySelectorAll('button'); bs[1].focus();
+  bs[0].onclick = tanca; bs[1].onclick = function(){ tanca(); fet(); };
+  d.addEventListener('click', function(e){ if (e.target === d) tanca(); });
 }
 function llegirArxiu(f){ return new Promise(function(ok, ko){ var r = new FileReader(); r.onload = function(){ ok({ nom: f.name, mime: f.type || 'application/octet-stream', b64: String(r.result).split(',')[1] }); }; r.onerror = function(){ ko(r.error); }; r.readAsDataURL(f); }); }
 
@@ -1695,7 +1509,7 @@ var TIPUS_X = ['Tour','Guia','Entrada','Excursió','Activitat','Classe','Especta
 function ciutatsUsades(){ var s = {}; llista('transports').forEach(function(t){ [t.origen, t.desti, t.tornada && t.tornada.origen, t.tornada && t.tornada.desti].forEach(function(c){ if (c) s[c] = 1; }); });
   llista('allotjaments').concat(llista('activitats')).forEach(function(x){ if (x.ciutat) s[x.ciutat] = 1; }); return Object.keys(s).sort(function(a, b){ return a.localeCompare(b, 'ca'); }); }
 function F(id, lbl, o){ o = o || {}; var v = o.v == null ? '' : o.v, req = o.req ? ' <span class="req">*</span>' : '';
-  var cls = 'f' + (o.full ? ' full' : '');
+  var cls = 'f' + (o.full ? ' full' : '') + (o.fm ? ' fm' : '');   // full = tota l'amplada · fm = tota l'amplada només al mòbil
   if (o.sel) return '<label class="' + cls + '"><span>' + esc(lbl) + req + '</span><select id="' + id + '">' + (o.buit ? '<option value=""></option>' : '') + o.sel.map(function(x){ return '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label>';
   if (o.area) return '<label class="' + cls + '"><span>' + esc(lbl) + '</span><textarea id="' + id + '">' + esc(v) + '</textarea></label>';
   return '<label class="' + cls + '"><span>' + esc(lbl) + req + '</span><input id="' + id + '" type="' + (o.t || 'text') + '" value="' + esc(v) + '"' + (o.list ? ' list="' + (o.list === 1 ? 'dl-ciutats' : o.list) + '" autocomplete="off"' : '') + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + (o.t === 'number' ? ' step="0.01" min="0" inputmode="decimal"' : '') + '></label>'; }
@@ -1705,43 +1519,52 @@ var FRM = null; // estat del formulari obert
 function formulari(k, o){
   OBERT = true; var nou = !o; o = JSON.parse(JSON.stringify(o || {})); var M = membres();
   if (!o.reserves || !o.reserves.length) { var est = {}; M.forEach(function(m){ est[m] = 'pendent'; }); o.reserves = [{ pagador: '', preu: '', estats: est }]; }
-  FRM = { k: k, o: o, treure: [] };
+  o.reserves.forEach(function(r, i){ r.oi = nou ? -1 : i; });   // quina era a les dades desades (si se'n treu una, no es barregen els pagaments)
+  FRM = { k: k, o: o, treure: [], nous: [] };
   var titol = (nou ? 'Afegir ' : 'Editar ') + { transports: 'transport', allotjaments: 'allotjament', activitats: 'activitat' }[k];
   var h = '<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="' + titol + '"><header><h2>' + titol + '</h2><button class="x" id="xf" aria-label="Tancar">✕</button></header>';
   h += '<datalist id="dl-plat">' + plataformes().map(function(c){ return '<option value="' + esc(c) + '"></option>'; }).join('') + '</datalist>';
   h += '<datalist id="dl-ciutats">' + ciutatsUsades().map(function(c){ return '<option value="' + esc(c) + '"></option>'; }).join('') + '</datalist>';
+  // 1. l'imprescindible · 2. el pagament · 3. la resta, plegada
+  var det, quins, camps;
   if (k === 'transports') { var r = o.tornada || {};
-    h += '<section><div class="fg">' + F('f_tipus', 'Tipus', { sel: nomsTipus('T', o.tipus), v: o.tipus || nomsTipus('T')[0] }) + F('f_companyia', 'Companyia', { v: o.companyia }) +
-      F('f_origen', 'Origen', { v: o.origen, req: 1, list: 1 }) + F('f_desti', 'Destinació', { v: o.desti, req: 1, list: 1 }) + F('f_num', 'Núm. de vol o servei', { v: o.num }) + '</div></section>';
-    h += '<section><h3>Anada</h3><div class="fg">' + F('f_dataSortida', 'Data de sortida', { t: 'date', v: o.dataSortida, req: 1 }) + F('f_horaSortida', 'Hora de sortida', { t: 'time', v: o.horaSortida }) +
-      F('f_dataArribada', 'Data d’arribada', { t: 'date', v: o.dataArribada }) + F('f_horaArribada', 'Hora d’arribada', { t: 'time', v: o.horaArribada }) + '</div>' +
-      '<label class="chk"><input type="checkbox" id="f_torn"' + (r.activa ? ' checked' : '') + '> La mateixa reserva inclou la tornada</label></section>';
-    h += '<section id="sec_torn" class="' + (r.activa ? '' : 'hide') + '"><h3>Tornada</h3><div class="fg">' + F('t_dataSortida', 'Data de sortida', { t: 'date', v: r.dataSortida }) + F('t_horaSortida', 'Hora de sortida', { t: 'time', v: r.horaSortida }) +
-      F('t_dataArribada', 'Data d’arribada', { t: 'date', v: r.dataArribada }) + F('t_horaArribada', 'Hora d’arribada', { t: 'time', v: r.horaArribada }) + F('t_num', 'Núm. de vol o servei', { v: r.num }) +
-      F('t_origen', 'Surt de (si no és la destinació)', { v: r.origen, list: 1 }) + F('t_desti', 'Arriba a (si no és l’origen)', { v: r.desti, list: 1 }) + '</div></section>';
-    h += '<section><h3>Detalls</h3><div class="fg">' + F('f_plataforma', 'On s’ha reservat', { v: o.plataforma, list: 'dl-plat' }) + F('f_equipatge', 'Equipatge inclòs', { v: o.equipatge }) + F('f_cancelFins', 'Cancel·lació gratis fins', { t: 'date', v: o.cancelFins }) + F('f_notes', 'Notes', { area: 1, full: 1, v: o.notes }) + '</div></section>';
+    h += '<section><div class="fg">' + F('f_tipus', 'Tipus', { sel: nomsTipus('T', o.tipus), v: o.tipus || nomsTipus('T')[0], fm: 1 }) +
+      F('f_origen', 'Origen', { v: o.origen, req: 1, list: 1 }) + F('f_desti', 'Destinació', { v: o.desti, req: 1, list: 1 }) + F('f_companyia', 'Companyia', { v: o.companyia }) + F('f_num', 'Núm. de vol o servei', { v: o.num }) + '</div></section>';
+    h += '<section><h3>Anada</h3><div class="fg fg-hores">' + F('f_dataSortida', 'Surt', { t: 'date', v: o.dataSortida, req: 1 }) + F('f_horaSortida', 'Hora', { t: 'time', v: o.horaSortida }) +
+      F('f_dataArribada', 'Arriba', { t: 'date', v: o.dataArribada }) + F('f_horaArribada', 'Hora', { t: 'time', v: o.horaArribada }) + '</div>' +
+      '<label class="opc"><input type="checkbox" id="f_torn"' + (r.activa ? ' checked' : '') + '><span><b>La mateixa reserva inclou la tornada</b></span></label></section>';
+    h += '<section id="sec_torn" class="' + (r.activa ? '' : 'hide') + '"><h3>Tornada</h3><div class="fg fg-hores">' + F('t_dataSortida', 'Surt', { t: 'date', v: r.dataSortida }) + F('t_horaSortida', 'Hora', { t: 'time', v: r.horaSortida }) +
+      F('t_dataArribada', 'Arriba', { t: 'date', v: r.dataArribada }) + F('t_horaArribada', 'Hora', { t: 'time', v: r.horaArribada }) + '</div><div class="fg" style="margin-top:10px">' + F('t_num', 'Núm. de vol o servei', { v: r.num, fm: 1 }) +
+      F('t_origen', 'Surt de (si canvia)', { v: r.origen, list: 1, ph: o.desti }) + F('t_desti', 'Arriba a (si canvia)', { v: r.desti, list: 1, ph: o.origen }) + '</div></section>';
+    quins = 'Localitzador, on s’ha reservat, equipatge, cancel·lació, notes'; camps = ['plataforma', 'equipatge', 'cancelFins', 'notes'];
+    det = '<div class="fg"><div class="fg-res" id="reserves2"></div>' + F('f_plataforma', 'On s’ha reservat', { v: o.plataforma, list: 'dl-plat' }) + F('f_equipatge', 'Equipatge inclòs', { v: o.equipatge }) + F('f_cancelFins', 'Cancel·lació gratis fins', { t: 'date', v: o.cancelFins }) + F('f_notes', 'Notes', { area: 1, full: 1, v: o.notes }) + '</div>';
   } else if (k === 'allotjaments') {
-    h += '<section><div class="fg">' + F('f_nom', 'Nom de l’allotjament', { v: o.nom, req: 1 }) + F('f_tipus', 'Tipus', { sel: nomsTipus('A', o.tipus), v: o.tipus || nomsTipus('A')[0] }) + F('f_ciutat', 'Ciutat o zona', { v: o.ciutat, req: 1, list: 1 }) + F('f_adreca', 'Adreça', { v: o.adreca, full: 1 }) +
+    h += '<section><div class="fg">' + F('f_nom', 'Nom de l’allotjament', { v: o.nom, req: 1, fm: 1 }) + F('f_tipus', 'Tipus', { sel: nomsTipus('A', o.tipus), v: o.tipus || nomsTipus('A')[0] }) + F('f_ciutat', 'Ciutat o zona', { v: o.ciutat, req: 1, list: 1 }) + F('f_adreca', 'Adreça', { v: o.adreca, full: 1 }) +
       F('f_entrada', 'Entrada', { t: 'date', v: o.entrada, req: 1 }) + F('f_sortida', 'Sortida', { t: 'date', v: o.sortida, req: 1 }) + '</div></section>';
-    h += '<section><h3>Habitacions i llits</h3><div class="fg">' + F('f_habitacions', 'Habitacions', { t: 'number', v: o.habitacions }) + F('f_dobles', 'Llits dobles', { t: 'number', v: o.dobles }) + F('f_individuals', 'Llits individuals', { t: 'number', v: o.individuals }) +
+    quins = 'Núm. de reserva, on s’ha reservat, telèfon, habitacions, notes'; camps = ['plataforma', 'telefon', 'monedaLocal', 'cancelFins', 'notes', 'habitacions', 'dobles', 'individuals', 'sofas', 'supletoris', 'rentadora', 'esmorzar'];
+    det = '<div class="fg"><div class="fg-res" id="reserves2"></div>' + F('f_plataforma', 'On s’ha reservat', { v: o.plataforma, list: 'dl-plat' }) + F('f_telefon', 'Telèfon o WhatsApp', { v: o.telefon }) + F('f_monedaLocal', 'Preu en moneda local', { v: o.monedaLocal }) + F('f_cancelFins', 'Cancel·lació gratis fins', { t: 'date', v: o.cancelFins }) + '</div>' +
+      '<h4>Habitacions i llits</h4><div class="fg">' + F('f_habitacions', 'Habitacions', { t: 'number', v: o.habitacions }) + F('f_dobles', 'Llits dobles', { t: 'number', v: o.dobles }) + F('f_individuals', 'Llits individuals', { t: 'number', v: o.individuals }) +
       F('f_sofas', 'Sofàs llit', { t: 'number', v: o.sofas }) + F('f_supletoris', 'Supletoris o lliteres', { t: 'number', v: o.supletoris }) + F('f_rentadora', 'Rentadora', { sel: ['Sí','No','A prop'], buit: 1, v: o.rentadora }) + '</div>' +
-      '<label class="chk"><input type="checkbox" id="f_esmorzar"' + (o.esmorzar ? ' checked' : '') + '> Esmorzar inclòs</label></section>';
-    h += '<section><h3>Detalls</h3><div class="fg">' + F('f_plataforma', 'On s’ha reservat', { v: o.plataforma, list: 'dl-plat' }) + F('f_telefon', 'Telèfon o WhatsApp', { v: o.telefon }) + F('f_monedaLocal', 'Preu en moneda local', { v: o.monedaLocal }) +
-      F('f_cancelFins', 'Cancel·lació gratis fins', { t: 'date', v: o.cancelFins }) + F('f_notes', 'Notes', { area: 1, full: 1, v: o.notes }) + '</div></section>';
+      '<label class="opc"><input type="checkbox" id="f_esmorzar"' + (o.esmorzar ? ' checked' : '') + '><span><b>Esmorzar inclòs</b></span></label><div class="fg">' + F('f_notes', 'Notes', { area: 1, full: 1, v: o.notes }) + '</div>';
   } else {
-    h += '<section><div class="fg">' + F('f_nom', 'Nom de l’activitat', { v: o.nom, req: 1 }) + F('f_tipus', 'Tipus', { sel: TIPUS_X, v: o.tipus || 'Activitat' }) + F('f_ciutat', 'Ciutat o zona', { v: o.ciutat, req: 1, list: 1 }) +
+    h += '<section><div class="fg">' + F('f_nom', 'Nom de l’activitat', { v: o.nom, req: 1, fm: 1 }) + F('f_tipus', 'Tipus', { sel: TIPUS_X, v: o.tipus || 'Activitat' }) + F('f_ciutat', 'Ciutat o zona', { v: o.ciutat, req: 1, list: 1 }) +
       F('f_data', 'Data', { t: 'date', v: o.data, req: 1 }) + F('f_hora', 'Hora d’inici', { t: 'time', v: o.hora }) + F('f_puntTrobada', 'Punt de trobada', { v: o.puntTrobada, full: 1 }) + '</div></section>';
-    h += '<section><h3>Detalls</h3><div class="fg">' + F('f_telefon', 'Telèfon o WhatsApp', { v: o.telefon }) + F('f_plataforma', 'On s’ha reservat', { v: o.plataforma, list: 'dl-plat' }) + F('f_monedaLocal', 'Preu en moneda local', { v: o.monedaLocal }) +
-      F('f_cancelFins', 'Cancel·lació gratis fins', { t: 'date', v: o.cancelFins }) + F('f_notes', 'Notes', { area: 1, full: 1, v: o.notes }) + '</div></section>';
+    quins = 'Núm. de reserva, on s’ha reservat, telèfon, cancel·lació, notes'; camps = ['telefon', 'plataforma', 'monedaLocal', 'cancelFins', 'notes'];
+    det = '<div class="fg"><div class="fg-res" id="reserves2"></div>' + F('f_plataforma', 'On s’ha reservat', { v: o.plataforma, list: 'dl-plat' }) + F('f_telefon', 'Telèfon o WhatsApp', { v: o.telefon }) + F('f_monedaLocal', 'Preu en moneda local', { v: o.monedaLocal }) +
+      F('f_cancelFins', 'Cancel·lació gratis fins', { t: 'date', v: o.cancelFins }) + F('f_notes', 'Notes', { area: 1, full: 1, v: o.notes }) + '</div>';
   }
-  h += '<section><h3>Pagament</h3>' + modePagHtml(alComptat(o) ? 'comptat' : 'comprovant', 'res') + '<div id="reserves"></div>' + (k === 'transports' ? '<button class="linkbtn" id="addres">＋ Afegir una segona reserva (si una part del grup l’ha pagat per separat)</button>' : '') + '</section>';
-  h += '<section><h3>Arxius</h3><div class="filelist" id="files"></div><label class="f" style="margin-top:8px">Afegir PDF o imatges<input type="file" id="f_files" multiple accept="application/pdf,image/*"></label></section>';
-  h += '<div class="err" id="err"></div><div class="foot">' + (nou ? '' : '<button class="btn del" id="del">' + ICO_PAPERERA + 'Eliminar</button>') + '<span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button><button class="btn pri" id="save">' + (nou ? 'Afegir' : 'Desar els canvis') + '</button></div></div></div>';
+  h += '<section><h3>Pagament</h3><div id="reserves"></div>' + (k === 'transports' ? '<button class="linkbtn" type="button" id="addres">＋ Una part del grup ho ha pagat per separat</button>' : '') + '</section>';
+  h += '<section><h3>Quan paga la resta?</h3>' + quanHtml(alFinal(k, o), 'res') + '</section>';
+  var plens = camps.filter(function(c){ return o[c]; }).length + o.reserves.reduce(function(a, x){ return a + (x.localitzador ? 1 : 0) + (x.pin ? 1 : 0); }, 0);
+  h += '<section><details class="fdet"><summary><span><b>Més detalls</b><small>' + quins + '</small></span>' + (plens ? '<i>' + plens + (plens === 1 ? ' omplert' : ' omplerts') + '</i>' : '') + '' + CHEV + '</summary><div>' + det + '</div></details></section>';
+  h += '<section><h3>Arxius <small class="opc">opcional</small></h3><div class="files" id="files"></div><label class="drop mini" style="margin-top:8px"><span class="gran">' + CLIP + '</span><span>Afegir bitllets, confirmacions o factures</span><input type="file" id="f_files" multiple accept="application/pdf,image/*"></label></section>';
+  h += '<div class="err" id="err" role="alert"></div><div class="foot">' + (nou ? '' : '<button class="btn del" id="del">' + ICO_PAPERERA + 'Eliminar</button>') + '<span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button><button class="btn pri" id="save">' + (nou ? 'Afegir' : 'Desar') + '</button></div></div></div>';
   $('#modal').innerHTML = h;
   pintarReserves(); pintarFitxers();
   $('#xf').onclick = $('#cancel').onclick = tancar;
   $('#scrim').addEventListener('click', function(e){ if (e.target.id === 'scrim') tancar(); });
-  if ($('#addres')) $('#addres').onclick = function(){ llegirReserves(); if (FRM.o.reserves.length >= 2) return; var est = {}; M.forEach(function(m){ est[m] = 'no'; }); FRM.o.reserves.push({ pagador: '', preu: '', estats: est }); pintarReserves(); };
+  if ($('#addres')) $('#addres').onclick = function(){ llegirReserves(); if (FRM.o.reserves.length >= 2) return; var est = {}; M.forEach(function(m){ est[m] = 'no'; }); FRM.o.reserves.push({ oi: -1, pagador: '', preu: '', estats: est }); pintarReserves(); };
+  $('#f_files').onchange = function(){ Array.prototype.forEach.call(this.files || [], function(f){ if (f.size > 15 * 1024 * 1024) { $('#err').textContent = f.name + ' és massa gran (màxim 15 MB).'; return; } FRM.nous.push(f); }); this.value = ''; pintarFitxers(); };
   $('#save').onclick = desar;
   if (!nou) $('#del').onclick = eliminar;
   if (k === 'transports') {
@@ -1750,35 +1573,54 @@ function formulari(k, o){
   }
   if (k === 'allotjaments') $('#f_entrada').onchange = function(){ if (!val('f_sortida') || val('f_sortida') <= this.value) { var n = dn(this.value); if (n != null) $('#f_sortida').value = ds(n + 1); } };
   var inici = rang(); if (nou && inici) { ['f_dataSortida','f_entrada','f_data'].forEach(function(id){ var e = $('#' + id); if (e && !e.value) e.value = ds(inici[0]); }); if (k === 'allotjaments') $('#f_entrada').onchange(); }
-  var first = $('.sheet input:not([type=checkbox]), .sheet select'); first && first.focus();
+  if (nou && !petita()) { var first = $('.sheet input:not([type=checkbox]), .sheet select'); first && first.focus(); }   // al mòbil no: s'obriria el teclat a sobre
 }
+/* qui ho paga, quant i qui hi va. Amb dues reserves, cada una té la seva caixa */
 function pintarReserves(){
-  var M = membres(), k = FRM.k, R = FRM.o.reserves;
+  var M = membres(), k = FRM.k, R = FRM.o.reserves, dues = R.length > 1, fi = alFinal(k, FRM.o);
   $('#reserves').innerHTML = R.map(function(r, i){
-    return '<div class="res"><div class="rh"><b>' + (R.length > 1 ? 'Reserva ' + (i + 1) : 'Qui ho ha pagat i quant') + '</b>' + (R.length > 1 ? '<button class="linkbtn danger" data-trres="' + i + '">Treure</button>' : '') + '</div><div class="fg">' +
-      '<label class="f"><span>Pagat per <span class="req">*</span></span><select id="r' + i + '_pagador"><option value=""></option>' + M.map(function(m){ return '<option' + (m === r.pagador ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select></label>' +
-      F('r' + i + '_preu', 'Preu total (€)', { t: 'number', v: r.preu, req: 1 }) + F('r' + i + '_localitzador', k === 'transports' ? 'Localitzador' : 'Núm. de reserva', { v: r.localitzador }) +
-      (k === 'allotjaments' ? F('r' + i + '_pin', 'PIN', { v: r.pin }) : '') + (alComptat(FRM.o) ? '' : F('r' + i + '_dataPagament', 'Data de pagament', { t: 'date', v: r.dataPagament, req: opc('dataPag') ? 1 : 0 })) + '</div>' +
-      '<div class="hint" style="margin:10px 0 0">Qui hi va' + (R.length > 1 ? ' amb aquesta reserva' : '') + ' (toca per treure o posar' + (alComptat(FRM.o) ? '' : '; ✓ = ja ha pagat la seva part i no es pot treure') + '):</div><div class="mchips">' + M.map(function(m){ var st = r.estats[m] || 'no';
+    var jaP = M.filter(function(m){ return r.estats[m] === 'pagat' && m !== r.pagador; }).length;
+    return '<div class="' + (dues ? 'res' : 'res1') + '">' + (dues ? '<div class="rh"><b>Reserva ' + (i + 1) + '</b><button class="linkbtn danger" type="button" data-trres="' + i + '">Treure</button></div>' : '') + '<div class="fg">' +
+      '<label class="f"><span>Qui ho paga <span class="req">*</span></span><select id="r' + i + '_pagador"' + (jaP && FRM.o.id ? ' disabled title="Ja hi ha gent que li ha pagat la seva part"' : '') + '><option value=""></option>' + M.map(function(m){ return '<option' + (m === r.pagador ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select></label>' +
+      F('r' + i + '_preu', 'Preu total (' + opc('moneda') + ')', { t: 'number', v: r.preu, req: 1 }) +
+      (r.pagada || r.jaPagada ? '' : F('r' + i + '_dataPagament', 'Es pot pagar fins al', { t: 'date', v: r.dataPagament, req: opc('dataPag') && !fi ? 1 : 0, fm: 1 })) + '</div>' +
+      (r.pagada ? '<p class="ja-pag">✓ ' + esc(r.pagador || 'Qui la va fer') + ' ja ha pagat la reserva</p>' : '<label class="opc"><input type="checkbox" data-japag="' + i + '"' + (r.jaPagada ? ' checked' : '') + '><span><b>' + (r.pagador ? esc(r.pagador) + ' ja ha pagat la reserva' : 'La reserva ja està pagada') + '</b></span></label>') +
+      (r.jaPagada && !r.pagada ? '<label class="drop mini' + (r.fact ? ' ple' : '') + '"><span class="gran">' + CLIP + '</span><span>' + (r.fact ? esc(r.fact.name) : 'Adjunta la factura <small>' + (opc('comprovant') ? 'obligatòria' : 'opcional') + '</small>') + '</span><input type="file" data-fact="' + i + '" accept="application/pdf,image/*"></label>' : '') +
+      (jaP && FRM.o.id ? '<p class="avis" data-jap="' + i + '" hidden>' + (jaP === 1 ? 'Una persona ja ha pagat la seva part' : jaP + ' persones ja han pagat la seva part') + ' amb el preu d’abans. Si el canvies, arregleu la diferència entre vosaltres.</p>' : '') +
+      '<div class="qhv"><span>Qui hi va' + (dues ? ' amb aquesta reserva' : '') + '</span></div><div class="mchips">' + (dues ? '' : '<button type="button" class="mchip tot" data-mtot="' + i + '">' + (M.every(function(m){ return (r.estats[m] || 'no') !== 'no'; }) ? 'Ningú' : 'Tothom') + '</button>') + M.map(function(m){ var st = r.estats[m] || 'no'; if (m === r.pagador && st === 'no') st = 'pendent';   // qui ho paga sempre hi va
         var fix = st === 'pagat' && m !== r.pagador && FRM.o.id && !CREADOR;
         return '<button type="button" class="mchip' + (st !== 'no' ? ' in' : '') + (st === 'pagat' ? ' pg' : '') + (fix ? ' fix' : '') + '" data-mch="' + i + '|' + esc(m) + '"' + (fix ? ' title="Ja ha pagat la seva part: només el propietari del viatge ho pot canviar"' : '') + '>' + esc(m) + '</button>'; }).join('') + '</div></div>';
   }).join('');
-  $$('[data-mch]').forEach(function(b){ b.onclick = function(){ if (b.classList.contains('fix')) { toast('Ja ha pagat la seva part. Només el propietari del viatge ho pot canviar (entrant a Configuració amb Google).'); return; } llegirReserves(); var p = b.dataset.mch.split('|'), r = FRM.o.reserves[+p[0]], m = p[1];
-    if ((r.estats[m] || 'no') === 'no') { FRM.o.reserves.forEach(function(x){ if (x !== r) x.estats[m] = 'no'; }); r.estats[m] = 'pendent'; } else r.estats[m] = 'no';
-    pintarReserves(); }; });
-  $$('[data-trres]').forEach(function(b){ b.onclick = function(){ llegirReserves(); var fora = FRM.o.reserves.splice(+b.dataset.trres, 1)[0];
-    Object.keys(fora.estats).forEach(function(m){ if (fora.estats[m] !== 'no' && FRM.o.reserves[0]) FRM.o.reserves[0].estats[m] = FRM.o.reserves[0].estats[m] !== 'no' ? FRM.o.reserves[0].estats[m] : 'pendent'; }); pintarReserves(); }; });
+  if ($('#addres')) $('#addres').hidden = dues;
+  $('#reserves2').innerHTML = R.map(function(r, i){ var de = dues ? ' (reserva ' + (i + 1) + ')' : ''; return F('r' + i + '_localitzador', (k === 'transports' ? 'Localitzador' : 'Núm. de reserva') + de, { v: r.localitzador }) + (k === 'allotjaments' ? F('r' + i + '_pin', 'PIN' + de, { v: r.pin }) : ''); }).join('');
+  var quant = function(){ llegirReserves(); var q = cadascu(k, FRM.o), P = pagadorsDe(k, FRM.o); textosQuan(P.length === 1 ? P[0] : '', q || 0);
+    R.forEach(function(r, i){ var a = $('[data-jap="' + i + '"]'); if (a) a.hidden = String(num(r.preu)) === a.dataset.p0; }); };
+  $$('[data-jap]').forEach(function(a){ if (FRM.p0 == null) FRM.p0 = R.map(function(r){ return String(num(r.preu)); }); a.dataset.p0 = FRM.p0[+a.dataset.jap]; });
+  R.forEach(function(r, i){ $('#r' + i + '_preu').oninput = quant;
+    $('#r' + i + '_pagador').onchange = function(){ llegirReserves(); var m = r.pagador; if (m) { R.forEach(function(x){ if (x !== r && x.pagador !== m) x.estats[m] = 'no'; }); if ((r.estats[m] || 'no') === 'no') r.estats[m] = 'pendent'; } pintarReserves(); }; }); quant();
+  $$('[data-japag]').forEach(function(c){ c.onchange = function(){ llegirReserves(); R[+c.dataset.japag].jaPagada = c.checked; pintarReserves(); }; });
+  $$('[data-fact]').forEach(function(c){ c.onchange = function(){ var f = this.files && this.files[0]; if (!f) return; if (f.size > 15 * 1024 * 1024) { $('#err').textContent = 'L’arxiu és massa gran (màxim 15 MB).'; return; } $('#err').textContent = ''; llegirReserves(); R[+c.dataset.fact].fact = f; pintarReserves(); }; });
+  var canvia = function(r, m){ if ((r.estats[m] || 'no') === 'no') { R.forEach(function(x){ if (x !== r) x.estats[m] = 'no'; }); r.estats[m] = 'pendent'; } else r.estats[m] = 'no'; };
+  $$('[data-mch]').forEach(function(b){ b.onclick = function(){ if (b.classList.contains('fix')) { toast('Ja ha pagat la seva part. Només el propietari del viatge ho pot canviar (entrant a Configuració amb Google).'); return; }
+    llegirReserves(); var p = b.dataset.mch.split('|'); canvia(R[+p[0]], p[1]); pintarReserves(); }; });
+  $$('[data-mtot]').forEach(function(b){ b.onclick = function(){ llegirReserves(); var r = R[+b.dataset.mtot], tots = M.every(function(m){ return (r.estats[m] || 'no') !== 'no'; });
+    M.forEach(function(m){ if (r.estats[m] === 'pagat' && m !== r.pagador && FRM.o.id) return; r.estats[m] = tots ? 'no' : 'pendent'; }); pintarReserves(); }; });
+  $$('[data-trres]').forEach(function(b){ b.onclick = function(){ llegirReserves(); var q = R[+b.dataset.trres];
+    if (q.oi >= 0 && !CREADOR && M.some(function(m){ return m !== q.pagador && q.estats[m] === 'pagat'; })) { toast('Hi ha gent que ja ha pagat la seva part a ' + q.pagador + '. Només el propietari del viatge pot treure aquesta reserva.'); return; }
+    var fora = R.splice(+b.dataset.trres, 1)[0]; FRM.p0 = null;
+    Object.keys(fora.estats).forEach(function(m){ if (fora.estats[m] !== 'no' && R[0]) R[0].estats[m] = (R[0].estats[m] || 'no') !== 'no' ? R[0].estats[m] : 'pendent'; }); pintarReserves(); }; });
 }
 function llegirReserves(){
-  FRM.o.reserves.forEach(function(r, i){ if (!$('#r' + i + '_preu')) return; r.pagador = val('r' + i + '_pagador'); r.preu = val('r' + i + '_preu'); r.localitzador = val('r' + i + '_localitzador'); if ($('#r' + i + '_dataPagament')) r.dataPagament = val('r' + i + '_dataPagament'); if ($('#r' + i + '_pin')) r.pin = val('r' + i + '_pin'); });
+  FRM.o.reserves.forEach(function(r, i){ if (!$('#r' + i + '_preu')) return; r.pagador = val('r' + i + '_pagador'); r.preu = val('r' + i + '_preu'); if ($('#r' + i + '_localitzador')) r.localitzador = val('r' + i + '_localitzador'); if ($('#r' + i + '_dataPagament')) r.dataPagament = val('r' + i + '_dataPagament'); if ($('#r' + i + '_pin')) r.pin = val('r' + i + '_pin'); });
 }
 function pintarFitxers(){
-  var v = (FRM.o.arxius || []).filter(function(f){ return FRM.treure.indexOf(f.url) < 0; });
-  $('#files').innerHTML = v.length ? v.map(function(f){ return '<div class="filerow"><span>📄 ' + esc(f.nom) + '</span><button class="linkbtn danger" data-trf="' + esc(f.url) + '">Treure</button></div>'; }).join('') : '<div class="hint" style="margin:0">Encara no hi ha cap arxiu.</div>';
+  $('#files').innerHTML = (FRM.o.arxius || []).filter(function(f){ return FRM.treure.indexOf(f.url) < 0; }).map(function(f){ return '<span class="chipbtn">📄 ' + esc(f.nom) + ' <button type="button" class="xs" data-trf="' + esc(f.url) + '" aria-label="Treure ' + esc(f.nom) + '">✕</button></span>'; }).join('') +
+    FRM.nous.map(function(f, i){ return '<span class="chipbtn nou">📄 ' + esc(f.name) + ' <button type="button" class="xs" data-trn="' + i + '" aria-label="Treure ' + esc(f.name) + '">✕</button></span>'; }).join('');
   $$('[data-trf]').forEach(function(b){ b.onclick = function(){ FRM.treure.push(b.dataset.trf); pintarFitxers(); }; });
+  $$('[data-trn]').forEach(function(b){ b.onclick = function(){ FRM.nous.splice(+b.dataset.trn, 1); pintarFitxers(); }; });
 }
 function tancar(){ $('#modal').innerHTML = ''; OBERT = false; FRM = null; }
-document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && OBERT) tancar(); });
+document.addEventListener('keydown', function(e){ if (e.key !== 'Escape') return; if (OBERT) tancar(); else if (!$('#fabmenu').classList.contains('hide')) { tancarFab(); $('#fab').focus(); } });
 
 function desar(){
   var k = FRM.k, o = FRM.o; llegirReserves(); $('#err').textContent = '';
@@ -1802,20 +1644,21 @@ function desar(){
     }
     o.reserves.forEach(function(r, i){
       var lbl = o.reserves.length > 1 ? ' a la reserva ' + (i + 1) : '';
-      if (!r.pagador) throw new Error('Indica qui ha pagat' + lbl + '.');
-      if (!r.dataPagament && opc('dataPag') && !alComptat(o)) throw new Error('Posa la data de pagament' + lbl + ' (fins quan es pot pagar).');
+      if (!r.pagador) throw new Error('Tria qui ho paga' + lbl + '.');
+      if (r.jaPagada && !r.pagada && !r.fact && opc('comprovant')) throw new Error('Adjunta la factura de la reserva' + lbl + ' (o desmarca que ja està pagada).');
+      if (!r.dataPagament && opc('dataPag') && !alFinal(k, o) && !r.pagada && !r.jaPagada) throw new Error('Posa fins quan es pot pagar la reserva' + lbl + ', o marca que ja està pagada.');
       if (r.preu === '' || isNaN(num(r.preu)) || num(r.preu) < 0) throw new Error('Posa el preu total' + lbl + ' (0 si és gratis).');
       r.preu = num(r.preu); r.estats[r.pagador] = 'pagat';
       FRM.o.reserves.forEach(function(x){ if (x !== r && x.estats[r.pagador] && x.estats[r.pagador] !== 'no') throw new Error(r.pagador + ' no pot ser a les dues reserves.'); });
     });
     o.treure = FRM.treure.slice(); o.admin = CREADOR;
   } catch (e) { $('#err').textContent = e.message; return; }
-  var fitxers = Array.prototype.slice.call($('#f_files').files || []);
-  var b = $('#save'); b.disabled = true; b.textContent = fitxers.length ? 'Pujant arxius…' : 'Desant…';
+  var fitxers = FRM.nous.slice(), facts = o.reserves.map(function(r){ var f = r.jaPagada && !r.pagada ? r.fact : null; delete r.fact; return f || null; });
+  var b = $('#save'); b.disabled = true; b.textContent = fitxers.length || facts.some(Boolean) ? 'Pujant arxius…' : 'Desant…';
   guardant(true);
-  Promise.all(fitxers.map(llegirArxiu)).then(function(fs){ o.fitxersNous = fs; return call('webDesar', k, o); })
+  Promise.all([Promise.all(fitxers.map(reduirImatge)), Promise.all(facts.map(function(f){ return f ? reduirImatge(f) : null; }))]).then(function(x){ o.fitxersNous = x[0]; o.factures = x[1]; return call('webDesar', k, o); })
     .then(function(res){ D = res.dades; VER = JSON.stringify(D); guardant(false); tancar(); pintar(); toast('Desat'); })
-    .catch(function(e){ guardant(false); $('#err').textContent = 'No s’ha pogut desar: ' + e.message; b.disabled = false; b.textContent = 'Tornar-ho a provar'; });
+    .catch(function(e){ guardant(false); facts.forEach(function(f, i){ if (f && o.reserves[i]) o.reserves[i].fact = f; }); if ($('#err')) $('#err').textContent = 'No s’ha pogut desar: ' + e.message; b.disabled = false; b.textContent = 'Tornar-ho a provar'; });
 }
 function eliminar(){
   confirmar('Segur que vols eliminar-ho? S’esborrarà per a tothom i no es pot desfer.', 'Eliminar', eliminarJa);
@@ -1828,7 +1671,8 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797665171"></script>
-<script src="js/extres.js?v=1797665171"></script>
+<script src="js/app-viatge.js?v=1797963644"></script>
+<script src="js/extres.js?v=1797963644"></script>
+<script src="js/diners.js?v=1797963644"></script>
 </body>
 </html>

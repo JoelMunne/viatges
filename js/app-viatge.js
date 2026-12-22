@@ -114,8 +114,8 @@ function menuDesfer(t){
   var p = t.dataset.desfer.split('|'), comp = t.dataset.comp, nom = t.dataset.nom || 'Comprovant';
   var qui = p[3] === '*' ? 'el pagament de la reserva' : p[3] === '~' ? 'la diferència entre reserves' : 'el pagament de ' + p[3];
   var d = document.createElement('div'); d.className = 'scrim'; d.style.zIndex = 70;
-  d.innerHTML = '<div class="sheet conf" role="dialog" aria-modal="true"><p>' + esc(qui.charAt(0).toUpperCase() + qui.slice(1)) + '</p><p class="hint" style="margin:8px 22px 0">Ets en mode creador: pots desfer-lo i tornarà a quedar pendent.</p>' +
-    '<div class="foot"><span class="sp"></span>' + (comp ? '<button class="btn sec" data-a="v">Veure el comprovant</button>' : '') + '<button class="btn del" data-a="d">Desfer el pagament</button></div></div>';
+  d.innerHTML = '<div class="sheet conf" role="dialog" aria-modal="true"><p>' + esc(qui.charAt(0).toUpperCase() + qui.slice(1)) + '</p><p class="hint" style="margin:8px 22px 0">Com a propietari del viatge, el pots desfer: tornarà a quedar pendent.</p>' +
+    '<div class="foot"><span class="sp"></span>' + (comp ? '<button class="btn sec" data-a="v">Comprovant</button>' : '') + '<button class="btn del" data-a="d">Desfer-lo</button></div></div>';
   document.body.appendChild(d);
   d.addEventListener('click', function(e){ if (e.target === d) d.remove(); var a = e.target.closest('[data-a]'); if (!a) return; d.remove();
     if (a.dataset.a === 'v') veureFitxer(comp, nom);
@@ -166,7 +166,7 @@ function configuracio(){
   h += '<section><h3>Viatge</h3><div class="fg">' + F('c_nom', 'Nom del viatge', { v: c.nom, full: 1, req: 1 }) + F('c_inici', 'Primer dia', { t: 'date', v: c.inici }) + F('c_final', 'Últim dia', { t: 'date', v: c.final }) + '</div></section>';
   var fAra = VW.FOTOS.filter(function(f){ return f.id === CFG.foto; })[0] || VW.FOTOS[0];
   h += '<section><h3>Foto de portada</h3><p class="hint">Surt a dalt de tot del viatge, a la pantalla de la contrasenya i a la pàgina d’inici.</p>' +
-    '<details class="fotodet"><summary><span class="fd-mini" id="fd_mini" style="background-image:url(&quot;' + VW.fotoUrl(fAra.id, 200) + '&quot;)"></span><span class="fd-t"><b id="fd_nom">' + esc(fAra.nom) + '</b><small>Toca per canviar-la</small></span><span class="chev" aria-hidden="true">▾</span></summary>' +
+    '<details class="fotodet"><summary><span class="fd-mini" id="fd_mini" style="background-image:url(&quot;' + VW.fotoUrl(fAra.id, 200) + '&quot;)"></span><span class="fd-t"><b id="fd_nom">' + esc(fAra.nom) + '</b><small>Toca per canviar-la</small></span>' + CHEV + '</summary>' +
     '<div class="fotos" role="radiogroup" aria-label="Foto de portada">' +
     VW.FOTOS.map(function(f){ return '<button type="button" class="fth" role="radio" aria-checked="' + (f.id === CFG.foto) + '" data-foto="' + f.id + '" style="background-image:url(&quot;' + VW.fotoUrl(f.id, 360) + '&quot;)"><span>' + esc(f.nom) + '</span></button>'; }).join('') +
     '</div><button class="linkbtn" type="button" id="f_atzar">Triar-ne una a l’atzar</button></details></section>';
@@ -188,9 +188,9 @@ function configuracio(){
   h += '<section><h3>Colors de les ciutats al calendari</h3><p class="hint">Cada ciutat nova rep un color automàticament, el més diferent possible dels altres. Si no t’agrada, toca’l per canviar-lo.</p>' + ciutats.map(function(x, i){ return '<div class="colorrow"><input type="color" id="cc' + i + '" data-c="' + esc(x) + '" value="' + (/^#[0-9a-f]{6}$/i.test(color(x)) ? color(x) : '#a9b4bf') + '"><span>' + esc(x) + '</span></div>'; }).join('') + '</section>';
   var O = CFG.opc, chk = function(k, t, d){ return '<label class="opc"><input type="checkbox" data-opc="' + k + '"' + (O[k] ? ' checked' : '') + '><span><b>' + t + '</b><small>' + d + '</small></span></label>'; };
   h += '<section><h3>Opcions del viatge</h3>' +
-    chk('comprovant', 'Comprovant obligatori per marcar un pagament', 'Si ho treus, es pot marcar com a pagat sense adjuntar res (el comprovant passa a ser opcional).') +
-    chk('dataPag', 'Data de pagament obligatòria', 'Cada reserva ha de dir fins quan es pot pagar; si falta, surt l’avís «Falta data de pagament».') +
-    chk('mitjana', 'Amb dues reserves, tothom paga el mateix', 'Es reparteix el total de les dues entre tothom i surt la diferència que s’han de tornar els pagadors. Si ho treus, cadascú paga la part de la seva reserva.') +
+    chk('comprovant', 'Cal el comprovant per marcar un pagament', 'La captura del bizum, de la transferència o la factura. Si ho treus, és opcional.') +
+    chk('dataPag', 'Cada reserva diu fins quan es pot pagar', 'I surt un avís si passa la data i encara no està pagada.') +
+    chk('mitjana', 'Un transport en dues reserves costa igual a tothom', 'Si una part del grup treu els bitllets a un altre preu, la web calcula la diferència que s’han de tornar. Si ho treus, cadascú paga el preu de la seva reserva.') +
     chk('nomesCreador', 'Només el propietari afegeix, edita i elimina reserves', 'La resta del grup només pot mirar i marcar els seus pagaments.') +
     '<div class="fg" style="margin-top:8px">' + F('c_moneda', 'Moneda', { sel: MONEDES.map(function(m){ return m.n; }), v: (MONEDES.filter(function(m){ return m.s === O.moneda; })[0] || MONEDES[0]).n }) +
     F('c_pest', 'Pestanya en obrir el viatge', { sel: ['Calendari', 'Mapa', 'Itinerari', 'Despeses', 'Resum'], v: { cal: 'Calendari', iti: 'Itinerari', mapa: 'Mapa', desp: 'Despeses', din: 'Resum' }[O.pestanya] || 'Calendari' }) + '</div></section>';

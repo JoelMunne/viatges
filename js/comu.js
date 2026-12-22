@@ -80,7 +80,8 @@ var VW = (function(){
     return post('baixar', { id: self.id, auth: self.auth, fid: fid }).then(function(r){ var p = r.dades.split('.'); return desxifrar(self.dek, { iv: p[0], ct: p[1] }); })
       .then(function(tot){ var n = new DataView(tot.buffer).getUint32(0), cap = JSON.parse(dec.decode(tot.slice(4, 4 + n)));
         return { nom: cap.nom, mime: cap.mime, b64: b64(tot.slice(4 + n)) }; }); };
-  Viatge.prototype.esborrar = function(fids){ fids = (fids || []).filter(Boolean); if (!fids.length) return Promise.resolve();
+  /* un mateix comprovant pot servir per a més d'un pagament: només s'esborra quan ja no surt enlloc del viatge */
+  Viatge.prototype.esborrar = function(fids){ var tot = JSON.stringify(this.estat || {}); fids = (fids || []).filter(function(f, i, a){ return f && a.indexOf(f) === i && tot.indexOf('"' + f + '"') < 0; }); if (!fids.length) return Promise.resolve();
     return post('esborrar', { id: this.id, auth: this.auth, fids: fids }).catch(function(){}); };
   /* el nom i les dates es poden veure sense contrasenya (a la pantalla d'entrar); la resta, no */
   Viatge.prototype.publicar = function(){ var c = (this.estat && this.estat.config) || {}, pub = { nom: c.nom || '', inici: c.inici || '', final: c.final || '', foto: c.foto || '' };
