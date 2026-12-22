@@ -544,6 +544,11 @@ function formDespesa(g, liq, sub0){
 function posaVista(v){ VISTA_M = v; memo('vistaM', v); }
 function anarPestanya(t){ TAB = t; $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.tab === t); }); pintar(); }
 function repinta(){ var y = window.scrollY; pintar(); window.scrollTo(0, y); }
+/* a l'ordinador, «Qui deu a qui» acompanya la llista en baixar. Si és més alt que la finestra, primer baixa amb la pàgina i s'enganxa quan ja se n'ha vist el final: així no cal una segona barra de desplaçament */
+function enganxa(){ var q = $('.dm-q'); if (q) q.style.top = Math.min(18, window.innerHeight - q.offsetHeight - 92) + 'px'; }
+var pintarAbansDesp = pintar;
+pintar = function(){ pintarAbansDesp.apply(this, arguments); if (TAB === 'desp' && D) enganxa(); };
+window.addEventListener('resize', enganxa);
 document.addEventListener('click', function(e){
   var t = e.target.closest('[data-vm],[data-ordre],[data-tg],[data-tgmes],[data-dx],[data-marcar],[data-qd],[data-qdfets],[data-cpm],[data-pagres],[data-desp],[data-anartab],[data-anarres]');
   if (!t || !D) return; var d = t.dataset, p, o, x;

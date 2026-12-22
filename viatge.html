@@ -1164,7 +1164,7 @@ button.rv-cap:hover .rv-t b{text-decoration:underline;text-decoration-thickness:
   .bar-d .segv,.dm .jo{display:none}
   .dm{display:grid;grid-template-columns:minmax(0,1fr) minmax(370px,410px);gap:28px;align-items:start}
   .dm.v-llista>.dm-q,.dm.v-deutes>.dm-l{display:block}
-  .dm>.dm-q{position:sticky;top:18px;max-height:calc(100vh - 36px);overflow:auto;padding-bottom:84px;margin-top:-46px}
+  .dm>.dm-q{position:sticky;top:18px;margin-top:-46px}   /* el «top» de quan és més alt que la finestra el posa enganxa() */
   .dm-l .dx-peu [data-vm]{display:none}   /* ja es veu al costat */
   .dm-t{display:block;font:700 19px/36px var(--display);margin:0}
   .dm-q .qd-qui{position:absolute;right:0;top:0;margin:0}.dm-q .qd-qui>span{display:none}
@@ -1268,8 +1268,8 @@ ul+.qd-g{margin-top:6px}
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797978897"></script>
-<script src="js/servidor.js?v=1797978897"></script>
+<script src="js/comu.js?v=1797979138"></script>
+<script src="js/servidor.js?v=1797979138"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = true;
@@ -1831,9 +1831,9 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797978897"></script>
-<script src="js/extres.js?v=1797978897"></script>
-<script src="js/diners.js?v=1797978897"></script>
-<script src="js/itinerari.js?v=1797978897"></script>
+<script src="js/app-viatge.js?v=1797979138"></script>
+<script src="js/extres.js?v=1797979138"></script>
+<script src="js/diners.js?v=1797979138"></script>
+<script src="js/itinerari.js?v=1797979138"></script>
 </body>
 </html>
