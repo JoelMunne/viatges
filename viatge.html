@@ -1131,6 +1131,14 @@ label.f select:disabled{background-color:#F2F5F3;color:var(--muted);opacity:1}
   label.f input{padding:0 10px}
 }
 .calgrid .it small.dp:not(.hr):not(.cnt){display:block;overflow:visible}
+/* barres de desplaçament discretes dins de les finestres (a Windows, la barra del sistema deixava les cantonades quadrades) */
+@media (hover:hover) and (pointer:fine){
+.sheet::-webkit-scrollbar,.fab-menu::-webkit-scrollbar,.viewer .vb::-webkit-scrollbar,#emojipop::-webkit-scrollbar,.sug::-webkit-scrollbar{width:12px;height:12px}
+.sheet::-webkit-scrollbar-track,.fab-menu::-webkit-scrollbar-track,.viewer .vb::-webkit-scrollbar-track,#emojipop::-webkit-scrollbar-track,.sug::-webkit-scrollbar-track{background:transparent;margin:20px 0}
+.sheet::-webkit-scrollbar-thumb,.fab-menu::-webkit-scrollbar-thumb,.viewer .vb::-webkit-scrollbar-thumb,#emojipop::-webkit-scrollbar-thumb,.sug::-webkit-scrollbar-thumb{background:#C6D0CA;background-clip:padding-box;border:3.5px solid transparent;border-radius:99px}
+.sheet::-webkit-scrollbar-thumb:hover,.fab-menu::-webkit-scrollbar-thumb:hover,.viewer .vb::-webkit-scrollbar-thumb:hover,#emojipop::-webkit-scrollbar-thumb:hover,.sug::-webkit-scrollbar-thumb:hover{background-color:#9FADA5}
+}
+@supports not selector(::-webkit-scrollbar){.sheet,.fab-menu,.viewer .vb,#emojipop,.sug{scrollbar-width:thin;scrollbar-color:#C6D0CA transparent}}
 </style>
 </head>
 <body>
@@ -1158,8 +1166,8 @@ label.f select:disabled{background-color:#F2F5F3;color:var(--muted);opacity:1}
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797975235"></script>
-<script src="js/servidor.js?v=1797975235"></script>
+<script src="js/comu.js?v=1797975420"></script>
+<script src="js/servidor.js?v=1797975420"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = true;
@@ -1769,8 +1777,8 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797975235"></script>
-<script src="js/extres.js?v=1797975235"></script>
-<script src="js/diners.js?v=1797975235"></script>
+<script src="js/app-viatge.js?v=1797975420"></script>
+<script src="js/extres.js?v=1797975420"></script>
+<script src="js/diners.js?v=1797975420"></script>
 </body>
 </html>
