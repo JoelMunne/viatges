@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1797972174';   // la posa build.py
+var VW_VERSIO = '1797972404';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -268,6 +268,9 @@ function dibuixarMapa(){
       // noms en català o en anglès (no en l'alfabet de cada país)
       (m.getStyle().layers || []).forEach(function(ly){ if (ly.type === 'symbol' && ly.layout && ly.layout['text-field']) {
         try { m.setLayoutProperty(ly.id, 'text-field', ['coalesce', ['get', 'name:ca'], ['get', 'name_en'], ['get', 'name:en'], ['get', 'name:latin'], ['get', 'name']]); } catch (e) { } } });
+      // el fons, més suau perquè destaquin els punts: de lluny només països i capitals; ciutats, regions i mars, quan t'hi acostes
+      ['label_city', 'label_state', 'water_name_point_label', 'water_name_line_label'].forEach(function(id){ var ly = m.getLayer(id); if (ly) m.setLayerZoomRange(id, 6, ly.maxzoom || 24); });
+      (m.getStyle().layers || []).forEach(function(ly){ if (ly.type === 'symbol' && /^(label_|water_name)/.test(ly.id)) m.setPaintProperty(ly.id, 'text-opacity', ['interpolate', ['linear'], ['zoom'], 5, .6, 9, .9]); });
       m.addSource('ruta', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
       // cada mitjà de transport es dibuixa diferent: avió en arc i ratllat, tren com una via, carretera continu, vaixell a punts
       var cap = { 'line-cap': 'round', 'line-join': 'round' }, f = function(md){ return ['==', ['get', 'm'], md]; };
