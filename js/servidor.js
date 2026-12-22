@@ -130,7 +130,7 @@ var SERV = {
 
   /* només el creador: torna a deixar pendent una part (d'una reserva o d'una despesa), la reserva o la diferència */
   webDesfer: function(p){
-    if (!CREADOR) throw new Error('Només el creador del viatge ho pot desfer.');
+    if (!CREADOR) throw new Error('Només el propietari del viatge ho pot desfer.');
     var fora = [];
     return VIATGE.canviar(function(S){
       if (p.k === 'despeses') { var g = elementG(S, 'despeses', p.id); if (!g.estats || g.estats[p.qui] !== 'pagat') throw new Error('Aquest pagament ja no consta.');
@@ -149,7 +149,7 @@ var SERV = {
 
   /* configuració: nom, dates, plataformes, colors i (mode creador) persones i codis */
   webConfig: function(nc){
-    if (!CREADOR) throw new Error('Només el creador del viatge pot canviar la configuració.');
+    if (!CREADOR) throw new Error('Només el propietari del viatge pot canviar la configuració.');
     var esborrar = [];
     return VIATGE.canviar(function(S){
       var c = S.config;
@@ -165,7 +165,7 @@ var SERV = {
       if (nc.colors) { c.colors = Object.assign(c.colors || {}, nc.colors); c.colorsUsats = c.colorsUsats || [];
         Object.keys(nc.colors).forEach(function(k){ if (c.colorsUsats.indexOf(nc.colors[k]) < 0) c.colorsUsats.push(nc.colors[k]); }); }
       if (nc.persones) {
-        if (!CREADOR) throw new Error('Només el creador del viatge pot canviar les persones.');
+        if (!CREADOR) throw new Error('Només el propietari del viatge pot canviar les persones.');
         var P = nc.persones, M = c.membres.slice(), totes = [];
         ['transports', 'allotjaments', 'activitats'].forEach(function(k){ (S[k] || []).forEach(function(o){ totes.push(o); }); });
         // treure: només si no ha pagat res ni és pagador de cap reserva

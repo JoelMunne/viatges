@@ -43,7 +43,7 @@ function pantallaClau(){
     $('#nom').textContent = pub.nom; document.title = pub.nom; if (!$('#ctit')) return; $('#ctit h2').textContent = pub.nom;
     var i = dn(pub.inici), f = dn(pub.final);
     if (i != null && f != null) $('#cdat').textContent = fdC(i) + ' – ' + fdC(f) + ' ' + dd(f).getUTCFullYear() + ' · ' + (f - i + 1) + ' dies'; })
-    .catch(function(e){ posaFoto('platja'); if (/No existeix/.test(e.message)) { $('#ctit h2').textContent = 'No existeix'; $('#kerr').textContent = 'No hi ha cap viatge amb aquest enllaç. Potser l’han eliminat o l’enllaç està mal copiat.'; } });
+    .catch(function(e){ posaFoto('platja'); if (/No existeix/.test(e.message) && $('#fclau')) $('#main').innerHTML = '<div class="clau" id="noexist"><div class="ctit"><h2>No trobem aquest viatge</h2></div><p>Potser l’han eliminat o l’enllaç està mal copiat. Demana’l un altre cop a qui te l’ha passat.</p><a class="btn pri" href="./">Anar a l’inici</a></div>'; });
   $('#fclau').onsubmit = function(ev){ ev.preventDefault(); var b = $('#k_ok'), p = $('#k_pass').value; if (!p) return;
     b.disabled = true; b.textContent = 'Obrint…'; $('#kerr').textContent = '';
     VW.obrir(ID, p).then(function(v){ if ($('#k_rec').checked) VW.recordar(ID, v.auth, v.dekB64, (v.estat.config || {}).nom, extraSessio(v.estat.config || {})); else VW.temporal(ID, v.auth, v.dekB64); entrar(v); })
@@ -107,12 +107,12 @@ function compartir(){
   if (navigator.share && window.innerWidth < 1025) { navigator.share({ title: (D.config || {}).nom || 'Viatge', url: u }).catch(function(){}); return; }
   if (navigator.clipboard) navigator.clipboard.writeText(u).then(fet, function(){ mostrarEnllac(u); }); else mostrarEnllac(u);
 }
-function mostrarEnllac(u){ confirmar('Enllaç del viatge: ' + u, 'D’acord', function(){}); }
+function mostrarEnllac(u){ confirmar('Enllaç del viatge: ' + u, 'D’acord', function(){}); var b = $$('.sheet.conf .btn.sec').pop(); if (b) b.remove(); }   // només es mostra: no hi ha res a cancel·lar
 
 /* ---------- mode creador: desfer pagaments ---------- */
 function menuDesfer(t){
   var p = t.dataset.desfer.split('|'), comp = t.dataset.comp, nom = t.dataset.nom || 'Comprovant';
-  var qui = p[3] === '*' ? 'el pagament de la reserva' : p[3] === '~' ? 'la diferència entre reserves' : 'el pagament de ' + p[3];
+  var qui = p[3] === '*' ? 'el pagament de la reserva' : p[3] === '~' ? 'la diferència entre reserves' : 'el pagament ' + deN(p[3]);
   var d = document.createElement('div'); d.className = 'scrim'; d.style.zIndex = 70;
   d.innerHTML = '<div class="sheet conf" role="dialog" aria-modal="true"><p>' + esc(qui.charAt(0).toUpperCase() + qui.slice(1)) + '</p><p class="hint" style="margin:8px 22px 0">Com a propietari del viatge, el pots desfer: tornarà a quedar pendent.</p>' +
     '<div class="foot"><span class="sp"></span>' + (comp ? '<button class="btn sec" data-a="v">Comprovant</button>' : '') + '<button class="btn del" data-a="d">Desfer-lo</button></div></div>';
@@ -175,7 +175,7 @@ function configuracio(){
   h += '<section><h3>Persones del grup</h3>';
   {
     h += M.map(function(m, i){ var fora = CFG.treure.indexOf(m) >= 0;
-      return '<div class="prow' + (fora ? ' fora' : '') + '"><input id="pn' + i + '" data-orig="' + esc(m) + '" value="' + esc(CFG.noms[m] != null ? CFG.noms[m] : m) + '"' + (fora ? ' disabled' : '') + ' aria-label="Nom de ' + esc(m) + '">' +
+      return '<div class="prow' + (fora ? ' fora' : '') + '"><input id="pn' + i + '" data-orig="' + esc(m) + '" value="' + esc(CFG.noms[m] != null ? CFG.noms[m] : m) + '"' + (fora ? ' disabled' : '') + ' aria-label="Nom ' + esc(deN(m)) + '">' +
         '<button class="linkbtn ' + (fora ? '' : 'danger') + '" type="button" data-ptr="' + esc(m) + '">' + (fora ? 'No el treguis' : 'Treure') + '</button></div>'; }).join('');
     h += CFG.afegir.map(function(a, i){ return '<div class="prow nova"><span>' + esc(a.nom) + ' <small>(nova' + (a.atot ? ', a totes les reserves' : '') + ')</small></span><button class="linkbtn danger" type="button" data-pna="' + i + '">Treure</button></div>'; }).join('');
     h += '<div class="padd"><input id="p_nou" placeholder="Nom de la persona nova" aria-label="Nom de la persona nova"><button class="btn sec" type="button" id="p_add">Afegir</button></div>' +
@@ -195,7 +195,7 @@ function configuracio(){
     '<div class="fg" style="margin-top:8px">' + F('c_moneda', 'Moneda', { sel: MONEDES.map(function(m){ return m.n; }), v: (MONEDES.filter(function(m){ return m.s === O.moneda; })[0] || MONEDES[0]).n }) +
     F('c_pest', 'Pestanya en obrir el viatge', { sel: ['Calendari', 'Mapa', 'Itinerari', 'Despeses', 'Resum'], v: { cal: 'Calendari', iti: 'Itinerari', mapa: 'Mapa', desp: 'Despeses', din: 'Resum' }[O.pestanya] || 'Calendari' }) + '</div></section>';
   h += '<section><h3>Contrasenya del viatge</h3><div class="fg">' +
-      F('c_pass', 'Contrasenya nova', { t: 'password', ph: 'Deixa-ho buit per no canviar-la' }) + F('c_pass2', 'Repeteix-la', { t: 'password' }) + '</div>' +
+      F('c_pass', 'Contrasenya nova', { t: 'password', ph: 'Sense canvis' }) + F('c_pass2', 'Repeteix-la', { t: 'password' }) + '</div>' +
       '<p class="hint">Si es perd, el propietari en pot posar una de nova des de «He perdut la contrasenya», entrant amb el seu compte de Google.</p></section>';
   h += '<section><h3>Propietari</h3><div class="dev"><span class="dev-i">' + ICO_PROP + '</span><div class="dev-t"><b>Has entrat com a ' + esc(VW.correuToken(VW.tokenGoogle()) || '—') + '</b>' +
       '<small>Mentre tinguis aquesta pestanya oberta pots canviar la configuració i desfer pagaments tocant un ✓ verd. Si en surts, el viatge continua obert però com a membre del grup.</small></div>' +

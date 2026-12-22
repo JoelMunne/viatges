@@ -92,7 +92,7 @@
 
   function obrirW(){ tancarO(); $('#wiz').hidden = false; document.body.style.overflow = 'hidden'; mostrar(W.pas); }
   function tancarW(){ $('#wiz').hidden = true; document.body.style.overflow = ''; }
-  $('#nou').onclick = $('#nou2').onclick = obrirW;
+  $('#nou').onclick = obrirW;
   $('#w_x').onclick = tancarW;
   $('#wiz').addEventListener('click', function(e){ if (e.target.id === 'wiz') tancarW(); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('#wiz').hidden) tancarW(); });
@@ -181,7 +181,7 @@
       if (!VW.ID.test($('#c_id').value)) { $('#c_id').focus(); return 'L’enllaç ha de tenir de 3 a 40 lletres minúscules, números o guions, i començar per una lletra o un número.'; }
       var i = $('#c_ini').value, f = $('#c_fi').value; if (i && f && f < i) return 'L’últim dia no pot ser abans del primer.'; }
     if (n === 3) { if ($('#p_in').value.trim()) { afegir($('#p_in').value); $('#p_in').value = ''; } if (!W.pers.length) { $('#p_in').focus(); return 'Afegeix almenys una persona.'; } }
-    if (n === 5) { if (!TL.subs.some(function(x){ return x.on; })) return 'Deixa almenys un tipus d’activitats i altres despeses.';
+    if (n === 5) { if (!TL.subs.some(function(x){ return x.on; })) return 'Deixa almenys un tipus de despesa.';
       if (!TL.tt.some(function(x){ return x.on; })) return 'Deixa almenys un tipus de transport.'; if (!TL.ta.some(function(x){ return x.on; })) return 'Deixa almenys un tipus d’allotjament.'; }
     if (n === 6) { var a = $('#c_pass').value; if (a.length < 4) { $('#c_pass').focus(); return 'La contrasenya ha de tenir almenys 4 caràcters.'; }
       if (a !== $('#c_pass2').value) { $('#c_pass2').focus(); return 'Les dues contrasenyes no coincideixen.'; } }

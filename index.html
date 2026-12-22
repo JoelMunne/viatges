@@ -58,6 +58,7 @@ main{width:min(1120px,100% - 2 * max(4vw,14px));margin:0 auto;padding-bottom:48p
 .pc-peu span{flex:1}
 .pc-peu i{font-style:normal;color:var(--jade);font-weight:700}
 .pc.mort{opacity:.6}
+.pc.mort .pc-peu i{display:none}
 .pc.nou{border:2px dashed #C9D3CC;background:#F8FAF8;align-items:center;justify-content:center;text-align:center;gap:6px;padding:22px 18px;min-height:220px;font:inherit;color:var(--ink);cursor:pointer}
 .pc.nou:hover{border-color:var(--jade);background:var(--jade-l)}
 .pc.nou .mes{width:48px;height:48px;border-radius:50%;background:var(--jade);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
@@ -68,13 +69,23 @@ main{width:min(1120px,100% - 2 * max(4vw,14px));margin:0 auto;padding-bottom:48p
 .wiz header .sub{margin:8px 0 0;color:var(--muted);font-size:15px}
 .wiz form.cos{gap:14px}
 .perdut{align-self:center;font-size:14.5px}
-.buit{border:1.5px dashed var(--line);border-radius:18px;padding:26px 22px;text-align:center;color:var(--muted)}
+.buit{margin-top:14px;border:1.5px dashed var(--line);border-radius:18px;padding:26px 22px;text-align:center;color:var(--muted)}
 .buit b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
 
 /* formularis */
 label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--ink)}
 label.f small{font-weight:500;color:var(--muted);font-size:13px}
-label.f input,label.f select{border:1.5px solid var(--line);border-radius:12px;padding:12px 13px;background:#fff;font-weight:500;color:var(--ink);font-size:16px;width:100%}
+/* camps dels formularis: el mateix aspecte i la mateixa alçada a l'iPhone, l'Android i l'ordinador.
+   (A l'iPhone, una data o una hora no fa cas de l'amplada i trepitja el camp del costat si no se li treu l'aspecte del sistema) */
+label.f input,label.f select,label.f textarea{border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background-color:#fff;font-weight:500;color:var(--ink);font-size:16px;line-height:1.3;min-width:0;max-width:100%;width:100%;margin:0;text-align:left}
+label.f input,label.f select{height:48px}
+label.f input:not([type=checkbox]),label.f select,select.camp{-webkit-appearance:none;appearance:none}
+label.f select,select.camp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%235E6B7E' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:12px;padding-right:32px;text-overflow:ellipsis}
+input::-webkit-date-and-time-value{margin:0;text-align:left}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* a l'iPhone, una data buida surt en blanc: s'hi posa un text */
+@supports (-webkit-touch-callout:none){input[data-buit]:not([data-buit=""])::before{content:attr(data-buit);color:#9AA5B1}}
 label.f input:focus,label.f select:focus{border-color:var(--jade);outline:none;box-shadow:0 0 0 4px var(--jade-l)}
 .col{display:flex;flex-direction:column;gap:14px}
 .btn{border:0;border-radius:12px;padding:13px 20px;font-weight:700;font-size:16px;background:var(--jade);color:#fff}
@@ -99,7 +110,7 @@ label.f input:focus,label.f select:focus{border-color:var(--jade);outline:none;b
 
 /* ---------- crear un viatge (finestra en passos) ---------- */
 .scrim{position:fixed;inset:0;z-index:50;background:rgba(15,28,48,.5);display:flex;align-items:center;justify-content:center;padding:20px}
-.wiz{background:#fff;width:min(640px,100%);max-height:calc(100vh - 40px);border-radius:24px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 70px rgba(10,25,45,.35);animation:entra .22s ease-out}
+.wiz{background:#fff;width:min(640px,100%);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);border-radius:24px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 70px rgba(10,25,45,.35);animation:entra .22s ease-out}
 @keyframes entra{from{transform:translateY(18px);opacity:.3}to{transform:none;opacity:1}}
 .wiz header{padding:20px 24px 14px;border-bottom:1px solid #EEF1EE}
 .wiz .top{display:flex;align-items:center;gap:12px}
@@ -136,6 +147,7 @@ label.f input:focus,label.f select:focus{border-color:var(--jade);outline:none;b
 .port{position:relative;aspect-ratio:3/1;border-radius:16px;background:var(--sea) center/cover no-repeat;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 16px;overflow:hidden;margin-bottom:6px}
 .port b{font:800 23px/1.1 var(--display);text-shadow:0 1px 12px rgba(0,20,40,.5);overflow-wrap:anywhere}
 .port small{font-size:13.5px;color:#E8EFF5;text-shadow:0 1px 8px rgba(0,20,40,.5)}
+.step h3+.port{margin-top:12px}
 .port-acc{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 12px -8px}
 .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:0 0 18px}
 .fth{position:relative;aspect-ratio:16/10;border:0;border-radius:11px;background:#DDE3DE center/cover no-repeat;padding:0;overflow:hidden;outline:2.5px solid transparent;outline-offset:2px}
@@ -163,8 +175,8 @@ label.f input:focus,label.f select:focus{border-color:var(--jade);outline:none;b
 .tbloc{padding:12px 0 14px;border-bottom:1px solid #EEF1EE}
 .tbloc .subs-h{margin-top:4px}
 .sub-nou{flex-wrap:wrap}
-.sub-nou select{border:1px solid var(--line);border-radius:12px;padding:0 10px;font:inherit;background:#fff;order:5;flex:1 1 100%;height:42px}
-.sub-nou input{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;min-width:0}
+.sub-nou select{border:1.5px solid var(--line);border-radius:12px;padding:0 32px 0 12px;font:inherit;background-color:#fff;order:5;flex:1 1 100%;height:48px}
+.sub-nou input{border:1.5px solid var(--line);border-radius:12px;padding:0 12px;height:48px;font:inherit;min-width:0;-webkit-appearance:none;appearance:none}
 .sub-nou input:nth-child(2){flex:1}
 label.opc{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #EEF1EE;cursor:pointer}
 label.opc input{width:20px;height:20px;margin-top:2px;accent-color:var(--jade);flex:none}
@@ -181,12 +193,13 @@ label.opc small{color:var(--muted);font-size:13.5px;line-height:1.4}
   .trips{grid-template-columns:minmax(0,1fr)}
   .pc.nou{min-height:150px}
   .scrim{padding:0;align-items:flex-end}
-  .wiz{border-radius:22px 22px 0 0;max-height:94vh;width:100%}
+  .wiz{border-radius:22px 22px 0 0;max-height:94vh;max-height:94dvh;width:100%}
   .wiz header,.wiz .cos{padding-left:18px;padding-right:18px}
   .wiz footer{padding:12px 18px 16px}
   .pasos li{font-size:0;padding-top:0}
-  .pasos li[aria-current=step]{font-size:12.5px;padding-top:7px}
-  .g2{grid-template-columns:minmax(0,1fr)}
+  .pasos li[aria-current=step]{font-size:12.5px;padding-top:7px;white-space:nowrap}
+  .pasos li:nth-child(n+5)[aria-current=step]{display:flex;justify-content:flex-end}   /* els últims noms no surten per la dreta */
+  .g2:not(.dates){grid-template-columns:minmax(0,1fr)}
   .port{aspect-ratio:2/1}
 }
 /* botó i selector d'emojis */
@@ -223,8 +236,8 @@ label.opc>span{flex:1;min-width:0}
     <h2 id="h_trips">Els teus viatges</h2>
     <p id="trips_p">Els que ja has obert en aquest dispositiu. Toca’n un per entrar-hi.</p>
     <div class="trips" id="trips"></div>
-    <div class="buit" id="buit" hidden><b>Encara no tens cap viatge aquí</b>Si t’han passat un viatge, afegeix-lo amb l’enllaç i la contrasenya. Si no, crea’n un de nou.
-      <div class="bts"><button class="btn" type="button" id="afegir2">Afegir un viatge</button><button class="btn sec" type="button" id="nou2">Crear un viatge</button></div></div>
+    <div class="buit" id="buit" hidden><b>Encara no tens cap viatge aquí</b>Si te n’han passat un, afegeix-lo amb l’enllaç i la contrasenya.
+      <div class="bts"><button class="btn" type="button" id="afegir2">Afegir un viatge</button></div></div>
   </section>
 
 </main>
@@ -271,7 +284,7 @@ label.opc>span{flex:1;min-width:0}
         <div class="col">
           <label class="f"><span>Nom del viatge</span><input id="c_nom" placeholder="Estiu a Itàlia 2027" maxlength="80"></label>
           <label class="f"><span>Nom a l’enllaç</span><input id="c_id" autocapitalize="none" spellcheck="false" maxlength="40"><small class="url">Es fa sol a partir del nom. L’enllaç serà <span id="c_url"></span></small></label>
-          <div class="g2">
+          <div class="g2 dates">
             <label class="f"><span>Primer dia</span><input id="c_ini" type="date"></label>
             <label class="f"><span>Últim dia</span><input id="c_fi" type="date"></label>
           </div>
@@ -282,7 +295,7 @@ label.opc>span{flex:1;min-width:0}
 
       <section class="step" data-step="3" hidden>
         <h3>Qui hi va?</h3>
-        <p>Escriu cada nom i prem Intro o el botó Afegir. Si en tens una llista, enganxa-la i se separen sols.</p>
+        <p>Escriu cada nom i prem Intro o el botó Afegir. Si en tens una llista, enganxa-la: els noms se separen sols.</p>
         <div class="tags" id="tags"><input id="p_in" placeholder="Nom d’una persona" aria-label="Nom d’una persona" autocomplete="off"></div>
         <div class="padd"><button class="btn sec" type="button" id="p_add">Afegir</button><span class="cnt" id="p_cnt"></span></div>
         <div class="nota"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Després podràs afegir, canviar o treure persones des de Configuració, i els imports es tornaran a calcular sols.</span></div>
@@ -303,11 +316,11 @@ label.opc>span{flex:1;min-width:0}
         <h3>Quins tipus fareu servir?</h3>
         <p>Són les opcions que sortiran en apuntar despeses i reserves. Toca’ls per treure’ls o tornar-los a posar, i afegeix-ne si en falta algun.</p>
         <div class="tbloc" data-tl="subs"><h4 class="subs-h">🍜 Despeses del dia a dia</h4><div class="subs"></div>
-          <div class="sub-nou"><button type="button" class="embtn" aria-label="Triar la icona" title="Triar la icona"></button><input maxlength="40" placeholder="Un altre (p. ex. Bugaderia)" aria-label="Nom del tipus nou"><button type="button" class="btn sec">Afegir</button></div></div>
+          <div class="sub-nou"><button type="button" class="embtn" aria-label="Triar la icona" title="Triar la icona"></button><input maxlength="40" placeholder="P. ex. Bugaderia" aria-label="Nom del tipus nou"><button type="button" class="btn sec">Afegir</button></div></div>
         <div class="tbloc" data-tl="tt"><h4 class="subs-h">✈️ Transports</h4><div class="subs"></div>
-          <div class="sub-nou"><button type="button" class="embtn" aria-label="Triar la icona" title="Triar la icona"></button><input maxlength="40" placeholder="Un altre (p. ex. Llanxa ràpida)" aria-label="Nom del tipus nou"><select aria-label="Com es mou"><option value="carretera">🚌 Per carretera</option><option value="avio">✈️ En avió</option><option value="tren">🚆 En tren</option><option value="vaixell">⛴️ En vaixell</option></select><button type="button" class="btn sec">Afegir</button></div></div>
+          <div class="sub-nou"><button type="button" class="embtn" aria-label="Triar la icona" title="Triar la icona"></button><input maxlength="40" placeholder="P. ex. Llanxa" aria-label="Nom del tipus nou"><select class="camp" aria-label="Com es mou"><option value="carretera">🚌 Per carretera</option><option value="avio">✈️ En avió</option><option value="tren">🚆 En tren</option><option value="vaixell">⛴️ En vaixell</option></select><button type="button" class="btn sec">Afegir</button></div></div>
         <div class="tbloc" data-tl="ta"><h4 class="subs-h">🏨 Allotjaments</h4><div class="subs"></div>
-          <div class="sub-nou"><button type="button" class="embtn" aria-label="Triar la icona" title="Triar la icona"></button><input maxlength="40" placeholder="Un altre (p. ex. Ryokan)" aria-label="Nom del tipus nou"><button type="button" class="btn sec">Afegir</button></div></div>
+          <div class="sub-nou"><button type="button" class="embtn" aria-label="Triar la icona" title="Triar la icona"></button><input maxlength="40" placeholder="P. ex. Ryokan" aria-label="Nom del tipus nou"><button type="button" class="btn sec">Afegir</button></div></div>
         <div class="nota"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Més endavant en pots afegir més des de la configuració.</span></div>
       </section>
 
@@ -331,7 +344,7 @@ label.opc>span{flex:1;min-width:0}
   </div>
 </div>
 
-<script src="js/comu.js?v=1797972543"></script>
-<script src="js/app-inici.js?v=1797972543"></script>
+<script src="js/comu.js?v=1797975081"></script>
+<script src="js/app-inici.js?v=1797975081"></script>
 </body>
 </html>

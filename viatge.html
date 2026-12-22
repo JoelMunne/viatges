@@ -56,11 +56,15 @@ main{max-width:1500px;margin:0 auto;padding:20px clamp(10px,3vw,40px) 120px}
 .week-bg{position:absolute;inset:0;display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
 .day{border-radius:var(--r-m);position:relative;overflow:hidden;background:#E8ECE9}
 .day.on{background:var(--tint)}
+.day.dins{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
 .day .band{position:absolute;left:0;right:0;top:0;height:7px}
 .week-fg{position:relative;display:grid;grid-template-columns:repeat(14,1fr);column-gap:8px;row-gap:6px;padding-bottom:12px;min-height:120px}
 .week-fg.pk{row-gap:0;grid-auto-rows:2px}
 /* noms llargs: com a molt 2 línies i «…» al final; el nom sencer surt en passar-hi per sobre */
 .rt>span{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:top}
+.rt.ptx>span{white-space:normal}
+.rt.mid>span{max-width:none!important;width:max-content}
+.rt.ptx.mid>span{width:min-content}
 .calgrid .it b:not(.rt),.calgrid .dh .t:not(.rt),.calgrid .it small:not(.hr):not(.cnt){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}
 .dh{grid-row:1;padding:14px 10px 4px 12px;min-width:0;align-self:start}
 .dh .d{font-size:13px;color:var(--muted)}
@@ -81,13 +85,7 @@ main{max-width:1500px;margin:0 auto;padding:20px clamp(10px,3vw,40px) 120px}
    amb + i − es fa més gran o més petit (--esc) i, si cal, es desplaça cap als costats */
 @media (max-width:1024px){
   .ruta{display:none}
-  .calbar{flex-wrap:nowrap;gap:5px}
-  .calbar h2{font-size:16px;margin-right:0}
-  .calbar .sync{font-size:10.5px;margin-right:auto;white-space:nowrap;flex:none}
-  .calbar .zoom{gap:3px}
-  .calbar .zoom button{width:25px;height:25px;font-size:14px;border-radius:7px}
-  .calbar .seg{flex:none;padding:2px}
-  .calbar .seg button{padding:4px 7px;font-size:12px}
+  .calbar{flex-wrap:nowrap}
   .calgrid{min-width:0;width:calc(100% * var(--esc,1));--u:min(1vw, max(.52vh, 3.9px))}
   .calgrid .dow{gap:calc(var(--esc,1) * .8 * var(--u));padding:0}
   .calgrid .dow div{font-size:calc(var(--esc,1) * 2 * var(--u));padding-left:calc(var(--esc,1) * .9 * var(--u));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -245,7 +243,7 @@ tr:last-child td{border-bottom:0}
 /* ---------- finestra (formularis) ---------- */
 .scrim{position:fixed;inset:0;background:rgba(27,38,64,.45);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 @media (min-width:1025px){.scrim{align-items:center}}
-.sheet{background:#fff;width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:var(--r-l) var(--r-l) 0 0;padding:0 0 18px}
+.sheet{background:#fff;width:min(760px,100%);max-height:92vh;max-height:92dvh;overflow:auto;border-radius:var(--r-l) var(--r-l) 0 0;padding:0 0 18px}
 @media (min-width:1025px){.sheet{border-radius:var(--r-l)}}
 .sheet header{position:sticky;top:0;background:#fff;z-index:2;display:flex;align-items:center;gap:12px;padding:18px 22px 12px;border-bottom:1px solid var(--line)}
 .sheet header h2{font:800 24px/1.1 var(--display);margin:0;flex:1}
@@ -255,8 +253,18 @@ tr:last-child td{border-bottom:0}
 .fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px 14px}
 .fg .full{grid-column:1/-1}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:600;color:var(--muted)}
-label.f input,label.f select,label.f textarea{border:1.5px solid var(--line);border-radius:10px;padding:10px 11px;background:#fff;font-weight:500;color:var(--ink);font-size:15.5px;min-width:0;width:100%}
-label.f textarea{min-height:70px;resize:vertical}
+/* camps dels formularis: el mateix aspecte i la mateixa alçada a l'iPhone, l'Android i l'ordinador.
+   (A l'iPhone, una data o una hora no fa cas de l'amplada i trepitja el camp del costat si no se li treu l'aspecte del sistema) */
+label.f input,label.f select,label.f textarea{border:1.5px solid var(--line);border-radius:12px;padding:0 12px;background-color:#fff;font-weight:500;color:var(--ink);font-size:16px;line-height:1.3;min-width:0;max-width:100%;width:100%;margin:0;text-align:left}
+label.f input,label.f select{height:46px}
+label.f input:not([type=checkbox]),label.f select,select.camp{-webkit-appearance:none;appearance:none}
+label.f select,select.camp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%235E6B7E' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:12px;padding-right:32px;text-overflow:ellipsis}
+input::-webkit-date-and-time-value{margin:0;text-align:left}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* a l'iPhone, una data buida surt en blanc: s'hi posa un text */
+@supports (-webkit-touch-callout:none){input[data-buit]:not([data-buit=""])::before{content:attr(data-buit);color:#9AA5B1}}
+label.f textarea{min-height:76px;padding:10px 12px;resize:vertical}
 label.f input:focus,label.f select:focus,label.f textarea:focus{border-color:var(--jade);outline:none}
 label.f .req{color:var(--rose)}
 label.chk{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;margin:4px 0}
@@ -282,7 +290,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--jade)}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:60;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .loading{display:grid;place-items:center;min-height:50vh;color:var(--muted);font-weight:600}
 .empty{background:#fff;border:1.5px dashed var(--line);border-radius:var(--r-l);padding:28px;text-align:center;color:var(--muted)}
-.viewer{background:#fff;width:min(1000px,96vw);height:88vh;border-radius:var(--r-l);display:flex;flex-direction:column;overflow:hidden}
+.viewer{background:#fff;width:min(1000px,96vw);height:88vh;height:88dvh;border-radius:var(--r-l);display:flex;flex-direction:column;overflow:hidden}
 .viewer header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
 .viewer header b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .viewer .vb{flex:1;overflow:auto;display:grid;place-items:center;background:#F3F5F2}
@@ -292,7 +300,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--jade)}
 .viewer .vb.pdf canvas{display:block;margin:0 auto 12px;box-shadow:0 2px 10px rgba(27,38,64,.15);background:#fff}
 
 .sheet.conf{width:min(440px,100%);padding:22px 0 18px}
-.sheet.conf p{margin:0 22px;font-size:17px;font-weight:600}
+.sheet.conf p{margin:0 22px;font-size:17px;font-weight:600;overflow-wrap:anywhere}
 
 .colorrow{display:flex;align-items:center;gap:10px;padding:6px 0}
 .colorrow input[type=color]{width:44px;height:32px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff}
@@ -327,25 +335,28 @@ body.tancat .tabs,body.tancat #gear,body.tancat #share,body.tancat #fab,body.tan
 .clau p{margin:0;color:var(--muted)}
 .clau .err{padding:0;min-height:1px}
 .clau .btn{width:100%}
+.clau a.btn{display:block;text-align:center;text-decoration:none;margin-top:4px}
 .share{display:flex;gap:10px;align-items:center}
 .share code{flex:1;min-width:0;overflow-wrap:anywhere;background:#F3F5F2;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}
 .prow{display:flex;align-items:center;gap:10px;padding:4px 0}
-.prow input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;font-size:15.5px}
+.prow input,.padd input,.cin{border:1.5px solid var(--line);border-radius:12px;padding:0 12px;height:46px;font-size:16px;-webkit-appearance:none;appearance:none;background-color:#fff}
+.prow input,.padd input{flex:1;min-width:0}
 .prow input:focus{border-color:var(--jade);outline:none}
 .prow.fora input{text-decoration:line-through;color:var(--soft);background:#F6F7F6}
 .prow.nova span{flex:1;padding:9px 11px;border:1.5px dashed var(--jade);border-radius:10px;background:var(--jade-l);font-weight:600}
 .prow.nova small{font-weight:500;color:var(--muted)}
 .padd{display:flex;gap:10px;margin:8px 0 4px}
-.padd input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:10px;padding:10px 11px;font-size:15.5px}
 .padd input:focus{border-color:var(--jade);outline:none}
 .padd .btn{padding:10px 16px}
 .pchips{display:flex;flex-wrap:wrap;gap:6px}
-.pchip{display:inline-flex;align-items:center;gap:2px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:3px 4px 3px 11px;font-size:13.5px;font-weight:600}
-.pchip button{border:0;background:none;color:var(--soft);width:24px;height:24px;border-radius:50%;font-size:11px}
+.pchip{display:inline-flex;align-items:center;gap:6px;min-height:36px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:0 13px;font-size:14px;font-weight:600}
+.pchip:has(button){padding-right:5px;gap:3px}
+.pchip small{margin:0;font-weight:500;color:var(--muted)}
+.pchip button{border:0;background:none;color:var(--soft);width:28px;height:28px;border-radius:50%;font-size:12px}
 .pchip button:hover{background:#FBE7EA;color:var(--rose)}
 .sheet .hint{margin:6px 0}
 @media (max-width:1024px){ #share{width:32px;height:32px} #share svg{width:15px;height:15px} }
-.cin{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px}
+.cin{width:100%}
 .cin:focus{border-color:var(--jade);outline:none}
 form.sheet.conf .foot{flex-wrap:wrap}
 .ctit{display:flex;flex-direction:column;gap:2px;padding-bottom:12px;border-bottom:1px solid var(--line)}
@@ -402,7 +413,6 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
   .calgrid .it > .ic{display:none}
   .calgrid .it .ic2{display:inline;margin-right:.22em;font-size:1.08em;line-height:1;vertical-align:-.05em}
 }
-@media (max-width:1024px){.calbar h2{margin-right:auto}}
 /* ===== pestanyes amb icona (també a l'ordinador) ===== */
 .tabs button{display:inline-flex;align-items:center;gap:8px}
 .tabs .tic{width:19px;height:19px;flex:none}
@@ -638,7 +648,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 @media (max-width:1024px){.rhero{padding:16px 14px}.rh-tiles{grid-template-columns:1fr 1fr}.rh-tot{text-align:left}.rh-tile b{font-size:17px}}
 .rh-top{align-items:center}
 .rh-xifres{display:flex;flex-direction:column}
-.rh-xifres .rh-tot{text-align:left;margin-top:10px}.rh-xifres .rh-tot b{display:inline;font-size:20px}.rh-xifres .rh-tot span{font-size:14px}
+.rh-xifres .rh-tot{text-align:left;margin-top:10px}.rh-xifres .rh-tot b{display:inline;font-size:20px;color:var(--ink)}.rh-xifres .rh-tot span{font-size:14px}
 .rh-donut{line-height:0;margin-left:auto}.rh-donut svg{width:150px;height:150px}
 
 @media (max-width:1024px){.rh-donut svg{width:110px;height:110px}}
@@ -652,7 +662,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 /* Resum: de qui és el cost */
 .rh-qui{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .rh-qui span{color:var(--muted);font-size:13px;font-weight:600}
-.rh-qui select{font:600 13.5px var(--body);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:4px 28px 4px 12px;background:#F6F8F7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235B6672' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 11px center;-webkit-appearance:none;appearance:none;cursor:pointer}
+.rh-qui select{font:600 14px var(--body);color:var(--ink);border:1px solid var(--line);border-radius:999px;height:34px;padding:0 32px 0 13px;background-color:#F6F8F7;cursor:pointer}
 .rh-qui select:focus-visible{outline:3px solid color-mix(in srgb,var(--jade) 45%,white)}
 .cost-pers .cp-llista{display:flex;flex-direction:column;gap:2px}
 .cp-r{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) 110px;gap:12px;align-items:center;background:none;border:0;border-radius:10px;padding:6px 8px;font:inherit;color:inherit;cursor:pointer;text-align:left}
@@ -676,7 +686,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .bar.bar-xl{flex-wrap:nowrap;align-items:center}
 .bar.bar-xl h2{min-width:0;margin-right:auto}
 .bar.bar-xl [data-xlsx]{flex:none;white-space:nowrap}
-@media (max-width:1024px){.bar.bar-xl .lt{display:none}.bar.bar-xl h2{font-size:22px}}
+@media (max-width:1024px){.bar.bar-xl .lt{display:none}}
 /* Resum al mòbil: el gràfic rodó a la mateixa fila que les xifres */
 @media (max-width:1024px){
   .rh-top{flex-wrap:nowrap;gap:10px;align-items:center}
@@ -697,7 +707,7 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 /* Despeses amb un sol tipus: títol fix, sense haver de triar */
 
 .sub-nou{display:flex;gap:8px;margin-top:10px}
-.sub-nou input{border:1px solid var(--line);border-radius:12px;padding:9px 11px;font:inherit;min-width:0;background:#fff}
+.sub-nou input{border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font:inherit;min-width:0;background:#fff;-webkit-appearance:none;appearance:none}
 .sub-nou input:first-child{width:58px;text-align:center;flex:none}
 .sub-nou input:nth-child(2){flex:1}
 
@@ -713,7 +723,8 @@ details.cfgg>summary:focus-visible{outline:2px solid var(--jade);outline-offset:
 .cg-t small{color:var(--muted);font-size:12.5px;line-height:1.3}
 details.cfgg[open]>summary{border-bottom:1px solid #EEF1EE}
 .cg-cos{padding:4px 14px 14px}
-.cg-cos>section{margin:0;padding:12px 0 4px;border:0}
+.cg-cos>section{margin:0;padding:14px 0 14px;border:0}
+.cg-cos>section:last-child{padding-bottom:4px}
 .cg-cos>section+section{border-top:1px dashed #E3E8E5}
 .cg-cos>section>h3{font-size:14px;margin:0 0 8px}
 .cg-cos>section>h3.cg-amaga{display:none}
@@ -740,7 +751,7 @@ label.opc input[type=checkbox]:focus-visible{outline:2px solid var(--jade);outli
 label.opc>span{flex:1;min-width:0}
 @media (prefers-reduced-motion:reduce){label.opc input[type=checkbox],label.opc input[type=checkbox]::before{transition:none}}
 .sub-nou{flex-wrap:wrap}
-.sub-nou select{border:1px solid var(--line);border-radius:12px;padding:0 10px;font:inherit;background:#fff;order:5;flex:1 1 100%;height:42px}
+.sub-nou select{border:1.5px solid var(--line);border-radius:12px;padding:0 32px 0 12px;font:inherit;background-color:#fff;order:5;flex:1 1 100%;height:46px}
 .sub-nou input{height:46px}
 /* com es reparteix una despesa */
 .gmode{display:inline-flex;background:#EEF1EF;border-radius:12px;padding:3px;margin:0 0 10px;gap:2px}
@@ -801,7 +812,7 @@ input.gq-auto{background:#F5F7F6 !important;color:var(--ink);font-weight:700;cur
 
 /* un apartat per tipus (o per dia) */
 .tg{background:#fff;border:1px solid var(--line);border-radius:18px;margin:0 0 12px;overflow:hidden}
-.tg-cap{width:100%;display:flex;align-items:center;gap:12px;padding:12px 16px;background:none;border:0;text-align:left;color:inherit}
+.tg-cap{width:100%;display:flex;align-items:center;gap:14px;padding:12px 16px;background:none;border:0;text-align:left;color:inherit}
 button.tg-cap:hover{background:#FAFBFA}
 .tg.obert>.tg-cap{border-bottom:1px solid #EBEFEC}
 .tg-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex:none;background:color-mix(in srgb,var(--c) 14%,#fff)}
@@ -813,6 +824,7 @@ button.tg-cap:hover{background:#FAFBFA}
 .tg-q b{font:700 17px/1.25 var(--display);font-variant-numeric:tabular-nums}
 .tg-cap.fix{padding:10px 16px}
 .tg-cap.fix .tg-t b,.tg-cap.fix .tg-q b{font-size:15px}
+@media (max-width:640px){.tg-cap.fix{padding:10px 12px}}
 .tg-mes{display:block;width:100%;padding:12px;border-top:1px solid #F0F3F1;text-align:center}
 
 /* una despesa, del tipus que sigui */
@@ -863,7 +875,7 @@ button.tg-cap:hover{background:#FAFBFA}
 
 /* qui deu a qui */
 .qd-qui{display:inline-flex;align-items:center;gap:10px;font-size:14.5px;font-weight:600;color:var(--muted);margin:0 0 14px}
-.qd-qui select{font:600 15px var(--body);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:7px 14px;background:#fff}
+.qd-qui select{font:600 15.5px var(--body);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;height:40px;padding:0 34px 0 16px;background-color:#fff}
 .qd-res{display:flex;flex-wrap:wrap;gap:10px 34px;margin:0 0 16px}
 .qd-res div{display:flex;flex-direction:column}
 .qd-res small{font-size:13.5px;color:var(--muted);font-weight:600}
@@ -931,6 +943,11 @@ button.tg-cap:hover{background:#FAFBFA}
 .qhv{font-size:13.5px;font-weight:600;color:var(--muted);margin:14px 0 0}
 .ja-pag{margin:10px 0 0;font-size:15px;font-weight:600;color:#23703F}
 .drop small{font:500 12.5px var(--body);color:var(--muted);margin-left:3px}
+/* el canvi i, al costat, quant és en la moneda del viatge */
+.cv-in{display:flex;align-items:center;gap:12px}
+.cv-in input{flex:1 1 72px}
+.cv-in b{flex:none;font-size:15.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.cv-in b:empty{display:none}
 .fg-imp{grid-template-columns:repeat(4,minmax(0,1fr))}
 .fg-imp #g_cv{grid-column:span 2;order:5}
 .sheet section>.fg+h3{margin-top:18px}
@@ -953,7 +970,7 @@ button.tg-cap:hover{background:#FAFBFA}
 .sheet>.err:not(:empty){position:sticky;bottom:70px;z-index:2;background:#FDEBEE;margin:10px 22px 0;padding:10px 14px;border-radius:12px}
 .sheet.conf>.foot{border-top:0;margin-top:4px}
 .sheet.mini{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
-label.f select:disabled{background:#F2F5F3;color:var(--muted);opacity:1}
+label.f select:disabled{background-color:#F2F5F3;color:var(--muted);opacity:1}
 /* marcar com a pagat */
 .pg-its{display:flex;flex-direction:column;margin:0 0 12px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .pg-its label{display:flex;align-items:center;gap:11px;padding:11px 14px;border-top:1px solid #F0F3F1;font-size:15px;cursor:pointer}
@@ -965,8 +982,11 @@ label.f select:disabled{background:#F2F5F3;color:var(--muted);opacity:1}
 /* menú «Afegir»: tots els tipus junts. A l'ordinador, una targeta sobre el botó; al mòbil i la tauleta, un full a baix */
 .fab-bg{position:fixed;inset:0;z-index:19}
 .fab-bg.hide,.fab-menu.hide{display:none}
-.fab-menu{position:fixed;right:clamp(16px,3vw,36px);bottom:calc(86px + env(safe-area-inset-bottom));z-index:20;width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - 110px);overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 14px 14px;box-shadow:0 18px 44px rgba(20,34,56,.22)}
+.fab-menu{position:fixed;right:clamp(16px,3vw,36px);bottom:calc(86px + env(safe-area-inset-bottom));z-index:20;width:min(400px,calc(100vw - 32px));max-height:calc(100dvh - 110px);overflow:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px 14px 14px;box-shadow:0 18px 44px rgba(20,34,56,.22)}
 .fab-menu .fm-t{grid-column:1/-1;font:700 18px var(--display);margin:0 2px 2px}
+.fab-menu .fm-g{grid-column:1/-1;margin:8px 2px 0;font-size:13.5px;line-height:1.3;color:var(--muted)}
+.fab-menu .fm-t+.fm-g{margin-top:0}
+.fab-menu .fm-g b{color:var(--ink);font-size:15px;margin-right:5px}
 .fab-menu button{display:flex;align-items:center;gap:10px;border:0;border-radius:14px;background:#F4F7F5;padding:9px 10px 9px 9px;text-align:left;font-weight:700;font-size:14.5px;line-height:1.2;color:var(--ink)}
 .fab-menu button:hover{background:#E8F1ED}
 .fab-menu i{font-style:normal;width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:18px;flex:none;background:color-mix(in srgb,var(--c) 14%,#fff)}
@@ -992,8 +1012,7 @@ label.f select:disabled{background:#F2F5F3;color:var(--muted);opacity:1}
   .d-tot>span:not(.seg){display:flex;flex-direction:column;white-space:nowrap;line-height:1.3}
   .d-tot b{font-size:16.5px}
   .segp button{padding:6px 10px;font-size:13px}
-  .tg-cap{padding:11px 12px;gap:10px}
-  .tg-ic{width:38px;height:38px}
+  .tg-cap{padding:11px 12px;gap:11px}
   .tg-t b,.tg-q b{font-size:16px}
   .dx-cap{grid-template-columns:40px minmax(0,1fr) auto 12px;gap:3px 11px;padding:11px 12px;align-items:start}
   .dx-e{grid-column:2/4;grid-row:2;justify-content:flex-start}
@@ -1018,9 +1037,9 @@ label.f select:disabled{background:#F2F5F3;color:var(--muted);opacity:1}
   .cp-b{display:none}
   .sheet .fg{grid-template-columns:repeat(auto-fill,minmax(148px,1fr))}
   .fg-que{grid-template-columns:1fr!important}
-  .fg-hores{grid-template-columns:3fr 2fr!important}
+  .fg-hores{grid-template-columns:minmax(0,3fr) minmax(0,2fr)!important}
 }
-@media (max-width:380px){.dx-q small,.tg-q small{font-size:12px}.foot .btn.del{font-size:0;gap:0;padding:12px}.foot .btn.del svg{width:20px;height:20px}}
+@media (max-width:380px){.d-tot{gap:4px 12px}.d-tot b{font-size:15.5px}.segp button{padding:6px 8px;white-space:nowrap}.dx-q small,.tg-q small{font-size:12px}.foot .btn.del{font-size:0;gap:0;padding:12px}.foot .btn.del svg{width:20px;height:20px}}
 @media (prefers-reduced-motion:reduce){.chv{transition:none}.dx.flash{animation:none}}
 @media (max-width:1024px){.rh-qui{margin-bottom:6px}}
 .btn.pri.perill{background:#CF2F4A}
@@ -1071,6 +1090,47 @@ label.f select:disabled{background:#F2F5F3;color:var(--muted);opacity:1}
   .pla-ed svg{display:block}.pla-ed span{display:none}
 }
 @media (prefers-reduced-motion:reduce){.pla.flash{animation:none}}
+/* noms per tocar: una mica més grans a les pantalles tàctils */
+@media (max-width:1024px){.mchips{gap:7px}.mchip{padding:7px 13px;font-size:14.5px;min-height:38px}.ibtn{position:relative}.ibtn::after{content:'';position:absolute;inset:-9px}}
+/* dades separades per punts: el punt va davant de cada dada i, si comença línia, queda fora i no es veu */
+.pts{display:block;overflow:hidden}
+.pts>span{display:flex;flex-wrap:wrap;align-items:baseline;margin-left:-.72em}
+.pts>span>span{position:relative;padding-left:.72em}
+.pts>span>span::before{content:'·';position:absolute;left:0;width:.72em;text-align:center;color:var(--muted)}
+/* calendari: el títol i els botons en una sola fila */
+.calbar h2,.calbar .seg button{white-space:nowrap}
+.zoom button{position:relative}
+.zoom button::after{content:'';position:absolute;inset:-7px -2px}
+@media (max-width:640px){
+  .calbar{gap:8px}
+  .calbar .zoom button{width:30px;height:30px;font-size:16px;border-radius:9px}
+  .calbar .seg button{padding:5px 9px;font-size:13px}
+}
+@media (min-width:351px) and (max-width:429px){
+  .calbar{gap:6px}
+  .calbar h2{font-size:clamp(16px,calc(16px + (100vw - 360px)*.133),20px)}
+  .calbar .zoom button{width:27px;height:29px}
+  .calbar .seg{padding:2px}
+  .calbar .seg button{padding:5px 6.5px;font-size:12px}
+  .calbar .ibtn{margin-left:4px}
+}
+/* mòbils molt estrets (o amb la pantalla ampliada) */
+@media (max-width:350px){
+  .bar h2{font-size:19px}
+  .calbar{flex-wrap:wrap}
+  .calbar .seg{width:100%}.calbar .seg button{flex:1}
+  .d-tot{flex-wrap:wrap}
+  .d-tot .segp{width:100%}.d-tot .segp button{flex:1}
+  .fab-menu{grid-template-columns:minmax(0,1fr)}
+  .fab-menu button{padding:7px 10px}
+  .cp-s{white-space:normal}
+  .sheet section{padding-left:16px;padding-right:16px}
+  .sheet header{padding-left:16px;padding-right:16px}
+  .sheet .fg{gap:10px}
+  .sheet .fg:not(.fg-hores){grid-template-columns:repeat(auto-fill,minmax(136px,1fr))}
+  label.f input{padding:0 10px}
+}
+.calgrid .it small.dp:not(.hr):not(.cnt){display:block;overflow:visible}
 </style>
 </head>
 <body>
@@ -1082,7 +1142,7 @@ label.f select:disabled{background:#F2F5F3;color:var(--muted);opacity:1}
     </div>
     <div class="count" id="count"></div>
     <button class="gear" id="share" title="Compartir l’enllaç del viatge" aria-label="Compartir l’enllaç del viatge"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.3-3.3a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.3 3.3a4.5 4.5 0 0 0 6.4 6.4L12 18.4"/></svg></button>
-    <button class="gear" id="gear" title="Configuració del viatge (només el creador)" aria-label="Configuració del viatge (només el creador)">⚙</button>
+    <button class="gear" id="gear" title="Configuració del viatge (només el propietari)" aria-label="Configuració del viatge (només el propietari)">⚙</button>
   </div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="cal" aria-selected="true"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendari</span></button>
@@ -1098,8 +1158,8 @@ label.f select:disabled{background:#F2F5F3;color:var(--muted);opacity:1}
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1797972543"></script>
-<script src="js/servidor.js?v=1797972543"></script>
+<script src="js/comu.js?v=1797975081"></script>
+<script src="js/servidor.js?v=1797975081"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = true;
@@ -1232,7 +1292,7 @@ function setmanes(simple){
   var ini = r[0] - ((wd(r[0]) + 6) % 7), fi = r[1] + (6 - (wd(r[1]) + 6) % 7);
   var T = trams(), W = [];
   for (var s = ini; s <= fi; s += 7) {
-    var dies = []; for (var i = 0; i < 7; i++) dies.push(infoDia(s + i, T));
+    var dies = []; for (var i = 0; i < 7; i++) { var di = infoDia(s + i, T); di.dins = s + i >= r[0] && s + i <= r[1]; dies.push(di); }
     var its = [];
     var col = function(n, half){ return Math.max(0, Math.min(14, 2 * (n - s) + half)); };
     if (vis('allotjaments')) llista('allotjaments').forEach(function(a){ var e = dn(a.entrada), x = dn(a.sortida); if (e == null || x == null) return;
@@ -1241,8 +1301,8 @@ function setmanes(simple){
       var cutL = e < s, cutR = x > s + 6;
       if (c1 - c0 < 2) { if (cutR) c0 = Math.max(0, c1 - 2); else if (cutL) c1 = Math.min(14, c0 + 2); }
       var nits = x - e; its.push({ k: 'A', o: a, c0: c0, c1: c1, pr: 0, h: 0, cutL: cutL, cutR: cutR,
-        html: '<span class="ic">' + aIcon(a.tipus) + '</span><span style="min-width:0"><b><em class="ic2" aria-hidden="true">🏨</em>' + esc(a.nom || 'Allotjament') + '</b><small>' + nits + (nits === 1 ? ' nit' : ' nits') + (totalItem(a) && vis('preus') ? ' · ' + eur(perPers(a)) + '/pers.' : '') + '</small>' +
-          (cutL ? '<small class="cnt">‹ des del ' + fdC(e) + '</small>' : '') + (cutR ? '<small class="cnt">fins al ' + fdC(x) + ' ›</small>' : '') + '</span>' +
+        html: '<span class="ic">' + aIcon(a.tipus) + '</span><span style="min-width:0"><b><em class="ic2" aria-hidden="true">🏨</em>' + esc(a.nom || 'Allotjament') + '</b><small class="dp">' + punts([nits + (nits === 1 ? ' nit' : ' nits'), totalItem(a) && vis('preus') ? eur(perPers(a)) + '/pers.' : '']) + '</small>' +
+          (cutL ? '<small class="cnt">‹\u00a0des del ' + junt(fdC(e)) + '</small>' : '') + (cutR ? '<small class="cnt">fins al ' + junt(fdC(x) + ' ›') + '</small>' : '') + '</span>' +
           (a.adreca ? '<a class="mapbtn" target="_blank" rel="noopener" title="Obrir al mapa" aria-label="Obrir ' + esc(a.nom || '') + ' al mapa" href="' + mapaUrl(a.adreca) + '">📍</a>' : '') }); });
     T.forEach(function(l){ if (l.d1 < s || l.d0 > s + 6 || !vis('transports')) return;
       // si arriba l'endemà (vol de nit) ocupa una sola casella, centrada entre el dia de sortida i el d'arribada
@@ -1254,12 +1314,12 @@ function setmanes(simple){
       its.push({ k: 'T', o: l.t, torn: l.torn, c0: c0, c1: c1, pr: 1, h: hm(l.h0) + 1440 * (l.d0 - s), cutL: tL, cutR: tR,
         html: (function(){ var hores = (l.h0 || l.h1) && vis('hores') ? (l.h0 || '') + (l.h1 ? '–' + l.h1 : '') + plus : '', ample = c1 - c0 > 2;
           if (simple) return '<span class="ic">' + tIcon(l.t.tipus) + '</span><span style="min-width:0"><b class="rt"><em class="ic2" aria-hidden="true">' + tIcon(l.t.tipus) + '</em>' + rutaH([l.o, l.de]) + '</b>' + (hores ? '<small class="hr">' + esc(hores) + '</small>' : '') + '</span>';
-          return '<span class="ic">' + tIcon(l.t.tipus) + '</span><span style="min-width:0"><b class="rt"><em class="ic2" aria-hidden="true">' + tIcon(l.t.tipus) + '</em>' + rutaH([l.o, l.de]) + '</b>' + (hores && !ample ? '<small class="hr">' + esc(hores) + '</small>' : '') + (info || pp ? '<small>' + esc([info, pp].filter(Boolean).join(' · ')) + '</small>' : '') +
-            (tL ? '<small class="cnt">‹ sortida ' + fdC(l.d0) + '</small>' : '') + (tR ? '<small class="cnt">arriba ' + fdC(l.d1) + ' ›</small>' : '') + '</span>' +
+          return '<span class="ic">' + tIcon(l.t.tipus) + '</span><span style="min-width:0"><b class="rt"><em class="ic2" aria-hidden="true">' + tIcon(l.t.tipus) + '</em>' + rutaH([l.o, l.de]) + '</b>' + (hores && !ample ? '<small class="hr">' + esc(hores) + '</small>' : '') + (info || pp ? '<small class="dp">' + punts([info, pp]) + '</small>' : '') +
+            (tL ? '<small class="cnt">‹\u00a0sortida ' + junt(fdC(l.d0)) + '</small>' : '') + (tR ? '<small class="cnt">arriba ' + junt(fdC(l.d1) + ' ›') + '</small>' : '') + '</span>' +
           (hores && ample ? '<span class="stub">' + esc(hores) + '</span>' : ''); })() }); });
     if (vis('activitats')) llista('activitats').forEach(function(x){ var n = dn(x.data); if (n == null || n < s || n > s + 6) return;
       its.push({ k: 'X', o: x, c0: col(n, 0), c1: col(n, 2), pr: 2, h: hm(x.hora) + 1440 * (n - s),
-        html: '<span class="ic">🎟️</span><span><b><em class="ic2" aria-hidden="true">🎟️</em>' + esc((x.hora && vis('hores') ? x.hora + ' ' : '') + (x.nom || 'Activitat')) + '</b><small>' + esc([x.tipus, totalItem(x) && vis('preus') ? eur(perPers(x)) + '/pers.' : ''].filter(Boolean).join(' · ')) + '</small></span>' }); });
+        html: '<span class="ic">🎟️</span><span><b><em class="ic2" aria-hidden="true">🎟️</em>' + esc((x.hora && vis('hores') ? x.hora + ' ' : '') + (x.nom || 'Activitat')) + '</b><small class="dp">' + punts([x.tipus, totalItem(x) && vis('preus') ? eur(perPers(x)) + '/pers.' : '']) + '</small></span>' }); });
     its.sort(function(a, b){ return a.pr - b.pr || Math.floor(a.c0 / 2) - Math.floor(b.c0 / 2) || a.h - b.h; });
     var ocup = []; // files ocupades per columna
     its.forEach(function(it){ var row = 0; for (;; row++) { var lliure = true; for (var c = it.c0; c < it.c1; c++) if (ocup[row] && ocup[row][c]) { lliure = false; break; } if (lliure) break; }
@@ -1298,18 +1358,18 @@ function pintarCal(){
   if (pers && VOBERT) h += '<div class="vistes vdrop" role="group" aria-label="Què vols veure al calendari"><span>Què vols veure</span>' + VISTA.filter(function(v){ return v[0] !== 'activitats' || llista('activitats').length; }).map(function(v){ return '<label class="vchip"><input type="checkbox" data-vis="' + v[0] + '"' + (VISP[v[0]] !== false ? ' checked' : '') + '><span>' + v[1] + '</span></label>'; }).join('') + '</div>';
   h += '</div>';
   if (R.length && vis('ruta')) h += '<p class="ruta">' + R.map(function(c){ return '<b>' + esc(c) + '</b>'; }).join(' <i>→</i> ') + '</p>';
-  if (!W.length) return h + '<div class="empty">Encara no hi ha res al viatge. Afegeix el primer transport o allotjament amb el botó «Afegir».</div>';
+  if (!W.length) return h + '<div class="empty">Encara no hi ha res al viatge. Afegeix el primer transport o allotjament amb el botó verd.</div>';
   h += '<div style="overflow-x:auto"><div class="calgrid' + '' + '" style="' + (petita() ? '--esc:' + ZOOM : 'zoom:' + ZOOMD) + '"><div class="dow">' + ['Dilluns','Dimarts','Dimecres','Dijous','Divendres','Dissabte','Diumenge'].map(function(x){ return '<div>' + x + '</div>'; }).join('') + '</div>';
   W.forEach(function(w){
     h += '<div class="week"><div class="week-bg">';
     w.dies.forEach(function(d){
-      if (!d.actiu) { h += '<div class="day"></div>'; return; }
+      if (!d.actiu) { h += '<div class="day' + (d.dins ? ' dins' : '') + '"></div>'; return; }   // dins del viatge però encara sense res: en blanc
       if (!vis('colors')) { h += '<div class="day on" style="--tint:#EEF2EF"><div class="band" style="background:#C5CEC8"></div></div>'; return; }
       var ca = color(d.amC), cb = color(d.pmC), base = cb || ca;
       var band = ca && cb && ca !== cb ? 'linear-gradient(90deg,' + ca + ' 0 50%,' + cb + ' 50% 100%)' : (ca || cb || '#A9B4BF');
       h += '<div class="day on" style="--tint:' + mix(base, .85) + '"><div class="band" style="background:' + band + '"></div></div>'; });
     h += '</div><div class="week-fg">';
-    w.dies.forEach(function(d, i){ h += '<div class="dh" style="grid-column:' + (2 * i + 1) + '/span 2"><div class="d' + (d.actiu ? '' : ' off') + '">' + fdC(d.n) + '</div>' +
+    w.dies.forEach(function(d, i){ h += '<div class="dh" style="grid-column:' + (2 * i + 1) + '/span 2"><div class="d' + (d.actiu || d.dins ? '' : ' off') + '">' + fdC(d.n) + '</div>' +
       (d.titol && vis('ciutats') ? '<div class="t rt">' + rutaH(d.titol.split(' → '), 1) + '</div>' : '') + '</div>'; });
     w.its.forEach(function(it){ h += '<div role="button" tabindex="0" class="it ' + (it.k === 'T' ? 'tr' : '') + (it.cutL ? ' cutL' : '') + (it.cutR ? ' cutR' : '') + '" data-anar="' + cardId(it.k, it.o.id, it.torn) + '" title="Veure-ho a l’itinerari" data-r="' + it.row + '" style="grid-column:' + (it.c0 + 1) + '/' + (it.c1 + 1) + ';grid-row:' + (it.row + 2) + '">' + it.html + '</div>'; });
     h += '</div></div>';
@@ -1331,7 +1391,7 @@ function pintarIti(){
   llista('activitats').forEach(function(x){ if (dn(x.data) != null) ev.push({ n: dn(x.data), h: hm(x.hora), k: 'X', o: x }); });
   ev.sort(function(a, b){ return a.n - b.n || a.h - b.h; });
   var h = '<div class="bar"><h2>Itinerari</h2></div>';
-  if (!ev.length) return h + '<div class="empty">L’itinerari és buit. Prem «Afegir» per posar-hi el primer pla.</div>';
+  if (!ev.length) return h + '<div class="empty">L’itinerari és buit. Toca el botó verd per posar-hi el primer pla.</div>';
   var cur = null, T = trams();
   ev.forEach(function(e){
     if (e.n !== cur) { if (cur != null) h += '</div></section>'; cur = e.n; var d = infoDia(e.n, T); h += '<section class="iti-day"><h3>' + esc(fdL(e.n).replace(/^./, function(c){ return c.toUpperCase(); })) + (d.titol ? '<span>' + esc(d.titol) + '</span>' : '') + '</h3><div class="pls">'; }
@@ -1361,7 +1421,7 @@ function pla(e){
   facts += torn ? '' : fet('Cancel·lació gratis fins', o.cancelFins ? fdC(dn(o.cancelFins)) : '') + fet('Notes', o.notes);
   var peu = (torn ? '' : (o.arxius || []).map(function(f){ return f.id ? '<button class="chipbtn" data-fitxer="' + esc(f.id) + '">📄 ' + esc(f.nom) + '</button>' : '<a class="chipbtn" target="_blank" rel="noopener" href="' + esc(f.url) + '">📄 ' + esc(f.nom) + '</a>'; }).join('')) + parella(e) + (torn ? '' : avisPagament(KIND_INV[k], o));
   return '<article class="pla k-' + k + '" id="' + cardId(k, o.id, torn) + '"><div class="pla-h">' + (h1 ? '<b>' + esc(h1) + '</b>' : '') + (h2 ? '<small>' + h2 + '</small>' : '') + '</div><div class="pla-i"><span class="badge" aria-hidden="true">' + ic + '</span></div>' +
-    '<div class="pla-c"><h4>' + esc(tit) + '</h4><div class="sub">' + esc(sub.filter(Boolean).join(' · ')) + '</div>' + (lloc ? '<a class="pla-ll" target="_blank" rel="noopener" title="Obrir-ho a Google Maps" href="' + mapaUrl(lloc) + '">📍 <span>' + esc(lloc) + '</span></a>' : '') +
+    '<div class="pla-c"><h4>' + esc(tit) + '</h4><div class="sub">' + punts(sub) + '</div>' + (lloc ? '<a class="pla-ll" target="_blank" rel="noopener" title="Obrir-ho a Google Maps" href="' + mapaUrl(lloc) + '">📍 <span>' + esc(lloc) + '</span></a>' : '') +
     (facts ? '<div class="facts">' + facts + '</div>' : '') + (peu ? '<div class="peu-p">' + peu + '</div>' : '') + '</div>' +
     (potEditar() ? '<button class="chipbtn pla-ed" data-obre="' + k + ':' + esc(o.id) + '" aria-label="Editar ' + esc(tit) + '">' + LLAPIS + '<span>Editar</span></button>' : '') + '</article>';
 }
@@ -1418,13 +1478,22 @@ function ajustarBarres(){
 }
 /* calendari: cada caixa puja tant com pot dins de les seves columnes (sense deixar forats per culpa d'una caixa alta d'un altre dia) */
 /* trajecte «A → B»: cada ciutat és un tros que no es parteix; si no hi cap, salta de línia, i si tot i així és massa llarga es talla amb «…» */
-function rutaH(P, gris){ return P.map(function(x, i){ return '<span>' + (i ? (gris ? '<i>→</i> ' : '→ ') : '') + esc(x) + '</span>'; }).join(' '); }
-/* noms de ciutats: no s'escurcen; si no hi caben, es fa la lletra més petita fins que hi caben */
+function rutaH(P, gris){ return P.map(function(x, i){ return '<span>' + (i ? (gris ? '<i>→</i>\u00a0' : '→\u00a0') : '') + esc(x) + '</span>'; }).join(' '); }
+/* noms de ciutats: no s'escurcen. Si no hi caben, es fa la lletra una mica més petita; si encara no, els noms de diverses paraules
+   («Gili Trawangan») es parteixen en dues línies, i només si cal es continua reduint la lletra */
 function ajustarRutes(root){
   Array.prototype.slice.call(root.querySelectorAll('.rt')).forEach(function(el){
-    el.style.fontSize = ''; var fs = parseFloat(getComputedStyle(el).fontSize) || 12, min = Math.max(5.5, fs * .5);
-    var surt = function(){ return Array.prototype.some.call(el.children, function(x){ return x.scrollWidth > x.clientWidth + .5; }); };
-    while (surt() && fs > min) { fs = Math.max(min, fs - .5); el.style.fontSize = fs + 'px'; }
+    el.style.fontSize = ''; el.classList.remove('ptx');
+    var K = Array.prototype.slice.call(el.children).filter(function(x){ return x.tagName === 'SPAN'; }), ic = el.querySelector('.ic2'); if (!K.length) return;
+    var fs0 = parseFloat(getComputedStyle(el).fontSize) || 12, ample = el.getBoundingClientRect().width; K[0].style.maxWidth = '';
+    var icona = function(){ return ic && ic.getBoundingClientRect().width ? ic.getBoundingClientRect().width + (parseFloat(getComputedStyle(ic).marginRight) || 0) + .5 : 0; };   // la icona va a la mateixa línia que la primera ciutat
+    /* quant s'ha de reduir. Es mesura amb decimals: només amb mig píxel de més, el navegador ja hi posa «…» */
+    var falta = function(){ el.classList.add('mid'); var W = K.map(function(x){ return x.getBoundingClientRect().width; }); el.classList.remove('mid');
+      return W.reduce(function(m, w, i){ var cap = ample - (i ? 0 : icona()); return w > cap + .01 ? Math.min(m, cap / w) : m; }, 1); };
+    var redueix = function(min){ var fs = fs0, r; el.style.fontSize = '';
+      for (var i = 0; i < 8 && (r = falta()) < 1; i++) { if (fs <= min) return false; fs = Math.max(min, Math.floor(fs * r * 20) / 20 - (i ? .1 : 0)); el.style.fontSize = fs + 'px'; } return r === 1; };
+    if (!redueix(fs0 * .82)) { el.classList.add('ptx'); redueix(Math.max(5.5, fs0 * .5)); }
+    var w0 = icona(); if (w0) K[0].style.maxWidth = (ample - w0) + 'px';
   });
 }
 function empaquetar(){
@@ -1446,9 +1515,10 @@ function empaquetar(){
       var n = Math.max(1, Math.ceil(x.h / u)); x.el.style.gridRow = (st + 1) + ' / span ' + n; for (c = x.cc[0]; c < x.cc[1]; c++) col[c] = st + n; });
   });
 }
-document.fonts && document.fonts.ready.then(function(){ if (TAB === 'din' && D) ajustarBarres(); });
+/* quan arriben les lletres de debò canvien les amplades: es torna a encaixar tot (si no, el primer cop alguna ciutat surt tallada) */
+function reencaixar(){ if (!D) return; if (TAB === 'cal') empaquetar(); else if (TAB === 'din') ajustarBarres(); }
+if (document.fonts) { document.fonts.ready.then(reencaixar); if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', reencaixar); }
 window.addEventListener('resize', function(){ if (TAB === 'din' && D) ajustarBarres(); if (TAB === 'cal' && D) { clearTimeout(window.__pk); window.__pk = setTimeout(empaquetar, 120); } });
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ if (TAB === 'cal' && D) empaquetar(); });
 $$('.tabs button').forEach(function(b){ b.onclick = function(){ TAB = b.dataset.tab; $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x === b); }); pintar(); window.scrollTo({ top: 0 }); }; });
 
 document.addEventListener('click', function(ev){
@@ -1536,6 +1606,10 @@ function F(id, lbl, o){ o = o || {}; var v = o.v == null ? '' : o.v, req = o.req
   if (o.sel) return '<label class="' + cls + '"><span>' + esc(lbl) + req + '</span><select id="' + id + '">' + (o.buit ? '<option value=""></option>' : '') + o.sel.map(function(x){ return '<option' + (x === v ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label>';
   if (o.area) return '<label class="' + cls + '"><span>' + esc(lbl) + '</span><textarea id="' + id + '">' + esc(v) + '</textarea></label>';
   return '<label class="' + cls + '"><span>' + esc(lbl) + req + '</span><input id="' + id + '" type="' + (o.t || 'text') + '" value="' + esc(v) + '"' + (o.list ? ' list="' + (o.list === 1 ? 'dl-ciutats' : o.list) + '" autocomplete="off"' : '') + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + (o.t === 'number' ? ' step="0.01" min="0" inputmode="decimal"' : '') + '></label>'; }
+/* dades separades per punts: si la línia es parteix, ho fa entre dades i el punt no queda penjat al final */
+function punts(L, html){ return '<span class="pts"><span>' + L.filter(Boolean).map(function(x){ return '<span>' + (html ? x : esc(x)) + '</span>'; }).join('') + '</span></span>'; }
+function deN(n){ return (/^[aeiouàèéíòóúh]/i.test(n) ? 'd’' : 'de ') + n; }   // «de Joel», «d’Enric»
+function junt(t){ return String(t).replace(/ /g, '\u00a0'); }   // que una data no es parteixi en dues línies
 function val(id){ var e = $('#' + id); return e ? (e.type === 'checkbox' ? e.checked : e.value.trim()) : ''; }
 
 var FRM = null; // estat del formulari obert
@@ -1552,7 +1626,7 @@ function formulari(k, o){
   var det, quins, camps;
   if (k === 'transports') { var r = o.tornada || {};
     h += '<section><div class="fg">' + F('f_tipus', 'Tipus', { sel: nomsTipus('T', o.tipus), v: o.tipus || nomsTipus('T')[0], fm: 1 }) +
-      F('f_origen', 'Origen', { v: o.origen, req: 1, list: 1 }) + F('f_desti', 'Destinació', { v: o.desti, req: 1, list: 1 }) + F('f_companyia', 'Companyia', { v: o.companyia }) + F('f_num', 'Núm. de vol o servei', { v: o.num }) + '</div></section>';
+      F('f_origen', 'Origen', { v: o.origen, req: 1, list: 1 }) + F('f_desti', 'Destinació', { v: o.desti, req: 1, list: 1 }) + F('f_companyia', 'Companyia', { v: o.companyia }) + F('f_num', 'Núm. de vol o servei', { v: o.num }) + '</div><p class="hint" id="f_curt" hidden>Aquí van els trajectes d’un lloc a un altre de la ruta. Un taxi o una moto per la ciutat, apunta’l com a «Taxis i desplaçaments».</p></section>';
     h += '<section><h3>Anada</h3><div class="fg fg-hores">' + F('f_dataSortida', 'Surt', { t: 'date', v: o.dataSortida, req: 1 }) + F('f_horaSortida', 'Hora', { t: 'time', v: o.horaSortida }) +
       F('f_dataArribada', 'Arriba', { t: 'date', v: o.dataArribada }) + F('f_horaArribada', 'Hora', { t: 'time', v: o.horaArribada }) + '</div>' +
       '<label class="opc"><input type="checkbox" id="f_torn"' + (r.activa ? ' checked' : '') + '><span><b>La mateixa reserva inclou la tornada</b></span></label></section>';
@@ -1591,6 +1665,7 @@ function formulari(k, o){
   $('#save').onclick = desar;
   if (!nou) $('#del').onclick = eliminar;
   if (k === 'transports') {
+    var curt = function(){ $('#f_curt').hidden = !/taxi|grab|moto|tuk/i.test(val('f_tipus')); }; $('#f_tipus').onchange = curt; curt();
     $('#f_torn').onchange = function(){ $('#sec_torn').classList.toggle('hide', !this.checked); if (this.checked && !val('t_dataSortida')) $('#t_dataSortida').value = val('f_dataArribada') || val('f_dataSortida'); };
     $('#f_dataSortida').onchange = function(){ if (!val('f_dataArribada') || val('f_dataArribada') < this.value) $('#f_dataArribada').value = this.value; };
   }
@@ -1694,8 +1769,8 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1797972543"></script>
-<script src="js/extres.js?v=1797972543"></script>
-<script src="js/diners.js?v=1797972543"></script>
+<script src="js/app-viatge.js?v=1797975081"></script>
+<script src="js/extres.js?v=1797975081"></script>
+<script src="js/diners.js?v=1797975081"></script>
 </body>
 </html>
