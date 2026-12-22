@@ -286,13 +286,9 @@ function filaDeute(d, i){ return '<li class="qd"><span class="qd-t"><span><b>' +
 function filaFet(d){ return '<li class="qd"><span class="qd-t"><span><b>' + esc(d.de) + '</b> va pagar a <b>' + esc(d.a) + '</b></span><small>' + (d.liq ? 'Comptes del final' : esc(titolDe(d.k, d.o)) + (d.p.dif ? ' (diferència)' : '')) + (d.n != null ? ' · ' + curtDia(d.n) : '') + '</small></span><b class="qd-q">' + eur(d.q) + '</b>' +
   (d.liq ? '<button class="chipbtn" data-desp="' + esc(d.liq.id) + '">Editar</button>' : d.p.comp || CREADOR ? '<button class="chipbtn" data-desfer="' + esc(d.p.ref) + '"' + (d.p.comp ? ' data-comp="' + esc(d.p.comp) + '" data-nom="' + esc('Comprovant de ' + d.de) + '"' : '') + '>' + (d.p.comp ? 'Comprovant' : 'Desfer-ho') + '</button>' : '<span></span>') + '</li>'; }
 
-/* ---------- a l'itinerari: com està el pagament, en una línia ---------- */
-function liniaPagament(k, o){
-  var P = partsDe(k, o).filter(function(p){ return p.q > .004; }), F = P.filter(function(p){ return !p.fet; }), nom = {}, n = gentDe(k, o).length, bot = function(t, c){ return '<button class="chipbtn' + (c || '') + '" data-anarres="' + KIND[k] + '|' + esc(idNet(o.id)) + '">' + t + '</button>'; };
-  if (!P.length) return ''; F.forEach(function(p){ nom[p.de] = 1; }); var f = Object.keys(nom).length;
-  if (!f) return '<div class="pags-res ok"><span class="pr-t">✓ Tothom ha pagat la seva part</span>' + bot('Veure a Despeses →') + '</div>';
-  if (alFinal(k, o)) return '<div class="pags-res fi"><span class="pr-t">Ho ha pagat <b>' + esc(iY(pagadorsDe(k, o))) + '</b> · es passa comptes al final</span>' + bot('Veure a Despeses →') + '</div>';
-  return '<div class="pags-res"><span class="pr-bar"><i style="width:' + Math.round((n - f) / (n || 1) * 100) + '%"></i></span><span class="pr-t">' + (f === 1 ? 'Falta <b>1 de ' : 'Falten <b>' + f + ' de ') + n + '</b> per pagar la seva part · ' + eur(F.reduce(function(a, p){ return a + p.q; }, 0)) + '</span>' + bot('Pagar a Despeses →', ' pr-go') + '</div>'; }
+/* ---------- a l'itinerari només surt un avís si falta gent per pagar, i porta a aquella despesa ---------- */
+function avisPagament(k, o){ if (alFinal(k, o)) return ''; var nom = {}; partsDe(k, o).forEach(function(p){ if (!p.fet && p.q > .004) nom[p.de] = 1; }); var f = Object.keys(nom).length;
+  return f ? '<button class="pin falta anar" data-anarres="' + KIND[k] + '|' + esc(idNet(o.id)) + '">' + (f === 1 ? 'Falta 1' : 'Falten ' + f) + ' per pagar →</button>' : ''; }
 
 /* =================== PESTANYA «RESUM» =================== */
 var QUI_R = memo('quiR') || '';
