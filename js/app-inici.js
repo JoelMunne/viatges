@@ -37,7 +37,7 @@
   function endreca(L){ var a = avui(), v = function(r){ var i = dn(r.inici), f = dn(r.final); return i == null ? [1, 0] : (f == null ? i : f) < a ? [2, -i] : [0, i]; };
     return L.slice().sort(function(x, y){ var p = v(x), q = v(y); return p[0] - q[0] || p[1] - q[1]; }); }
   function pintarViatges(){ var recs = endreca(VW.viatgesRecordats()), resta = recs.slice(1);
-    $('#trips').innerHTML = recs.length ? targeta(recs[0], true) : ''; $('#s_trips').hidden = !recs.length; $('#main').classList.toggle('sense', !recs.length); $('#lema').hidden = !!recs.length;
+    $('#trips').innerHTML = recs.length ? targeta(recs[0], true) : ''; $('#s_trips').hidden = !recs.length; $('#main').classList.toggle('sense', !recs.length); $('#hero').classList.toggle('buida', !recs.length); $('#lema').hidden = !!recs.length;
     var m = $('#mes'); if (m) m.remove(); if (resta.length) $('.accs').insertAdjacentHTML('beforebegin', '<section id="mes"><h2 class="mes-h">Més viatges</h2><div class="trips">' + resta.map(function(r){ return targeta(r); }).join('') + '</div></section>');
     recs.forEach(function(r, i){ VW.fons($('.tv[data-id="' + r.id + '"] .tv-f'), r.foto || 'platja', GRAD_PC, i ? 700 : 1400); });
     return recs;
