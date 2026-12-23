@@ -1347,6 +1347,8 @@ button.jo-q .chv{transform:rotate(-90deg);flex:none;margin-left:auto;color:inher
 .hi .rl-f{box-shadow:0 0 0 2.5px #fff,0 0 0 5.5px var(--mango)}.hi small{color:#94530A;font-weight:700}
 .rl-t{position:relative;flex:1 0 46px;height:0;margin:36px -8px 0;border-top:2.5px solid var(--ink)}
 .rl-t.ps{margin-left:-27px}.rl-t.ns{margin-right:-27px}.rl-t.ps,.rl-t.ns{flex-basis:62px}.rl-t.ps.ns{flex-basis:80px}
+/* amb moltes parades, les línies s'escurcen abans que calgui desplaçar-ho de costat */
+@media (min-width:641px){.it-res .rl{min-width:min-content}.it-res .rl-t{flex-shrink:1;min-width:30px}.it-res .rl-t.ps,.it-res .rl-t.ns{min-width:46px}.it-res .rl-t.ps.ns{min-width:66px}}
 .rl-t.falta{border-top:2.5px dashed #C4D0C9}
 .rl-t i{position:absolute;left:50%;top:-1px;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#fff;font-size:15px;font-style:normal;line-height:1;color:var(--muted)}
 .rl-t.falta i{width:24px;height:24px;font:700 15px/1 var(--display)}
@@ -1428,7 +1430,7 @@ button.jo-q .chv{transform:rotate(-90deg);flex:none;margin-left:auto;color:inher
 .sheet.preus .id-t>span{flex:1;min-width:0}
 .pr-torna{flex:none;width:38px;height:38px;margin:-4px 4px -4px -8px;padding:0 2px 3px 0;border:0;border-radius:50%;background:#EFF3F0;color:var(--ink);font:400 27px/1 var(--body)}
 .pr-pas{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted)}
-.pr-pas span{margin-right:4px}
+.pr-pas span{margin-right:4px}.pr-pas:has(+.pr-pas) span,.pr-pas+.pr-pas span{min-width:5.7em}
 .pr-pas b{min-width:26px;text-align:center;font:700 16px/1 var(--body);color:var(--ink)}
 .pr-pas button{width:38px;height:38px;padding:0 0 2px;border:1.5px solid var(--line);border-radius:50%;background:#fff;color:var(--ink);font:500 21px/1 var(--body)}
 .pr-pas button:disabled{opacity:.35}
@@ -1695,8 +1697,8 @@ button.ca-d:focus-visible{outline:2.5px solid var(--jade);outline-offset:-3px;bo
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798046790"></script>
-<script src="js/servidor.js?v=1798046790"></script>
+<script src="js/comu.js?v=1798052213"></script>
+<script src="js/servidor.js?v=1798052213"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -1718,7 +1720,6 @@ function num(v){ var x = parseFloat(String(v == null ? '' : v).replace(/\s/g,'')
 function hm(h){ var m = /(\d{1,2}):(\d{2})/.exec(h || ''); return m ? +m[1] * 60 + +m[2] : 9999; }
 function toast(t){ var e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(function(){ e.remove(); }, 2600); }
 function aIcon(){ return '🏨'; }
-function nomsTipus(){ return TIPUS_T; }
 function tIcon(t){ var s = String(t || '').toLowerCase();
   return /vol|avi/.test(s) ? '✈️' : /minibus|transfer|furgo/.test(s) ? '🚐' : /bus/.test(s) ? '🚌' : /tren/.test(s) ? '🚆' : /vaixell|ferri|ferry|barca|llanxa/.test(s) ? '⛴️' : /taxi|grab/.test(s) ? '🚕' : /cotxe/.test(s) ? '🚗' : /moto/.test(s) ? '🛵' : '🧭'; }
 
@@ -1947,7 +1948,6 @@ function confirmar(text, ok, fet){
 function llegirArxiu(f){ return new Promise(function(ok, ko){ var r = new FileReader(); r.onload = function(){ ok({ nom: f.name, mime: f.type || 'application/octet-stream', b64: String(r.result).split(',')[1] }); }; r.onerror = function(){ ko(r.error); }; r.readAsDataURL(f); }); }
 
 /* =================== formularis =================== */
-var TIPUS_T = ['Vol','Bus','Tren','Vaixell / ferri','Minibus / transfer','Taxi / Grab','Cotxe de lloguer','Moto','Altres'];
 var TIPUS_X = ['Tour','Guia','Entrada','Excursió','Activitat','Classe','Espectacle','Altres'];
 function ciutatsUsades(){ var s = {}; llista('transports').forEach(function(t){ [t.origen, t.desti, t.tornada && t.tornada.origen, t.tornada && t.tornada.desti].forEach(function(c){ if (c) s[c] = 1; }); });
   llista('allotjaments').concat(llista('activitats')).forEach(function(x){ if (x.ciutat) s[x.ciutat] = 1; }); return Object.keys(s).sort(function(a, b){ return a.localeCompare(b, 'ca'); }); }
@@ -1975,8 +1975,8 @@ function formulari(k, o){
   // 1. l'imprescindible · 2. el pagament · 3. la resta, plegada
   var det, quins, camps;
   if (k === 'transports') { var r = o.tornada || {};
-    h += '<section><div class="fg">' + F('f_tipus', 'Tipus', { sel: nomsTipus('T', o.tipus), v: o.tipus || nomsTipus('T')[0], fm: 1 }) +
-      F('f_origen', 'Origen', { v: o.origen, req: 1, list: 1 }) + F('f_desti', 'Destinació', { v: o.desti, req: 1, list: 1 }) + F('f_companyia', 'Companyia', { v: o.companyia }) + F('f_num', 'Núm. de vol o servei', { v: o.num }) + '</div><p class="hint" id="f_curt" hidden>Aquí van els trajectes d’un lloc a un altre de la ruta. Un taxi o una moto per la ciutat, apunta’l com a «Taxis i desplaçaments».</p></section>';
+    h += '<section><div class="fg">' + F('f_tipus', 'Tipus', { sel: nomsTipus('T', o.tipus), v: nomT(o.tipus) || nomsTipus('T')[0], fm: 1 }) +
+      F('f_origen', 'Origen', { v: o.origen, req: 1, list: 1 }) + F('f_desti', 'Destinació', { v: o.desti, req: 1, list: 1 }) + F('f_companyia', 'Companyia', { v: o.companyia }) + F('f_num', 'Núm. de vol o servei', { v: o.num }) + '</div><p class="hint" id="f_curt" hidden>Si és per moure-us per la ciutat, apunta’l com a «Taxis i desplaçaments»: aquí van els trajectes d’un lloc a un altre de la ruta.</p></section>';
     h += '<section><h3>Anada</h3><div class="fg fg-hores">' + F('f_dataSortida', 'Surt', { t: 'date', v: o.dataSortida, req: 1 }) + F('f_horaSortida', 'Hora', { t: 'time', v: o.horaSortida }) +
       F('f_dataArribada', 'Arriba', { t: 'date', v: o.dataArribada }) + F('f_horaArribada', 'Hora', { t: 'time', v: o.horaArribada }) + '</div>' +
       '<label class="opc"><input type="checkbox" id="f_torn"' + (r.activa ? ' checked' : '') + '><span><b>La mateixa reserva inclou la tornada</b></span></label></section>';
@@ -2015,7 +2015,7 @@ function formulari(k, o){
   $('#save').onclick = desar;
   if (!nou) $('#del').onclick = eliminar;
   if (k === 'transports') {
-    var curt = function(){ $('#f_curt').hidden = !/taxi|grab|moto|tuk/i.test(val('f_tipus')); }; $('#f_tipus').onchange = curt; curt();
+    var curt = function(){ $('#f_curt').hidden = !/taxi|grab|moto|cotxe|tuk/i.test(val('f_tipus')); }; $('#f_tipus').onchange = curt; curt();
     $('#f_torn').onchange = function(){ $('#sec_torn').classList.toggle('hide', !this.checked); if (this.checked && !val('t_dataSortida')) $('#t_dataSortida').value = val('f_dataArribada') || val('f_dataSortida'); };
     $('#f_dataSortida').onchange = function(){ if (!val('f_dataArribada') || val('f_dataArribada') < this.value) $('#f_dataArribada').value = this.value; };
   }
@@ -2119,15 +2119,15 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1798046790"></script>
-<script src="js/extres.js?v=1798046790"></script>
-<script src="js/diners.js?v=1798046790"></script>
-<script src="js/fotos.js?v=1798046790"></script>
-<script src="js/itinerari.js?v=1798046790"></script>
-<script src="js/idees.js?v=1798046790"></script>
-<script src="js/calendari.js?v=1798046790"></script>
-<script src="js/formes.js?v=1798046790"></script>
-<script src="js/preus.js?v=1798046790"></script>
-<script src="js/mapa.js?v=1798046790"></script>
+<script src="js/app-viatge.js?v=1798052213"></script>
+<script src="js/extres.js?v=1798052213"></script>
+<script src="js/diners.js?v=1798052213"></script>
+<script src="js/fotos.js?v=1798052213"></script>
+<script src="js/itinerari.js?v=1798052213"></script>
+<script src="js/idees.js?v=1798052213"></script>
+<script src="js/calendari.js?v=1798052213"></script>
+<script src="js/formes.js?v=1798052213"></script>
+<script src="js/preus.js?v=1798052213"></script>
+<script src="js/mapa.js?v=1798052213"></script>
 </body>
 </html>

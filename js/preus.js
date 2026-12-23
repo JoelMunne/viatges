@@ -77,6 +77,7 @@ function obreLlits(q){ q.hab = q.hab || habitacions(); q.ll = q.ll || puntDe(q.l
 function obreCamins(q){ q.llde = q.llde || puntDe(q.de); q.lla = q.lla || puntDe(q.a); PR = { k: 'camins', q: q, ord: 'be', fil: '', max: 8, L: null }; pintaFinestra(); cercaPreus(); }
 function pintaFinestra(){ var q = PR.q, llit = PR.k === 'llits', n = persones(), rodo = function(c){ return '<i class="rl-f" data-fotoc="' + esc(c) + '" style="--c:' + fosc(color(c)) + '"></i>'; };
   obrirFull(llit ? 'On dormir' : 'Com anar-hi', '<section class="id-cap"><div class="id-t">' + rodo(llit ? q.lloc : q.a) + '<span><b>' + (llit ? esc(q.lloc) : esc(q.de) + ' → ' + esc(q.a)) + '</b><small>' + punts([llit ? rangCurt(q.de, q.a) : fdC(q.dia), llit ? nitsT(q.a - q.de) : '', plural(n, 'persona', 'persones')]) + '</small></span></div>' +
+    (llit && q.fins > q.de + 1 ? '<div class="pr-pas"><span>Nits</span><button type="button" data-prnits="-1" aria-label="Una nit menys"' + (q.a <= q.de + 1 ? ' disabled' : '') + '>−</button><b>' + (q.a - q.de) + '</b><button type="button" data-prnits="1" aria-label="Una nit més"' + (q.a >= q.fins ? ' disabled' : '') + '>+</button></div>' : '') +
     (llit ? n > 1 ? '<div class="pr-pas"><span>Habitacions</span><button type="button" data-prhab="-1" aria-label="Una habitació menys"' + (q.hab <= Math.ceil(n / 8) ? ' disabled' : '') + '>−</button><b>' + q.hab + '</b><button type="button" data-prhab="1" aria-label="Una habitació més"' + (q.hab >= Math.min(6, n) ? ' disabled' : '') + '>+</button></div>' : '' :
       q.on ? '' : '<div class="pr-pas"><span>Dia</span><button type="button" data-prdia="-1" aria-label="El dia abans">‹</button><b>' + fdC(q.dia) + '</b><button type="button" data-prdia="1" aria-label="L’endemà">›</button></div>') +
     '<div class="pr-fs" id="pr_fs"></div>' + (!q.on && !q.treu && potEditar() ? '<button type="button" class="pr-ja" data-prjatinc="1">Ja ' + (llit ? 'teniu on dormir' : 'teniu com anar-hi') + '? <b>Apunteu-ho</b></button>' : '') + '</section><section id="pr_cos" aria-live="polite"></section>', '<p class="id-avis">' + (llit ? 'Preus d’ara a trivago, que compara Booking, Trip.com, Agoda, Airbnb i més.' : 'Preus d’ara: vols de Kiwi.com, i busos, trens i ferris de 12Go.') + ' Poden canviar fins que es reserva.</p><div class="pr-cmp" id="pr_cmp"></div>');
@@ -142,8 +143,8 @@ function preusIdea(f, o, pinta){ if (o.mirat) return; o.mirat = true; o.falten =
     if (!F) return; p.mirant = true; o.falten++; F().then(function(x){ if (x) posaReal(p, x); }, function(){}).then(function(){ p.mirant = false; o.falten--; suma(o); pinta(o); }); });
   pinta(o); }
 
-document.addEventListener('click', function(e){ var t = e.target.closest('[data-prllits],[data-prcamins],[data-pri],[data-prord],[data-prfil],[data-prtria],[data-prmes],[data-prhab],[data-prdia],[data-prtorna],[data-prgo],[data-prja],[data-prjatinc],[data-prre]'); if (!t || !D) return; var d = t.dataset, x, p, s = function(){ $('.sheet').scrollTop = 0; };
-  if (d.prllits) { x = d.prllits.split('|'); obreLlits({ lloc: x[0], de: +x[1], a: +x[2], treu: x[3] || '', pais: x[4] || '' }); return; }
+document.addEventListener('click', function(e){ var t = e.target.closest('[data-prllits],[data-prcamins],[data-pri],[data-prord],[data-prfil],[data-prtria],[data-prmes],[data-prhab],[data-prnits],[data-prdia],[data-prtorna],[data-prgo],[data-prja],[data-prjatinc],[data-prre]'); if (!t || !D) return; var d = t.dataset, x, p, s = function(){ $('.sheet').scrollTop = 0; };
+  if (d.prllits) { x = d.prllits.split('|'); obreLlits({ lloc: x[0], de: +x[1], a: +x[2], treu: x[3] || '', pais: x[4] || '', fins: +x[5] || 0 }); return; }
   if (d.prcamins) { x = d.prcamins.split('|'); obreCamins({ de: x[0], a: x[1], dia: +x[2], treu: x[3] || '' }); return; }
   if (d.pri) { x = d.pri.split(':'); var o = IDEES[IDEA_F.clau].R[+x[0]], on = { f: IDEA_F, o: o, p: p = o.S[+x[1]] }; o.ob = true; if (p.t === 'n') obreLlits({ lloc: p.lloc, pais: p.pais, ll: p.ll, de: p.de, a: p.a, fer: p.fer, on: on }); else obreCamins({ de: p.de, a: p.a, dia: p.dia, llde: p.A, lla: p.B, on: on }); return; }
   if (!PR) return;
@@ -151,6 +152,7 @@ document.addEventListener('click', function(e){ var t = e.target.closest('[data-
   else if (d.prtria) triaPreu(+d.prtria); else if (d.prmes) { PR.max += 12; pintaPreus(); }
   else if (d.prgo) { x = PR; setTimeout(function(){ if (PR === x) { PR.vist = +d.prgo; pintaPreus(); } }, 400); }   // l'enllaç s'obre sol, en una pestanya nova
   else if (d.prja) apuntaPreu(+d.prja); else if (d.prjatinc) jaTinc();
+  else if (d.prnits) { PR.q.a += +d.prnits; pintaFinestra(); cercaPreus(); }
   else if (d.prhab) { PR.q.hab += +d.prhab; memo('hab', PR.q.hab); pintaFinestra(); cercaPreus(); } else if (d.prdia) { PR.q.dia += +d.prdia; pintaFinestra(); cercaPreus(); }
   else if (d.prtorna) tornaIdees(); else if (d.prre) cercaPreus(); });
 document.addEventListener('error', function(e){ var x = e.target; if (x.tagName === 'IMG' && x.parentNode && x.parentNode.classList && x.parentNode.classList.contains('pr-h')) x.outerHTML = '<i class="pr-sf" aria-hidden="true">🏨</i>'; }, true);

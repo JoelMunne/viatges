@@ -187,7 +187,7 @@ var VW = (function(){
   var SUBS_DEF = [{ sub: 'menjar', n: 'Menjar i beure', ic: '🍜' }, { sub: 'despl', n: 'Taxis i desplaçaments', ic: '🛺' }, { sub: 'entrades', n: 'Activitats i entrades', ic: '🎟️' },
     { sub: 'compres', n: 'Compres', ic: '🛍️' }, { sub: 'altres', n: 'Altres', ic: '💸' }];
   var TIPUS_T_DEF = [{ n: 'Vol', ic: '✈️', m: 'avio' }, { n: 'Bus', ic: '🚌', m: 'carretera' }, { n: 'Tren', ic: '🚆', m: 'tren' }, { n: 'Vaixell / ferri', ic: '⛴️', m: 'vaixell' },
-    { n: 'Minibus / transfer', ic: '🚐', m: 'carretera' }, { n: 'Taxi / Grab', ic: '🚕', m: 'carretera' }, { n: 'Cotxe de lloguer', ic: '🚗', m: 'carretera' }, { n: 'Moto', ic: '🛵', m: 'carretera' }, { n: 'Altres', ic: '🧭', m: 'carretera' }];
+    { n: 'Minibus / transfer', ic: '🚐', m: 'carretera' }, { n: 'Cotxe de lloguer', ic: '🚗', m: 'carretera' }, { n: 'Moto de lloguer', ic: '🛵', m: 'carretera' }, { n: 'Altres', ic: '🧭', m: 'carretera' }];
   var TIPUS_A_DEF = [{ n: 'Hotel', ic: '🏨' }, { n: 'Hostal / alberg', ic: '🛏️' }, { n: 'Apartament', ic: '🏢' }, { n: 'Casa / Airbnb', ic: '🏡' },
     { n: 'Resort', ic: '🏝️' }, { n: 'Homestay', ic: '🛖' }, { n: 'Càmping', ic: '🏕️' }, { n: 'Altres', ic: '🏠' }];
   /* selector d'emojis: es tria tocant-ne un (no cal copiar-lo ni enganxar-lo) */

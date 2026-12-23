@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798046790';   // la posa build.py
+var VW_VERSIO = '1798052213';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -501,14 +501,17 @@ VW.desat = function(){ setTimeout(function(){ pastillaDesant(false); PREVIS.shif
 
 /* =================== TIPUS DE DESPESA, DE TRANSPORT I D'ALLOTJAMENT (els tria el propietari) =================== */
 /* tipus de transport i d'allotjament del viatge (el propietari en pot afegir; per defecte, els de sempre) */
-function tipusT(S){ var L = (((S || D || {}).config || {}).tipusT); return Array.isArray(L) && L.length ? L : VW.TIPUS_T_DEF; }
+/* els viatges d'abans tenien «Taxi / Grab» (ara va a les despeses, a «Taxis i desplaçaments») i «Moto»: es posen al dia en llegir-los */
+function nomT(t){ return /^moto$/i.test(String(t || '').trim()) ? 'Moto de lloguer' : t; }
+function tipusT(S){ var L = (((S || D || {}).config || {}).tipusT); if (!Array.isArray(L) || !L.length) return VW.TIPUS_T_DEF;
+  return L.filter(function(x, i){ return x.n !== 'Taxi / Grab' && !(x.n === 'Moto' && L.some(function(y){ return y.n === 'Moto de lloguer'; })); }).map(function(x){ return x.n === 'Moto' ? Object.assign({}, x, { n: 'Moto de lloguer' }) : x; }); }
 function tipusA(S){ var L = (((S || D || {}).config || {}).tipusA); return Array.isArray(L) && L.length ? L : VW.TIPUS_A_DEF; }
 function tipusDe(L, t){ t = String(t || '').trim().toLowerCase(); return L.filter(function(x){ return x.n.toLowerCase() === t; })[0] || null; }
-var tIconAnt = tIcon; tIcon = function(t){ var x = D && tipusDe(tipusT(), t); return x ? x.ic : tIconAnt(t); };
-var modeDeAnt = modeDe; modeDe = function(t){ var x = D && tipusDe(tipusT(), t); return x && MODES[x.m] ? x.m : modeDeAnt(t); };
+var tIconAnt = tIcon; tIcon = function(t){ var x = D && tipusDe(tipusT(), nomT(t)); return x ? x.ic : tIconAnt(t); };
+var modeDeAnt = modeDe; modeDe = function(t){ var x = D && tipusDe(tipusT(), nomT(t)); return x && MODES[x.m] ? x.m : modeDeAnt(t); };
 function aIcon(t){ var x = D && tipusDe(tipusA(), t); return x ? x.ic : '🏨'; }
 /* les opcions del desplegable «Tipus» (si una reserva vella en té un que ja no hi és, també hi surt) */
-function nomsTipus(k, actual){ var L = (k === 'A' ? tipusA() : tipusT()).map(function(x){ return x.n; });
+function nomsTipus(k, actual){ if (k === 'T') actual = nomT(actual); var L = (k === 'A' ? tipusA() : tipusT()).map(function(x){ return x.n; });
   if (actual && !L.some(function(n){ return n.toLowerCase() === String(actual).toLowerCase(); })) L.push(actual); return L; }
 var CLAUS_T = {
   subtipus: { t: 'Tipus de despesa', d: 'Són els que es poden triar en apuntar un menjar, un taxi, una excursió…', ph: 'P. ex. Bugaderia',
