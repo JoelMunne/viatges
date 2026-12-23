@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798035994';   // la posa build.py
+var VW_VERSIO = '1798036758';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -34,7 +34,7 @@ SERV.webEliminarNota = function(id){ var fora = [];
 function dataLlarga(n){ return fdL(n).replace(/^./, function(c){ return c.toUpperCase(); }); }
 function desarAmb(prom, missatge){ var y = window.scrollY; guardant(true);
   return prom.then(function(d){ D = d; VER = JSON.stringify(d); guardant(false); tancar(); pintar(); window.scrollTo(0, y); if (missatge) toast(missatge); return d; })
-    .catch(function(e){ guardant(false); var er = $('#err'); if (er) er.textContent = e.message; throw e; }); }
+    .catch(function(e){ treuPantalla(false); pastillaDesant(false); var er = $('#err'); if (er) er.textContent = e.message; throw e; }); }
 function enllacos(t){ return esc(t).replace(/(https?:\/\/[^\s<]+)/g, function(u){ return '<a href="' + u + '" target="_blank" rel="noopener">' + u + '</a>'; }).replace(/\n/g, '<br>'); }
 function obrirFull(titol, cos, peu){
   OBERT = true;
@@ -446,11 +446,12 @@ function infoitza(arrel){
 /* ajudes per als títols de tota la web (s'afegeixen soles al costat de cada títol) */
 var AJUDES = {
   'Calendari': 'Cada setmana és una fila. Les barres són els allotjaments i els transports, i el color de cada dia és la ciutat on sou. Toca qualsevol cosa per anar-la a veure a l’itinerari. Amb − i + canvies la mida; a «Personalitzat» tries què es veu.',
-  'Itinerari': 'La ruta sencera, parada per parada i amb els mateixos números que el mapa: on dormiu, què hi feu i com aneu d’un lloc a l’altre.<br><br>A la tira de dalt, cada casella és una nit: plena si ja teniu on dormir, buida si encara falta i una ratlla si la passeu viatjant. Toca-la per anar-hi.<br><br>Toca qualsevol cosa per veure’n el localitzador, els bitllets i les notes. El que surt amb ratlles és el que encara falta per reservar.<br><br>Els diners són a «Despeses»: si en una reserva hi ha gent que encara ha de pagar, surt un avís taronja que t’hi porta.<br><br>Les fotos són de Wikimedia Commons.',
+  'Itinerari': 'La ruta sencera, parada per parada i amb els mateixos números que el mapa: on dormiu, què hi feu i com aneu d’un lloc a l’altre.<br><br>A dalt teniu tot el viatge d’una ullada: el cercle verd vol dir que ja hi teniu on dormir i, a ratlles, el que encara falta. Toca una parada per anar-hi.<br><br>Toca qualsevol cosa per veure’n el localitzador, els bitllets i les notes. El que surt amb ratlles és el que encara falta per reservar.<br><br>Els diners són a «Despeses»: si en una reserva hi ha gent que encara ha de pagar, surt un avís taronja que t’hi porta.<br><br>Les fotos són de Wikimedia Commons.',
   'Despeses': 'Tot el que costa el viatge. Toca una despesa per veure qui ha pagat, marcar un pagament o editar-la.<br><br>Sempre hi ha algú que avança els diners. La resta li torna la seva part de dues maneres:<br><b>Ara</b>: cadascú li paga i hi penja el comprovant. És el normal en hotels i vols.<br><b>Al final del viatge</b>: queda apuntat i es passen comptes al final. És el normal en menjars, taxis i compres.<br><br>Cada cercle és una persona: <b>taronja</b> si ha de pagar ara, <b>blau</b> si ho farà al final i <b>verd</b> si ja ha pagat o és qui ha avançat els diners.<br><br>A <b>Qui deu a qui</b> hi ha tot el que falta per pagar.<br><br>Un vol, un tren o un bus entre ciutats s’afegeix com a reserva, i així surt al calendari i al mapa. Un taxi o un tuk-tuk per la ciutat, com a «Taxis i desplaçaments».',
   'Per pagar ara': 'Les parts que cadascú encara ha de tornar a qui va avançar els diners. Toca la persona quan hagi fet el bizum o la transferència, i penja-hi el comprovant. Si una persona en deu més d’una a la mateixa, es paguen totes juntes.',
   'Al final del viatge': 'Les despeses apuntades per passar comptes al final (menjars, taxis, compres…). En lloc de tornar-les una per una, la web calcula els mínims pagaments perquè tothom quedi en paus. Canvia sol cada cop que s’apunta una despesa. Toca la persona quan ho hagi pagat.',
   'Resum econòmic': 'Quant costa el viatge per persona i en què se’n van els diners. «p.p.» vol dir per persona. Amb «Descarregar Excel» tens un full de càlcul amb tot el detall per mirar-lo o enviar-lo.',
+  'En què se’n va': 'Quina part dels diners va a cada cosa. Passa per sobre d’un tipus (o toca’l) per veure’n el percentatge al formatge.',
   'Despesa per dia i persona': 'El que costa cada dia, de mitjana, a cada persona. L’allotjament es reparteix entre les nits i els transports compten el dia que surten (amb «Sense transports» els amagues, perquè els vols fan pujar molt la barra). Toca un dia per veure’n el detall.',
   'Comptes de cada persona': '<b>Li costa</b>: la seva part de totes les despeses. <b>Ha pagat</b>: els diners que ha posat (també les reserves que paga ell), descomptant els que ja li han tornat. <b>Saldo</b>: el que encara ha de pagar o el que li han de tornar. Toca una persona per veure a qui.',
   'Cost per nit i persona a cada lloc': 'El preu de l’allotjament dividit entre les nits i les persones que hi dormen. Va bé per veure quins llocs han sortit més cars.',
@@ -637,12 +638,23 @@ tancar = function(){ if (SALTA_TANCAR) { SALTA_TANCAR = false; return; } tancarP
 function pastillaDesant(on){ var e = $('#desant');
   if (on && !e) { e = document.createElement('div'); e.id = 'desant'; e.setAttribute('role', 'status'); e.innerHTML = '<i></i>Desant…'; document.body.appendChild(e); }
   if (!on && e) e.remove(); }
-guardant = function(on){ if (on) guardantPle(true); else { guardantPle(false); pastillaDesant(false);
-  var p = PREVIS.filter(function(x){ return !x.fet; })[0]; if (p) { p.fet = true; SALTA_TANCAR = true; setTimeout(function(){ SALTA_TANCAR = false; }, 0); } } };
-VW.previsualitza = function(nou){ if (SENSE_PREVIS) return;
-  guardantPle(false); pastillaDesant(true); PREVIS.push({ fet: false });
+/* la pantalla de «Desant…» es queda fins que el servidor contesta i acaba amb un ✓ i el missatge. Si triga gaire, o si la toques, se'n va i el desament continua en segon pla.
+   A sota, el canvi ja hi és */
+var PANT = null;   // { e: la pantalla, t0: quan ha sortit, vist: ja hi ha el canvi a sota, fet: ja és al servidor, msg }
+function treuPantalla(lent){ var p = PANT; if (!p) { guardantPle(false); return; } PANT = null; clearTimeout(p.t); if (!lent) { p.e.remove(); return; } p.e.classList.add('fora'); setTimeout(function(){ p.e.remove(); }, 230); }
+function acabaPantalla(){ var p = PANT; if (!p || p.fet) return; p.fet = true; clearTimeout(p.t);
+  p.t = setTimeout(function(){ if (PANT !== p) return; p.e.classList.add('fet'); p.e.querySelector('b').textContent = p.msg || 'Desat'; p.t = setTimeout(function(){ if (PANT === p) treuPantalla(true); }, 850); }, Math.max(0, 650 - (Date.now() - p.t0))); }
+guardant = function(on){
+  if (on) { if (PANT) treuPantalla(false); guardantPle(true); var p = PANT = { e: $('#saving'), t0: Date.now() };
+    p.e.onclick = function(){ if (PANT !== p || !p.vist) return; if (!p.fet) pastillaDesant(true); treuPantalla(true); }; return; }
+  pastillaDesant(false); if (PANT) acabaPantalla(); else treuPantalla(false);
+  var q = PREVIS.filter(function(x){ return !x.fet; })[0]; if (q) { q.fet = true; SALTA_TANCAR = true; setTimeout(function(){ SALTA_TANCAR = false; }, 0); } };
+/* amb la pantalla posada, el missatge surt a sota del ✓ i no en un avís a part */
+var toastPle = toast; toast = function(t){ if (PANT && PANT.fet && !PANT.e.classList.contains('fora')) { PANT.msg = t; if (PANT.e.classList.contains('fet')) PANT.e.querySelector('b').textContent = t; } else toastPle(t); };
+VW.previsualitza = function(nou){ if (SENSE_PREVIS) return; PREVIS.push({ fet: false }); var p = PANT;
+  if (p) { p.vist = true; p.t = setTimeout(function(){ if (PANT === p && !p.fet) { treuPantalla(true); pastillaDesant(true); } }, 6000); } else pastillaDesant(true);
   D = SV.copia(nou); VER = JSON.stringify(D); var y = window.scrollY; if (OBERT) tancarPle(); pintar(); window.scrollTo(0, y); };
-VW.errorDesant = function(e){ pastillaDesant(false); guardantPle(false); setTimeout(function(){ PREVIS.shift(); }, 30); toast('No s’ha pogut desar: ' + e.message);
+VW.errorDesant = function(e){ pastillaDesant(false); treuPantalla(false); setTimeout(function(){ PREVIS.shift(); }, 30); toast('No s’ha pogut desar: ' + e.message);
   if (VIATGE && VIATGE.estat) { D = SV.copia(VIATGE.estat); VER = JSON.stringify(D); if (!OBERT) pintar(); } };
 VW.desat = function(){ setTimeout(function(){ pastillaDesant(false); PREVIS.shift(); }, 30); };
 

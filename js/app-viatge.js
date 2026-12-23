@@ -122,7 +122,7 @@ function menuDesfer(t){
     else confirmar('Segur que vols desfer ' + qui + '? El comprovant s’esborrarà i tornarà a quedar pendent.', 'Desfer', function(){
       var y = window.scrollY; guardant(true);
       call('webDesfer', { k: p[0], id: p[1], ri: +p[2], qui: p[3] }).then(function(dd){ D = dd; VER = JSON.stringify(dd); guardant(false); pintar(); window.scrollTo(0, y); toast('Pagament desfet'); })
-        .catch(function(e){ guardant(false); toast(e.message); }); }); });
+        .catch(function(e){ treuPantalla(false); pastillaDesant(false); toast(e.message); }); }); });
 }
 
 /* ---------- aquest dispositiu ---------- */
@@ -243,7 +243,7 @@ function configuracio(){
     call('webConfig', nc)
       .then(function(d){ D = d; VER = JSON.stringify(d); if (VW.sessio(ID)) VW.recordar(ID, VIATGE.auth, VIATGE.dekB64, d.config.nom, extraSessio(d.config)); return pass ? VIATGE.canviarContrasenya(pass) : null; })
       .then(function(){ guardant(false); CFG = null; tancar(); pintar(); toast(pass ? 'Desat. Contrasenya canviada: passa-la al grup.' : 'Desat'); })
-      .catch(function(e){ guardant(false); $('#err').textContent = e.message; b.disabled = false; b.textContent = 'Desar';
+      .catch(function(e){ treuPantalla(false); pastillaDesant(false); $('#err').textContent = e.message; b.disabled = false; b.textContent = 'Desar';
         if (/sessió de Google/.test(e.message)) { CREADOR = false; VW.sortirGoogle(); } });
   };
 }

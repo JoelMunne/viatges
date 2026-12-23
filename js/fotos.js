@@ -80,13 +80,14 @@ function generica(c){ var t = pla(c), L = /platja|playa|beach|\bbay\b|badia|bahi
 
 /* demana les que falten i les posa quan arriben, sense tornar a pintar res més */
 function posaFoto(x, f){ if (!f || x.classList.contains('amb-foto')) return; x.classList.add('amb-foto'); x.querySelector('header').insertAdjacentHTML('afterbegin', fotoHtml(f)); }
-function posaFotos(){
+function posaCercles(){ $$('[data-fotoc]').forEach(function(x){ var f = fotoDe(x.dataset.fotoc); if (f && !x.querySelector('img')) x.insertAdjacentHTML('afterbegin', '<img src="' + esc(f.u) + '" alt="" decoding="async">'); }); }
+function posaFotos(){ posaCercles();
   $$('[data-foto]').forEach(function(el){ var c = el.dataset.foto, k = clauFoto(c), f = FOTOS[k]; if (!k || !el.querySelector('header')) return;
     posaFoto(el, fotoDe(c));
     if (FOTOS_ARA[k] || (f && f.u && (!f.g || (Date.now() - f.t < 6048e5 && !(f.sl && onEs(c)))))) return;   // la genèrica es torna a mirar al cap d'una setmana, o quan ja se sap on és el lloc
-    FOTOS_ARA[k] = 1; buscaFoto(c).then(function(f){ $$('[data-foto]').forEach(function(x){ if (clauFoto(x.dataset.foto) === k) posaFoto(x, f); }); }, function(){ delete FOTOS_ARA[k]; }); }); }
+    FOTOS_ARA[k] = 1; buscaFoto(c).then(function(f){ $$('[data-foto]').forEach(function(x){ if (clauFoto(x.dataset.foto) === k) posaFoto(x, f); }); posaCercles(); }, function(){ delete FOTOS_ARA[k]; }); }); }
 function treuFoto(p){ p.classList.remove('amb-foto'); $$('.rv-foto,.rv-cred', p).forEach(function(x){ x.remove(); }); }
 document.addEventListener('load', function(e){ if (e.target.classList && e.target.classList.contains('rv-foto')) e.target.classList.add('hi'); }, true);
 /* si la foto no es pot obrir, la genèrica; i si tampoc, la targeta queda amb el color del lloc */
-document.addEventListener('error', function(e){ var x = e.target; if (!x.classList || !x.classList.contains('rv-foto')) return; var p = x.closest('[data-foto]'); if (!p) { x.remove(); return; }
+document.addEventListener('error', function(e){ var x = e.target; if (x.tagName === 'IMG' && x.parentNode && x.parentNode.dataset && x.parentNode.dataset.fotoc) { x.remove(); return; } if (!x.classList || !x.classList.contains('rv-foto')) return; var p = x.closest('[data-foto]'); if (!p) { x.remove(); return; }
   var g = generica(p.dataset.foto), era = x.getAttribute('src') === g.u; treuFoto(p); if (!era) posaFoto(p, g); }, true);

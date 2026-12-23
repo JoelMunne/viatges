@@ -65,22 +65,27 @@ function pintarIti(){
   var h = '<div class="col"><div class="bar"><h2>Itinerari</h2></div>', N = rutaIti();   // la mateixa columna al mòbil i a l'ordinador
   if (!N.length) return h + '<div class="empty">L’itinerari és buit. Toca el botó verd per posar-hi el primer vol o allotjament.</div></div>';
   var avui = dn(SV.avui()), tot = N.nits + N.buides, cos = N.map(function(x, j){ return NODE[x.t](x, N, j, avui); }).join(''), ple = !N.buides && !N.senses;
-  var res = tot ? '<div class="it-res"><div><span>' + (ple ? '✓ <b>Tot reservat</b>' : '<b>' + N.nits + ' de ' + tot + '</b> ' + (tot === 1 ? 'nit reservada' : 'nits reservades')) + '</span>' + (N.senses ? '<span>' + (N.senses === 1 ? 'Falta <b>1</b> trajecte' : 'Falten <b>' + N.senses + '</b> trajectes') + '</span>' : ple ? '<span>' + nitsT(tot) + '</span>' : '') + '</div>' + tiraNits(N, avui) + '</div>' : '';
+  var res = tot ? '<div class="it-res"><div class="rl-cap"><span>' + (ple ? '✓ <b>Tot reservat</b>' : '<b>' + N.nits + ' de ' + tot + '</b> ' + (tot === 1 ? 'nit reservada' : 'nits reservades')) + '</span>' +
+    (N.senses ? '<span>' + (N.senses === 1 ? 'Falta <b>1</b> trajecte' : 'Falten <b>' + N.senses + '</b> trajectes') + '</span>' : ple ? '<span>' + nitsT(tot) + '</span>' : '') + '</div>' + liniaRuta(N, avui) + '</div>' : '';
   return h + res + '<div class="rv">' + cos + '</div></div>'; }
 
 function nitsT(n){ return n + (n === 1 ? ' nit' : ' nits'); }
-/* la tira del viatge: una casella per nit, juntes per parada i del seu color. Plena = hi teniu on dormir · buida = encara no · ratlla = es passa viatjant. Tocant-la es va a aquella part */
-function tiraNits(N, avui){
-  var G = [], P = N.filter(function(x){ return x.t === 'parada' && x.nits; });
-  for (var k = N.d0; k < N.d1; k++) {
-    var p = P.filter(function(x){ return x.de <= k && k < x.a; })[0], h = hotelNit(k), v = N.T.some(function(l){ return l.d0 <= k && k < l.d1; }), id = p ? 'p-' + p.i : h ? 'h' : v ? 'v' : 'x', g = G[G.length - 1];
-    if (!g || g.id !== id) G.push(g = { id: id, p: p, c: p ? p.c : h ? h.ciutat : '', de: k, n: 0, S: '' });
-    g.n++; g.S += '<i class="' + (h ? 'fet' : v ? 'via' : 'buit') + (k === avui ? ' avui' : '') + '"></i>'; }
-  return '<div class="nits">' + G.map(function(g){
-    var on = g.p ? g.id : '', f = -1; if (g.id === 'x') { N.forEach(function(x, j){ if (x.t === 'falta' && x.B.some(function(b){ return b.de <= g.de && g.de < b.a; })) f = j; }); if (f >= 0) on = 'f-' + f; }
-    var t = (g.id === 'v' ? 'De viatge' : g.id === 'x' ? 'Per decidir' : g.c) + ', ' + rangCurt(g.de, g.de + g.n) + ', ' + nitsT(g.n), cos = '<span class="nits-c">' + g.S + '</span><span class="nits-t">' + (g.p ? '<b>' + (g.p.i + 1) + '</b><em>' + esc(g.c) + '</em>' : g.id === 'x' ? '<em>per decidir</em>' : '') + '</span>';
-    return on ? '<button class="nits-g" style="flex-grow:' + g.n + ';--c:' + (color(g.c) || '#A9B4BF') + '" data-nit="' + on + '"' + (g.p ? ' data-p="' + g.p.i + '"' : '') + ' title="' + esc(t) + '" aria-label="' + esc(t) + '">' + cos + '</button>'
-      : '<span class="nits-g" style="flex-grow:' + g.n + ';--c:' + (color(g.c) || '#A9B4BF') + '" title="' + esc(t) + '">' + cos + '</span>'; }).join('') + '</div>'; }
+/* el viatge d'una ullada: cada parada amb la seva foto i, entremig, com s'hi va. El cercle verd ja té on dormir; a ratlles, el que falta. Tocant-ho es va a aquella part */
+function liniaRuta(N, avui){
+  var h = '', con = null, abans = '';
+  var node = function(cl, on, cercle, nom, sub, t){ var d = cercle + '<b>' + nom + '</b><small>' + sub + '</small>', petit = cl === 'casa' || cl === 'pas';
+    if (abans) h += '<li class="rl-t' + (con && con.f ? ' falta' : '') + (abans === 'p' ? ' ps' : '') + (petit ? ' ns' : '') + '" aria-hidden="true">' + (con && con.ic ? '<i>' + con.ic + '</i>' : '') + '</li>'; abans = petit ? 'p' : 'g'; con = null;
+    h += '<li class="rl-n ' + cl + '">' + (on ? '<button data-nit="' + on + '" title="' + esc(t) + '" aria-label="' + esc(t) + '">' + d + '</button>' : '<span>' + d + '</span>') + '</li>'; };
+  N.forEach(function(x, j){
+    if (x.t === 'casa') node('casa', '', '<i class="rl-f"></i>', esc(x.c), curtDia(x.n), '');
+    else if (x.t === 'tram') con = { ic: tIcon(x.l.t.tipus) };
+    else if (x.t === 'prop') con = {};
+    else if (x.t === 'falta') { if (!x.nits) { con = { f: 1, ic: '?' }; return; } con = { f: 1 };
+      node('falta', 'f-' + j, '<i class="rl-f">' + x.nits + '</i>', x.nits === 1 ? 'nit' : 'nits', 'per decidir', nitsT(x.nits) + ' per decidir, ' + rangCurt(x.B[0].de, x.B[x.B.length - 1].a)); con = { f: 1 }; }
+    else if (x.t === 'parada') { var fa = quantesNits(x.B), hi = avui >= x.de && avui < Math.max(x.a, x.de + 1), t = x.c + ', ' + rangCurt(x.de, x.a) + (x.nits ? ', ' + nitsT(x.nits) + (fa ? ' (' + (fa === x.nits ? 'sense allotjament' : fa + ' sense allotjament') + ')' : '') : ', de pas');
+      if (!x.nits) node('pas', 'p-' + x.i, '<i class="rl-f">' + (x.i + 1) + '</i>', esc(x.c), 'de pas', t);
+      else node((fa ? 'mig' : 'ple') + (hi ? ' hi' : ''), 'p-' + x.i, '<i class="rl-f" data-fotoc="' + esc(x.c) + '" style="--c:' + fosc(color(x.c)) + '"><em>' + (x.i + 1) + '</em></i>', esc(x.c), hi ? 'Hi sou avui' : nitsT(x.nits), t); } });
+  return '<div class="rl-w"><ol class="rl">' + h + '</ol></div>'; }
 var NODE = {
   /* la ciutat d'on se surt i on es torna */
   casa: function(x, N, j, avui){ return '<div class="rv-casa"><i aria-hidden="true"></i><b>' + esc(x.c) + '</b>' + (x.n != null ? '<span>' + fdC(x.n) + '</span>' : '') + '</div>' +
