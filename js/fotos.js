@@ -49,7 +49,7 @@ function buscaFoto(c){
   var V = 'prop=pageimages%7Ccoordinates%7Clanglinks&lllang=en&lllimit=20&piprop=thumbnail%7Cname&pithumbsize=640&pilimit=20&colimit=20';
   /* la pàgina del lloc a la Viquipèdia: amb el nom en anglès es torna a mirar a la guia i, si no hi és, val la seva foto */
   var viqui = function(l){ return function(){ return perNom(l + '.wikipedia.org', V, noms, function(p){ return p.coordinates ? { p: p, en: ((p.langlinks || [])[0] || {}).title || p.title } : ''; }).then(function(x){
-    if (!x) return ''; return (noms.indexOf(x.en) >= 0 ? Promise.resolve('') : guia([x.en])).then(function(f){ return f || principal(x.p); }); }); }; };
+    if (!x) return ''; return guia([x.en].concat(noms.filter(function(n){ return n !== x.en; }))).then(function(f){ return f || principal(x.p); }); }); }; };
   var cerca = function(l){ return function(){ return demana(l + '.wikipedia.org', V + '&generator=search&gsrlimit=8&gsrsearch=' + encodeURIComponent(nom)).then(function(q){
     return (q.pages || []).sort(function(a, b){ return a.index - b.index; }).filter(function(p){ var d = lluny(p), mateix = pla(p.title).indexOf(clau) >= 0; return p.coordinates && !/airport|station|stadium|university|hospital|school|duchy|siege|battle/i.test(p.title) && (mateix ? !(d > 150) : d != null && d < 40); })
       .reduce(function(a, p){ return a || principal(p); }, ''); }); }; };
