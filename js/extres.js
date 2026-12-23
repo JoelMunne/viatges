@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798063029';   // la posa build.py
+var VW_VERSIO = '1798063854';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -193,17 +193,25 @@ function centreViatge(){ var L = (D && D.llocs) || {}, pts = Object.keys(L).filt
   if (!pts.length && window.__MAPA_PUNTS) pts = window.__MAPA_PUNTS.filter(Boolean).map(function(p){ return { lat: p[1], lon: p[0] }; });
   if (!pts.length) return null;
   return { lat: pts.reduce(function(a, p){ return a + p.lat; }, 0) / pts.length, lon: pts.reduce(function(a, p){ return a + p.lon; }, 0) / pts.length }; }
-var CERCA_CACHE = {};
+/* Photon (OpenStreetMap) és gratuït i sense garanties: si en 5 segons no contesta, durant un minut no se li torna a preguntar i tot segueix sense ell */
+var CERCA_CACHE = {}, PHO_KO = 0;
 function cercaPhoton(q, prop){ q = String(q || '').trim(); if (q.length < 2) return Promise.resolve([]);
   var c = prop || centreViatge(), url = 'https://photon.komoot.io/api/?limit=8&lang=en&q=' + encodeURIComponent(q) + (c ? '&lat=' + c.lat.toFixed(3) + '&lon=' + c.lon.toFixed(3) + '&zoom=5&location_bias_scale=0.3' : '');
   if (CERCA_CACHE[url]) return Promise.resolve(CERCA_CACHE[url]);
-  return fetch(url).then(function(r){ return r.json(); }).then(function(j){
+  if (Date.now() < PHO_KO) return Promise.reject(new Error('Photon no contesta'));
+  var ct = window.AbortController ? new AbortController() : null, tm = null;
+  return Promise.race([fetch(url, ct ? { signal: ct.signal } : {}).then(function(r){ if (!r.ok) throw new Error('Photon ' + r.status); return r.json(); }), new Promise(function(ok, no){ tm = setTimeout(function(){ no(new Error('Photon no contesta')); if (ct) ct.abort(); }, 5000); })]).then(function(j){ clearTimeout(tm); return j; }, function(e){ clearTimeout(tm); if (navigator.onLine !== false) PHO_KO = Date.now() + 6e4; throw e; }).then(function(j){
     var vist = {}, out = (j.features || []).filter(function(f){ var p = f.properties || {}; return p.osm_key !== 'highway' || p.type === 'house'; }).map(function(f){ var p = f.properties || {}, t = TIPUS_LLOC[p.osm_value] || '';
       var adr = [p.street ? p.street + (p.housenumber ? ' ' + p.housenumber : '') : '', p.city && p.city !== p.name ? p.city : '', p.state && p.state !== p.name && p.state !== p.city ? p.state : '', p.country && p.country !== p.name ? p.country : ''].filter(Boolean);
       return { nom: p.name || adr[0] || q, sub: [t].concat(adr).filter(Boolean).join(', '), adreca: [p.name].concat(adr).filter(Boolean).join(', '), ciutat: p.city || p.county || '', tip: t, cc: String(p.countrycode || '').toUpperCase(), pais: p.country || '', reg: p.state || '',
         etiqueta: [p.name].concat(adr.slice(-2)).filter(Boolean).join(', '), pob: /^(place|boundary)$/.test(p.osm_key), lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] }; })
       .filter(function(x){ var k = x.adreca + '|' + Math.round(x.lat * 100) + Math.round(x.lon * 100); if (vist[k]) return false; vist[k] = 1; return true; });
     CERCA_CACHE[url] = out; return out; }); }
+/* una adreça quan Photon no contesta: una sola pregunta a Nominatim, i només quan la persona ho demana (mentre s'escriu no ho permeten) */
+function cercaNomina(q){ var p = GEOQ.then(function(){ return fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&accept-language=ca&q=' + encodeURIComponent(q)).then(function(r){ if (!r.ok) throw new Error('Nominatim ' + r.status); return r.json(); }); }).then(function(j){
+    return (j || []).map(function(x){ var a = x.address || {}, ciu = a.city || a.town || a.village || a.municipality || a.county || '', car = a.road ? a.road + (a.house_number ? ' ' + a.house_number : '') : '', nom = x.name || car || String(x.display_name || q).split(',')[0], L = [car, ciu, a.state, a.country].filter(function(y, i, A){ return y && y !== nom && A.indexOf(y) === i; }), t = TIPUS_LLOC[x.type] || '';
+      return { nom: nom, sub: [t].concat(L).filter(Boolean).join(', '), adreca: [nom].concat(L).join(', '), ciutat: ciu, tip: t, cc: String(a.country_code || '').toUpperCase(), pais: a.country || '', reg: a.state || '', etiqueta: [nom].concat(L.slice(-2)).join(', '), pob: /^(place|boundary)$/.test(x.category), lat: +x.lat, lon: +x.lon }; }); });
+  GEOQ = p.catch(function(){}).then(function(){ return new Promise(function(ok){ setTimeout(ok, 1100); }); }); return p; }
 /* llista de propostes sota un camp. mode 'ciutat' (el camp queda amb el nom) o 'adreca' (queda l'adreça sencera) */
 function cercadorLloc(inp, mode, onTria){
   if (!inp || inp.dataset.cerca) return; inp.dataset.cerca = 1; inp.removeAttribute('list'); inp.setAttribute('autocomplete', 'off');
@@ -215,8 +223,9 @@ function cercadorLloc(inp, mode, onTria){
   if (mode === 'ciutat' && inp.value && llocDe(inp.value)) { inp._ll = llocDe(inp.value); posaMarca(); }
   var pinta = function(){
     caixa.hidden = !items.length;
-    caixa.innerHTML = items.map(function(x, i){ return '<button type="button" role="option" class="sug-i' + (i === sel ? ' act' : '') + '" data-i="' + i + '"><b>' + esc(x.nom) + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</button>'; }).join(''); };
-  var tria = function(x){
+    caixa.innerHTML = items.map(function(x, i){ return '<button type="button" role="option" class="sug-i' + (i === sel ? ' act' : '') + (x.busca ? ' sug-b' : '') + '" data-i="' + i + '"' + (x.res ? ' disabled' : '') + '><b>' + (x.busca ? ICO_LUPA : '') + esc(x.nom) + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</button>'; }).join(''); };
+  var tria = function(x){ if (x.res) return;
+    if (x.busca) { var q = inp.value.trim(); items = [{ res: 1, nom: 'Buscant…' }]; pinta(); cercaNomina(q).then(function(R){ if (inp.value.trim() !== q) return; items = R.length ? R : [{ res: 1, nom: 'No s’ha trobat', sub: 'Prova amb el carrer i la ciutat' }]; pinta(); }, function(){ if (inp.value.trim() === q) { items = [{ res: 1, nom: 'Ara no es pot buscar', sub: 'Pots deixar l’adreça escrita igualment' }]; pinta(); } }); return; }
     inp.value = mode === 'adreca' ? x.adreca : x.nom; inp._ll = x.lat != null ? { lat: x.lat, lon: x.lon, nom: x.etiqueta || x.sub, en: x.en } : llocDe(x.nom);
     items = []; pinta(); posaMarca(); ultim = inp.value; if (onTria) onTria(x); };
   inp.addEventListener('input', function(){
@@ -226,7 +235,7 @@ function cercadorLloc(inp, mode, onTria){
       .map(function(c){ var l = llocDe(c); return { nom: c, sub: 'Ja és al viatge' + (l && l.nom ? ' · ' + l.nom : ''), lat: l ? l.lat : null, lon: l ? l.lon : null, etiqueta: l && l.nom }; }) : [];
     items = ja; pinta();
     var posa = function(R){ if (inp.value.trim() !== q) return; inp._res = R; var J = ja.map(function(x){ return pla(x.nom); }), a = sel >= 0 && items[sel]; items = ja.concat(R.filter(function(x){ return J.indexOf(pla(x.nom)) < 0; })).slice(0, 8); sel = a ? items.map(function(x){ return pla(x.nom) + x.lat; }).indexOf(pla(a.nom) + a.lat) : -1; pinta(); };
-    t = setTimeout(function(){ (mode === 'ciutat' ? cercaLloc(q, null, posa) : cercaPhoton(q)).then(posa).catch(function(){}); }, 240); });
+    t = setTimeout(function(){ (mode === 'ciutat' ? cercaLloc(q, null, posa) : cercaPhoton(q)).then(posa).catch(function(){ if (mode !== 'ciutat' && inp.value.trim() === q && document.activeElement === inp) { sel = -1; items = [{ busca: 1, nom: 'Buscar «' + q + '»' }]; pinta(); } }); }, 240); });
   inp.addEventListener('keydown', function(e){ if (caixa.hidden) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; pinta(); }
     else if (e.key === 'Enter' && sel >= 0) { e.preventDefault(); tria(items[sel]); } else if (e.key === 'Escape') { e.stopPropagation(); items = []; pinta(); } });
@@ -260,14 +269,17 @@ function formLloc(nom, hotel){
     '<label class="f full"><span>' + (hotel ? 'Adreça o nom de l’allotjament' : 'Ciutat, poble, illa o adreça') + '</span><input id="l_q" value="' + esc(hotel ? hotel.adreca : nom) + '" autocomplete="off"></label><div class="sug sug-fix" id="l_res"><p class="hint">Buscant…</p></div></section>',
     '<span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button>');
   var t = null, R = [], prop = veí ? { lat: veí[1], lon: veí[0] } : null;
-  var busca = function(){ var q = $('#l_q').value.trim(); if (q.length < 2) { $('#l_res').innerHTML = ''; return; }
-    (hotel ? cercaPhoton(q, prop) : cercaLloc(q, prop)).then(function(x){ if (!$('#l_q') || $('#l_q').value.trim() !== q) return; R = x;
-      $('#l_res').innerHTML = R.length ? R.map(function(x, i){ return '<button type="button" class="sug-i" data-li="' + i + '"><b>' + esc(x.nom) + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</button>'; }).join('') : '<p class="hint">No s’ha trobat res. Prova amb un altre nom o afegeix-hi el país.</p>'; })
-      .catch(function(){ if ($('#l_res')) $('#l_res').innerHTML = '<p class="hint">No s’ha pogut buscar. Comprova la connexió.</p>'; }); };
-  $('#l_q').oninput = function(){ clearTimeout(t); t = setTimeout(busca, 280); };
-  $('#l_res').onclick = function(e){ var b = e.target.closest('[data-li]'); if (!b) return; var x = R[+b.dataset.li];
+  var mostra = function(q){ return function(x){ if (!$('#l_q') || $('#l_q').value.trim() !== q) return; R = x;
+      $('#l_res').innerHTML = R.length ? R.map(function(x, i){ return '<button type="button" class="sug-i" data-li="' + i + '"><b>' + esc(x.nom) + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</button>'; }).join('') : '<p class="hint" data-noinfo="1">No s’ha trobat res. Prova amb un altre nom o afegeix-hi el país.</p>'; }; },
+    noVa = function(){ if ($('#l_res')) $('#l_res').innerHTML = '<p class="hint" data-noinfo="1">No s’ha pogut buscar. Comprova la connexió.</p>'; };
+  /* «ara»: ho ha demanat la persona (en obrir-ho, amb Intro o amb el botó), i si Photon no va es pot preguntar a Nominatim */
+  var busca = function(ara){ clearTimeout(t); var q = $('#l_q').value.trim(), posa = mostra(q); if (q.length < 2) { $('#l_res').innerHTML = ''; return; }
+    if (!hotel) { cercaLloc(q, prop, posa).then(posa, noVa); return; }
+    cercaPhoton(q, prop).then(function(x){ if (x.length || ara !== true) return posa(x); return cercaNomina(q).then(posa); }).catch(function(){ if (ara === true) return cercaNomina(q).then(posa).catch(noVa); if ($('#l_q') && $('#l_q').value.trim() === q) $('#l_res').innerHTML = '<button type="button" class="sug-i sug-b" data-lb="1"><b>' + ICO_LUPA + 'Buscar «' + esc(q) + '»</b></button>'; }); };
+  $('#l_q').oninput = function(){ clearTimeout(t); t = setTimeout(busca, 280); }; $('#l_q').onkeydown = function(e){ if (e.key === 'Enter') { e.preventDefault(); busca(true); } };
+  $('#l_res').onclick = function(e){ if (e.target.closest('[data-lb]')) { $('#l_res').innerHTML = '<p class="hint" data-noinfo="1">Buscant…</p>'; busca(true); return; } var b = e.target.closest('[data-li]'); if (!b) return; var x = R[+b.dataset.li];
     desarAmb(call('webLlocs', [{ clau: clau, lat: x.lat, lon: x.lon, nom: x.etiqueta || x.sub, en: x.en }]), nom + ': ubicació desada').catch(function(){}); };
-  busca(); setTimeout(function(){ var q = $('#l_q'); if (q) { q.focus(); q.select(); } }, 30);
+  busca(true); setTimeout(function(){ var q = $('#l_q'); if (q) { q.focus(); q.select(); } }, 30);
 }
 
 /* =================== BOTONS D'INFORMACIÓ =================== */

@@ -77,12 +77,14 @@ function llegeixIdees(t, f){
     var fi = x.final && iaMode(x.final.mode) ? { mode: iaMode(x.final.mode), hores: iaNum(x.final.hores), preu: iaNum(x.final.preu) } : null; if (!f.nits && !fi) return null;
     return { titol: iaText(x.titol, 60) || E.map(function(e){ return e.lloc; }).join(' i '), resum: iaText(x.resum, 220), E: E, fi: fi }; }).filter(Boolean);
   return R.length ? R : null; }
-/* on és un lloc: el que ja sap el viatge o el cercador de llocs */
-function onIdea(nom, pais, ref, torna){ var l = llocDe(nom); if (l) return Promise.resolve([l.lat, l.lon]); if (!nom) return Promise.resolve(null);
-  return cercaPhoton(nom + (pais ? ', ' + pais : ''), ref ? { lat: ref[0], lon: ref[1] } : null).then(function(R){ var n = pla(nom), M = R.filter(function(x){ return x.pob && pla(x.nom) === n; });   // si n'hi ha més d'un que es digui igual, el que queda més a prop de la ruta (de Kuta n'hi ha una a Bali i una a Lombok)
-    if (ref && M.length > 1) M.sort(function(a, b){ return km([a.lat, a.lon], ref) - km([b.lat, b.lon], ref); }); if (M[0]) return [M[0].lat, M[0].lon];
-    // amb un nom que no és el del país («Florència», «Basilea»): el cercador en tres llengües
-    return cercaLloc(nom, ref ? { lat: ref[0], lon: ref[1] } : null).then(function(T){ return T.filter(function(x){ return (x.noms || []).some(function(y){ return pla(y) === n; }); })[0] || R[0]; }, function(){ return R[0]; }).then(function(x){ return x ? [x.lat, x.lon] : null; }); }).catch(function(){ return torna ? null : new Promise(function(ok){ setTimeout(ok, 800 + Math.random() * 1200); }).then(function(){ return onIdea(nom, pais, ref, 1); }); }); }   // si se li pregunten massa coses alhora diu que no: es torna a provar un cop
+/* on és un lloc: el que ja sap el viatge o el cercador de llocs (en tres llengües). Un poblet que no surt enlloc, a OpenStreetMap */
+function onIdea(nom, pais, ref){ var l = llocDe(nom); if (l) return Promise.resolve([l.lat, l.lon]); if (!nom) return Promise.resolve(null);
+  var prop = ref ? { lat: ref[0], lon: ref[1] } : null, n = pla(nom), pp = pla(pais || ''), lluny = function(x){ return ref ? km([x.lat, x.lon], ref) : 0; }, ll = function(x){ return x ? [x.lat, x.lon] : null; };
+  return primerLloc(nom, prop).then(function(R){
+    // el mateix nom i, si se sap, el mateix país; si n'hi ha dos d'igual de coneguts, el que queda més a prop de la ruta (de Kuta n'hi ha una a Bali i una a Lombok)
+    var M = R.filter(function(x){ return (x.noms || [x.nom]).some(function(y){ return pla(y) === n; }); }), P = pp ? M.filter(function(x){ return pla(x.pais || '') === pp; }) : []; if (P.length) M = P;
+    M = M.filter(function(x){ return x.pt > M[0].pt - 15; }).sort(function(a, b){ return lluny(a) - lluny(b); }); if (M[0] && lluny(M[0]) < 4000) return ll(M[0]);
+    return cercaPhoton(nom + (pais ? ', ' + pais : ''), prop).then(function(O){ var Z = O.filter(function(x){ return x.pob && pla(x.nom) === n; }).sort(function(a, b){ return lluny(a) - lluny(b); }); return ll(Z[0] || M[0] || O[0] || R[0]); }, function(){ return ll(M[0] || R[0]); }); }).catch(function(){ return null; }); }
 /* un trajecte que no pot ser (un bus de 1.500 km, un vol de mitja hora a 5 €…) es corregeix segons la distància */
 function posaTram(p, A, B){ if (!A || !B) return p; p.A = A; p.B = B; var d = km(A, B) * 1.25, recta = km(A, B);
   if (p.mode !== 'Vol' && recta > 750) { p.mode = 'Vol'; p.hores = 0; p.preu = 0; } else if (p.mode === 'Vol' && recta < 110) { p.mode = 'Bus'; p.hores = 0; p.preu = 0; }
