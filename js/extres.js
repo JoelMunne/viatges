@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798039868';   // la posa build.py
+var VW_VERSIO = '1798040834';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -297,7 +297,9 @@ var AJUDES = {
   'Comptes de cada persona': '<b>Li costa</b>: la seva part de totes les despeses. <b>Ha pagat</b>: els diners que ha posat (també les reserves que paga ell), descomptant els que ja li han tornat. <b>Saldo</b>: el que encara ha de pagar o el que li han de tornar. Toca una persona per veure a qui.',
   'Cost per nit i persona a cada lloc': 'El preu de l’allotjament dividit entre les nits i les persones que hi dormen. Va bé per veure quins llocs han sortit més cars.',
   'Import de les activitats': 'El preu per persona de cada activitat reservada.',
-  'Idees': 'Una IA gratuïta proposa com omplir el que encara falta. Només hi enviem la ruta (llocs i dates), quants sou i el preu mitjà de les nits: cap nom, cap reserva i cap adreça.<br><br>Els preus són orientatius. A «Preus» tens els d’avui, amb les dates ja posades (Google Flights, Booking o Rome2Rio).<br><br>Si en poses una a l’itinerari queda com a «per reservar» i no compta als diners fins que hi apunteu la reserva de debò.',
+  'Idees': 'Una IA gratuïta proposa rutes per omplir el que encara falta, i la web en busca els preus de debò per a les vostres dates i per a tots: vols a Kiwi.com, busos, trens i ferris a 12Go, i on dormir a trivago (que compara Booking, Trip.com, Agoda, Airbnb…).<br><br>Toca un pas per veure totes les opcions i triar-ne una altra. El que porta ≈ és aproximat.<br><br>Si en poses una a l’itinerari queda com a «per reservar», amb l’enllaç, i no compta als diners fins que hi apunteu la reserva.<br><br>Només s’hi envia la ruta (llocs i dates) i quants sou: cap nom, cap reserva i cap adreça.',
+  'On dormir': 'Preus reals d’ara mateix, per a les vostres dates i per a tots. Els busca trivago, que compara Booking, Trip.com, Agoda, Airbnb i més.<br><br>El preu gran és per persona i nit. «Qualitat-preu» té en compte el preu, la nota i si queda lluny del centre.<br><br>El que triïs queda a l’itinerari com a «per reservar», amb l’enllaç. Un cop reservat, apunta-ho amb «Ja està reservat».',
+  'Com anar-hi': 'Preus reals d’ara mateix: els vols, de Kiwi.com, i els busos, trens i ferris, de 12Go. Els vols es miren com a molt per a 9 persones, que és el màxim que deixen.<br><br>«Recomanats» té en compte el preu, les hores, les escales i no haver de matinar gaire. Toca’n un per veure’n el detall.<br><br>El que triïs queda a l’itinerari com a «per reservar», amb l’enllaç per comprar-lo.',
   'Notes i documents': 'Informació útil per a tothom: l’assegurança, telèfons, adreces, enllaços… Hi pots adjuntar PDF o fotos. Tot es desa xifrat amb la contrasenya del viatge.',
   'Quan paga la resta': '<b>Ara</b>: cadascú torna la seva part a qui ho ha pagat i hi penja el comprovant. Va bé per a hotels i vols.<br><b>Al final del viatge</b>: ningú paga res encara; es descompta quan passeu comptes. Va bé per a menjars, taxis i compres.<br><br>Ho pots canviar sempre que vulguis: els pagaments ja fets no es perden.',
   'Arxius': 'Bitllets, confirmacions, factures… en PDF o foto. Es desen xifrats i tothom del viatge els pot obrir.',

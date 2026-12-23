@@ -61,7 +61,7 @@ function dibuixarMapa(){
   var el = $('#mapa'); if (!el) return; midaMapa();
   var P = paradesRuta(), N = rutaIti(), viu = function(){ return $('#mapa') === el; }, clau = function(p){ return p.c.toLowerCase(); }, quiet = !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches), forat = {}, ultim = -1;
   // els dies i les nits de cada parada, com a l'itinerari (també les nits que encara no tenen allotjament), i què falta entre parada i parada
-  N.forEach(function(x){ if (x.t === 'parada' && P[x.i]) { var p = P[x.i]; p.dies = rangCurt(x.de, x.a); p.de = x.de; p.nt = x.nits; p.buides = quantesNits(x.B); p.pla = x.H.length > 0 && x.H.every(function(h){ return h.pla; }); ultim = x.i; } else if (x.t === 'falta') forat[ultim] = x; });
+  N.forEach(function(x){ if (x.t === 'parada' && P[x.i]) { var p = P[x.i]; p.dies = rangCurt(x.de, x.a); p.de = x.de; p.nt = x.nits; p.buides = quantesNits(x.B); if (x.B.length) { p.b0 = x.B[0].de; p.b1 = x.B[x.B.length - 1].a; } p.pla = x.H.length > 0 && x.H.every(function(h){ return h.pla; }); ultim = x.i; } else if (x.t === 'falta') forat[ultim] = x; });
   P.forEach(function(p){ if (p.nt == null) { p.nt = p.nits; p.de = p.e; p.buides = 0; } });
   var casa = P.ini || P.fi ? { c: (P.ini || P.fi).c, ll: null } : null;
   Promise.all([carregarMapLibre(), estilMapa()]).then(function(R){ var ml = R[0];
@@ -99,7 +99,7 @@ function dibuixarMapa(){
     var tria = function(k, i, va){ var L = llocs[k]; if (!L) return;
       sel = { k: k, i: i }; var fa = L.G.filter(function(p){ return p.buides; })[0];
       fitxa(numsParada(L.G), L.c, L.G.map(function(p){ return linia(esc(p.dies || 'Sense data'), estada(p), idParada(p), L.G.length > 1 && p.i === i, p.de); }).join(''),
-        (fa ? botoIdees('p-' + fa.i) : '') + (L.hotel ? maps(L.hotel.adreca) : '') + (CREADOR ? '<button class="chipbtn" data-mf="lloc">' + (L.fix ? 'Canviar on surt' : 'No és aquí?') + '</button>' : ''), P.length > 1, L.c);
+        (fa ? botoCerca(cercaLlit(fa.c, fa.b0, fa.b1)) + botoIdees('p-' + fa.i) : '') + (L.hotel ? maps(L.hotel.adreca) : '') + (CREADOR ? '<button class="chipbtn" data-mf="lloc">' + (L.fix ? 'Canviar on surt' : 'No és aquí?') + '</button>' : ''), P.length > 1, L.c);
       var q = m.project(L.ll), alt = caixa.offsetHeight + 24, sota = q.y > cos.clientHeight - alt - 26, amagat = L.el.style.visibility === 'hidden';
       if (va || sota || amagat) { haMogut(); m.easeTo({ center: L.ll, zoom: va || amagat ? zoomSol(L) : m.getZoom(), offset: [0, -alt / 2], duration: quiet ? 0 : 650 }); }
       endreca(); };
