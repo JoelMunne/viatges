@@ -1315,20 +1315,22 @@ button.nits-g:focus-visible{outline:2.5px solid var(--jade);outline-offset:3px;b
 
 .rv-p.amb-foto{border-top:1px solid var(--line)}
 .amb-foto>header{position:relative;align-items:flex-end;min-height:104px;padding:12px 14px 11px;border-bottom:4px solid var(--c);border-radius:15px 15px 0 0;overflow:hidden;background:color-mix(in srgb,var(--c) 55%,#1B2640);color:#fff}
-.amb-foto>header::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,20,38,.05) 12%,rgba(13,20,38,.78))}
+.amb-foto>header::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,20,38,0),rgba(13,20,38,.44) 48%,rgba(13,20,38,.86))}
 .rv-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
 .rv-foto.alta{object-position:50% 38%}
 .rv-foto.hi{opacity:1}
 .amb-foto>header>:not(.rv-foto):not(.rv-cred){position:relative;z-index:1}
 .amb-foto>header .rv-num{border-color:#fff}
 .amb-foto>header .rv-num.buit{border-color:var(--ink)}
-.amb-foto h3{font-size:23px;line-height:32px;text-shadow:0 1px 10px rgba(13,20,38,.45)}
-.amb-foto .rv-d{text-shadow:0 1px 8px rgba(13,20,38,.6)}
+.amb-foto h3{font-size:23px;line-height:32px;text-shadow:0 1px 10px rgba(13,20,38,.6)}
+.amb-foto .rv-d{text-shadow:0 0 3px rgba(13,20,38,.55),0 1px 9px rgba(13,20,38,.75)}
 .amb-foto .rv-d small{color:rgba(255,255,255,.88)}
 .rv-cred{position:absolute;z-index:2;top:8px;right:8px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:rgba(13,20,38,.42);color:rgba(255,255,255,.88);font:600 12px/1 var(--body);text-decoration:none}
 .rv-cred::after{content:'';position:absolute;inset:-9px}
 .rv-cred:hover{background:rgba(13,20,38,.75);color:#fff}
 .rv-falta .rv-ic{background:#EEF1EF}
+.rv-falta>div{column-gap:11px}
+.rv-falta .chipbtn.mes{padding:7px 11px}
 .rv-falta>div>span:nth-last-child(2){flex:1 1 170px;min-width:0}
 @media (max-width:640px){.amb-foto>header{min-height:98px}.amb-foto h3{font-size:21px}}
 @media (prefers-reduced-motion:reduce){.rv-foto{transition:none}}
@@ -1364,8 +1366,8 @@ button.nits-g:focus-visible{outline:2.5px solid var(--jade);outline-offset:3px;b
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798034237"></script>
-<script src="js/servidor.js?v=1798034237"></script>
+<script src="js/comu.js?v=1798034521"></script>
+<script src="js/servidor.js?v=1798034521"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = true;
@@ -1927,9 +1929,9 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1798034237"></script>
-<script src="js/extres.js?v=1798034237"></script>
-<script src="js/diners.js?v=1798034237"></script>
-<script src="js/itinerari.js?v=1798034237"></script>
+<script src="js/app-viatge.js?v=1798034521"></script>
+<script src="js/extres.js?v=1798034521"></script>
+<script src="js/diners.js?v=1798034521"></script>
+<script src="js/itinerari.js?v=1798034521"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798034237';   // la posa build.py
+var VW_VERSIO = '1798034521';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -557,9 +557,10 @@ function ferExcel(XL){
 
   // ---------- 2. Qui deu a qui
   ws = full('Qui deu a qui', '#E58E1A'); titol(ws, 'Qui deu a qui', 'Tot el que falta per pagar.');
-  r = taula(ws, 4, [{ t: 'Per pagar ara: qui', a: 24 }, { t: 'A qui', a: 18 }, { t: 'Import', n: 1, f: FMT, a: 14 }, { t: 'De què', a: 60, w: 1 }],
+  // en el mateix ordre que a la web: els comptes del final i, després, el que s'ha de pagar ara
+  r = taula(ws, 4, [{ t: 'Al final del viatge: qui', a: 24 }, { t: 'A qui', a: 18 }, { t: 'Import', n: 1, f: FMT, a: 14 }, { t: '', a: 60 }], X.fi.length ? X.fi.map(function(t){ return [t.de, t.a, t.q, '']; }) : [['Tothom en paus', '', null, '']], { color: '#4A5A78', filtre: false });
+  taula(ws, r + 1, [{ t: 'Per pagar ara: qui' }, { t: 'A qui' }, { t: 'Import', n: 1, f: FMT }, { t: 'De què', w: 1 }],
     X.ara.length ? X.ara.map(function(d){ return [d.de, d.a, { v: d.q, color: '#B86E00', bold: true }, textPla(perQue(d.L))]; }) : [['No hi ha res pendent', '', null, '']], { color: '#C9780F', filtre: false });
-  taula(ws, r + 1, [{ t: 'Al final del viatge: qui' }, { t: 'A qui' }, { t: 'Import', n: 1, f: FMT }, { t: '' }], X.fi.length ? X.fi.map(function(t){ return [t.de, t.a, t.q, '']; }) : [['Tothom en paus', '', null, '']], { color: '#4A5A78', filtre: false });
 
   // ---------- 3. Totes les despeses (reserves i dia a dia, una fila cadascuna)
   var TOTS = []; KS_RES.concat(['despeses']).forEach(function(k){ (k === 'despeses' ? despesesDia() : llista(k)).forEach(function(o){ TOTS.push({ k: k, o: o, n: dataDe(k, o) }); }); });
