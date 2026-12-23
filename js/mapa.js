@@ -109,12 +109,13 @@ function dibuixarMapa(){
     var FONS = { label_city: 12e3, label_city_capital: 25e3, label_town: 3e3, label_country_1: 4e4, label_country_2: 4e4, label_country_3: 4e4 };
     var senseRepetir = function(f0, id, Q){ var l = ['>', ['distance', { type: 'MultiPoint', coordinates: Q }], FONS[id]]; return f0 ? ['all', f0, l] : l; };
     var punts0 = function(){ var Q = LL.filter(Boolean); return Q.length && casa && casa.ll ? Q.concat([casa.ll]) : Q; };
-    var m, cos, fons, nouMapa = !ara.m;
+    var m, cos, fons, nouMapa = !ara.m, intro = false;
     if (!nouMapa) { m = MAPA = ara.m; cos = ara.cos; fons = ara.fons; el.replaceChild(cos, el.querySelector('.mg-m')); m.resize(); m.redraw(); }
     else { if (MAPA) { try { MAPA.remove(); } catch (e) { } }
       cos = el.querySelector('.mg-m'); cos.innerHTML = ''; fons = { f: {}, k: '' }; var Q0 = punts0();
       R[1].layers.forEach(function(l){ if (!(l.id in FONS)) return; fons.f[l.id] = l.filter || null; if (Q0.length) l.filter = senseRepetir(l.filter, l.id, Q0); }); fons.k = JSON.stringify(Q0);
-      var op = { container: cos, style: R[1], center: [60, 25], zoom: 1.2, attributionControl: false, fadeDuration: quiet ? 0 : 200 }, b0 = vista(); if (b0) { op.bounds = b0; op.fitBoundsOptions = { padding: vores(), maxZoom: 9 }; }
+      var op = { container: cos, style: R[1], center: [60, 25], zoom: 1.2, attributionControl: false, fadeDuration: quiet ? 0 : 200 }, b0 = vista(); intro = !!b0 && !MAPA_VIST && !quiet && MAPA_OBRE == null;
+      if (intro) op.center = [b0.getCenter().lng - 28, b0.getCenter().lat * .7 + 8]; else if (b0) { op.bounds = b0; op.fitBoundsOptions = { padding: vores(), maxZoom: 9 }; }
       m = MAPA = new ml.Map(op); m.on('style.load', function(){ fons.llest = true; }); }
     ara.m = m; ara.cos = cos; ara.fons = fons;
     var escolta = function(t, f){ m.on(t, f); sents.push([t, f]); };
@@ -127,7 +128,7 @@ function dibuixarMapa(){
     ['dragstart', 'zoomstart'].forEach(function(t){ escolta(t, function(e){ if (!e.originalEvent) return; if (V) pausa(true); else haMogut(); }); });
     var tapat = function(ll){ try { return m.transform.isLocationOccluded(ml.LngLat.convert(ll)); } catch (e) { return false; } };   // a l'altra banda del globus
     /* dur = 0: es posa al seu lloc sense moure's a la vista */
-    var enquadra = function(dur){ clearTimeout(tFit); if (ara.mogut || V) return; var fes = function(){ if (!viu() || !visible() || ara.mogut || V) return; var b = vista(); if (b) m.fitBounds(b, { padding: vores(), maxZoom: 9, duration: quiet || !dur ? 0 : dur }); };
+    var enquadra = function(dur){ clearTimeout(tFit); if (ara.mogut || V) return; var fes = function(){ if (!viu() || !visible() || ara.mogut || V) return; var b = vista(); if (b) m.fitBounds(b, { padding: vores(), maxZoom: 9, duration: quiet || !dur ? 0 : dur === 1 ? 1900 : dur }); };
       if (dur) tFit = setTimeout(fes, 60); else fes(); };
     bTot.onclick = function(){ tanca(); ara.mogut = false; bTot.hidden = true; enquadra(600); };
 
@@ -304,10 +305,12 @@ function dibuixarMapa(){
       icones.forEach(function(x){ x.mk.remove(); }); hotels.forEach(function(h){ h.remove(); }); if (nau) nau.remove(); m.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); };
     ara.obre = function(i){ if (P[i]) tria(clau(P[i]), i, true); };
     ara.torna = function(){ midaMapa(); document.body.classList.toggle('mg-ob', !caixa.hidden); if (V) acaba(); m.resize(); enquadra(); m.redraw(); ordena(); };
+    /* l'entrada: del món a la ruta. Comença quan ja es veu el mapa (o al cap d'un segon, si la connexió és lenta). Els noms surten en arribar-hi */
+    var acosta = function(){ var fet = false, fi = function(){ el.classList.remove('vola'); }, va = function(){ if (fet) return; fet = true; if (!viu() || !visible() || ara.mogut || V) { fi(); return; } m.once('moveend', fi); enquadra(1); }; el.classList.add('vola'); m.once('load', va); setTimeout(va, 1100); setTimeout(fi, 4500); };
     /* tot el que ja se sap surt de cop i al seu lloc; només el primer cop hi entren d'un en un */
     var comenca0 = function(){ if (!viu()) return; capes(); el.classList.toggle('entra', !MAPA_VIST && !quiet); MAPA_VIST = true; ara.llest = true;
       P.forEach(function(p){ var k = clau(p), t = trobat[k]; if (t && !llocs[k]) posa(p.c, t.p, !!t.fix, t.h); }); if (casa && casa.ll) posaCasa();
-      refer(); if (MAPA_OBRE == null) enquadra(nouMapa || !vell || vell.on === ara.on ? 0 : 600); ordena(); noRepetir(); posaFotos(); setTimeout(function(){ el.classList.remove('entra'); }, 1400);
+      refer(); if (intro) acosta(); else if (MAPA_OBRE == null) enquadra(nouMapa || !vell || vell.on === ara.on ? 0 : 600); ordena(); noRepetir(); posaFotos(); setTimeout(function(){ el.classList.remove('entra'); }, 1400);
       if (MAPA_OBRE != null) { var i = MAPA_OBRE; MAPA_OBRE = null; ara.obre(i); }
       cerca(); };
     if (fons.llest) comenca0(); else escolta('style.load', comenca0);

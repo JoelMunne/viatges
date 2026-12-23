@@ -81,9 +81,9 @@ function generica(c){ var t = pla(c), L = /platja|playa|beach|\bbay\b|badia|bahi
 /* demana les que falten i les posa quan arriben, sense tornar a pintar res més (posaFoto, d'app-viatge.js, és la foto de portada del viatge) */
 function posaFotoLloc(x, f){ if (!f || x.classList.contains('amb-foto')) return; x.classList.add('amb-foto'); x.querySelector('header').insertAdjacentHTML('afterbegin', fotoHtml(f)); }
 /* la mateixa foto en petit: als punts rodons no cal baixar la gran (pesa vint vegades menys i surt de seguida) */
-function fotoPetita(f){ var w = f.b ? 960 : 330, u = String(f.u || ''), m = u.match(/^(https:\/\/upload\.wikimedia\.org\/wikipedia\/[\w-]+)\/(thumb\/)?(\w\/\w\w)\/([^\/?]+)/);
+function fotoPetita(f){ var w = f.b ? 960 : 330, u = String(f.u || ''), m = u.match(/^(https:\/\/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/[\w-]+)\/(thumb\/)?(\w\/\w\w)\/([^\/?]+)/);
   return f.g ? u.replace(/([?&]w=)\d+/, function(z, a){ return a + '300'; }) : m && /\.(jpe?g|png|webp)$/i.test(m[4]) ? m[1] + '/thumb/' + m[3] + '/' + m[4] + '/' + (m[2] ? w : Math.max(w, 500)) + 'px-' + m[4] : u; }
-function posaCercles(){ $$('[data-fotoc]').forEach(function(x){ var f = fotoDe(x.dataset.fotoc); if (f && !x.querySelector('img')) x.insertAdjacentHTML('afterbegin', '<img src="' + esc(/\b(mp|rl)-f\b/.test(x.className) ? fotoPetita(f) : f.u) + '" alt="" decoding="async">'); }); }
+function posaCercles(){ $$('[data-fotoc]').forEach(function(x){ var f = fotoDe(x.dataset.fotoc); if (!f || x.querySelector('img')) return; x.insertAdjacentHTML('afterbegin', '<img src="' + esc(/\b(mp|rl)-f\b/.test(x.className) ? fotoPetita(f) : f.u) + '" alt="" decoding="async">'); var i = x.firstChild; if (i.complete && i.naturalWidth) i.classList.add('hi'); }); }
 function posaFotos(){ posaCercles();
   $$('[data-foto],[data-fotoc]').forEach(function(el){ var c = el.dataset.foto || el.dataset.fotoc, k = clauFoto(c), f = FOTOS[k]; if (!k || (el.dataset.foto && !el.querySelector('header'))) return;
     if (el.dataset.foto) posaFotoLloc(el, fotoDe(c));
