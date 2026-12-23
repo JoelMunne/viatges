@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798041590';   // la posa build.py
+var VW_VERSIO = '1798042893';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -81,15 +81,15 @@ $('#fab').onclick = function(){
   obrirFab($('#fabmenu').classList.contains('hide')); };
 
 /* =================== NOTES I DOCUMENTS =================== */
+var ICO_LLAPIS = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19 4 20zM14.500 6l3.500 3.500"/></svg>';
 function pintarNotes(){
   var N = llista('notes').slice().sort(function(a, b){ return (b.actualitzat || '').localeCompare(a.actualitzat || ''); });
   var h = '<div class="bar"><h2>Notes i documents</h2></div>';
   if (!N.length) return h + '<div class="empty">Guarda aquí la informació útil del viatge: l’assegurança, telèfons d’emergència, adreces, enllaços, PDF o fotos. Toca el botó verd per crear la primera nota.</div>';
-  return h + '<div class="notes">' + N.map(function(n){
-    return '<article class="nota"><header><h3>' + esc(n.titol) + '</h3><button class="chipbtn" data-nedit="' + esc(n.id) + '">Editar</button></header>' +
-      (n.text ? '<div class="n-text">' + enllacos(n.text) + '</div>' : '') +
-      ((n.arxius || []).length ? '<div class="files">' + n.arxius.map(function(a){ return '<button class="chipbtn" data-fitxer="' + esc(a.id) + '">📄 ' + esc(a.nom) + '</button>'; }).join('') + '</div>' : '') +
-      '<small class="hint">Actualitzada ' + esc(fdC(dn((n.actualitzat || '').slice(0, 10)))) + '</small></article>'; }).join('') + '</div>';
+  return h + '<div class="notes">' + N.map(function(n){ var F = n.arxius || [];
+    return '<article class="nota"><header>' + icNota(n) + '<span><h3>' + esc(n.titol || 'Nota') + '</h3><small>' + esc(fdC(dn((n.actualitzat || '').slice(0, 10)))) + '</small></span><button class="no-ed" data-nedit="' + esc(n.id) + '" title="Editar la nota" aria-label="Editar «' + esc(n.titol || 'Nota') + '»">' + ICO_LLAPIS + '</button></header>' +
+      (n.text ? '<div class="n-text">' + ambTelefons(enllacos(n.text)) + '</div>' : '') +
+      (F.length ? '<div class="files">' + F.map(function(a){ return '<button class="no-ar" data-fitxer="' + esc(a.id) + '"><i aria-hidden="true">' + (/\.(jpe?g|png|gif|webp|heic)$/i.test(a.nom) ? '🖼️' : '📄') + '</i><span>' + esc(a.nom) + '</span></button>'; }).join('') + '</div>' : '') + '</article>'; }).join('') + '</div>';
 }
 function formNota(n){
   var treure = [], nous = [];
@@ -299,8 +299,8 @@ var AJUDES = {
   'Cost per nit i persona a cada lloc': 'El preu de l’allotjament dividit entre les nits i les persones que hi dormen. Va bé per veure quins llocs han sortit més cars.',
   'Import de les activitats': 'El preu per persona de cada activitat reservada.',
   'Idees': 'Una IA gratuïta proposa rutes per omplir el que encara falta, i la web en busca els preus de debò per a les vostres dates i per a tots: vols a Kiwi.com, busos, trens i ferris a 12Go, i on dormir a trivago (que compara Booking, Trip.com, Agoda, Airbnb…).<br><br>Toca un pas per veure totes les opcions i triar-ne una altra. El que porta ≈ és aproximat.<br><br>Si en poses una a l’itinerari queda com a «per reservar», amb l’enllaç, i no compta als diners fins que hi apunteu la reserva.<br><br>Només s’hi envia la ruta (llocs i dates) i quants sou: cap nom, cap reserva i cap adreça.',
-  'On dormir': 'Preus reals d’ara mateix, per a les vostres dates i per a tots. Els busca trivago, que compara Booking, Trip.com, Agoda, Airbnb i més.<br><br>El preu gran és per persona i nit. «Qualitat-preu» té en compte el preu, la nota i si queda lluny del centre.<br><br>El que triïs queda a l’itinerari com a «per reservar», amb l’enllaç. Un cop reservat, apunta-ho amb «Ja està reservat».',
-  'Com anar-hi': 'Preus reals d’ara mateix: els vols, de Kiwi.com, i els busos, trens i ferris, de 12Go. Els vols es miren com a molt per a 9 persones, que és el màxim que deixen.<br><br>«Recomanats» té en compte el preu, les hores, les escales i no haver de matinar gaire. Toca’n un per veure’n el detall.<br><br>El que triïs queda a l’itinerari com a «per reservar», amb l’enllaç per comprar-lo.',
+  'On dormir': 'Preus reals d’ara mateix, per a les vostres dates i per a tots. Els busca trivago, que compara Booking, Trip.com, Agoda, Airbnb i més.<br><br>El preu gran és per persona i nit. «Qualitat-preu» té en compte el preu, la nota i si queda lluny del centre.<br><br>Toca’n un per obrir la web on s’ha trobat. En tornar, pots apuntar que ja està reservat o desar-lo a l’itinerari com a «per reservar».',
+  'Com anar-hi': 'Preus reals d’ara mateix: els vols, de Kiwi.com, i els busos, trens i ferris, de 12Go. Els vols es miren com a molt per a 9 persones, que és el màxim que deixen.<br><br>«Recomanats» té en compte el preu, les hores, les escales i no haver de matinar gaire. Toca’n un per obrir la web on es compra. En tornar, pots apuntar que ja el teniu o desar-lo a l’itinerari com a «per reservar».',
   'Notes i documents': 'Informació útil per a tothom: l’assegurança, telèfons, adreces, enllaços… Hi pots adjuntar PDF o fotos. Tot es desa xifrat amb la contrasenya del viatge.',
   'Quan paga la resta': '<b>Ara</b>: cadascú torna la seva part a qui ho ha pagat i hi penja el comprovant. Va bé per a hotels i vols.<br><b>Al final del viatge</b>: ningú paga res encara; es descompta quan passeu comptes. Va bé per a menjars, taxis i compres.<br><br>Ho pots canviar sempre que vulguis: els pagaments ja fets no es perden.',
   'Arxius': 'Bitllets, confirmacions, factures… en PDF o foto. Es desen xifrats i tothom del viatge els pot obrir.',
@@ -571,15 +571,15 @@ function seccionsTipus(sheet){
 }
 /* la configuració, ordenada en grups desplegables (es recorda quins tens oberts) */
 var CFG_GRUPS = [
-  { k: 'gen', ic: '🧳', t: 'El viatge', d: 'Nom, dates i foto de portada', s: ['Viatge', 'Foto de portada'] },
-  { k: 'grup', ic: '👥', t: 'Persones del grup', d: 'Canviar noms, afegir o treure gent', s: ['Persones del grup'] },
-  { k: 'pag', ic: '💶', t: 'Pagaments', d: 'Moneda, comprovants, dates i qui pot editar', s: ['Opcions del viatge'] },
-  { k: 'desp', ic: '🍜', t: 'Tipus de despesa', d: 'Menjar, taxis, entrades, compres…', s: ['Tipus de despesa'] },
-  { k: 'tt', ic: '✈️', t: 'Tipus de transport', d: 'Vol, bus, tren, vaixell…', s: ['Tipus de transport'] },
-  { k: 'ta', ic: '🏨', t: 'Tipus d’allotjament', d: 'Hotel, hostal, apartament…', s: ['Tipus d’allotjament'] },
-  { k: 'plat', ic: '🔖', t: 'Plataformes de reserva', d: 'Booking, Airbnb, 12Go… (suggeriments en apuntar reserves)', s: ['Plataformes'] },
-  { k: 'cal', ic: '🎨', t: 'Calendari i pantalla', d: 'Colors de les ciutats i pestanya en obrir el viatge', s: ['Pestanya en obrir', 'Colors'] },
-  { k: 'acces', ic: '🔒', t: 'Accés i seguretat', d: 'Contrasenya, mode propietari i aquest dispositiu', s: ['Contrasenya', 'Propietari', 'Aquest dispositiu'] },
+  { k: 'gen', c: '#E58E1A', ic: '🧳', t: 'El viatge', d: 'Nom, dates i foto de portada', s: ['Viatge', 'Foto de portada'] },
+  { k: 'grup', c: '#0E8C7A', ic: '👥', t: 'Persones del grup', d: 'Canviar noms, afegir o treure gent', s: ['Persones del grup'] },
+  { k: 'pag', c: '#2E8B57', ic: '💶', t: 'Pagaments', d: 'Moneda, comprovants i qui edita', s: ['Opcions del viatge'] },
+  { k: 'desp', c: '#C8364F', ic: '🍜', t: 'Tipus de despesa', d: 'Menjar, taxis, entrades, compres…', s: ['Tipus de despesa'] },
+  { k: 'tt', c: '#3B6FD1', ic: '✈️', t: 'Tipus de transport', d: 'Vol, bus, tren, vaixell…', s: ['Tipus de transport'] },
+  { k: 'ta', c: '#0E8C7A', ic: '🏨', t: 'Tipus d’allotjament', d: 'Hotel, hostal, apartament…', s: ['Tipus d’allotjament'] },
+  { k: 'plat', c: '#C8364F', ic: '🔖', t: 'Plataformes de reserva', d: 'Booking, Airbnb, 12Go…', s: ['Plataformes'] },
+  { k: 'cal', c: '#8A4FD6', ic: '🎨', t: 'Calendari i pantalla', d: 'Colors i per on s’obre la web', s: ['Pestanya en obrir', 'Colors'] },
+  { k: 'acces', c: '#C9A227', ic: '🔒', t: 'Accés i seguretat', d: 'Contrasenya, mode propietari i aquest dispositiu', s: ['Contrasenya', 'Propietari', 'Aquest dispositiu'] },
   { k: 'perill', ic: '⚠️', t: 'Eliminar el viatge', d: 'Esborrar-lo per a tothom', s: ['Eliminar'], perill: 1 }];
 var CFG_OBERTS = {};
 function ordenarConfig(sh){
@@ -593,7 +593,7 @@ function ordenarConfig(sh){
     meus.sort(function(a, b){ var ia = function(x){ var t = x.querySelector('h3').textContent.trim(); for (var i = 0; i < g.s.length; i++) if (t.indexOf(g.s[i]) === 0) return i; return 99; }; return ia(a) - ia(b); });
     if (!meus.length) return; usats = usats.concat(meus);
     var d = document.createElement('details'); d.className = 'cfgg' + (g.perill ? ' perill' : ''); d.dataset.k = g.k; if (CFG_OBERTS[g.k]) d.open = true;
-    d.innerHTML = '<summary><span class="cg-ic" aria-hidden="true">' + g.ic + '</span><span class="cg-t"><b>' + esc(g.t) + '</b><small>' + esc(g.d) + '</small></span>' + CHEV + '</summary><div class="cg-cos"></div>';
+    d.innerHTML = '<summary><span class="cg-ic" style="--c:' + (g.c || '#0E8C7A') + '" aria-hidden="true">' + g.ic + '</span><span class="cg-t"><b>' + esc(g.t) + '</b><small>' + esc(g.d) + '</small></span>' + CHEV + '</summary><div class="cg-cos"></div>';
     var cos = d.querySelector('.cg-cos');
     meus.forEach(function(x, i){ if (!i && (meus.length === 1 || g.k === 'gen')) { var h = x.querySelector('h3'); if (h) h.classList.add('cg-amaga'); } cos.appendChild(x); });   // el títol que ja diu el grup no es repeteix
     d.addEventListener('toggle', function(){ if (d.open) CFG_OBERTS[g.k] = 1; else delete CFG_OBERTS[g.k]; });

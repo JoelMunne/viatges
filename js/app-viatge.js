@@ -177,9 +177,9 @@ function configuracio(){
   h += '<section><h3>Persones del grup</h3>';
   {
     h += M.map(function(m, i){ var fora = CFG.treure.indexOf(m) >= 0;
-      return '<div class="prow' + (fora ? ' fora' : '') + '"><input id="pn' + i + '" data-orig="' + esc(m) + '" value="' + esc(CFG.noms[m] != null ? CFG.noms[m] : m) + '"' + (fora ? ' disabled' : '') + ' aria-label="Nom ' + esc(deN(m)) + '">' +
-        '<button class="linkbtn ' + (fora ? '' : 'danger') + '" type="button" data-ptr="' + esc(m) + '">' + (fora ? 'No el treguis' : 'Treure') + '</button></div>'; }).join('');
-    h += CFG.afegir.map(function(a, i){ return '<div class="prow nova"><span>' + esc(a.nom) + ' <small>(nova' + (a.atot ? ', a totes les reserves' : '') + ')</small></span><button class="linkbtn danger" type="button" data-pna="' + i + '">Treure</button></div>'; }).join('');
+      return '<div class="prow' + (fora ? ' fora' : '') + '">' + cara(m) + '<input id="pn' + i + '" data-orig="' + esc(m) + '" value="' + esc(CFG.noms[m] != null ? CFG.noms[m] : m) + '"' + (fora ? ' disabled' : '') + ' aria-label="Nom ' + esc(deN(m)) + '">' +
+        (fora ? '<button class="linkbtn" type="button" data-ptr="' + esc(m) + '">Desfer</button>' : '<button class="fo-tr" type="button" data-ptr="' + esc(m) + '" title="Treure ' + esc(m) + '" aria-label="Treure ' + esc(m) + '">' + ICO_PAPERERA + '</button>') + '</div>'; }).join('');
+    h += CFG.afegir.map(function(a, i){ return '<div class="prow nova">' + cara(a.nom) + '<span>' + esc(a.nom) + ' <small>(nova' + (a.atot ? ', a totes les reserves' : '') + ')</small></span><button class="fo-tr" type="button" data-pna="' + i + '" title="Treure ' + esc(a.nom) + '" aria-label="Treure ' + esc(a.nom) + '">' + ICO_PAPERERA + '</button></div>'; }).join('');
     h += '<div class="padd"><input id="p_nou" placeholder="Nom de la persona nova" aria-label="Nom de la persona nova"><button class="btn sec" type="button" id="p_add">Afegir</button></div>' +
       '<label class="chk"><input type="checkbox" id="p_atot"> Afegir-la a totes les reserves que ja hi ha</label>' +
       '<p class="hint">Si no, entra com a «No hi va» i després la marques a les reserves on sí que va. Els imports per persona es tornen a calcular sols. Només es pot treure algú que no hagi pagat res.</p>';
