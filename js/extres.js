@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798053202';   // la posa build.py
+var VW_VERSIO = '1798053304';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -519,7 +519,7 @@ var CLAUS_T = {
     usos: function(S){ var u = {}; (S.despeses || []).forEach(function(g){ if (g.tipus !== 'liquidacio') { var k = SUB_VELL[g.categoria] || g.categoria; u[k] = (u[k] || 0) + 1; } }); return u; } },
   tipusT: { t: 'Tipus de transport', d: 'Surten al desplegable «Tipus» dels transports. Cada un es dibuixa al mapa segons com es mou.', ph: 'P. ex. Llanxa',
     llista: function(){ return tipusT().map(function(x){ return { k: x.n.toLowerCase(), n: x.n, ic: x.ic, m: x.m }; }); },
-    usos: function(S){ var u = {}; (S.transports || []).forEach(function(o){ var k = String(o.tipus || '').trim().toLowerCase(); if (k) u[k] = (u[k] || 0) + 1; }); return u; } },
+    usos: function(S){ var u = {}; (S.transports || []).forEach(function(o){ var k = String(nomT(o.tipus) || '').trim().toLowerCase(); if (k) u[k] = (u[k] || 0) + 1; }); return u; } },
   tipusA: { t: 'Tipus d’allotjament', d: 'Surten al desplegable «Tipus» dels allotjaments, i cada un amb la seva icona al calendari, l’itinerari i el mapa.', ph: 'P. ex. Ryokan',
     llista: function(){ return tipusA().map(function(x){ return { k: x.n.toLowerCase(), n: x.n, ic: x.ic }; }); },
     usos: function(S){ var u = {}; (S.allotjaments || []).forEach(function(o){ var k = String(o.tipus || '').trim().toLowerCase(); if (k) u[k] = (u[k] || 0) + 1; }); return u; } } };
