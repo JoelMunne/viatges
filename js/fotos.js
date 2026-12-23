@@ -26,7 +26,7 @@ function onEs(c){ var l = llocDe(c); if (l) return l;
   return llista('allotjaments').filter(function(a){ return a.adreca && clauFoto(a.ciutat) === clauFoto(c); }).map(function(a){ return llocDe('@' + a.adreca); }).filter(Boolean)[0] || null; }
 
 /* no són fotos del lloc: mapes, banderes, escuts, rètols, menjar, animals… */
-var FOTO_NO = /flag|bandera|\bmaps?\b|\bmapa\b|locator|location|relief|coat.of|escut|escudo|wappen|blason|logo|\bseal\b|emblem|blank|diagram|floor.?plan|\.(svg|gif|tiff?|pdf|webm|ogv|djvu)$/i;
+var FOTO_NO = /flag|bandera|\bmaps?\b|\bmapa\b|locator|location|relief|coat.of|view.of.earth|\biss\d|satellit|landsat|sentinel|escut|escudo|wappen|blason|logo|\bseal\b|emblem|blank|diagram|floor.?plan|\.(svg|gif|tiff?|pdf|webm|ogv|djvu)$/i;
 var FOTO_MES = /view|panoram|landscape|skyline|beach|temple|pagoda|\blake\b|river|\bbay\b|aerial|drone|sunset|sunrise|mountain|old.?town|waterfall|island|castle|vista|paisat|platja|playa|castell|castillo|muntany|cascada|ciutat|coast|harbou?r/i;
 var FOTO_MENYS = /\bsigns?\b|menu|food|dish|interior|\broom\b|bathroom|hospital|portrait|people|police|\bcar\b|\bbus\b|train|locomotive|aircraft|boeing|airbus|specimen|insect|\bbird\b|toilet|tomb|grave|meeting|conference|^File:[A-Z][a-z]+ [a-z]+ \d{6,}/i;
 function puntuaFoto(t, i, clau){ var r = i.width / i.height; if (!/jpe?g|png|webp/.test(i.mime || '') || FOTO_NO.test(t) || i.width < 900 || r < 1.2 || r > 5) return -9;
@@ -36,17 +36,19 @@ function buscaFoto(c){
   var noms = nomsFoto(c), nom = noms[noms.length - 1], clau = pla(nom), ll = onEs(c), fallen = 0, van = 0, pais = '';
   var demana = function(web, q){ return fetch('https://' + web + '/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&' + q).then(function(r){ if (!r.ok) throw r.status; return r.json(); }).then(function(j){ return j.query || {}; }); };
   var lluny = function(p){ var x = (p.coordinates || [])[0]; return ll && x ? km([ll.lat, ll.lon], [x.lat, x.lon]) : null; };
-  var GUIA = 'en.wikivoyage.org', COMMONS = 'commons.wikimedia.org', QUE = 'prop=pageimages%7Cimages%7Ccoordinates&piprop=thumbnail%7Cname&pithumbsize=640&pilimit=50&imlimit=500&colimit=50&';
+  var GUIA = 'en.wikivoyage.org', COMMONS = 'commons.wikimedia.org', QUE = 'prop=pageimages%7Cimages%7Ccoordinates&piprop=thumbnail%7Cname&pithumbsize=640&pilimit=50&imlimit=500&colimit=50';
   // d'una pàgina de la guia, la panoràmica de la capçalera; si no en té, la foto principal, si és apaïsada
   var principal = function(p){ var th = p.thumbnail || {}; return p.pageimage && !FOTO_NO.test(p.pageimage) && th.width > th.height * 1.2 ? { t: 'File:' + p.pageimage } : ''; };
   var tria = function(p){ if (!p || p.missing) return ''; var b = (p.images || []).map(function(x){ return x.title; }).filter(function(t){ return /banner/i.test(t) && !/default|generic|disambig/i.test(t) && /\.(jpe?g|png|webp)$/i.test(t); })[0]; return b ? { t: b, b: 1 } : principal(p); };
-  var guia = function(N){ return demana(GUIA, QUE + 'titles=' + encodeURIComponent(N.join('|'))).then(function(q){
+  // la pàgina que es diu exactament així (o que hi redirigeix: «Kioto» és «Kyoto»). Un lloc amb el mateix nom a l'altra punta del món no val
+  var perNom = function(web, que, N, fer){ return demana(web, que + '&titles=' + encodeURIComponent(N.join('|'))).then(function(q){
     var nou = {}; (q.normalized || []).concat(q.redirects || []).forEach(function(x){ nou[x.from] = x.to; });
     var final = function(n){ for (var i = 0; i < 4 && nou[n]; i++) n = nou[n]; return n; };
-    return N.reduce(function(a, n){ return a || (q.pages || []).filter(function(p){ return p.title === final(n) && !(lluny(p) > 150); }).map(tria)[0] || ''; }, ''); }); };   // un lloc amb el mateix nom a l'altra punta del món no val
-  var viqui = function(l){ return function(){ return demana(l + '.wikipedia.org', 'generator=search&gsrlimit=8&gsrsearch=' + encodeURIComponent(nom) + '&prop=pageimages%7Ccoordinates&piprop=thumbnail%7Cname&pithumbsize=640&pilimit=20&colimit=20').then(function(q){
+    return N.reduce(function(a, n){ return a || (q.pages || []).filter(function(p){ return p.title === final(n) && !(lluny(p) > 150); }).map(fer)[0] || ''; }, ''); }); };
+  var guia = function(N){ return perNom(GUIA, QUE, N, tria); };
+  var viqui = function(l){ var web = l + '.wikipedia.org', V = 'prop=pageimages%7Ccoordinates&piprop=thumbnail%7Cname&pithumbsize=640&pilimit=20&colimit=20'; return function(){ return perNom(web, V, noms, function(p){ return p.coordinates ? principal(p) : ''; }).then(function(f){ return f || demana(web, V + '&generator=search&gsrlimit=8&gsrsearch=' + encodeURIComponent(nom)).then(function(q){
     return (q.pages || []).sort(function(a, b){ return a.index - b.index; }).filter(function(p){ var d = lluny(p), mateix = pla(p.title).indexOf(clau) >= 0; return p.coordinates && !/airport|station|stadium|university|hospital|school/i.test(p.title) && (mateix ? !(d > 150) : d != null && d < 40); })
-      .reduce(function(a, p){ return a || principal(p); }, ''); }); }; };
+      .reduce(function(a, p){ return a || principal(p); }, ''); }); }); }; };
   var millor = function(q, cal){ return (q.pages || []).map(function(p){ var i = (p.imageinfo || [])[0]; return { t: p.title, v: i ? puntuaFoto(p.title, i, clau) : -9 }; }).filter(function(x){ return x.v >= (cal || 0); }).sort(function(a, b){ return b.v - a.v; })[0] || ''; };
   var INFO = '&prop=imageinfo&iiprop=size%7Cmime';
   var passos = [
@@ -54,7 +56,7 @@ function buscaFoto(c){
     viqui('en'), viqui('ca'), viqui('es'),
     // si no se sap on és, es busca al mapa (el més proper a la resta del viatge)
     function(){ if (ll) return ''; return geocodifica(noms[0]).then(function(C){ return C.length ? C : geocodifica(nom); }).then(function(C){ var z = centreViatge(), x = triaLloc(C, z && [z.lat, z.lon]); if (x) ll = { lat: x[0], lon: x[1] }; return ''; }); },
-    function(){ return ll && demana(GUIA, QUE + 'generator=geosearch&ggsradius=10000&ggslimit=10&ggscoord=' + ll.lat + '%7C' + ll.lon).then(function(q){
+    function(){ return ll && demana(GUIA, QUE + '&generator=geosearch&ggsradius=10000&ggslimit=10&ggscoord=' + ll.lat + '%7C' + ll.lon).then(function(q){
       return (q.pages || []).sort(function(a, b){ return (a.title.indexOf('/') >= 0) - (b.title.indexOf('/') >= 0) || a.index - b.index; }).reduce(function(a, p){ return a || tria(p); }, ''); }); },
     function(){ return ll && demana(COMMONS, 'generator=geosearch&ggsnamespace=6&ggslimit=50&ggsradius=10000&ggscoord=' + ll.lat + '%7C' + ll.lon + INFO).then(function(q){ return millor(q); }); },
     function(){ return demana(COMMONS, 'generator=search&gsrnamespace=6&gsrlimit=30&gsrsearch=' + encodeURIComponent(nom + ' filetype:bitmap') + INFO).then(function(q){ return millor(q, 3); }); },
