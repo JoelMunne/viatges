@@ -21,11 +21,14 @@ function filaTipus(s, ic){ var w = s.closest('label'); if (!w || s.dataset.fila 
 /* un desplegable de persones, amb la cara de qui hi ha triat */
 function caraSelect(s){ var w = s.closest('label'); if (!w || s.dataset.cara) return; s.dataset.cara = 1; w.classList.add('amb-cara'); var i = document.createElement('i'); i.setAttribute('aria-hidden', 'true'); s.insertAdjacentElement('beforebegin', i);
   var posa = function(){ i.className = 'cara' + (s.value ? '' : ' buida'); i.textContent = s.value ? inicials(s.value) : '?'; }; s.addEventListener('change', posa); posa(); }
+/* un import llarg es fa una mica més petit, perquè es vegi sencer */
+function midaImport(i){ if (!i) return; i.style.fontSize = ''; var m = parseFloat(getComputedStyle(i).fontSize) || 38; while (m > 20 && i.scrollWidth > i.clientWidth) { m -= 1.5; i.style.setProperty('font-size', m + 'px', 'important'); } }
+$('#modal').addEventListener('input', function(){ setTimeout(function(){ $$('.fo-tk .tk-q,.fo-tk #g_q').forEach(midaImport); }, 0); });
 function guarneix(){ var sh = $('#modal .sheet'); if (!sh || !D) return; var curt = function(t){ return String(t).split(' / ')[0].trim(); }, s;
   if ((s = sh.querySelector('#g_cat'))) filaTipus(s, function(o){ var g = subsG().filter(function(c){ return c.sub === o.value; })[0]; return g ? [g.ic, g.c, g.n] : [o.textContent.trim().split(' ')[0], '#5E6B7E', o.textContent.trim().split(' ').slice(1).join(' ')]; });
   if ((s = sh.querySelector('#f_tipus')) && window.FRM && FRM.k !== 'activitats') { var T = FRM.k === 'transports'; filaTipus(s, function(o){ return [T ? tIcon(o.value) : aIcon(o.value), TIPUS_COL[T ? 'T' : 'A'], curt(o.value)]; }); }
   [['#f_nom', 'tot'], ['#f_ciutat', 'tot-m'], ['#f_adreca', 'tot-m']].forEach(function(x){ var e = sh.querySelector(x[0]), l = e && e.closest('.amb-ft>label'); if (l) l.classList.add(x[1]); });
-  $$('#g_pag,[id$="_pagador"]', sh).forEach(caraSelect); capForma(sh); }
+  $$('#g_pag,[id$="_pagador"]', sh).forEach(caraSelect); $$('.fo-tk .tk-q,.fo-tk #g_q', sh).forEach(midaImport); capForma(sh); }
 (function(){ var el = $('#modal'), t = null; if (!el) return; new MutationObserver(function(){ if (t) return; t = Promise.resolve().then(function(){ t = null; guarneix(); }); }).observe(el, { childList: true, subtree: true }); })();
 
 /* qui paga a qui, a dalt de «Marcar com a pagat» */
