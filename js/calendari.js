@@ -51,23 +51,28 @@ function ajustaCal(){ $$('.ca-b b').forEach(function(b){ var f = b.parentNode, c
 /* ---------- quin temps hi fa ----------
    Open-Meteo: gratuït i sense registre; només se li envien les coordenades del lloc i les dates.
    Si falten menys de 15 dies, la previsió; si no, el que hi sol fer aquells dies (mitjana dels últims 5 anys). */
-var TEMPS = (function(){ try { return JSON.parse(localStorage.getItem('vw-temps') || '{}') || {}; } catch (e) { return {}; } })(), TEMPS_ARA = {}, PREV = {};
+var TEMPS = (function(){ try { return JSON.parse(localStorage.getItem('vw-temps2') || '{}') || {}; } catch (e) { return {}; } })(), TEMPS_ARA = {}, PREV = {};
+try { localStorage.removeItem('vw-temps'); } catch (e) {}
 var ICO_TEMPS = function(k){ return k <= 1 ? '☀️' : k === 2 ? '⛅' : k === 3 ? '☁️' : k <= 48 ? '🌫️' : k >= 95 ? '⛈️' : k >= 71 && k <= 77 || k >= 85 && k <= 86 ? '🌨️' : k >= 80 ? '🌦️' : '🌧️'; };
-function meteo(on, P, q){ return fetch('https://' + on + '.open-meteo.com/v1/' + (on === 'api' ? 'forecast' : 'archive') + '?latitude=' + P[0].toFixed(2) + '&longitude=' + P[1].toFixed(2) + '&timezone=auto&daily=temperature_2m_max,temperature_2m_min,' + q).then(function(r){ return r.ok ? r.json() : null; }).then(function(x){ return x && x.daily || null; }); }
-function clauTemps(p){ var P = puntDe(p.c); return P && p.de != null ? P[0].toFixed(2) + ',' + P[1].toFixed(2) + '|' + ds(p.de).slice(5) + '|' + (p.a - p.de) : ''; }
+/* on es mira: a l'hotel, si se'n sap la ubicació. El punt del mig d'una illa o d'una província pot ser dalt d'una muntanya: es demana el temps de la part baixa, que és on s'acostuma a dormir */
+var REGIO = /(^|\s)(islands?|isle|illa|illes|islas?|province|província|provincia|region|regió|región|state|estat|estado|prefecture|prefectura|governorate|regency|county|comarca)(?=\s|,|$)|^(bali|lombok|java|sumatra|sulawesi|flores|borneo|phuket|phu quoc|langkawi|palawan|cebu|luzon|taiwan|sri lanka|okinawa|hawaii|maui|oahu|jamaica|cuba|puerto rico|mallorca|menorca|eivissa|ibiza|tenerife|gran canaria|la palma|la gomera|madeira|azores|açores|sicilia|sicília|sardegna|sardenya|cerdeña|corsica|còrsega|córcega|creta|crete|rodes|rhodes)$/i;
+function onTemps(p){ var h = llista('allotjaments').filter(function(a){ return a.adreca && dn(a.entrada) < p.a && dn(a.sortida) > p.de && clauFoto(a.ciutat) === clauFoto(p.c); }).map(function(a){ return llocDe('@' + a.adreca); }).filter(Boolean)[0], P = h ? [h.lat, h.lon] : puntDe(p.c);
+  return P ? { u: 'latitude=' + (+P[0]).toFixed(2) + '&longitude=' + (+P[1]).toFixed(2) + (!h && REGIO.test(String(p.c).trim()) ? '&elevation=50' : '') } : null; }
+function meteo(on, P, q){ return fetch('https://' + on + '.open-meteo.com/v1/' + (on === 'api' ? 'forecast' : 'archive') + '?' + P.u + '&timezone=auto&daily=temperature_2m_max,temperature_2m_min,' + q).then(function(r){ return r.ok ? r.json() : null; }).then(function(x){ return x && x.daily || null; }); }
+function clauTemps(p){ var P = onTemps(p); return P && p.de != null ? P.u.replace(/[a-z]+=/g, '').replace(/&/g, ',') + '|' + ds(p.de).slice(5) + '|' + (p.a - p.de) : ''; }
 /* el que hi sol fer: { x: de dia, i: de nit, p: quina part dels dies hi plou de debò (3 mm o més) } */
-function solFer(p){ var k = clauTemps(p), P = puntDe(p.c), avui = dn(SV.avui()), m = Math.max(0, Math.ceil((6 - (p.a - p.de)) / 2)), Y = [];
+function solFer(p){ var k = clauTemps(p), P = onTemps(p), avui = dn(SV.avui()), m = Math.max(0, Math.ceil((6 - (p.a - p.de)) / 2)), Y = [];
   if (!k) return Promise.resolve(null); if (TEMPS[k]) return Promise.resolve(TEMPS[k]); if (TEMPS_ARA[k]) return TEMPS_ARA[k];
   for (var j = 1; j < 9 && Y.length < 5; j++) { var d = Math.round(365.2425 * j); if (p.a + m - d < avui - 7) Y.push(d); }
   return TEMPS_ARA[k] = Promise.all(Y.map(function(d){ return meteo('archive-api', P, 'precipitation_sum&start_date=' + ds(p.de - m - d) + '&end_date=' + ds(p.a + m - d)).catch(function(){ return null; }); })).then(function(L){ var n = 0, x = 0, i = 0, pl = 0;
     L.forEach(function(D){ if (D) D.temperature_2m_max.forEach(function(v, j){ if (v == null || D.temperature_2m_min[j] == null) return; n++; x += v; i += D.temperature_2m_min[j]; if (D.precipitation_sum[j] >= 3) pl++; }); });
-    delete TEMPS_ARA[k]; if (!n) return null; TEMPS[k] = { x: Math.round(x / n), i: Math.round(i / n), p: Math.round(pl / n * 100) / 100 }; try { localStorage.setItem('vw-temps', JSON.stringify(TEMPS)); } catch (e) {} return TEMPS[k]; }); }
+    delete TEMPS_ARA[k]; if (!n) return null; TEMPS[k] = { x: Math.round(x / n), i: Math.round(i / n), p: Math.round(pl / n * 100) / 100 }; try { localStorage.setItem('vw-temps2', JSON.stringify(TEMPS)); } catch (e) {} return TEMPS[k]; }); }
 /* la previsió, si algun dels dies és d'aquí a 15 dies o menys */
-function previsio(p){ var P = puntDe(p.c), avui = dn(SV.avui()), k = P && P.map(function(v){ return v.toFixed(2); }).join(); if (!P || p.a < avui || p.de > avui + 14) return Promise.resolve(null);
+function previsio(p){ var P = onTemps(p), avui = dn(SV.avui()), k = P && P.u; if (!P || p.a < avui || p.de > avui + 14) return Promise.resolve(null);
   if (PREV[k] && Date.now() - PREV[k].t < 36e5) return PREV[k].q;
   PREV[k] = { t: Date.now(), M: {} }; PREV[k].q = meteo('api', P, 'weather_code,precipitation_probability_max&forecast_days=16').then(function(D){ if (!D) return null; D.time.forEach(function(d, j){ if (D.temperature_2m_max[j] != null) PREV[k].M[dn(d)] = { x: Math.round(D.temperature_2m_max[j]), i: Math.round(D.temperature_2m_min[j]), k: D.weather_code[j], q: D.precipitation_probability_max[j] }; }); return PREV[k].M; }, function(){ delete PREV[k]; return null; }); return PREV[k].q; }
 /* el que ja se sap d'un lloc i un dia (sense dia: per a la franja) */
-function tempsDe(p, n){ var P = puntDe(p.c), k = P && P.map(function(v){ return v.toFixed(2); }).join(), M = k && PREV[k] && PREV[k].M, d = M && M[n == null ? Math.max(p.de, dn(SV.avui())) : n], s = TEMPS[clauTemps(p)];
+function tempsDe(p, n){ var P = onTemps(p), k = P && P.u, M = k && PREV[k] && PREV[k].M, d = M && M[n == null ? Math.max(p.de, dn(SV.avui())) : n], s = TEMPS[clauTemps(p)];
   if (d) return { ic: ICO_TEMPS(d.k), x: d.x, i: d.i, t: 'Previsió: ' + (d.q == null ? '' : d.q < 15 ? 'sense pluja' : d.q + ' % de pluja') }; if (!s) return null;
   return { ic: s.p < .2 ? '☀️' : s.p < .42 ? '⛅' : s.p < .62 ? '🌦️' : '🌧️', x: s.x, i: s.i, t: 'Normalment ' + (s.p < .08 ? 'gairebé no hi plou' : s.p < .2 ? 'hi plou poc' : s.p < .42 ? 'hi plou un dia de cada tres' : s.p < .62 ? 'hi plou un dia de cada dos' : s.p < .82 ? 'hi plou dos de cada tres dies' : 'hi plou gairebé cada dia') }; }
 function filaTemps(x){ return '<div class="cdr-r"><i class="rv-ic" aria-hidden="true">' + x.ic + '</i><span class="cdr-x"><b>' + x.x + '° de dia, ' + x.i + '° de nit</b><small>' + esc(x.t) + '</small></span></div>'; }
