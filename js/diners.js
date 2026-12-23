@@ -158,7 +158,7 @@ function trobaD(k, id){ return llista(k).filter(function(x){ return x.id === id;
 
 /* =================== PESTANYA «DESPESES» =================== */
 /* dues vistes: totes les despeses (una sola llista, tot funciona igual) i qui deu a qui (tot el que falta per pagar, en un sol lloc) */
-var VISTA_M = memo('vistaM') === 'deutes' ? 'deutes' : 'llista', ORDRE_M = memo('ordreM') === 'dia' ? 'dia' : 'tipus', SOC = memo('soc') || '';
+var VISTA_M = memo('vistaM') === 'deutes' ? 'deutes' : 'llista', ORDRE_M = memo('ordreM') === 'dia' ? 'dia' : 'tipus', SOC = memo('soc') || memo('soc-jo') || '';
 var DX_OB = {}, TG_TOT = {}, QD_FETS = false, CP_OB = {}, TG_TANC = (function(){ try { return JSON.parse(memo('tgT') || '{}') || {}; } catch (e) { return {}; } })();
 var CHEV = '<svg class="chv" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
 function plural(n, un, mes){ return n + ' ' + (n === 1 ? un : mes); }
@@ -170,17 +170,21 @@ function pintarDespeses(){
   var X = deutes(), n = X.ara.length, b = function(v, t){ return '<button data-vm="' + v + '" aria-pressed="' + (VISTA_M === v) + '">' + t + '</button>'; };
   h += '<div class="seg segv" role="group" aria-label="Què vols veure">' + b('llista', 'Totes') + b('deutes', 'Qui deu a qui' + (n ? '<i class="nb" title="' + plural(n, 'pagament pendent', 'pagaments pendents') + '">' + n + '</i>' : '')) + '</div></div>';
   // al mòbil es veu una cosa o l'altra; a l'ordinador hi caben totes dues, de costat
-  return h + '<div class="dm v-' + VISTA_M + '"><div class="dm-l">' + liniaJo(X) + vistaLlista() + '</div><aside class="dm-q" aria-label="Qui deu a qui"><h3 class="dm-t">Qui deu a qui</h3>' + vistaDeutes(X) + '</aside></div>'; }
+  return h + '<div class="dm v-' + VISTA_M + '"><div class="dm-l">' + quiEts(X, true) + vistaLlista() + '</div><aside class="dm-q" aria-label="Qui deu a qui"><h3 class="dm-t">Qui deu a qui</h3>' + vistaDeutes(X) + '</aside></div>'; }
 /* el que et toca a tu, en una línia. Qui ets es recorda en aquest dispositiu */
-var JO = memo('soc-jo') || '';
-function liniaJo(X){ var M = membres(), jo = M.indexOf(JO) >= 0 ? JO : ''; if (M.length < 2) return '';
-  var sel = '<select class="camp" id="jo_qui" aria-label="Qui ets"><option value="">' + (jo ? 'Ningú' : 'Qui ets?') + '</option>' + M.map(function(m){ return '<option' + (m === jo ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select>';
-  if (!jo) return '<div class="jo">' + sel + '<span>i veuràs què has de pagar</span></div>';
-  var r = comptesPersona(X)[jo], A = X.ara.filter(function(d){ return d.de === jo; }), t = [], cl = 'ok';
-  if (r.paga > .004) { cl = 'deu'; t.push('Has de pagar <b>' + eur(r.paga) + '</b>' + (A.length === 1 ? ' a ' + esc(A[0].a) : '')); }
-  if (r.rep > .004) t.push((t.length ? 't’han' : 'T’han') + ' de pagar <b>' + eur(r.rep) + '</b>');
-  if (!t.length && Math.abs(r.fi) >= RES_ES) t.push('Al final del viatge ' + (r.fi > 0 ? 'et tornaran' : 'hauràs de tornar') + ' <b>' + eur(Math.abs(r.fi)) + '</b>');
-  return '<div class="jo ' + cl + '">' + sel + '<button data-vm="deutes" data-soc="' + esc(jo) + '"><span>' + (t.join(' i ') || '✓ Estàs al dia') + '</span>' + CHEV + '</button></div>'; }
+/* «Qui ets?»: una targeta amb les inicials de qui mira la web i el que li toca. És la mateixa a la llista (on porta al detall) i a «Qui deu a qui» (on filtra) */
+var CARA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.3" r="3.8"/><path d="M4.7 19.8c.8-3.7 3.7-5.6 7.3-5.6s6.5 1.9 7.3 5.6"/></svg>';
+function inicials(n){ return String(n).trim().split(/\s+/).slice(0, 2).map(function(x){ return x.charAt(0).toUpperCase(); }).join(''); }
+function quiEts(X, enLlista){
+  var M = membres(), jo = M.indexOf(SOC) >= 0 ? SOC : ''; if (M.length < 2) return '';
+  var sel = '<select id="' + (enLlista ? 'jo_qui' : 'qd_qui') + '" aria-label="Qui ets?"><option value="">' + (jo ? 'Tothom' : 'Qui ets?') + '</option>' + M.map(function(m){ return '<option' + (m === jo ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select>';
+  if (!jo) return '<div class="jo"><div class="jo-n">' + sel + '<i class="jo-c">' + CARA + '</i><span class="jo-t"><b>Qui ets?</b><small>Tria el teu nom i veuràs què deus</small></span><i class="jo-v">' + CHEV + '</i></div></div>';
+  var r = comptesPersona(X)[jo], A = X.ara.filter(function(d){ return d.de === jo; }), c = [];
+  if (r.paga > .004) c.push(['neg', 'Has de pagar' + (A.length === 1 ? ' a ' + esc(A[0].a) : ''), r.paga]);
+  if (r.rep > .004) c.push(['pos', 'T’han de pagar', r.rep]);
+  if (!enLlista || !c.length) { if (r.fi >= RES_ES) c.push(['pos', 'Al final et tornaran', r.fi]); if (r.fi <= -RES_ES) c.push(['neg', 'Al final hauràs de tornar', -r.fi]); }
+  var q = c.map(function(x){ return '<span class="' + x[0] + '"><small>' + x[1] + '</small><b>' + eur(x[2]) + '</b></span>'; }).join('') || '<span class="pos"><b class="jo-ok">✓ Estàs al dia</b></span>', cl = 'jo-q' + (c.some(function(x){ return x[0] === 'neg'; }) ? '' : ' ok');
+  return '<div class="jo te"><div class="jo-n">' + sel + '<i class="jo-c">' + esc(inicials(jo)) + '</i><b>' + esc(jo) + '</b>' + CHEV + '</div>' + (enLlista ? '<button class="' + cl + '" data-vm="deutes">' + q + CHEV + '</button>' : '<div class="' + cl + '">' + q + '</div>') + '</div>'; }
 
 /* ---------- totes les despeses ---------- */
 function perDia(){ return ORDRE_M === 'dia' && despesesDia().length > 0; }
@@ -282,12 +286,10 @@ function vistaDeutes(X){
   var M = membres(), soc = M.indexOf(SOC) >= 0 ? SOC : '', meu = function(d){ return !soc || d.de === soc || d.a === soc; }, primer = function(a, b){ return soc ? (b.de === soc) - (a.de === soc) : 0; };
   var A = QD.a = X.ara.filter(meu).sort(primer), F = QD.f = X.fi.filter(meu).sort(primer), P = X.fets.filter(meu).sort(function(a, b){ return (b.n || 0) - (a.n || 0); });
   var tot = function(L){ return L.reduce(function(a, d){ return a + d.q; }, 0); };
-  var h = '<label class="qd-qui"><span>Comptes de</span><select class="camp" id="qd_qui"><option value="">Tothom</option>' + M.map(function(m){ return '<option' + (m === soc ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select></label>';
-  if (soc) { var r = comptesPersona(X)[soc], c = [];
-    if (r.paga > .004) c.push(['neg', 'Ha de pagar ara', r.paga]); if (r.rep > .004) c.push(['pos', 'Li han de pagar ara', r.rep]);
-    if (r.fi >= RES_ES) c.push(['pos', 'Al final li tornaran', r.fi]); if (r.fi <= -RES_ES) c.push(['neg', 'Al final haurà de tornar', -r.fi]);
-    h += c.length ? '<div class="qd-res">' + c.map(function(x){ return '<div><small>' + x[1] + '</small><b class="' + x[0] + '">' + eur(x[2]) + '</b></div>'; }).join('') + '</div>' : '<p class="qd-ok">✓ ' + esc(soc) + ' està al dia: ni deu res ni li deuen res.</p>'; }
-  var bloc = function(cl, t, L, q, buit){ return '<section class="qd-p ' + cl + '"><header><div><h3>' + t + '</h3></div>' + (L.length ? '<b>' + eur(tot(L)) + '</b>' : '') + '</header>' + (!L.length ? '<p class="qd-ok">✓ ' + buit + '</p>' : soc ? '<ul>' + L.map(function(x, i){ return filaDeute(x, q + i); }).join('') + '</ul>' : grupsDeute(L, q)) + '</section>'; };
+  var h = quiEts(X, false);
+  // d'una persona: primer el que ha de pagar ella, i després, agrupats, els que li han de pagar
+  var nd = function(L){ return L.filter(function(d){ return d.de === soc; }).length; }, files = function(L, q){ var n = soc ? nd(L) : 0; return (n ? '<ul>' + L.slice(0, n).map(function(x, i){ return filaDeute(x, q + i); }).join('') + '</ul>' : '') + (n < L.length ? grupsDeute(L.slice(n), q, n) : ''); };
+  var bloc = function(cl, t, L, q, buit){ return '<section class="qd-p ' + cl + '"><header><div><h3>' + t + '</h3></div>' + (L.length && !soc ? '<b>' + eur(tot(L)) + '</b>' : '') + '</header>' + (!L.length ? '<p class="qd-ok">✓ ' + buit + '</p>' : files(L, q)) + '</section>'; };
   if (A.length || !soc) h += bloc('ara', 'Per pagar ara', A, 'a', 'No hi ha cap pagament pendent.');
   if (F.length || (!soc && teFinals())) h += bloc('fi', 'Al final del viatge', F, 'f', 'Tothom està en paus.');
   if (P.length) h += '<section class="qd-p fets"><button class="qd-cap" data-qdfets="1" aria-expanded="' + QD_FETS + '"><h3>Ja pagat</h3><small>' + plural(P.length, 'pagament', 'pagaments') + '</small>' + CHEV + '</button>' + (QD_FETS ? '<ul>' + P.map(filaFet).join('') + '</ul>' : '') + '</section>';
@@ -296,8 +298,8 @@ function teFinals(){ return llista('despeses').some(function(g){ return alFinal(
 function perQue(L){ return punts(L.map(function(x){ return titolDe(x.k, x.o) + (x.p.dif ? ' (diferència)' : '') + (L.length > 1 ? ' ' + junt(eur(x.p.q)) : ''); })); }
 function filaDeute(d, i){ return '<li class="qd"><span class="qd-t"><span><b>' + esc(d.de) + '</b> paga a <b>' + esc(d.a) + '</b></span>' + (d.L ? '<small>' + perQue(d.L) + '</small>' : '') + '</span><b class="qd-q">' + eur(d.q) + '</b><button class="chipbtn marcar" data-qd="' + i + '">Marcar pagat</button></li>'; }
 /* de tothom: per qui cobra, i així cada persona és una sola línia. Si tots li deuen pel mateix, el perquè va al títol i no es repeteix */
-function grupsDeute(L, q){
-  var G = [], de = {}; L.forEach(function(d, i){ if (!de['$' + d.a]) G.push(de['$' + d.a] = { a: d.a, F: [], t: 0 }); de['$' + d.a].F.push({ d: d, i: q + i }); de['$' + d.a].t += d.q; });
+function grupsDeute(L, q, n0){
+  var G = [], de = {}; L.forEach(function(d, i){ if (!de['$' + d.a]) G.push(de['$' + d.a] = { a: d.a, F: [], t: 0 }); de['$' + d.a].F.push({ d: d, i: q + (i + (n0 || 0)) }); de['$' + d.a].t += d.q; });
   return G.map(function(g){
     var clau = function(d){ return (d.L || []).map(function(y){ return y.k + ':' + y.o.id + (y.p.dif ? '+' : ''); }).sort().join('|'); }, c0 = clau(g.F[0].d), igual = g.F.every(function(x){ return clau(x.d) === c0; }), L0 = g.F[0].d.L;
     return '<div class="qd-g"><span>' + (g.F.length > 1 ? 'Paguen' : 'Paga') + ' a <b>' + esc(g.a) + '</b></span>' + (igual && L0 ? '<small>' + punts(L0.map(function(y){ return titolDe(y.k, y.o) + (y.p.dif ? ' (diferència)' : ''); })) + '</small>' : '') + (G.length > 1 && g.F.length > 1 ? '<b class="qd-q">' + eur(g.t) + '</b>' : '') + '</div><ul>' +
@@ -439,7 +441,7 @@ function formDespesa(g, liq, sub0){
   var M = membres(), base = monedaBase(), C = (D.config && D.config.canvis) || {};
   var tipus = g ? g.tipus : (liq || sub0 === 'tornar' ? 'liquidacio' : 'despesa'), liqM = tipus === 'liquidacio';
   var st = { tipus: tipus, entre: g ? g.entre.slice() : M.slice(), mode: g && g.parts ? 'imports' : 'iguals', parts: Object.assign({}, g && g.parts) };
-  var cat0 = g ? subDe(g).sub : (subsG().some(function(c){ return c.sub === sub0; }) ? sub0 : subsG()[0].sub), jo = JO || memo('jo') || SOC, tipusL = subsG();
+  var cat0 = g ? subDe(g).sub : (subsG().some(function(c){ return c.sub === sub0; }) ? sub0 : subsG()[0].sub), jo = SOC || memo('jo'), tipusL = subsG();
   if (!liqM && g && !tipusL.some(function(c){ return c.sub === cat0; })) tipusL = tipusL.concat([subDe(g)]);   // un tipus que ja no és a la llista del viatge
   var mon = g ? g.moneda : (memo('moneda') || base), pag = g ? g.pagador : liq ? liq.de : M.indexOf(jo) >= 0 ? jo : M[0] || '';
   if (liq) st.entre = [liq.a];
@@ -552,7 +554,7 @@ window.addEventListener('resize', enganxa);
 document.addEventListener('click', function(e){
   var t = e.target.closest('[data-vm],[data-ordre],[data-tg],[data-tgmes],[data-dx],[data-marcar],[data-qd],[data-qdfets],[data-cpm],[data-pagres],[data-desp],[data-anartab],[data-anarres]');
   if (!t || !D) return; var d = t.dataset, p, o, x;
-  if (d.vm) { if (d.soc) { SOC = d.soc; memo('soc', SOC); } posaVista(d.vm); if (TAB !== 'desp') anarPestanya('desp'); else pintar(); window.scrollTo(0, 0); }
+  if (d.vm) { posaVista(d.vm); if (TAB !== 'desp') anarPestanya('desp'); else pintar(); window.scrollTo(0, 0); }
   else if (d.ordre) { ORDRE_M = d.ordre; memo('ordreM', ORDRE_M); repinta(); }
   else if (d.tg) { if (TG_TANC[d.tg]) delete TG_TANC[d.tg]; else TG_TANC[d.tg] = 1; memo('tgT', JSON.stringify(TG_TANC)); repinta(); }
   else if (d.tgmes) { TG_TOT[d.tgmes] = 1; repinta(); }
@@ -570,5 +572,4 @@ document.addEventListener('click', function(e){
     x = document.getElementById(idD(k, o)); if (!x) { window.scrollTo(0, 0); return; } x.scrollIntoView({ block: 'center', behavior: 'smooth' }); x.classList.add('flash'); } });
 document.addEventListener('change', function(e){
   if (e.target.id === 'rh_qui') { QUI_R = e.target.value; memo('quiR', QUI_R); repinta(); }
-  else if (e.target.id === 'qd_qui') { SOC = e.target.value; memo('soc', SOC); repinta(); }
-  else if (e.target.id === 'jo_qui') { JO = e.target.value; memo('soc-jo', JO); repinta(); } });
+  else if (e.target.id === 'qd_qui' || e.target.id === 'jo_qui') { SOC = e.target.value; memo('soc', SOC); memo('soc-jo', ''); repinta(); } });
