@@ -5,7 +5,7 @@ var CAL_DIA = null, CAL_VIST = false, DIA_NOU = null;   // el dia obert · si ja
 
 /* què passa pels dies: F = franges, comptades en nits · P = les icones de cada dia · A = els plans de cada dia */
 function dadesCal(){ var N = rutaIti(), T = N.T || trams(), F = [], P = {}, A = {}, posa = function(M, n, x){ (M[n] = M[n] || []).push(x); };
-  T.forEach(function(l){ posa(P, l.d0, { t: 't', l: l }); if (l.d1 > l.d0) F.push({ t: 'v', a: l.d0, b: l.d1 }); });
+  T.forEach(function(l){ posa(P, l.d0, { t: 't', l: l }); if (l.d1 > l.d0) F.push({ t: 'v', a: l.d0, b: l.d1, l: l }); });
   N.forEach(function(x, j){
     if (x.t === 'parada' && x.nits) { var pl = 0; for (var k = x.de; k < x.a; k++) { var h = hotelNit(k); if (h && h.pla) pl++; } F.push({ t: 'p', a: x.de, b: x.a, n: x.nits, c: x.c, i: x.i, fa: quantesNits(x.B), pl: pl }); }
     else if (x.t === 'falta') { x.B.forEach(function(b){ F.push({ t: 'f', a: b.de, b: b.a, n: b.a - b.de, j: j }); }); if (x.sense && !x.nits && x.n1 != null) posa(P, x.n1, { t: '?', j: j, x: x }); }
@@ -15,6 +15,7 @@ function dadesCal(){ var N = rutaIti(), T = N.T || trams(), F = [], P = {}, A = 
   Object.keys(A).forEach(function(n){ A[n].sort(function(a, b){ return hm(a.hora) - hm(b.hora); }); });
   return { N: N, T: T, F: F, P: P, A: A }; }
 
+var ICO_VOLA = '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path transform="rotate(90 12 12)" fill="currentColor" d="M12 1.6c-1 0-1.7 1.2-1.7 2.8v5.1L2 14.600v2.200l8.300-2.600v5.100l-2.400 1.800v1.700l4.100-1.200 4.100 1.200v-1.700l-2.400-1.800v-5.100l8.300 2.600v-2.200l-8.300-5.100V4.400c0-1.600-.7-2.800-1.700-2.800z"/></svg>';
 var DW = [['dl', 'Dilluns'], ['dt', 'Dimarts'], ['dc', 'Dimecres'], ['dj', 'Dijous'], ['dv', 'Divendres'], ['ds', 'Dissabte'], ['dg', 'Diumenge']];
 function pintarCalendari(){
   var r = rang(), h = '<div class="col col-cal"><div class="bar"><h2>Calendari</h2></div>'; if (!r) return h + '<div class="empty">Encara no hi ha res al viatge. Toca el botó verd per posar-hi el primer trajecte o allotjament.</div></div>';
@@ -23,23 +24,27 @@ function pintarCalendari(){
   if (!Q.F.length && !Object.keys(Q.P).length && !Object.keys(Q.A).length) h += '<p class="ca-buit">Encara no hi ha res. Toca un dia per començar-lo a omplir.</p>';
   h += '<div class="ca"><div class="ca-dw" aria-hidden="true">' + DW.map(function(x){ return '<span><i>' + x[0] + '</i><b>' + x[1] + '</b></span>'; }).join('') + '</div>';
   for (var w = ini; w <= fi; w += 7) h += setmanaCal(w, r, Q, avui) + (CAL_DIA != null && CAL_DIA >= w && CAL_DIA < w + 7 ? calaix(CAL_DIA, Q) : '');
-  return h + '</div><p class="ca-cr" hidden>Temperatures de dia que hi sol fer, segons <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p></div>'; }
+  return h + '</div><p class="ca-cr" hidden><span>Els graus són la mitjana d’aquests mateixos dies els últims 5 anys</span>, segons <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p></div>'; }
 
-function setmanaCal(w, r, Q, avui){ var cel = '', tira = '', lleu = true, pos = function(L, R){ return 'left:' + ((L - w) / 7 * 100).toFixed(3) + '%;width:' + ((R - L) / 7 * 100).toFixed(3) + '%'; };
+function setmanaCal(w, r, Q, avui){ var cel = '', tira = '', lleu = true, penja = false, pos = function(L, R){ return 'left:' + ((L - w) / 7 * 100).toFixed(3) + '%;width:' + ((R - L) / 7 * 100).toFixed(3) + '%'; };
   Q.F.forEach(function(f){ var L = Math.max(w, f.a + .5), R = Math.min(w + 7, f.b + .5), am = R - L; if (am < .02) return; var tE = L > f.a + .5, tD = R < f.b + .5, tall = (tE ? ' te' : '') + (tD ? ' td' : '');
-    if (f.t === 'v') { tira += '<i class="ca-v" style="' + pos(L, R) + '"></i>'; return; }
+    var seu = w === onNom(f);
+    // un trajecte que passa la nit: un tros de cel, de quan se surt a quan s'arriba
+    if (f.t === 'v') { tira += '<span class="ca-vol' + (f.l.t.pla ? ' pla' : '') + tall + '" style="' + pos(L, R) + '">' + (seu && am > .6 ? '<svg viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M' + (tE ? 0 : 9) + ' 31Q50 3 ' + (tD ? 100 : 91) + ' 31"/></svg><i' + (modeDe(f.l.t.tipus) === 'avio' ? ' class="av">' + ICO_VOLA : '>' + tIcon(f.l.t.tipus)) + '</i>' : '') + '</span>'; return; }
     // el nom surt al tros més ample; si la parada passa a una altra setmana i hi cap, allà també (sense les nits)
-    var seu = w === onNom(f), nom = seu || f.t === 'p' && am >= 1.4, curt = am < 1.7 ? ' curt' : '';
+    var nom = seu || f.t === 'p' && am >= 1.4, curt = am < 1.7 ? ' curt' : '';
     if (f.t === 'f') { tira += '<span class="ca-b falta' + tall + curt + '" style="' + pos(L, R) + '">' + (nom ? '<b>' + (am < 1.7 ? f.n + '?' : nitsT(f.n)) + '</b>' + (am < 1.7 ? '' : '<small>per decidir</small>') : '') + '</span>'; return; }
     var est = f.fa ? ' fa' : f.pl ? ' pla' : '';
     tira += '<span class="ca-b' + est + tall + curt + '" style="' + pos(L, R) + ';--c:' + fosc(color(f.c)) + '"><i data-fotoc="' + esc(f.c) + '"></i>' + (nom ? '<b>' + esc(nomCurt(f.c)) + '</b>' + (am < 1.7 || !seu ? '' : '<small>' + (f.fa ? am > 2.6 ? nitsT(f.n) + ', falta on dormir' : 'falta on dormir' : f.pl ? am > 2.6 ? nitsT(f.n) + ', per reservar' : 'per reservar' : nitsT(f.n)) + '</small>') : '') + (seu && am >= 1.9 ? '<em class="ca-w' + (am < 2.6 ? ' mig' : '') + '" data-cw="' + f.i + '"></em>' : '') + '</span>'; });
   for (var k = 0; k < 7; k++) { var n = w + k, q = dd(n), dins = n >= r[0] && n <= r[1], ic = Q.P[n] || [], ac = Q.A[n] || [], t0 = ic.filter(function(x){ return x.t === 't'; })[0], ob = n === CAL_DIA, mes = q.getUTCDate() === 1 || n === r[0],
-      tocat = Q.F.some(function(f){ return f.t !== 'v' && f.a <= n && n <= f.b; });   // si hi ha una franja, la icona en penja; si no, va al mig
-    if (ic.length && tocat || ac.length) lleu = false;
-    cel += '<' + (dins ? 'button type="button" data-cdia="' + n + '" aria-expanded="' + ob + '" aria-label="' + esc(titolDia(n, Q)) + '"' : 'div aria-hidden="true"') + ' class="ca-d' + (dins ? '' : ' fora') + (n === avui ? ' avui' : '') + (ob ? ' ob' : '') + (ic.length && !tocat ? ' so' : '') + '"><b class="ca-n"><span>' + q.getUTCDate() + '</span>' + (mes ? '<small>' + MO[q.getUTCMonth()] + '</small>' : '') + '</b>' +
-      '<span class="ca-x">' + (t0 && t0.l.h0 ? '<em>' + esc(t0.l.h0) + '</em>' : '') + (ac.length ? '<span class="ca-am">🎟️' + (ac.length > 1 ? '<b>' + ac.length + '</b>' : '') + '</span>' : '') + ac.slice(0, ac.length > 3 ? 2 : 3).map(function(a){ return '<span class="ca-a"><i>🎟️</i><u>' + esc((a.hora ? a.hora + ' ' : '') + a.nom) + '</u></span>'; }).join('') + (ac.length > 3 ? '<small>i ' + (ac.length - 2) + ' més</small>' : '') + '</span></' + (dins ? 'button' : 'div') + '>';
+      tocat = Q.F.some(function(f){ return f.a <= n && n <= f.b; }),   // si hi ha una franja, la icona en penja; si no, va al mig
+      hora = t0 && t0.l.h0 || (Q.T.filter(function(l){ return l.d1 === n && l.d1 > l.d0; })[0] || {}).h1 || '';   // quan se surt o, d'un trajecte que ha passat la nit, quan s'arriba
+    ic = ic.filter(function(x){ return !(x.t === 't' && x.l.d1 > x.l.d0); });   // el que passa la nit ja té la seva franja
+    if (ic.length && tocat || ac.length || hora) lleu = false; if (ic.length && tocat || ac.length) penja = true;
+    cel += '<' + (dins ? 'button type="button" data-cdia="' + n + '" aria-expanded="' + ob + '" aria-label="' + esc(titolDia(n, Q)) + '"' : 'div aria-hidden="true"') + ' class="ca-d' + (dins ? '' : ' fora') + (n === avui ? ' avui' : '') + (ob ? ' ob' : '') + (ic.length && !tocat ? ' so' : '') + (!ic.length ? ' pr' : '') + '"><b class="ca-n"><span>' + q.getUTCDate() + '</span>' + (mes ? '<small>' + MO[q.getUTCMonth()] + '</small>' : '') + '</b>' +
+      '<span class="ca-x">' + (hora ? '<em>' + esc(hora) + '</em>' : '') + (ac.length ? '<span class="ca-am">🎟️' + (ac.length > 1 ? '<b>' + ac.length + '</b>' : '') + '</span>' : '') + ac.slice(0, ac.length > 3 ? 2 : 3).map(function(a){ return '<span class="ca-a"><i>🎟️</i><u>' + esc((a.hora ? a.hora + ' ' : '') + a.nom) + '</u></span>'; }).join('') + (ac.length > 3 ? '<small>i ' + (ac.length - 2) + ' més</small>' : '') + '</span></' + (dins ? 'button' : 'div') + '>';
     ic.forEach(function(x, i){ tira += '<i class="ca-i' + (tocat ? '' : ' sol') + (ic.length > 1 ? ' dos' : '') + (x.t === '?' ? ' fa' : x.t === 'casa' ? ' ca-h' : x.l.t.pla ? ' pla' : '') + '" style="left:calc(' + ((k + .5) / 7 * 100).toFixed(3) + '% + var(--ig)*' + (i - (ic.length - 1) / 2) + ')">' + (x.t === '?' ? '?' : x.t === 'casa' ? ICO_CASA : tIcon(x.l.t.tipus)) + '</i>'; }); }
-  return '<div class="ca-s' + (lleu ? ' lleu' : '') + '" data-cs="' + w + '">' + cel + '<div class="ca-t" aria-hidden="true">' + tira + '</div></div>'; }
+  return '<div class="ca-s' + (lleu ? ' lleu' : penja ? '' : ' hores') + '" data-cs="' + w + '">' + cel + '<div class="ca-t" aria-hidden="true">' + tira + '</div></div>'; }
 /* la setmana on la franja és més ampla: allà s'hi escriu el nom */
 function onNom(f){ if (f.on == null) { var L = f.a + .5, R = f.b + .5, m = 0; for (var s = f.a - (wd(f.a) + 6) % 7; s < R; s += 7) { var am = Math.min(R, s + 7) - Math.max(L, s); if (am > m + .01) { m = am; f.on = s; } } } return f.on; }
 /* els noms que no hi caben es fan una mica més petits i, si encara no, en dues línies */
@@ -73,11 +78,11 @@ function previsio(p){ var P = onTemps(p), avui = dn(SV.avui()), k = P && P.u; if
   PREV[k] = { t: Date.now(), M: {} }; PREV[k].q = meteo('api', P, 'weather_code,precipitation_probability_max&forecast_days=16').then(function(D){ if (!D) return null; D.time.forEach(function(d, j){ if (D.temperature_2m_max[j] != null) PREV[k].M[dn(d)] = { x: Math.round(D.temperature_2m_max[j]), i: Math.round(D.temperature_2m_min[j]), k: D.weather_code[j], q: D.precipitation_probability_max[j] }; }); return PREV[k].M; }, function(){ delete PREV[k]; return null; }); return PREV[k].q; }
 /* el que ja se sap d'un lloc i un dia (sense dia: per a la franja) */
 function tempsDe(p, n){ var P = onTemps(p), k = P && P.u, M = k && PREV[k] && PREV[k].M, d = M && M[n == null ? Math.max(p.de, dn(SV.avui())) : n], s = TEMPS[clauTemps(p)];
-  if (d) return { ic: ICO_TEMPS(d.k), x: d.x, i: d.i, t: 'Previsió: ' + (d.q == null ? '' : d.q < 15 ? 'sense pluja' : d.q + ' % de pluja') }; if (!s) return null;
-  return { ic: s.p < .2 ? '☀️' : s.p < .42 ? '⛅' : s.p < .62 ? '🌦️' : '🌧️', x: s.x, i: s.i, t: 'Normalment ' + (s.p < .08 ? 'gairebé no hi plou' : s.p < .2 ? 'hi plou poc' : s.p < .42 ? 'hi plou un dia de cada tres' : s.p < .62 ? 'hi plou un dia de cada dos' : s.p < .82 ? 'hi plou dos de cada tres dies' : 'hi plou gairebé cada dia') }; }
+  if (d) return { ic: ICO_TEMPS(d.k), x: d.x, i: d.i, pr: 1, t: 'Previsió per a aquest dia' + (d.q == null ? '' : d.q < 15 ? ', sense pluja' : ', ' + d.q + ' % de pluja') }; if (!s) return null;
+  return { ic: s.p < .2 ? '☀️' : s.p < .42 ? '⛅' : s.p < .62 ? '🌦️' : '🌧️', x: s.x, i: s.i, t: 'De mitjana aquests mateixos dies, els últims 5 anys. ' + (s.p < .08 ? 'Gairebé no hi plou' : s.p < .2 ? 'Hi plou poc' : s.p < .42 ? 'Hi plou un dia de cada tres' : s.p < .62 ? 'Hi plou un dia de cada dos' : s.p < .82 ? 'Hi plou dos de cada tres dies' : 'Hi plou gairebé cada dia') }; }
 function filaTemps(x){ return '<div class="cdr-r"><i class="rv-ic" aria-hidden="true">' + x.ic + '</i><span class="cdr-x"><b>' + x.x + '° de dia, ' + x.i + '° de nit</b><small>' + esc(x.t) + '</small></span></div>'; }
 function posaTemps(){ var L = rutaIti().filter(function(x){ return x.t === 'parada' && x.nits; }), pinta = function(p){ var x = tempsDe(p); if (!x || TAB !== 'cal') return; $$('[data-cw="' + p.i + '"]').forEach(function(e){ e.innerHTML = '<i>' + x.ic + '</i>' + x.x + '°'; });
-    $$('[data-cwd="' + p.i + '"]').forEach(function(e){ var y = tempsDe(p, +e.dataset.dia); if (y && !e.firstChild) { e.innerHTML = filaTemps(y); e.hidden = false; } }); var c = $('.ca-cr'); if (c) c.hidden = false; ajustaCal(); };
+    $$('[data-cwd="' + p.i + '"]').forEach(function(e){ var y = tempsDe(p, +e.dataset.dia); if (y && !e.firstChild) { e.innerHTML = filaTemps(y); e.hidden = false; } }); var c = $('.ca-cr'); if (c) { c.hidden = false; if (x.pr) c.firstChild.textContent = 'Els graus són la previsió i, dels dies que encara queden lluny, la mitjana dels últims 5 anys'; } ajustaCal(); };
   L.forEach(function(p){ if (tempsDe(p)) pinta(p); solFer(p).then(function(){ pinta(p); }); previsio(p).then(function(M){ if (M) { $$('[data-cwd="' + p.i + '"]').forEach(function(e){ e.innerHTML = ''; }); pinta(p); } }); }); }
 
 /* ---------- un dia ---------- */

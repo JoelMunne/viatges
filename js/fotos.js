@@ -80,14 +80,17 @@ function generica(c){ var t = pla(c), L = /platja|playa|beach|\bbay\b|badia|bahi
 
 /* demana les que falten i les posa quan arriben, sense tornar a pintar res més (posaFoto, d'app-viatge.js, és la foto de portada del viatge) */
 function posaFotoLloc(x, f){ if (!f || x.classList.contains('amb-foto')) return; x.classList.add('amb-foto'); x.querySelector('header').insertAdjacentHTML('afterbegin', fotoHtml(f)); }
-function posaCercles(){ $$('[data-fotoc]').forEach(function(x){ var f = fotoDe(x.dataset.fotoc); if (f && !x.querySelector('img')) x.insertAdjacentHTML('afterbegin', '<img src="' + esc(f.u) + '" alt="" decoding="async">'); }); }
+/* la mateixa foto en petit: als punts rodons no cal baixar la gran (pesa vint vegades menys i surt de seguida) */
+function fotoPetita(f){ var w = f.b ? 960 : 330, u = String(f.u || ''), m = u.match(/^(https:\/\/upload\.wikimedia\.org\/wikipedia\/[\w-]+)\/(thumb\/)?(\w\/\w\w)\/([^\/?]+)/);
+  return f.g ? u.replace(/([?&]w=)\d+/, function(z, a){ return a + '300'; }) : m && /\.(jpe?g|png|webp)$/i.test(m[4]) ? m[1] + '/thumb/' + m[3] + '/' + m[4] + '/' + (m[2] ? w : Math.max(w, 500)) + 'px-' + m[4] : u; }
+function posaCercles(){ $$('[data-fotoc]').forEach(function(x){ var f = fotoDe(x.dataset.fotoc); if (f && !x.querySelector('img')) x.insertAdjacentHTML('afterbegin', '<img src="' + esc(/\b(mp|rl)-f\b/.test(x.className) ? fotoPetita(f) : f.u) + '" alt="" decoding="async">'); }); }
 function posaFotos(){ posaCercles();
   $$('[data-foto],[data-fotoc]').forEach(function(el){ var c = el.dataset.foto || el.dataset.fotoc, k = clauFoto(c), f = FOTOS[k]; if (!k || (el.dataset.foto && !el.querySelector('header'))) return;
     if (el.dataset.foto) posaFotoLloc(el, fotoDe(c));
     if (FOTOS_ARA[k] || (f && f.u && (!f.g || (Date.now() - f.t < 6048e5 && !(f.sl && onEs(c)))))) return;   // la genèrica es torna a mirar al cap d'una setmana, o quan ja se sap on és el lloc
     FOTOS_ARA[k] = 1; buscaFoto(c).then(function(f){ $$('[data-foto]').forEach(function(x){ if (clauFoto(x.dataset.foto) === k) posaFotoLloc(x, f); }); posaCercles(); }, function(){ delete FOTOS_ARA[k]; }); }); }
 function treuFoto(p){ p.classList.remove('amb-foto'); $$('.rv-foto,.rv-cred', p).forEach(function(x){ x.remove(); }); }
-document.addEventListener('load', function(e){ if (e.target.classList && e.target.classList.contains('rv-foto')) e.target.classList.add('hi'); }, true);
+document.addEventListener('load', function(e){ var x = e.target; if (x.classList && (x.classList.contains('rv-foto') || (x.tagName === 'IMG' && x.parentNode && x.parentNode.dataset && x.parentNode.dataset.fotoc))) x.classList.add('hi'); }, true);
 /* si la foto no es pot obrir, la genèrica; i si tampoc, la targeta queda amb el color del lloc */
-document.addEventListener('error', function(e){ var x = e.target; if (x.tagName === 'IMG' && x.parentNode && x.parentNode.dataset && x.parentNode.dataset.fotoc) { x.remove(); return; } if (!x.classList || !x.classList.contains('rv-foto')) return; var p = x.closest('[data-foto]'); if (!p) { x.remove(); return; }
+document.addEventListener('error', function(e){ var x = e.target; if (x.tagName === 'IMG' && x.parentNode && x.parentNode.dataset && x.parentNode.dataset.fotoc) { var gr = fotoDe(x.parentNode.dataset.fotoc); if (gr && x.getAttribute('src') !== gr.u) x.src = gr.u; else x.remove(); return; } if (!x.classList || !x.classList.contains('rv-foto')) return; var p = x.closest('[data-foto]'); if (!p) { x.remove(); return; }
   var g = generica(p.dataset.foto), era = x.getAttribute('src') === g.u; treuFoto(p); if (!era) posaFotoLloc(p, g); }, true);

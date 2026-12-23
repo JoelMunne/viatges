@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798053376';   // la posa build.py
+var VW_VERSIO = '1798055072';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -226,7 +226,7 @@ function cercadorLloc(inp, mode, onTria){
     var ja = mode === 'ciutat' ? ciutatsUsades().filter(function(c){ return c.toLowerCase().indexOf(q.toLowerCase()) === 0 && c.toLowerCase() !== q.toLowerCase(); }).slice(0, 3)
       .map(function(c){ var l = llocDe(c); return { nom: c, sub: 'Ja és al viatge' + (l && l.nom ? ' · ' + l.nom : ''), lat: l ? l.lat : null, lon: l ? l.lon : null, etiqueta: l && l.nom }; }) : [];
     items = ja; pinta();
-    t = setTimeout(function(){ cercaPhoton(q).then(function(R){ if (inp.value.trim() !== q) return; items = ja.concat(R).slice(0, 8); pinta(); }).catch(function(){}); }, 280); });
+    t = setTimeout(function(){ cercaPhoton(q).then(function(R){ if (inp.value.trim() !== q) return; inp._res = R; items = ja.concat(R).slice(0, 8); pinta(); }).catch(function(){}); }, 280); });
   inp.addEventListener('keydown', function(e){ if (caixa.hidden) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; pinta(); }
     else if (e.key === 'Enter' && sel >= 0) { e.preventDefault(); tria(items[sel]); } else if (e.key === 'Escape') { e.stopPropagation(); items = []; pinta(); } });
@@ -242,7 +242,10 @@ formulari = function(k, o){
   cercadorLloc($('#f_adreca'), 'adreca', function(x){ var c = $('#f_ciutat'); if (c && !c.value.trim() && x.ciutat) { c.value = x.ciutat; c.dispatchEvent(new Event('input')); } });
   var sv = $('#save'); if (sv) { var desarOrig = sv.onclick;
     sv.onclick = function(){ var b = this, L = [];
-      ['f_origen', 'f_desti', 't_origen', 't_desti', 'f_ciutat', 'f_adreca'].forEach(function(id){ var e = $('#' + id); if (!e || !e._ll || !e.value.trim()) return;
+      ['f_origen', 'f_desti', 't_origen', 't_desti', 'f_ciutat', 'f_adreca'].forEach(function(id){ var e = $('#' + id); if (!e || !e.value.trim()) return;
+        // escrit sense tocar cap proposta: si n'hi ha una que es diu igual, és aquella (així el mapa no l'ha de buscar cada cop)
+        if (!e._ll && id !== 'f_adreca' && !llocDe(e.value)) { var x = (e._res || []).filter(function(r){ return pla(r.nom) === pla(e.value); })[0]; if (x) e._ll = { lat: x.lat, lon: x.lon, nom: x.etiqueta || x.sub }; }
+        if (!e._ll) return;
         var cl = (id === 'f_adreca' ? '@' : '') + e.value.trim().toLowerCase(), v = llocDe(cl);
         if (!v || v.lat !== e._ll.lat || v.lon !== e._ll.lon) L.push({ clau: cl, lat: e._ll.lat, lon: e._ll.lon, nom: e._ll.nom }); });
       if (!L.length || !potEditar()) return desarOrig.call(b);

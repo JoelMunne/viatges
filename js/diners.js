@@ -160,7 +160,8 @@ function trobaD(k, id){ return llista(k).filter(function(x){ return x.id === id;
 
 /* =================== PESTANYA «DESPESES» =================== */
 /* dues vistes: totes les despeses (una sola llista, tot funciona igual) i qui deu a qui (tot el que falta per pagar, en un sol lloc) */
-var VISTA_M = memo('vistaM') === 'deutes' ? 'deutes' : 'llista', ORDRE_M = memo('ordreM') === 'dia' ? 'dia' : 'tipus', SOC = memo('soc') || memo('soc-jo') || '';
+var VISTA_M = memo('vistaM') === 'deutes' ? 'deutes' : 'llista', ORDRE_M = memo('ordreM') === 'dia' ? 'dia' : 'tipus', SOC = '';   // qui ets: només mentre la pàgina és oberta (en recarregar es torna a triar)
+try { ['soc', 'soc-jo', 'quiR'].forEach(function(k){ localStorage.removeItem('vw-' + k + '-' + ID); }); } catch (e) { }
 var DX_OB = {}, TG_TOT = {}, QD_FETS = false, CP_OB = {}, TG_TANC = (function(){ try { return JSON.parse(memo('tgT') || '{}') || {}; } catch (e) { return {}; } })();
 var CHEV = '<svg class="chv" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
 function plural(n, un, mes){ return n + ' ' + (n === 1 ? un : mes); }
@@ -325,7 +326,7 @@ function avisPagament(k, o){ if (alFinal(k, o)) return ''; var nom = {}; partsDe
   return f ? '<button class="pin falta anar" data-anarres="' + KIND[k] + '|' + esc(idNet(o.id)) + '">' + (f === 1 ? 'Falta 1' : 'Falten ' + f) + ' per pagar →</button>' : ''; }
 
 /* =================== PESTANYA «RESUM» =================== */
-var QUI_R = memo('quiR') || '';
+var QUI_R = '';
 var ICO_XLS = '<span class="xls-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7M8.5 15.5h7M12 12.5v6"/></svg><svg class="xls-fl" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5v6M3.5 6.2 6 8.7l2.5-2.5"/></svg></span>';
 /* un apartat: el títol fora i el contingut a la caixa blanca */
 function apartat(t, cos, dreta, cl){ return '<section class="tg obert ap' + (cl ? ' ' + cl : '') + '"><div class="ap-cap"><h3>' + t + '</h3>' + (dreta || '') + '</div><div class="tg-cos">' + cos + '</div></section>'; }
@@ -601,5 +602,5 @@ document.addEventListener('click', function(e){
     posaVista('llista'); delete TG_TANC[k]; TG_TOT[k] = 1; DX_OB[k + ':' + o.id] = 1; anarPestanya('desp');
     x = document.getElementById(idD(k, o)); if (!x) { window.scrollTo(0, 0); return; } x.scrollIntoView({ block: 'center', behavior: 'smooth' }); x.classList.add('flash'); } });
 document.addEventListener('change', function(e){
-  if (e.target.id === 'rh_qui') { QUI_R = e.target.value; memo('quiR', QUI_R); repinta(); }
-  else if (e.target.id === 'qd_qui' || e.target.id === 'jo_qui') { SOC = e.target.value; memo('soc', SOC); memo('soc-jo', ''); repinta(); } });
+  if (e.target.id === 'rh_qui') { QUI_R = e.target.value; repinta(); }
+  else if (e.target.id === 'qd_qui' || e.target.id === 'jo_qui') { SOC = e.target.value; repinta(); } });
