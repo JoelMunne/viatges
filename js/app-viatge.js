@@ -22,7 +22,7 @@ function entrar(v){
   VIATGE = v; document.body.classList.remove('tancat');
   try { CREADOR = sessionStorage.getItem('vw-creador-' + ID) === '1' && !!VW.tokenGoogle(); } catch (e) { }
   var c = (v.estat.config || {});
-  if (!D && ['cal', 'iti', 'mapa', 'desp', 'din'].indexOf((c.opcions || {}).pestanya) >= 0) { TAB = c.opcions.pestanya; $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.tab === TAB); }); }
+  if (!D) { TAB = pestInicial(c.opcions); $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.tab === TAB); }); }
   if (VW.sessio(ID)) VW.recordar(ID, v.auth, v.dekB64, c.nom, extraSessio(c));
   D = SV.copia(v.estat); VER = JSON.stringify(D); pintar(); v.publicar(); assegurarCustodia();
   // obert amb la còpia local: es mira de seguida si hi ha res de nou al servidor
@@ -97,7 +97,9 @@ function assegurarCustodia(){ if (!CREADOR || !VIATGE || custodiaFeta || !VW.tok
 
 /* ---------- opcions del viatge ---------- */
 var MONEDES = [{ s: '€', n: 'Euro (€)' }, { s: '$', n: 'Dòlar ($)' }, { s: '£', n: 'Lliura (£)' }, { s: 'CHF', n: 'Franc suís (CHF)' }];
-var OPC_DEF = { comprovant: true, dataPag: true, mitjana: true, nomesCreador: false, moneda: '€', pestanya: 'cal' };
+var OPC_DEF = { comprovant: true, dataPag: true, mitjana: true, nomesCreador: false, moneda: '€', pestanya: 'mapa' };
+/* per quina pestanya s'obre: la que hagi triat el propietari o, si no, el mapa. («pestanya: cal» es posava sol en crear el viatge: no vol dir que ningú l'hagi triat) */
+function pestInicial(o){ o = o || {}; var T = ['cal', 'iti', 'mapa', 'desp', 'din']; return T.indexOf(o.pest) >= 0 ? o.pest : o.pestanya !== 'cal' && T.indexOf(o.pestanya) >= 0 ? o.pestanya : 'mapa'; }
 function opc(k){ var o = (D && D.config && D.config.opcions) || {}; return k in o ? o[k] : OPC_DEF[k]; }
 function potEditar(){ return CREADOR || !opc('nomesCreador'); }
 
@@ -193,7 +195,7 @@ function configuracio(){
     chk('mitjana', 'Un transport en dues reserves costa igual a tothom', 'Si una part del grup treu els bitllets a un altre preu, la web calcula la diferència que s’han de tornar. Si ho treus, cadascú paga el preu de la seva reserva.') +
     chk('nomesCreador', 'Només el propietari afegeix, edita i elimina reserves', 'La resta del grup només pot mirar i marcar els seus pagaments.') +
     '<div class="fg" style="margin-top:8px">' + F('c_moneda', 'Moneda', { sel: MONEDES.map(function(m){ return m.n; }), v: (MONEDES.filter(function(m){ return m.s === O.moneda; })[0] || MONEDES[0]).n }) +
-    F('c_pest', 'Pestanya en obrir el viatge', { sel: ['Calendari', 'Mapa', 'Itinerari', 'Despeses', 'Resum'], v: { cal: 'Calendari', iti: 'Itinerari', mapa: 'Mapa', desp: 'Despeses', din: 'Resum' }[O.pestanya] || 'Calendari' }) + '</div></section>';
+    F('c_pest', 'Pestanya en obrir el viatge', { sel: ['Calendari', 'Mapa', 'Itinerari', 'Despeses', 'Resum'], v: { cal: 'Calendari', iti: 'Itinerari', mapa: 'Mapa', desp: 'Despeses', din: 'Resum' }[pestInicial(O)] }) + '</div></section>';
   h += '<section><h3>Contrasenya del viatge</h3><div class="fg">' +
       F('c_pass', 'Contrasenya nova', { t: 'password', ph: 'Sense canvis' }) + F('c_pass2', 'Repeteix-la', { t: 'password' }) + '</div>' +
       '<p class="hint">Si es perd, el propietari en pot posar una de nova des de «He perdut la contrasenya», entrant amb el seu compte de Google.</p></section>';
@@ -210,7 +212,7 @@ function configuracio(){
   var guardarNoms = function(){ $$('[data-orig]').forEach(function(e){ if (!e.disabled) CFG.noms[e.dataset.orig] = e.value; }); };
   $$('[data-opc]').forEach(function(e){ e.onchange = function(){ CFG.opc[e.dataset.opc] = e.checked; }; });
   if ($('#c_moneda')) $('#c_moneda').onchange = function(){ CFG.opc.moneda = (MONEDES.filter(function(m){ return m.n === val('c_moneda'); })[0] || MONEDES[0]).s; };
-  if ($('#c_pest')) $('#c_pest').onchange = function(){ CFG.opc.pestanya = { 'Calendari': 'cal', 'Itinerari': 'iti', 'Mapa': 'mapa', 'Despeses': 'desp', 'Resum': 'din' }[val('c_pest')] || 'cal'; };
+  if ($('#c_pest')) $('#c_pest').onchange = function(){ CFG.opc.pest = { 'Calendari': 'cal', 'Itinerari': 'iti', 'Mapa': 'mapa', 'Despeses': 'desp', 'Resum': 'din' }[val('c_pest')] || 'mapa'; };
   var refer = function(){ guardarNoms(); var v = { nom: val('c_nom'), inici: val('c_inici'), final: val('c_final') }; configuracio(); $('#c_nom').value = v.nom; $('#c_inici').value = v.inici; $('#c_final').value = v.final; };
   $('#xf').onclick = $('#cancel').onclick = function(){ CFG = null; tancar(); posaFoto(); };
   $('#scrim').addEventListener('click', function(e){ if (e.target.id === 'scrim') { CFG = null; tancar(); posaFoto(); } });

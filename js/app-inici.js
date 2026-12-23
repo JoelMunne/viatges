@@ -168,7 +168,7 @@
   function triats(k){ return TL[k].filter(function(x){ return x.on; }).map(function(x){ var o = Object.assign({}, x); delete o.on; return o; }); }
 
   /* pas 5: resum */
-  function opcions(){ var o = {}; $$('[data-opc]').forEach(function(i){ o[i.dataset.opc] = i.checked; }); o.moneda = $('#c_mon').value; o.pestanya = 'cal'; return o; }
+  function opcions(){ var o = {}; $$('[data-opc]').forEach(function(i){ o[i.dataset.opc] = i.checked; }); o.moneda = $('#c_mon').value; o.pestanya = 'mapa'; return o; }
   function resum(){ var p = periode($('#c_ini').value, $('#c_fi').value);
     $('#resum').innerHTML = '<dt>Viatge</dt><dd>' + esc($('#c_nom').value.trim()) + '</dd>' + (p ? '<dt>Dates</dt><dd>' + esc(p) + '</dd>' : '') +
       '<dt>Enllaç</dt><dd>' + esc(BASE_TXT + $('#c_id').value) + '</dd>' +

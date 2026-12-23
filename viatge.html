@@ -1381,6 +1381,8 @@ button.jo-q .chv{transform:rotate(-90deg);flex:none;margin-left:auto;color:inher
 .mf-fi>div{display:flex;gap:10px 26px;flex-wrap:wrap;margin-top:12px}
 .mf-fi span{display:flex;flex-direction:column}.mf-fi span b{font:800 26px/1.1 var(--display);color:#F3B968}.mf-fi small{font-size:14px;color:#C9D3E3}
 .mfit.viu .mf-peu .btn{flex:1}
+.mg-b{padding:16px 18px 17px}.mg-b>b{font:700 20px/1.25 var(--display)}.mg-b p{margin:5px 0 0;color:var(--muted);line-height:1.5}
+.mp.avui .mp-f{border-color:#F0A63C;box-shadow:0 0 0 4px rgba(240,166,60,.4),0 3px 11px rgba(15,24,42,.38)}.mp.avui.tr .mp-n{border-color:#E58E1A}
 @media (prefers-reduced-motion:reduce){.mfit,.mfit.viu,.viatjant .mp{animation:none}.mp-f,.mp .mp-n{transition:none}}
 
 /* ==================================================================
@@ -1681,8 +1683,8 @@ button.jo-q .chv{transform:rotate(-90deg);flex:none;margin-left:auto;color:inher
     <button class="gear" id="gear" title="Configuració del viatge (només el propietari)" aria-label="Configuració del viatge (només el propietari)">⚙</button>
   </div>
   <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="cal" aria-selected="true"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendari</span></button>
-    <button role="tab" data-tab="mapa" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z"/><path d="M9 4.5v13M15 6.5v13"/></svg><span>Mapa</span></button>
+    <button role="tab" data-tab="cal" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendari</span></button>
+    <button role="tab" data-tab="mapa" aria-selected="true"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z"/><path d="M9 4.5v13M15 6.5v13"/></svg><span>Mapa</span></button>
     <button role="tab" data-tab="iti" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg><span>Itinerari</span></button>
     <button role="tab" data-tab="desp" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12.5" rx="2.5"/><circle cx="12" cy="12.25" r="2.6"/><path d="M6 9.5v.01M18 15v.01"/></svg><span>Despeses</span></button>
     <button role="tab" data-tab="din" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5A9 9 0 1 1 11.5 3v9.5z"/><path d="M14.5 2.6A9 9 0 0 1 21.4 9.5h-6.9z"/></svg><span>Resum</span></button>
@@ -1694,11 +1696,11 @@ button.jo-q .chv{transform:rotate(-90deg);flex:none;margin-left:auto;color:inher
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798040834"></script>
-<script src="js/servidor.js?v=1798040834"></script>
+<script src="js/comu.js?v=1798041590"></script>
+<script src="js/servidor.js?v=1798041590"></script>
 <script>
 /* =================== dades i utilitats =================== */
-var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = true;
+var D = null, VER = '', TAB = 'mapa', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = true;
 var $ = function(s, r){ return (r || document).querySelector(s); };
 var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -2248,13 +2250,13 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1798040834"></script>
-<script src="js/extres.js?v=1798040834"></script>
-<script src="js/diners.js?v=1798040834"></script>
-<script src="js/fotos.js?v=1798040834"></script>
-<script src="js/itinerari.js?v=1798040834"></script>
-<script src="js/idees.js?v=1798040834"></script>
-<script src="js/preus.js?v=1798040834"></script>
-<script src="js/mapa.js?v=1798040834"></script>
+<script src="js/app-viatge.js?v=1798041590"></script>
+<script src="js/extres.js?v=1798041590"></script>
+<script src="js/diners.js?v=1798041590"></script>
+<script src="js/fotos.js?v=1798041590"></script>
+<script src="js/itinerari.js?v=1798041590"></script>
+<script src="js/idees.js?v=1798041590"></script>
+<script src="js/preus.js?v=1798041590"></script>
+<script src="js/mapa.js?v=1798041590"></script>
 </body>
 </html>

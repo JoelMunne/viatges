@@ -152,8 +152,8 @@ function pintaIdees(f){
   var una = function(o){ if (!viu()) return; var i = x.R.indexOf(o), a = cos.querySelector('[data-ido="' + i + '"]'); if (!a) return; var ob = a.querySelector('details').open, w = a.querySelector('.rl-w'), l = w && w.scrollLeft; a.outerHTML = targetaIdea(f, o, i); a = cos.querySelector('[data-ido="' + i + '"]'); if (ob) a.querySelector('details').open = true; if (l) a.querySelector('.rl-w').scrollLeft = l; posaFotos(); };
   var pinta = function(o){ suma(o); una(o); if (x.R.length < 2 || x.R.some(function(y){ return !y.mirat || y.falten; })) return;   // quan ja se saben totes, es diu quina surt més barata
     var m = x.R.slice().sort(function(a, b){ return a.tot - b.tot; }); if (m[1].tot - m[0].tot > 3) x.R.forEach(function(y){ var b = y === m[0]; if (!!y.barata !== b) { y.barata = b; una(y); } }); };
-  // els preus reals es busquen quan la idea es veu (cada una són unes quantes consultes)
-  if (window.IntersectionObserver) { var io = new IntersectionObserver(function(E){ E.forEach(function(e){ if (!e.isIntersecting) return; io.unobserve(e.target); var o = x.R[+e.target.dataset.ido]; if (o && viu()) preusIdea(f, o, pinta); }); }, { rootMargin: '0px 0px 80px' }); $$('[data-ido]', cos).forEach(function(a){ io.observe(a); }); }
+  // els preus reals es busquen de seguida; amb poca cobertura o estalvi de dades, només els de la idea que es veu
+  var con = navigator.connection || {}; if (window.IntersectionObserver && (con.saveData || /2g|3g/.test(con.effectiveType || ''))) { var io = new IntersectionObserver(function(E){ E.forEach(function(e){ if (!e.isIntersecting) return; io.unobserve(e.target); var o = x.R[+e.target.dataset.ido]; if (o && viu()) preusIdea(f, o, pinta); }); }, { rootMargin: '0px 0px 80px' }); $$('[data-ido]', cos).forEach(function(a){ io.observe(a); }); }
   else x.R.forEach(function(o){ preusIdea(f, o, pinta); });
   posaFotos(); }
 /* la mateixa idea, en text, per a la nota */
