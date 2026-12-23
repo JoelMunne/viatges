@@ -1279,6 +1279,7 @@ button.jo-q .chv{transform:rotate(-90deg);flex:none;margin-left:auto;color:inher
 .it.kA small.cnt,.it.kT small.cnt,.it.kT small.hr{color:#fff}
 .it.kA:hover,.it.kT:hover{box-shadow:0 5px 14px rgba(27,38,64,.28)}
 .it.tr .stub{border-color:rgba(255,255,255,.4)}
+.it small.hr{white-space:nowrap;letter-spacing:-.02em}
 .it.kA .pts>span>span::before,.it.kT .pts>span>span::before{color:inherit}
 .it sup{font-size:.78em;line-height:0;margin-left:2px;opacity:.85}
 .it .mapbtn{border:0;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;border-radius:50%}
@@ -1496,6 +1497,76 @@ button.jo-q .chv{transform:rotate(-90deg);flex:none;margin-left:auto;color:inher
 .rl-n button:focus-visible{outline:2.5px solid var(--jade);outline-offset:-1px}
 @media (hover:hover){.rl-n button:hover .rl-f{transform:scale(1.06)}.rl-n button:hover b{text-decoration:underline;text-underline-offset:3px}}
 @media (max-width:640px){.it-res{border-radius:16px}.rl-cap{padding:12px 14px 0}.rl{padding:10px 6px 13px}.rl-n{width:76px}.rl-t{flex-basis:40px;margin-left:-5px;margin-right:-5px}.rl-t.ps{margin-left:-23px}.rl-t.ns{margin-right:-23px}.rl-t.ps,.rl-t.ns{flex-basis:56px}.rl-t.ps.ns{flex-basis:74px}.rl-n b{font-size:13.5px}}
+
+/* ==================================================================
+   Idees amb IA per omplir els forats, i el que queda «per reservar»
+   ================================================================== */
+.ico-ia{flex:none;vertical-align:-.14em}
+.id-obre{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px 16px;border:0;border-top:1px solid #EDF1EE;background:none;color:#6B35B4;font:700 15px/1.3 var(--body)}
+.id-obre .ico-ia{font-size:19px}
+.chipbtn.ia{display:inline-flex;align-items:center;gap:6px;border-color:#DCCBF3;background:#F7F2FD;color:#6B35B4;font-weight:700}
+.chipbtn.ia .ico-ia{font-size:15px}
+@media (hover:hover){.id-obre:hover{background:#FAF7FE}.chipbtn.ia:hover{border-color:#B592E4;background:#F1E9FC}}
+.sheet.idees{background:var(--paper)}
+.sheet.idees>header{background:#fff}
+.sheet.idees section{padding:16px 22px 4px}
+.id-cap{display:flex;flex-direction:column;gap:14px;background:#fff;padding-bottom:18px!important;border-bottom:1px solid var(--line)}
+.id-fs{display:flex;gap:8px;overflow-x:auto;margin:0 -22px;padding:2px 22px;scrollbar-width:none}
+.id-fs::-webkit-scrollbar{display:none}
+.id-fs button{flex:none;display:flex;flex-direction:column;padding:8px 14px 9px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);font:inherit;text-align:left;line-height:1.3}
+.id-fs b{font-size:14.5px}.id-fs small{font-size:12.5px;color:var(--muted)}
+.id-fs [aria-pressed=true]{border-color:#8A4FD6;background:#F7F2FD}
+.id-t{display:flex;align-items:center;gap:13px}
+.id-t>i{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:var(--orchid-l);color:#7A3FC6;font-size:25px}
+.id-t b{display:block;font:700 20px/1.25 var(--display)}
+.id-t small{font-size:14px;color:var(--muted)}
+.id-g{display:flex;gap:8px}
+.id-g input{flex:1;min-width:0;height:46px;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;background:#F7F9F8;color:var(--ink);font:16px var(--body)}
+.id-g input:focus{outline:0;border-color:#8A4FD6;background:#fff}
+.id-g .btn{border-radius:999px;padding:0 20px}
+.id-w{display:flex;flex-direction:column;align-items:center;gap:18px;padding:46px 0 56px;text-align:center}
+.id-w .sv-a{fill:#8A4FD6}
+.id-w b{font:700 18px/1.3 var(--display)}
+.id-ko{padding:30px 10px 40px;text-align:center}
+.id-ko b{font:700 19px/1.3 var(--display)}.id-ko p{max-width:44ch;margin:8px auto 18px;color:var(--muted);line-height:1.5}
+.id-o{margin:0 0 16px;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.sheet.idees .id-o>header{display:block;position:static;padding:16px 18px 0;border:0;background:none}
+.id-o h3{margin:0;font:700 19px/1.25 var(--display)}
+.id-o header p{margin:5px 0 0;font-size:15px;line-height:1.45;color:var(--muted)}
+.id-o .rl{padding-top:14px;padding-bottom:16px}
+.id-o .ple .rl-f{box-shadow:none}
+.id-o .pas .rl-f{width:16px;height:16px;margin:28px 0 32px;border-width:4px}
+.id-q{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px;padding:12px 18px;border-top:1px solid #EDF1EE}
+.id-q>span{font-size:15px;color:var(--muted)}
+.id-q>span b{font:800 23px/1.2 var(--display);color:var(--ink)}
+.id-q small{font-size:13.5px;color:var(--muted)}
+.id-o details{border-top:1px solid #EDF1EE}
+.id-o summary{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;font-weight:700;font-size:15px;cursor:pointer;list-style:none}
+.id-o summary::-webkit-details-marker{display:none}
+.id-o details[open] .chv{transform:rotate(180deg)}
+.id-o details ul{list-style:none;margin:0;padding:0 18px 6px}
+.id-o details li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid #EDF1EE}
+.id-o details li>span{flex:1;min-width:0}
+.id-o .rv-ic{font-style:normal;align-self:flex-start}
+.id-o li b{display:block;font-size:15.5px;line-height:1.3}
+.id-o li small{font-size:13.5px;color:var(--muted)}
+.id-o li em{display:block;margin-top:4px;font-style:normal;font-size:14px;line-height:1.45}
+.id-b{display:flex;flex-wrap:wrap;gap:9px;padding:14px 18px 17px;border-top:1px solid #EDF1EE}
+.id-b:empty{display:none}
+.id-b .btn{flex:1 1 auto}
+.idees .tg-mes{border:0;color:#6B35B4;font-weight:700}
+.idees .foot{background:#fff}
+.id-avis{flex:1;min-width:150px;margin:0;font-size:13px;line-height:1.4;color:var(--muted)}
+.idees .foot{flex-wrap:wrap}
+.idees .foot a.btn{text-decoration:none;color:var(--ink);display:inline-grid;place-items:center}
+/* per reservar */
+.rv-f.pla .rv-ic{background:#fff;box-shadow:inset 0 0 0 1.5px #D5C2EE}
+.rv-f.pla .rv-peu{align-items:center}
+.rv-f a.pin{text-decoration:none}
+.calgrid .it.pla{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--cf,var(--ink)) 13%,#fff) 0 7px,color-mix(in srgb,var(--cf,var(--ink)) 20%,#fff) 7px 14px);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--cf,var(--ink)) 42%,#fff);color:var(--ink)}
+.calgrid .it.pla small,.calgrid .it.pla small.hr,.calgrid .it.pla small.cnt{color:#3D4A60}
+.calgrid .it.pla .ic{background:rgba(255,255,255,.75)}
+@media (max-width:640px){.sheet.idees section{padding:14px 14px 4px}.sheet.idees .id-o>header{padding:15px 15px 0}.id-fs{margin:0 -14px;padding:2px 14px}.id-t b{font-size:18.5px}.id-q,.id-o summary,.id-b{padding-left:15px;padding-right:15px}.id-o details ul{padding-left:15px;padding-right:15px}.id-b .btn{width:100%}.id-avis{flex-basis:100%}.idees .foot a.btn{width:100%}}
 </style>
 </head>
 <body>
@@ -1523,8 +1594,8 @@ button.jo-q .chv{transform:rotate(-90deg);flex:none;margin-left:auto;color:inher
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798036758"></script>
-<script src="js/servidor.js?v=1798036758"></script>
+<script src="js/comu.js?v=1798037904"></script>
+<script src="js/servidor.js?v=1798037904"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'cal', CMODE = (function(){ try { return localStorage.getItem('vw-cmode') === 'pers' ? 'pers' : 'complet'; } catch (e) { return 'complet'; } })(), ZOOM = null, ZOOMD = 1, OBERT = false, DTRANS = true;
@@ -1623,7 +1694,12 @@ function trams(){ // cada tram de transport (anada i, si n'hi ha, tornada)
     var r = t.tornada; if (r && r.activa && dn(r.dataSortida) != null)
       out.push({ t: t, o: r.origen || t.desti, de: r.desti || t.origen, d0: dn(r.dataSortida), h0: r.horaSortida, d1: dn(r.dataArribada) != null ? dn(r.dataArribada) : dn(r.dataSortida), h1: r.horaArribada, num: r.num, torn: true });
   });
-  return out.sort(function(a, b){ return a.d0 - b.d0 || hm(a.h0) - hm(b.h0); });
+  // un trajecte sense hora va abans del que surt d'on arriba aquell mateix dia (o després del que arriba d'on surt)
+  var ig = function(a, b){ return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); };
+  out.forEach(function(l){ l.hs = hm(l.h0); if (l.h0) return;
+    var s = out.filter(function(m){ return m !== l && m.h0 && m.d0 === l.d1 && ig(m.o, l.de); })[0], v = out.filter(function(m){ return m !== l && m.h1 && m.d1 === l.d0 && ig(m.de, l.o); })[0];
+    if (s) l.hs = Math.max(1, hm(s.h0) - 5); else if (v) l.hs = Math.min(1438, hm(v.h1) + 5); });
+  return out.sort(function(a, b){ return a.d0 - b.d0 || a.hs - b.hs; });
 }
 function hotelNit(n){ // allotjament on es dorm la nit del dia n
   return llista('allotjaments').filter(function(a){ return dn(a.entrada) <= n && n < dn(a.sortida); }).sort(function(a, b){ return dn(b.entrada) - dn(a.entrada); })[0] || null; }
@@ -1670,7 +1746,7 @@ function setmanes(simple){
       var cutL = e < s, cutR = x > s + 6;
       if (c1 - c0 < 2) { if (cutR) c0 = Math.max(0, c1 - 2); else if (cutL) c1 = Math.min(14, c0 + 2); }
       var nits = x - e; its.push({ k: 'A', o: a, c0: c0, c1: c1, pr: 0, h: 0, cutL: cutL, cutR: cutR,
-        html: '<span class="ic">' + aIcon(a.tipus) + '</span><span style="min-width:0"><b><em class="ic2" aria-hidden="true">🏨</em>' + esc(a.nom || 'Allotjament') + '</b><small class="dp">' + punts([nits + (nits === 1 ? ' nit' : ' nits'), totalItem(a) && vis('preus') ? eur(perPers(a)) + '/pers.' : '']) + '</small>' +
+        html: '<span class="ic">' + (a.pla ? '🌙' : aIcon(a.tipus)) + '</span><span style="min-width:0"><b><em class="ic2" aria-hidden="true">' + (a.pla ? '🌙' : '🏨') + '</em>' + esc(a.nom || (a.pla ? 'Per reservar' : 'Allotjament')) + '</b><small class="dp">' + punts([nits + (nits === 1 ? ' nit' : ' nits'), totalItem(a) && vis('preus') ? eur(perPers(a)) + '/pers.' : '']) + '</small>' +
           (cutL ? '<small class="cnt">‹\u00a0des del ' + junt(fdC(e)) + '</small>' : '') + (cutR ? '<small class="cnt">fins al ' + junt(fdC(x) + ' ›') + '</small>' : '') + '</span>' +
           (a.adreca ? '<a class="mapbtn" target="_blank" rel="noopener" title="Obrir al mapa" aria-label="Obrir ' + esc(a.nom || '') + ' al mapa" href="' + mapaUrl(a.adreca) + '">' + ICO_PIN + '</a>' : '') }); });
     T.forEach(function(l){ if (l.d1 < s || l.d0 > s + 6 || !vis('transports')) return;
@@ -1679,7 +1755,7 @@ function setmanes(simple){
       var tL = false, tR = false;
       if (l.d1 > l.d0) { var mig = l.d0 + l.d1 + 1, cu = mig - 1 - 2 * s;   // mitges caselles des de l'inici de la setmana: 2·d0+1 … 2·d1+1
         tL = cu < 0; tR = cu > 12; c0 = Math.max(0, Math.min(12, cu)); c1 = c0 + 2; }
-      var info = vis('detalls') ? [l.t.companyia, l.num].filter(Boolean).join(' ') : '', pp = !l.torn && totalItem(l.t) && vis('preus') ? eur(perPers(l.t)) + '/pers.' : (l.torn ? 'Tornada' : '');
+      var info = vis('detalls') ? [l.t.companyia, l.num].filter(Boolean).join(' ') : '', pp = !l.torn && totalItem(l.t) && vis('preus') ? eur(perPers(l.t)) + '/pers.' : (l.torn ? 'Tornada' : l.t.pla ? 'Per reservar' : '');
       its.push({ k: 'T', o: l.t, torn: l.torn, c0: c0, c1: c1, pr: 1, h: hm(l.h0) + 1440 * (l.d0 - s), cutL: tL, cutR: tR,
         html: (function(){ var hores = (l.h0 || l.h1) && vis('hores') ? esc((l.h0 || '') + (l.h1 ? '–' + l.h1 : '')) + plus : '', ample = c1 - c0 > 2;
           if (simple) return '<span class="ic">' + tIcon(l.t.tipus) + '</span><span style="min-width:0"><b class="rt"><em class="ic2" aria-hidden="true">' + tIcon(l.t.tipus) + '</em>' + rutaH([l.o, l.de]) + '</b>' + (hores ? '<small class="hr">' + hores + '</small>' : '') + '</span>';
@@ -1732,7 +1808,7 @@ function pintarCal(){
     w.dies.forEach(function(d, i){ var q = dd(d.n), m = q.getUTCDate() === 1 || !i || d.n === r0;   // el mes, només quan cal
       h += '<div class="dh" style="grid-column:' + (2 * i + 1) + '/span 2"><div class="d' + (d.actiu || d.dins ? '' : ' off') + (d.n === avui ? ' avui' : '') + '" title="' + fdC(d.n) + '"><b>' + q.getUTCDate() + '</b>' + (m ? '<small>' + MO[q.getUTCMonth()] + '</small>' : '') + '</div>' +
       (d.titol && vis('ciutats') ? '<div class="t rt">' + rutaH(d.titol.split(' → '), 1) + '</div>' : '') + '</div>'; });
-    w.its.forEach(function(it){ h += '<div role="button" tabindex="0" class="it k' + it.k + (it.k === 'T' ? ' tr' : '') + (it.cutL ? ' cutL' : '') + (it.cutR ? ' cutR' : '') + '" data-anar="' + cardId(it.k, it.o.id, it.torn) + '" title="Veure-ho a l’itinerari" data-r="' + it.row + '" style="' + (it.k === 'A' ? '--cf:' + (vis('colors') ? fosc(color(it.o.ciutat)) : 'var(--jade)') + ';' : '') + 'grid-column:' + (it.c0 + 1) + '/' + (it.c1 + 1) + ';grid-row:' + (it.row + 2) + '">' + it.html + '</div>'; });
+    w.its.forEach(function(it){ h += '<div role="button" tabindex="0" class="it k' + it.k + (it.o.pla ? ' pla' : '') + (it.k === 'T' ? ' tr' : '') + (it.cutL ? ' cutL' : '') + (it.cutR ? ' cutR' : '') + '" data-anar="' + cardId(it.k, it.o.id, it.torn) + '" title="Veure-ho a l’itinerari" data-r="' + it.row + '" style="' + (it.k === 'A' ? '--cf:' + (vis('colors') ? fosc(color(it.o.ciutat)) : 'var(--jade)') + ';' : '') + 'grid-column:' + (it.c0 + 1) + '/' + (it.c1 + 1) + ';grid-row:' + (it.row + 2) + '">' + it.html + '</div>'; });
     h += '</div></div>';
   });
   return h + '</div></div>';
@@ -1764,7 +1840,7 @@ function donut(parts, total, txt){
 /* cost per nit i persona a cada lloc on es dorm: només allotjament */
 function costPerLloc(){
   var llocs = [], idx = {};
-  llista('allotjaments').slice().sort(function(a, b){ return dn(a.entrada) - dn(b.entrada); }).forEach(function(a){
+  llista('allotjaments').filter(function(a){ return !a.pla; }).sort(function(a, b){ return dn(a.entrada) - dn(b.entrada); }).forEach(function(a){
     var c = String(a.ciutat || '').trim(), k = c.toLowerCase(), nits = (dn(a.sortida) - dn(a.entrada)) || 0; if (!c || nits <= 0) return;
     if (idx[k] == null) { idx[k] = llocs.length; llocs.push({ c: c, nits: 0, allot: 0, act: 0 }); }
     var L = llocs[idx[k]]; L.nits += nits; L.allot += perPers(a); });
@@ -1840,9 +1916,10 @@ document.addEventListener('click', function(ev){
 });
 document.addEventListener('keydown', function(ev){ if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.dataset && ev.target.dataset.anar) { ev.preventDefault(); anarA(ev.target.dataset.anar); } });
 /* pantalla de «Desant…» mentre es desa qualsevol canvi: un avió que dona voltes i, en acabar, un ✓ */
+var AVIO_VOLTA = '<span class="sv" aria-hidden="true"><svg class="sv-r" viewBox="0 0 96 96"><circle cx="48" cy="48" r="38"/><path d="M32 49.5 43.5 61 65 38"/></svg><svg class="sv-a" viewBox="0 0 96 96"><path transform="translate(36.4 -1.6) scale(.97) rotate(90 12 12)" d="M12 1.6c-1 0-1.7 1.2-1.7 2.8v5.1L2 14.6v2.2l8.3-2.6v5.1l-2.4 1.8v1.7l4.1-1.2 4.1 1.2v-1.7l-2.4-1.8v-5.1l8.3 2.6v-2.2l-8.3-5.1V4.4c0-1.6-.7-2.8-1.7-2.8z"/></svg></span>';
 function guardant(on){ var e = $('#saving');
   if (on && !e) { e = document.createElement('div'); e.id = 'saving'; e.className = 'saving'; e.setAttribute('role', 'status');
-    e.innerHTML = '<div><span class="sv" aria-hidden="true"><svg class="sv-r" viewBox="0 0 96 96"><circle cx="48" cy="48" r="38"/><path d="M32 49.5 43.5 61 65 38"/></svg><svg class="sv-a" viewBox="0 0 96 96"><path transform="translate(36.4 -1.6) scale(.97) rotate(90 12 12)" d="M12 1.6c-1 0-1.7 1.2-1.7 2.8v5.1L2 14.6v2.2l8.3-2.6v5.1l-2.4 1.8v1.7l4.1-1.2 4.1 1.2v-1.7l-2.4-1.8v-5.1l8.3 2.6v-2.2l-8.3-5.1V4.4c0-1.6-.7-2.8-1.7-2.8z"/></svg></span><b>Desant…</b></div>'; document.body.appendChild(e); }
+    e.innerHTML = '<div>' + AVIO_VOLTA + '<b>Desant…</b></div>'; document.body.appendChild(e); }
   if (!on && e) e.remove(); }
 function titolItem(k, o){ return k === 'transports' ? (o.origen || '') + ' → ' + (o.desti || '') : (o.nom || (k === 'allotjaments' ? 'Allotjament' : 'Activitat')); }
 /* fotos grans: es redueixen abans d'enviar-les perquè es desi de pressa */
@@ -1920,7 +1997,7 @@ function formulari(k, o){
   if (!o.reserves || !o.reserves.length) { var est = {}; M.forEach(function(m){ est[m] = 'pendent'; }); o.reserves = [{ pagador: '', preu: '', estats: est }]; }
   o.reserves.forEach(function(r, i){ r.oi = nou ? -1 : i; });   // quina era a les dades desades (si se'n treu una, no es barregen els pagaments)
   FRM = { k: k, o: o, treure: [], nous: [] };
-  var titol = (nou ? 'Afegir ' : 'Editar ') + { transports: 'transport', allotjaments: 'allotjament', activitats: 'activitat' }[k];
+  var titol = (nou ? 'Afegir ' : o.pla ? 'Reservar ' : 'Editar ') + { transports: 'transport', allotjaments: 'allotjament', activitats: 'activitat' }[k];
   var h = '<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="' + titol + '"><header><h2>' + titol + '</h2><button class="x" id="xf" aria-label="Tancar">✕</button></header>';
   h += '<datalist id="dl-plat">' + plataformes().map(function(c){ return '<option value="' + esc(c) + '"></option>'; }).join('') + '</datalist>';
   h += '<datalist id="dl-ciutats">' + ciutatsUsades().map(function(c){ return '<option value="' + esc(c) + '"></option>'; }).join('') + '</datalist>';
@@ -2051,7 +2128,7 @@ function desar(){
       r.preu = num(r.preu); r.estats[r.pagador] = 'pagat';
       FRM.o.reserves.forEach(function(x){ if (x !== r && x.estats[r.pagador] && x.estats[r.pagador] !== 'no') throw new Error(r.pagador + ' no pot ser a les dues reserves.'); });
     });
-    o.treure = FRM.treure.slice(); o.admin = CREADOR;
+    o.treure = FRM.treure.slice(); o.admin = CREADOR; ['pla', 'est', 'fer', 'dur', 'pais'].forEach(function(x){ delete o[x]; });   // si era un «per reservar», ja és una reserva
   } catch (e) { $('#err').textContent = e.message; return; }
   var fitxers = FRM.nous.slice(), facts = o.reserves.map(function(r){ var f = r.jaPagada && !r.pagada ? r.fact : null; delete r.fact; return f || null; });
   var b = $('#save'); b.disabled = true; b.textContent = fitxers.length || facts.some(Boolean) ? 'Pujant arxius…' : 'Desant…';
@@ -2071,10 +2148,11 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1798036758"></script>
-<script src="js/extres.js?v=1798036758"></script>
-<script src="js/diners.js?v=1798036758"></script>
-<script src="js/fotos.js?v=1798036758"></script>
-<script src="js/itinerari.js?v=1798036758"></script>
+<script src="js/app-viatge.js?v=1798037904"></script>
+<script src="js/extres.js?v=1798037904"></script>
+<script src="js/diners.js?v=1798037904"></script>
+<script src="js/fotos.js?v=1798037904"></script>
+<script src="js/itinerari.js?v=1798037904"></script>
+<script src="js/idees.js?v=1798037904"></script>
 </body>
 </html>

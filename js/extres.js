@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798036758';   // la posa build.py
+var VW_VERSIO = '1798037904';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -145,8 +145,8 @@ function netejaCiutats(ev){ var C = {}; ev.forEach(function(e){ var c = String(e
 function paradesRuta(){
   var T = trams(), ev = [];
   T.forEach(function(l){   // sense hora, se suposa que és de dia (i que s'arriba després de sortir)
-    var s = l.h0 ? hm(l.h0) : l.h1 && l.d1 === l.d0 ? hm(l.h1) - 1 : 600;
-    ev.push(l.eo = { n: l.d0, h: s, c: l.o }); ev.push(l.ed = { n: l.d1, h: l.h1 ? hm(l.h1) + .5 : l.d1 === l.d0 ? s + 1 : 600, c: l.de }); });
+    var s = l.h0 ? hm(l.h0) : l.h1 && l.d1 === l.d0 ? hm(l.h1) - 1 : l.hs < 1440 ? l.hs : 600;
+    ev.push(l.eo = { n: l.d0, h: s, c: l.o }); ev.push(l.ed = { n: l.d1, h: l.h1 ? hm(l.h1) + .5 : l.d1 === l.d0 ? s + 1 : l.hs < 1440 ? l.hs : 600, c: l.de }); });
   llista('allotjaments').forEach(function(a){ if (dn(a.entrada) != null) ev.push({ n: dn(a.entrada), h: 2000, c: a.ciutat, a: a }); });
   ev.sort(function(a, b){ return a.n - b.n || a.h - b.h; });
   var P = [], ini = null, fi = null, neta = netejaCiutats(ev);
@@ -456,6 +456,7 @@ var AJUDES = {
   'Comptes de cada persona': '<b>Li costa</b>: la seva part de totes les despeses. <b>Ha pagat</b>: els diners que ha posat (també les reserves que paga ell), descomptant els que ja li han tornat. <b>Saldo</b>: el que encara ha de pagar o el que li han de tornar. Toca una persona per veure a qui.',
   'Cost per nit i persona a cada lloc': 'El preu de l’allotjament dividit entre les nits i les persones que hi dormen. Va bé per veure quins llocs han sortit més cars.',
   'Import de les activitats': 'El preu per persona de cada activitat reservada.',
+  'Idees': 'Una IA gratuïta proposa com omplir el que encara falta. Només hi enviem la ruta (llocs i dates), quants sou i el preu mitjà de les nits: cap nom, cap reserva i cap adreça.<br><br>Els preus són orientatius. A «Preus» tens els d’avui, amb les dates ja posades (Google Flights, Booking o Rome2Rio).<br><br>Si en poses una a l’itinerari queda com a «per reservar» i no compta als diners fins que hi apunteu la reserva de debò.',
   'Notes i documents': 'Informació útil per a tothom: l’assegurança, telèfons, adreces, enllaços… Hi pots adjuntar PDF o fotos. Tot es desa xifrat amb la contrasenya del viatge.',
   'Quan paga la resta': '<b>Ara</b>: cadascú torna la seva part a qui ho ha pagat i hi penja el comprovant. Va bé per a hotels i vols.<br><b>Al final del viatge</b>: ningú paga res encara; es descompta quan passeu comptes. Va bé per a menjars, taxis i compres.<br><br>Ho pots canviar sempre que vulguis: els pagaments ja fets no es perden.',
   'Arxius': 'Bitllets, confirmacions, factures… en PDF o foto. Es desen xifrats i tothom del viatge els pot obrir.',
@@ -561,7 +562,7 @@ function ferExcel(XL){
     X.ara.length ? X.ara.map(function(d){ return [d.de, d.a, { v: d.q, color: '#B86E00', bold: true }, textPla(perQue(d.L))]; }) : [['No hi ha res pendent', '', null, '']], { color: '#C9780F', filtre: false });
 
   // ---------- 3. Totes les despeses (reserves i dia a dia, una fila cadascuna)
-  var TOTS = []; KS_RES.concat(['despeses']).forEach(function(k){ (k === 'despeses' ? despesesDia() : llista(k)).forEach(function(o){ TOTS.push({ k: k, o: o, n: dataDe(k, o) }); }); });
+  var TOTS = []; KS_RES.concat(['despeses']).forEach(function(k){ (k === 'despeses' ? despesesDia() : reals(k)).forEach(function(o){ TOTS.push({ k: k, o: o, n: dataDe(k, o) }); }); });
   TOTS.sort(function(a, b){ return (a.n == null ? 9e9 : a.n) - (b.n == null ? 9e9 : b.n) || (a.o.creat || '').localeCompare(b.o.creat || ''); });
   var base = monedaBase();
   ws = full('Despeses', '#0E8C7A'); titol(ws, 'Totes les despeses', 'Ara: cadascú paga la seva part a qui ho ha avançat. Al final: queda apuntat i es passa comptes al final del viatge.');
@@ -609,8 +610,8 @@ function ferExcel(XL){
   // ---------- 8. Itinerari
   ws = full('Itinerari', '#2F7FD1'); titol(ws, 'Itinerari', dates);
   var ev = [];
-  T.forEach(function(l){ ev.push([l.d0, hm(l.h0), l.h0 || '', l.t.tipus || 'Transport', l.o + ' → ' + l.de, [l.t.companyia, l.num, l.h1 ? 'arriba ' + (l.d1 > l.d0 ? fdC(l.d1) + ' ' : '') + l.h1 : '', locs(l.t) ? 'loc. ' + locs(l.t) : ''].filter(Boolean).join(' · ')]); });
-  llista('allotjaments').forEach(function(a){ var e = dn(a.entrada), x = dn(a.sortida); if (e != null) ev.push([e, 1200, '', 'Allotjament', (a.nom || 'Allotjament') + (a.ciutat ? ', ' + a.ciutat : ''), [x != null ? (x - e) + ' nits, fins ' + fdC(x) : '', a.adreca, locs(a) ? 'reserva ' + locs(a) : ''].filter(Boolean).join(' · ')]); });
+  T.forEach(function(l){ ev.push([l.d0, hm(l.h0), l.h0 || '', l.t.tipus || 'Transport', l.o + ' → ' + l.de, [l.t.pla ? 'per reservar' : '', l.t.companyia, l.num, l.h1 ? 'arriba ' + (l.d1 > l.d0 ? fdC(l.d1) + ' ' : '') + l.h1 : '', locs(l.t) ? 'loc. ' + locs(l.t) : ''].filter(Boolean).join(' · ')]); });
+  llista('allotjaments').forEach(function(a){ var e = dn(a.entrada), x = dn(a.sortida); if (e != null) ev.push([e, 1200, '', 'Allotjament', (a.nom || (a.pla ? 'Per reservar' : 'Allotjament')) + (a.ciutat ? ', ' + a.ciutat : ''), [x != null ? (x - e) + ' nits, fins ' + fdC(x) : '', a.adreca, locs(a) ? 'reserva ' + locs(a) : ''].filter(Boolean).join(' · ')]); });
   llista('activitats').concat(plansDesp()).forEach(function(x){ if (dn(x.data) != null) ev.push([dn(x.data), hm(x.hora), x.hora || '', 'Activitat', x.nom || 'Activitat', [x.tipus, x.ciutat, x.puntTrobada].filter(Boolean).join(' · ')]); });
   ev.sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; });
   taula(ws, 3, [{ t: 'Dia', f: 'ddd dd/mm/yyyy', a: 16 }, { t: 'Hora', a: 8 }, { t: 'Tipus', a: 14 }, { t: 'Què', a: 36, w: 1 }, { t: 'Detalls', a: 60, w: 1 }],

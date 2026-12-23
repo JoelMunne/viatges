@@ -56,17 +56,17 @@ function rutaIti(){
   else if (n) falta(nitsBuides(Math.max(P[n - 1].n1, fiDe(n - 1)), d1, T), !!P.ini, P[n - 1].c, P.ini ? P.ini.c : '', Math.max(P[n - 1].n1, fiDe(n - 1)), d1, true);
   else if (H[-1] || X[-1]) { N.push({ t: 'solt', H: H[-1] || [], X: X[-1] || [] }); falta(nitsBuides(d0, d1, T), false, '', '', 0, 0, false); }
   // les nits del viatge: quantes en tenen i quantes no
-  var fetes = 0; for (var k = d0; k < d1; k++) if (hotelNit(k)) fetes++;
-  N.nits = fetes; N.buides = quantesNits(nitsBuides(d0, d1, T)); N.senses = N.filter(function(x){ return x.sense; }).length; N.d0 = d0; N.d1 = d1; N.T = T;
+  var fetes = 0, plans = 0; for (var k = d0; k < d1; k++) { var hn = hotelNit(k); if (hn) { if (hn.pla) plans++; else fetes++; } }
+  N.nits = fetes; N.plans = plans; N.buides = quantesNits(nitsBuides(d0, d1, T)); N.senses = N.filter(function(x){ return x.sense; }).length; N.tplans = T.filter(function(l){ return l.t.pla; }).length; N.d0 = d0; N.d1 = d1; N.T = T;
   return N; }
 
 /* ---------- com es pinta ---------- */
 function pintarIti(){
   var h = '<div class="col"><div class="bar"><h2>Itinerari</h2></div>', N = rutaIti();   // la mateixa columna al mòbil i a l'ordinador
   if (!N.length) return h + '<div class="empty">L’itinerari és buit. Toca el botó verd per posar-hi el primer vol o allotjament.</div></div>';
-  var avui = dn(SV.avui()), tot = N.nits + N.buides, cos = N.map(function(x, j){ return NODE[x.t](x, N, j, avui); }).join(''), ple = !N.buides && !N.senses;
+  var avui = dn(SV.avui()), tot = N.nits + N.buides + N.plans, falten = N.senses + N.tplans, forats = foratsIdees(N), cos = N.map(function(x, j){ return NODE[x.t](x, N, j, avui); }).join(''), ple = !N.buides && !N.plans && !falten;
   var res = tot ? '<div class="it-res"><div class="rl-cap"><span>' + (ple ? '✓ <b>Tot reservat</b>' : '<b>' + N.nits + ' de ' + tot + '</b> ' + (tot === 1 ? 'nit reservada' : 'nits reservades')) + '</span>' +
-    (N.senses ? '<span>' + (N.senses === 1 ? 'Falta <b>1</b> trajecte' : 'Falten <b>' + N.senses + '</b> trajectes') + '</span>' : ple ? '<span>' + nitsT(tot) + '</span>' : '') + '</div>' + liniaRuta(N, avui) + '</div>' : '';
+    (falten ? '<span>' + (falten === 1 ? 'Falta <b>1</b> trajecte' : 'Falten <b>' + falten + '</b> trajectes') + '</span>' : ple ? '<span>' + nitsT(tot) + '</span>' : '') + '</div>' + liniaRuta(N, avui) + (forats.length ? '<button class="id-obre" data-idees="' + forats[0].id + '">' + ICO_IA + 'Idees per omplir ' + (forats.length === 1 ? 'el forat' : 'els ' + forats.length + ' forats') + '</button>' : '') + '</div>' : '';
   return h + res + '<div class="rv">' + cos + '</div></div>'; }
 
 function nitsT(n){ return n + (n === 1 ? ' nit' : ' nits'); }
@@ -78,11 +78,11 @@ function liniaRuta(N, avui){
     h += '<li class="rl-n ' + cl + '">' + (on ? '<button data-nit="' + on + '" title="' + esc(t) + '" aria-label="' + esc(t) + '">' + d + '</button>' : '<span>' + d + '</span>') + '</li>'; };
   N.forEach(function(x, j){
     if (x.t === 'casa') node('casa', '', '<i class="rl-f"></i>', esc(x.c), curtDia(x.n), '');
-    else if (x.t === 'tram') con = { ic: tIcon(x.l.t.tipus) };
+    else if (x.t === 'tram') con = { ic: tIcon(x.l.t.tipus), f: x.l.t.pla };
     else if (x.t === 'prop') con = {};
     else if (x.t === 'falta') { if (!x.nits) { con = { f: 1, ic: '?' }; return; } con = { f: 1 };
       node('falta', 'f-' + j, '<i class="rl-f">' + x.nits + '</i>', x.nits === 1 ? 'nit' : 'nits', 'per decidir', nitsT(x.nits) + ' per decidir, ' + rangCurt(x.B[0].de, x.B[x.B.length - 1].a)); con = { f: 1 }; }
-    else if (x.t === 'parada') { var fa = quantesNits(x.B), hi = avui >= x.de && avui < Math.max(x.a, x.de + 1), t = x.c + ', ' + rangCurt(x.de, x.a) + (x.nits ? ', ' + nitsT(x.nits) + (fa ? ' (' + (fa === x.nits ? 'sense allotjament' : fa + ' sense allotjament') + ')' : '') : ', de pas');
+    else if (x.t === 'parada') { var pl = 0; for (var k = x.de; k < x.a; k++) { var hn = hotelNit(k); if (hn && hn.pla) pl++; } var fa = quantesNits(x.B) + pl, hi = avui >= x.de && avui < Math.max(x.a, x.de + 1), t = x.c + ', ' + rangCurt(x.de, x.a) + (x.nits ? ', ' + nitsT(x.nits) + (fa ? ' (' + (fa === x.nits ? 'per reservar' : fa + ' per reservar') + ')' : '') : ', de pas');
       if (!x.nits) node('pas', 'p-' + x.i, '<i class="rl-f">' + (x.i + 1) + '</i>', esc(x.c), 'de pas', t);
       else node((fa ? 'mig' : 'ple') + (hi ? ' hi' : ''), 'p-' + x.i, '<i class="rl-f" data-fotoc="' + esc(x.c) + '" style="--c:' + fosc(color(x.c)) + '"><em>' + (x.i + 1) + '</em></i>', esc(x.c), hi ? 'Hi sou avui' : nitsT(x.nits), t); } });
   return '<div class="rl-w"><ol class="rl">' + h + '</ol></div>'; }
@@ -100,7 +100,7 @@ var NODE = {
     var foto = fotoDe(x.c);
     return '<section class="rv-p' + (hi ? ' ara' : '') + (foto ? ' amb-foto' : '') + '" id="p-' + x.i + '" data-p="' + x.i + '" data-foto="' + esc(x.c) + '" style="--c:' + color(x.c) + '"><header>' + (foto ? fotoHtml(foto) : '') + num + cap + '<span class="rv-d"><b>' + rangCurt(x.de, x.a) + '</b>' + (x.nits ? '<small>' + nitsT(x.nits) + '</small>' : '') + '</span></header>' +
       x.H.slice().sort(function(a, b){ return dn(a.entrada) - dn(b.entrada); }).map(function(a){ return filaHotel(a, x, avui); }).join('') +
-      x.B.map(function(b){ return '<div class="rv-buit"><span class="rv-ic" aria-hidden="true">🌙</span><span><b>' + nitsT(b.a - b.de) + ' sense allotjament</b>' + (x.B.length > 1 || x.H.length ? '<small>' + rangCurt(b.de, b.a) + '</small>' : '') + '</span>' + botoFalta('A', x.c, '', b.de, b.a, 'Afegir') + '</div>'; }).join('') +
+      x.B.map(function(b){ return '<div class="rv-buit"><span class="rv-ic" aria-hidden="true">🌙</span><span><b>' + nitsT(b.a - b.de) + ' sense allotjament</b>' + (x.B.length > 1 || x.H.length ? '<small>' + rangCurt(b.de, b.a) + '</small>' : '') + '</span>' + '<span class="rv-bts">' + botoIdees('p-' + x.i) + botoFalta('A', x.c, '', b.de, b.a, 'Afegir') + '</span></div>'; }).join('') +
       x.X.map(function(o){ return filaPla(o, x.c, avui); }).join('') + '</section>'; },
   tram: function(x, N, j, avui){ return filaTram(x.l, avui); },
   prop: function(){ return '<div class="rv-prop" aria-hidden="true"></div>'; },
@@ -108,11 +108,12 @@ var NODE = {
   falta: function(x, N, j){
     var tit = x.nits ? nitsT(x.nits) + ' per decidir' : x.torna ? 'Falta la tornada a ' + esc(x.c1) : esc(deN(x.c0)).replace(/^d/, 'D') + ' a ' + esc(x.c1);
     var sub = x.nits ? punts([rangCurt(x.B[0].de, x.B[x.B.length - 1].a), x.c0 && x.c1 ? 'entre ' + x.c0 + ' i ' + x.c1 : '']) : 'Sense transport apuntat';
-    return '<div class="rv-falta" id="f-' + j + '"><div>' + (x.nits ? '<span class="rv-ic" aria-hidden="true">🌙</span>' : '') + '<span><b>' + tit + '</b><small>' + sub + '</small></span><span class="rv-bts">' + (x.nits ? botoFalta('A', '', '', x.B[0].de, x.B[x.B.length - 1].a, 'Allotjament') : '') + (x.sense ? botoFalta('T', x.c0, x.c1, x.nits ? x.n0 : x.n1, null, 'Transport') : '') + '</span></div></div>'; }
+    return '<div class="rv-falta" id="f-' + j + '"><div>' + (x.nits ? '<span class="rv-ic" aria-hidden="true">🌙</span>' : '') + '<span><b>' + tit + '</b><small>' + sub + '</small></span><span class="rv-bts">' + (x.nits || (x.c0 && x.c1) ? botoIdees('f-' + j) : '') + (x.nits ? botoFalta('A', '', '', x.B[0].de, x.B[x.B.length - 1].a, 'Allotjament') : '') + (x.sense ? botoFalta('T', x.c0, x.c1, x.nits ? x.n0 : x.n1, null, 'Transport') : '') + '</span></div></div>'; }
 };
 /* quanta estona s'està en un lloc de pas, si se saben les hores */
 function escala(x, N, j){ var a = N[j - 1], b = N[j + 1]; if (!a || !b || a.t !== 'tram' || b.t !== 'tram' || !a.l.h1 || !b.l.h0) return 'de pas';
   var m = (b.l.d0 - a.l.d1) * 1440 + hm(b.l.h0) - hm(a.l.h1); return m > 0 && m <= 1440 ? 'escala de ' + (m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min') : 'de pas'; }
+function botoIdees(id){ return '<button class="chipbtn ia" data-idees="' + id + '">' + ICO_IA + 'Idees</button>'; }
 function botoFalta(k, c0, c1, de, a, t){ return potEditar() ? '<button class="chipbtn mes" data-falta="' + esc([k, c0, c1, de == null ? '' : ds(de), a == null ? '' : ds(a)].join('|')) + '"><i aria-hidden="true">＋</i>' + t + '</button>' : ''; }
 
 /* una fila que s'obre en tocar-la: a la vista, el que cal; a dins, la resta */
@@ -125,8 +126,13 @@ function llocIti(q){ return q ? '<a class="rv-ll" target="_blank" rel="noopener"
 function editaIti(k, o, nom){ return potEditar() ? '<button class="chipbtn" data-obre="' + k + ':' + esc(o.id) + '" aria-label="Editar ' + esc(nom) + '">Editar</button>' : ''; }
 function cancelIti(o){ return fet('Cancel·lació gratis fins', o.cancelFins ? fdC(dn(o.cancelFins)) : '') + fet('Notes', o.notes); }
 
+/* el que encara s'ha de reservar: els preus d'avui, apuntar la reserva quan estigui feta i treure-ho */
+function peuPla(k, o, url){ return '<a class="pin falta anar" target="_blank" rel="noopener" href="' + esc(url) + '">Veure preus →</a>' + (potEditar() ? '<button class="chipbtn" data-obre="' + k + ':' + esc(o.id) + '">Ja està reservat</button>' : ''); }
+function treuPla(o){ return potEditar() ? '<button class="chipbtn" data-treupla="' + esc(o.id) + '">Treure</button>' : ''; }
 function filaHotel(o, p, avui){
   var e = dn(o.entrada), s = dn(o.sortida), sencer = p && e === p.de && s === p.a, nom = o.nom || 'Allotjament';
+  if (o.pla) return filaIti({ id: cardId('A', o.id), cl: 'k-A pla', ic: '🌙', tit: 'Allotjament per reservar', avui: false, sub: punts([sencer || e == null ? '' : rangCurt(e, s) + ' · ' + nitsT(s - e), o.est ? aprox(o.est) + ' per persona i nit' : '']),
+    peu: peuPla('A', o, preusNits({ lloc: o.ciutat, pais: o.pais, de: e, a: s })), fets: (o.fer || []).length ? fet('Què s’hi pot fer', o.fer.join(', ')) : '', arx: '', acc: treuPla(o) });
   return filaIti({ id: cardId('A', o.id), cl: 'k-A', ic: aIcon(o.tipus), tit: nom, avui: avui === e,
     sub: punts([sencer || e == null ? '' : rangCurt(e, s) + (s != null ? ' · ' + nitsT(s - e) : ''), o.plataforma, o.esmorzar ? 'esmorzar inclòs' : '', !p ? o.ciutat : '']),
     peu: llocIti(o.adreca) + avisPagament('allotjaments', o),
@@ -143,6 +149,8 @@ function avisDespesa(g){ if (alFinal('despeses', g)) return ''; var f = partsDe(
   return f ? '<button class="pin falta anar" data-andesp="' + esc(g.id) + '">' + (f === 1 ? 'Falta 1' : 'Falten ' + f) + ' per pagar →</button>' : ''; }
 /* un trajecte entre dues parades */
 function filaTram(l, avui){
+  if (l.t.pla) return filaIti({ id: cardId('T', l.t.id), cl: 'k-T pla m-' + modeDe(l.t.tipus), ic: tIcon(l.t.tipus), tit: String(l.t.tipus || 'Transport').split('/')[0].trim() + ' a ' + (l.de || '?'), avui: false, sub: punts([fdC(l.d0), l.t.dur, l.t.est ? aprox(l.t.est) + ' per persona' : '']),
+    peu: peuPla('T', l.t, preusTram({ mode: modeDe(l.t.tipus) === 'avio' ? 'Vol' : '', de: l.o, a: l.de, dia: l.d0 })), fets: '', arx: '', acc: treuPla(l.t) });
   var o = l.t, mes = l.d1 - l.d0, md = modeDe(o.tipus), tipus = String(o.tipus || 'Transport').split('/')[0].trim(), alt = /^altres?$/i.test(tipus);
   var h = l.h0 || l.h1 ? '<b class="rv-h">' + esc(l.h0 || '?') + (l.h1 ? ' – ' + esc(l.h1) + (mes > 0 ? '<sup title="Arriba ' + esc(fdC(l.d1)) + '">+' + mes + '</sup>' : '') : '') + '</b>' : '';
   return filaIti({ id: cardId('T', o.id, l.torn), cl: 'k-T m-' + md, ic: tIcon(o.tipus), tit: (alt ? 'Trajecte' : tipus) + ' a ' + (l.de || '?'), avui: avui === l.d0,

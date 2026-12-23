@@ -153,7 +153,9 @@ function comptesPersona(X){ X = X || deutes(); var C = costPersones(), R = {};
 function catVal(c){ return c.sub ? despesesDia().filter(function(g){ return subDe(g).sub === c.sub; }).reduce(function(a, g){ return a + (+g.eur || 0); }, 0)
   : llista(c.k).reduce(function(a, o){ return a + totalItem(o); }, 0); }
 function totalViatge(){ return KS_RES.concat(['despeses']).reduce(function(a, k){ return a + (k === 'despeses' ? despesesDia() : llista(k)).reduce(function(b, o){ return b + importDe(k, o); }, 0); }, 0); }
-function hiHaDespeses(){ return KS_RES.some(function(k){ return llista(k).length; }) || llista('despeses').length > 0; }
+/* les reserves de debò (els «per reservar» que surten de les idees encara no costen res) */
+function reals(k){ return llista(k).filter(function(o){ return !o.pla; }); }
+function hiHaDespeses(){ return KS_RES.some(function(k){ return reals(k).length; }) || llista('despeses').length > 0; }
 function trobaD(k, id){ return llista(k).filter(function(x){ return x.id === id; })[0] || null; }
 
 /* =================== PESTANYA «DESPESES» =================== */
@@ -202,7 +204,7 @@ function grupsTipus(){
   subsG().concat(G.map(subDe)).forEach(function(c){ if (vist[c.sub]) return; vist[c.sub] = 1;
     var L = G.filter(function(g){ return subDe(g).sub === c.sub; }).map(function(g){ return { k: 'despeses', o: g }; }).sort(nou);
     if (L.length) T.push({ id: c.sub, n: c.n, ic: c.ic, c: c.c, L: L, u: ['despesa', 'despeses'] }); });
-  CATS_RES.forEach(function(c){ var L = llista(c.k).map(function(o){ return { k: c.k, o: o }; }).sort(function(a, b){ return (dataDe(a.k, a.o) || 9e9) - (dataDe(b.k, b.o) || 9e9); });
+  CATS_RES.forEach(function(c){ var L = reals(c.k).map(function(o){ return { k: c.k, o: o }; }).sort(function(a, b){ return (dataDe(a.k, a.o) || 9e9) - (dataDe(b.k, b.o) || 9e9); });
     if (L.length) T.push({ id: c.k, n: c.p, ic: c.ic, c: c.c, L: L, u: ['reserva', 'reserves'] }); });
   return T; }
 function llistaPerTipus(){
@@ -218,7 +220,7 @@ function llistaPerTipus(){
 /* per dies: abans del viatge, en ordre; un cop ha començat, el més nou a dalt */
 function llistaPerDia(){
   var r = rang(), avui = dn(SV.avui()), s = r && avui < r[0] ? 1 : -1, cur, h = '';
-  var L = []; KS_RES.forEach(function(k){ llista(k).forEach(function(o){ L.push({ k: k, o: o, n: dataDe(k, o) }); }); }); despesesDia().forEach(function(g){ L.push({ k: 'despeses', o: g, n: dn(g.data) }); });
+  var L = []; KS_RES.forEach(function(k){ reals(k).forEach(function(o){ L.push({ k: k, o: o, n: dataDe(k, o) }); }); }); despesesDia().forEach(function(g){ L.push({ k: 'despeses', o: g, n: dn(g.data) }); });
   L.sort(function(a, b){ return (a.n == null) - (b.n == null) || s * (a.n - b.n) || s * (a.o.creat || '').localeCompare(b.o.creat || ''); });
   L.forEach(function(x, i){ if (i && x.n === cur) return; cur = x.n; var del = L.filter(function(y){ return y.n === cur; });
     h += '<section class="tg obert"><div class="tg-cap fix"><span class="tg-t"><b>' + (cur == null ? 'Sense data' : esc(dataLlarga(cur))) + '</b></span>' + (del.length > 1 ? '<span class="tg-q"><b>' + eur(del.reduce(function(a, y){ return a + importDe(y.k, y.o); }, 0)) + '</b></span>' : '') + '</div>' +
@@ -302,7 +304,7 @@ function vistaDeutes(X){
   if (A.length || !soc) h += bloc('ara', 'Per pagar ara', A, 'a', 'No hi ha cap pagament pendent.');
   if (P.length) h += '<section class="qd-p fets"><button class="qd-cap" data-qdfets="1" aria-expanded="' + QD_FETS + '"><h3>Ja pagat</h3><small>' + plural(P.length, 'pagament', 'pagaments') + '</small>' + CHEV + '</button>' + (QD_FETS ? '<ul>' + P.map(filaFet).join('') + '</ul>' : '') + '</section>';
   return h; }
-function teFinals(){ return llista('despeses').some(function(g){ return alFinal('despeses', g); }) || KS_RES.some(function(k){ return llista(k).some(function(o){ return alFinal(k, o); }); }); }
+function teFinals(){ return llista('despeses').some(function(g){ return alFinal('despeses', g); }) || KS_RES.some(function(k){ return reals(k).some(function(o){ return alFinal(k, o); }); }); }
 function perQue(L){ return punts(L.map(function(x){ return titolDe(x.k, x.o) + (x.p.dif ? ' (diferència)' : '') + (L.length > 1 ? ' ' + junt(eur(x.p.q)) : ''); })); }
 function filaDeute(d, i){ return '<li class="qd">' + cara(d.a, 'paga') + '<span class="qd-t"><span><b>' + esc(d.de) + '</b> paga a <b>' + esc(d.a) + '</b></span>' + (d.L ? '<small>' + perQue(d.L) + '</small>' : '') + '</span><b class="qd-q">' + eur(d.q) + '</b><button class="chipbtn marcar" data-qd="' + i + '">Marcar pagat</button></li>'; }
 /* de tothom: per qui cobra. A dalt, a qui es paga, per què i quant; a sota, les cares de qui encara no ho ha fet */
@@ -393,7 +395,7 @@ function grafDies(){
       (t >= .005 ? '<span class="pic" style="bottom:calc(' + (t / mx * 100).toFixed(2) + '% + 4px)">' + (t >= 10 ? Math.round(t).toLocaleString('ca-ES') : eur(t).replace(/\s?\S+$/, '')) + '</span>' : '') + '</span>' +
       '<span class="dl">' + (d.lab ? '<small class="fv">' + d.lab + '</small>' : '<b>' + dt.getUTCDate() + '</b><small>' + (dt.getUTCDate() === 1 || d.n === r0 ? MO[dt.getUTCMonth()] : WD[dt.getUTCDay()]) + '</small>') + '</span></button>'; });
   return apartat(qui ? 'Despesa per dia ' + esc(deN(qui)) : 'Despesa per dia i persona', h + '</div></div><div class="chart-legend">' + T.map(function(c){ return '<span><i style="background:' + c.c + '"></i>' + esc(c.n) + '</span>'; }).join('') + '</div>',
-    llista('transports').length ? '<div class="seg segp" role="group" aria-label="Transports al gràfic"><button data-dtrans="1" aria-pressed="' + DTRANS + '">Amb transports</button><button data-dtrans="0" aria-pressed="' + !DTRANS + '">Sense</button></div>' : '', 'rs-di'); }
+    reals('transports').length ? '<div class="seg segp" role="group" aria-label="Transports al gràfic"><button data-dtrans="1" aria-pressed="' + DTRANS + '">Amb transports</button><button data-dtrans="0" aria-pressed="' + !DTRANS + '">Sense</button></div>' : '', 'rs-di'); }
 /* en passar per un dia (o tocar-lo), el detall al costat de la columna */
 function fitxaDia(el){ var w = $('.rs-di .tg-cos'), t = w && w.querySelector('.di-f'), x = el && DIES_G[+el.dataset.di]; $$('.dia.sel').forEach(function(d){ d.classList.remove('sel'); });
   if (!w || !x || !(x.t > .004)) { if (t) t.remove(); return; }

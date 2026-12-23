@@ -82,8 +82,8 @@ function generica(c){ var t = pla(c), L = /platja|playa|beach|\bbay\b|badia|bahi
 function posaFoto(x, f){ if (!f || x.classList.contains('amb-foto')) return; x.classList.add('amb-foto'); x.querySelector('header').insertAdjacentHTML('afterbegin', fotoHtml(f)); }
 function posaCercles(){ $$('[data-fotoc]').forEach(function(x){ var f = fotoDe(x.dataset.fotoc); if (f && !x.querySelector('img')) x.insertAdjacentHTML('afterbegin', '<img src="' + esc(f.u) + '" alt="" decoding="async">'); }); }
 function posaFotos(){ posaCercles();
-  $$('[data-foto]').forEach(function(el){ var c = el.dataset.foto, k = clauFoto(c), f = FOTOS[k]; if (!k || !el.querySelector('header')) return;
-    posaFoto(el, fotoDe(c));
+  $$('[data-foto],[data-fotoc]').forEach(function(el){ var c = el.dataset.foto || el.dataset.fotoc, k = clauFoto(c), f = FOTOS[k]; if (!k || (el.dataset.foto && !el.querySelector('header'))) return;
+    if (el.dataset.foto) posaFoto(el, fotoDe(c));
     if (FOTOS_ARA[k] || (f && f.u && (!f.g || (Date.now() - f.t < 6048e5 && !(f.sl && onEs(c)))))) return;   // la genèrica es torna a mirar al cap d'una setmana, o quan ja se sap on és el lloc
     FOTOS_ARA[k] = 1; buscaFoto(c).then(function(f){ $$('[data-foto]').forEach(function(x){ if (clauFoto(x.dataset.foto) === k) posaFoto(x, f); }); posaCercles(); }, function(){ delete FOTOS_ARA[k]; }); }); }
 function treuFoto(p){ p.classList.remove('amb-foto'); $$('.rv-foto,.rv-cred', p).forEach(function(x){ x.remove(); }); }
