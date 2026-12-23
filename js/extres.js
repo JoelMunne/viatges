@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798055954';   // la posa build.py
+var VW_VERSIO = '1798063029';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -57,20 +57,19 @@ pintar = function(){
   var fab = $('#fab'), nota = TAB === 'notes';
   fab.innerHTML = '<span style="font-size:20px;line-height:1">＋</span> ' + (nota ? 'Nota' : 'Afegir'); fab.dataset.nou = nota ? 'notes' : '';
   menuAfegir();
-  document.body.classList.toggle('t-mapa', TAB === 'mapa'); if (TAB !== 'mapa') document.body.classList.remove('mg-ob');
+  document.body.classList.toggle('t-mapa', TAB === 'mapa'); if (TAB !== 'mapa') { document.body.classList.remove('mg-ob'); MAPA_ENTRA = true; }
   if (!NOUS_TABS[TAB]) { pintarAnt.apply(this, arguments); fab.classList.remove('hide'); return; }
-  pintarCap(); fab.classList.remove('hide'); tancarFab();
+  pintarCap(); if (!CFG) posaFoto(); fab.classList.remove('hide'); tancarFab();
   if (TAB === 'mapa' && mapaIgual()) return;   // si no ha canviat res de la ruta, el mapa es queda com està
   $('#main').innerHTML = NOUS_TABS[TAB]();
   if (TAB === 'mapa') dibuixarMapa();
-  if (typeof posaFoto === 'function' && !(CFG && CFG.foto)) posaFoto();
 };
 /* el menú «Afegir», en dos grups perquè es vegi la diferència: les reserves i les activitats surten al calendari i a l'itinerari (les reserves només les afegeix qui pot editar);
    les despeses del dia a dia (un taxi, un sopar…) només compten als comptes. «Tornar diners a algú» només surt a la pestanya Despeses */
 function menuAfegir(){ var m = $('#fabmenu'); if (!m || !D) return; var res = potEditar();
   var b = function(k, ic, n, c, sol){ return '<button data-new="' + esc(k) + '"' + (sol ? ' class="sol"' : '') + '><i style="--c:' + c + '" aria-hidden="true">' + ic + '</i><span>' + esc(n) + '</span></button>'; }, g = function(t, s){ return '<p class="fm-g"><b>' + t + '</b>' + s + '</p>'; };
   var plans = subsG().filter(function(c){ return c.sub === 'entrades'; }), dia = subsG().filter(function(c){ return c.sub !== 'entrades'; }), bs = function(L){ return L.map(function(c, i){ return b('dia:' + c.sub, c.ic, c.n, c.c, i === L.length - 1 && L.length % 2); }).join(''); };   // si l'últim queda sol a la fila, l'omple
-  var h = '<b class="fm-t">Què vols afegir?</b>' + (res ? g(plans.length ? 'Reserves i plans' : 'Reserves', 'surten al calendari i a l’itinerari') + b('allotjaments', '🏨', 'Allotjament', '#0E8C7A') + b('transports', '✈️', 'Vol, tren, bus…', '#E58E1A') + bs(plans) + g('Despeses del dia a dia', 'només als comptes') + bs(dia) : bs(dia.concat(plans))) +
+  var h = '<b class="fm-t">Què vols afegir?</b>' + (res ? g(plans.length ? 'Reserves i plans' : 'Reserves', 'surten al calendari i a l’itinerari') + b('allotjaments', '🏨', 'Allotjament', '#0E8C7A') + b('transports', '✈️', 'Vol, tren, bus…', '#E58E1A') + plans.map(function(c){ return b('dia:' + c.sub, c.ic, c.n, c.c); }).join('') + '<button data-fer=""' + (plans.length % 2 ? '' : ' class="sol"') + '><i class="ia" aria-hidden="true">' + ICO_IA + '</i><span>Buscar què fer</span></button>' + g('Despeses del dia a dia', 'només als comptes') + bs(dia) : bs(dia.concat(plans))) +
     (TAB === 'desp' && hiHaDespeses() ? '<button class="fm-torna" data-new="dia:tornar"><i style="--c:#1B2640" aria-hidden="true">🤝</i><span>Tornar diners a algú</span></button>' : '');
   if (m._h !== h) { m._h = h; m.innerHTML = h; } }
 /* a l'iPhone una data o una hora sense omplir surt en blanc: s'apunta aquí i l'estil hi posa un text */
@@ -182,7 +181,7 @@ SERV.webLlocs = function(llista2){
   return VIATGE.canviar(function(S){ potEditarS(S); var L = S.llocs = S.llocs || {};
     (llista2 || []).slice(0, 20).forEach(function(x){ var k = String(x.clau || '').trim().toLowerCase().slice(0, 200), la = +x.lat, lo = +x.lon;
       if (!k || !(la >= -90 && la <= 90) || !(lo >= -180 && lo <= 180)) return;
-      L[k] = { lat: Math.round(la * 1e5) / 1e5, lon: Math.round(lo * 1e5) / 1e5, nom: String(x.nom || '').slice(0, 160) }; });
+      L[k] = { lat: Math.round(la * 1e5) / 1e5, lon: Math.round(lo * 1e5) / 1e5, nom: String(x.nom || '').slice(0, 160) }; if (x.en && pla(x.en) !== pla(k)) L[k].en = String(x.en).slice(0, 80); });   // en: com se'n diu en anglès, per buscar-hi busos i trens
     if (Object.keys(L).length > 600) throw new Error('Massa ubicacions desades.');
   }).then(function(){ return SV.copia(VIATGE.estat); });
 };
@@ -201,7 +200,7 @@ function cercaPhoton(q, prop){ q = String(q || '').trim(); if (q.length < 2) ret
   return fetch(url).then(function(r){ return r.json(); }).then(function(j){
     var vist = {}, out = (j.features || []).filter(function(f){ var p = f.properties || {}; return p.osm_key !== 'highway' || p.type === 'house'; }).map(function(f){ var p = f.properties || {}, t = TIPUS_LLOC[p.osm_value] || '';
       var adr = [p.street ? p.street + (p.housenumber ? ' ' + p.housenumber : '') : '', p.city && p.city !== p.name ? p.city : '', p.state && p.state !== p.name && p.state !== p.city ? p.state : '', p.country && p.country !== p.name ? p.country : ''].filter(Boolean);
-      return { nom: p.name || adr[0] || q, sub: [t].concat(adr).filter(Boolean).join(', '), adreca: [p.name].concat(adr).filter(Boolean).join(', '), ciutat: p.city || p.county || '',
+      return { nom: p.name || adr[0] || q, sub: [t].concat(adr).filter(Boolean).join(', '), adreca: [p.name].concat(adr).filter(Boolean).join(', '), ciutat: p.city || p.county || '', tip: t, cc: String(p.countrycode || '').toUpperCase(), pais: p.country || '', reg: p.state || '',
         etiqueta: [p.name].concat(adr.slice(-2)).filter(Boolean).join(', '), pob: /^(place|boundary)$/.test(p.osm_key), lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] }; })
       .filter(function(x){ var k = x.adreca + '|' + Math.round(x.lat * 100) + Math.round(x.lon * 100); if (vist[k]) return false; vist[k] = 1; return true; });
     CERCA_CACHE[url] = out; return out; }); }
@@ -218,7 +217,7 @@ function cercadorLloc(inp, mode, onTria){
     caixa.hidden = !items.length;
     caixa.innerHTML = items.map(function(x, i){ return '<button type="button" role="option" class="sug-i' + (i === sel ? ' act' : '') + '" data-i="' + i + '"><b>' + esc(x.nom) + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</button>'; }).join(''); };
   var tria = function(x){
-    inp.value = mode === 'adreca' ? x.adreca : x.nom; inp._ll = x.lat != null ? { lat: x.lat, lon: x.lon, nom: x.etiqueta || x.sub } : llocDe(x.nom);
+    inp.value = mode === 'adreca' ? x.adreca : x.nom; inp._ll = x.lat != null ? { lat: x.lat, lon: x.lon, nom: x.etiqueta || x.sub, en: x.en } : llocDe(x.nom);
     items = []; pinta(); posaMarca(); ultim = inp.value; if (onTria) onTria(x); };
   inp.addEventListener('input', function(){
     if (inp.value === ultim) return; ultim = inp.value; inp._ll = null; posaMarca(); clearTimeout(t); sel = -1;
@@ -226,7 +225,8 @@ function cercadorLloc(inp, mode, onTria){
     var ja = mode === 'ciutat' ? ciutatsUsades().filter(function(c){ return c.toLowerCase().indexOf(q.toLowerCase()) === 0 && c.toLowerCase() !== q.toLowerCase(); }).slice(0, 3)
       .map(function(c){ var l = llocDe(c); return { nom: c, sub: 'Ja és al viatge' + (l && l.nom ? ' · ' + l.nom : ''), lat: l ? l.lat : null, lon: l ? l.lon : null, etiqueta: l && l.nom }; }) : [];
     items = ja; pinta();
-    t = setTimeout(function(){ cercaPhoton(q).then(function(R){ if (inp.value.trim() !== q) return; inp._res = R; items = ja.concat(R).slice(0, 8); pinta(); }).catch(function(){}); }, 280); });
+    var posa = function(R){ if (inp.value.trim() !== q) return; inp._res = R; var J = ja.map(function(x){ return pla(x.nom); }), a = sel >= 0 && items[sel]; items = ja.concat(R.filter(function(x){ return J.indexOf(pla(x.nom)) < 0; })).slice(0, 8); sel = a ? items.map(function(x){ return pla(x.nom) + x.lat; }).indexOf(pla(a.nom) + a.lat) : -1; pinta(); };
+    t = setTimeout(function(){ (mode === 'ciutat' ? cercaLloc(q, null, posa) : cercaPhoton(q)).then(posa).catch(function(){}); }, 240); });
   inp.addEventListener('keydown', function(e){ if (caixa.hidden) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; pinta(); }
     else if (e.key === 'Enter' && sel >= 0) { e.preventDefault(); tria(items[sel]); } else if (e.key === 'Escape') { e.stopPropagation(); items = []; pinta(); } });
@@ -242,12 +242,12 @@ formulari = function(k, o){
   cercadorLloc($('#f_adreca'), 'adreca', function(x){ var c = $('#f_ciutat'); if (c && !c.value.trim() && x.ciutat) { c.value = x.ciutat; c.dispatchEvent(new Event('input')); } });
   var sv = $('#save'); if (sv) { var desarOrig = sv.onclick;
     sv.onclick = function(){ var b = this, L = [];
-      ['f_origen', 'f_desti', 't_origen', 't_desti', 'f_ciutat', 'f_adreca'].forEach(function(id){ var e = $('#' + id); if (!e || !e.value.trim()) return;
+      ['f_origen', 'f_desti', 't_origen', 't_desti', 'f_ciutat', 'f_adreca'].concat($$('.esc:not([hidden]) .esc-c input').map(function(x){ return x.id; })).forEach(function(id){ var e = $('#' + id); if (!e || !e.value.trim()) return;
         // escrit sense tocar cap proposta: si n'hi ha una que es diu igual, és aquella (així el mapa no l'ha de buscar cada cop)
-        if (!e._ll && id !== 'f_adreca' && !llocDe(e.value)) { var x = (e._res || []).filter(function(r){ return pla(r.nom) === pla(e.value); })[0]; if (x) e._ll = { lat: x.lat, lon: x.lon, nom: x.etiqueta || x.sub }; }
+        if (!e._ll && id !== 'f_adreca' && !llocDe(e.value)) { var x = (e._res || []).filter(function(r){ return (r.noms || [r.nom]).some(function(n){ return pla(n) === pla(e.value); }); })[0]; if (x) e._ll = { lat: x.lat, lon: x.lon, nom: x.etiqueta || x.sub, en: x.en }; }
         if (!e._ll) return;
         var cl = (id === 'f_adreca' ? '@' : '') + e.value.trim().toLowerCase(), v = llocDe(cl);
-        if (!v || v.lat !== e._ll.lat || v.lon !== e._ll.lon) L.push({ clau: cl, lat: e._ll.lat, lon: e._ll.lon, nom: e._ll.nom }); });
+        if (!v || v.lat !== e._ll.lat || v.lon !== e._ll.lon) L.push({ clau: cl, lat: e._ll.lat, lon: e._ll.lon, nom: e._ll.nom, en: e._ll.en }); });
       if (!L.length || !potEditar()) return desarOrig.call(b);
       b.disabled = true; SENSE_PREVIS++; call('webLlocs', L).then(function(d){ D = d; VER = JSON.stringify(d); }).catch(function(){}).then(function(){ SENSE_PREVIS--; b.disabled = false; desarOrig.call(b); }); }; }
   return r;
@@ -261,12 +261,12 @@ function formLloc(nom, hotel){
     '<span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button>');
   var t = null, R = [], prop = veí ? { lat: veí[1], lon: veí[0] } : null;
   var busca = function(){ var q = $('#l_q').value.trim(); if (q.length < 2) { $('#l_res').innerHTML = ''; return; }
-    cercaPhoton(q, prop).then(function(x){ if (!$('#l_q') || $('#l_q').value.trim() !== q) return; R = x;
+    (hotel ? cercaPhoton(q, prop) : cercaLloc(q, prop)).then(function(x){ if (!$('#l_q') || $('#l_q').value.trim() !== q) return; R = x;
       $('#l_res').innerHTML = R.length ? R.map(function(x, i){ return '<button type="button" class="sug-i" data-li="' + i + '"><b>' + esc(x.nom) + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</button>'; }).join('') : '<p class="hint">No s’ha trobat res. Prova amb un altre nom o afegeix-hi el país.</p>'; })
       .catch(function(){ if ($('#l_res')) $('#l_res').innerHTML = '<p class="hint">No s’ha pogut buscar. Comprova la connexió.</p>'; }); };
   $('#l_q').oninput = function(){ clearTimeout(t); t = setTimeout(busca, 280); };
   $('#l_res').onclick = function(e){ var b = e.target.closest('[data-li]'); if (!b) return; var x = R[+b.dataset.li];
-    desarAmb(call('webLlocs', [{ clau: clau, lat: x.lat, lon: x.lon, nom: x.etiqueta || x.sub }]), nom + ': ubicació desada').catch(function(){}); };
+    desarAmb(call('webLlocs', [{ clau: clau, lat: x.lat, lon: x.lon, nom: x.etiqueta || x.sub, en: x.en }]), nom + ': ubicació desada').catch(function(){}); };
   busca(); setTimeout(function(){ var q = $('#l_q'); if (q) { q.focus(); q.select(); } }, 30);
 }
 
@@ -290,10 +290,10 @@ function infoitza(arrel){
 }
 /* ajudes per als títols de tota la web (s'afegeixen soles al costat de cada títol) */
 var AJUDES = {
-  'Calendari': 'Cada fila és una setmana i cada foto, un lloc on dormiu. Les rodones són els trajectes, amb l’hora de sortida.<br><br>A ratlles hi ha el que falta: en taronja, llocs sense allotjament; en gris, nits per decidir.<br><br><b>Toca un dia</b> per veure tot el que hi ha i afegir-hi coses. Els graus són els que hi sol fer aquells dies (mitjana de 5 anys); quan faltin menys de 15 dies, la previsió.',
-  'Itinerari': 'La ruta sencera, parada per parada i amb els mateixos números que el mapa: on dormiu, què hi feu i com aneu d’un lloc a l’altre.<br><br>A dalt teniu tot el viatge d’una ullada: el cercle verd vol dir que ja hi teniu on dormir i, a ratlles, el que encara falta. Toca una parada per anar-hi.<br><br>Toca qualsevol cosa per veure’n el localitzador, els bitllets i les notes. El que surt amb ratlles és el que encara falta per reservar.<br><br>Els diners són a «Despeses»: si en una reserva hi ha gent que encara ha de pagar, surt un avís taronja que t’hi porta.<br><br>Les fotos són de Wikimedia Commons.',
-  'Despeses': 'Tot el que costa el viatge. Toca una despesa per veure qui ha pagat, marcar un pagament o editar-la.<br><br>Sempre hi ha algú que avança els diners. La resta li torna la seva part de dues maneres:<br><b>Ara</b>: cadascú li paga i hi penja el comprovant. És el normal en hotels i vols.<br><b>Al final del viatge</b>: queda apuntat i es passen comptes al final. És el normal en menjars, taxis i compres.<br><br>Cada cercle és una persona: <b>taronja</b> si ha de pagar ara, <b>blau</b> si ho farà al final i <b>verd</b> si ja ha pagat o és qui ha avançat els diners.<br><br>A <b>Qui deu a qui</b> hi ha tot el que falta per pagar.<br><br>Un vol, un tren o un bus entre ciutats s’afegeix com a reserva, i així surt al calendari i al mapa. Un taxi o un tuk-tuk per la ciutat, com a «Taxis i desplaçaments».',
-  'Per pagar ara': 'Les parts que cadascú encara ha de tornar a qui va avançar els diners. Toca la persona quan hagi fet el bizum o la transferència, i penja-hi el comprovant. Si una persona en deu més d’una a la mateixa, es paguen totes juntes.',
+  'Calendari': 'Cada fila és una setmana i cada foto, un lloc on dormiu. Les rodones són els trajectes, amb l’hora de sortida.<br><br>A ratlles hi ha el que falta: en taronja, llocs sense allotjament; en gris, nits per decidir.<br><br><b>Toca un dia</b> per veure tot el que hi ha i afegir-hi coses. Els graus i les gotes són el que hi sol fer aquells mateixos dies (mitjana de 5 anys): 7/10 vol dir que hi plou 7 de cada 10 dies. Quan faltin menys de 15 dies, la previsió.<br><br>Amb <b>Què fer</b>, una IA us proposa coses per veure en aquell lloc.',
+  'Itinerari': 'La ruta sencera, parada per parada i amb els mateixos números que el mapa: on dormiu, què hi feu i com aneu d’un lloc a l’altre.<br><br>A dalt teniu tot el viatge d’una ullada: el cercle verd vol dir que ja hi teniu on dormir i, a ratlles, el que encara falta. Toca una parada per anar-hi.<br><br>Toca qualsevol cosa per veure’n el localitzador, els bitllets i les notes. El que surt amb ratlles és el que encara falta per reservar.<br><br>Els diners són a «Despeses»: si en una reserva hi ha gent que encara ha de pagar, surt un avís taronja que t’hi porta.<br><br>A la foto de cada lloc hi ha els graus de dia i, amb la gota, quants dies de cada 10 hi sol ploure en aquelles dates (mitjana de 5 anys; quan faltin menys de 15 dies, la previsió).<br><br>Amb <b>Què fer</b>, una IA us proposa coses per veure en aquell lloc.<br><br>Les fotos són de Wikimedia Commons i el temps, d’<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.',
+  'Despeses': 'Tot el que costa el viatge. Toca una despesa per veure qui ha pagat, marcar un pagament o editar-la.<br><br>Sempre hi ha algú que avança els diners. La resta li torna la seva part de dues maneres:<br><b>Ara</b>: cadascú li paga i ho marca (i, si vol, hi penja el comprovant). És el normal en hotels i vols.<br><b>Al final del viatge</b>: queda apuntat i es passen comptes al final. És el normal en menjars, taxis i compres.<br><br>Cada cercle és una persona: <b>taronja</b> si ha de pagar ara, <b>blau</b> si ho farà al final i <b>verd</b> si ja ha pagat o és qui ha avançat els diners.<br><br>A <b>Qui deu a qui</b> hi ha tot el que falta per pagar.<br><br>Un vol, un tren o un bus entre ciutats s’afegeix com a reserva, i així surt al calendari i al mapa. Un taxi o un tuk-tuk per la ciutat, com a «Taxis i desplaçaments».',
+  'Per pagar ara': 'Les parts que cadascú encara ha de tornar a qui va avançar els diners. Toca la persona quan hagi fet el bizum o la transferència. Si voleu, hi podeu penjar el comprovant. Si una persona en deu més d’una a la mateixa, es paguen totes juntes.',
   'Al final del viatge': 'Les despeses apuntades per passar comptes al final (menjars, taxis, compres…). En lloc de tornar-les una per una, la web calcula els mínims pagaments perquè tothom quedi en paus. Canvia sol cada cop que s’apunta una despesa. Toca la persona quan ho hagi pagat.',
   'Resum econòmic': 'Quant costa el viatge per persona i en què se’n van els diners. «p.p.» vol dir per persona. Amb «Descarregar Excel» tens un full de càlcul amb tot el detall per mirar-lo o enviar-lo.',
   'En què se’n va': 'Quina part dels diners va a cada cosa. Passa per sobre d’un tipus (o toca’l) per veure’n el percentatge al formatge.',
@@ -305,7 +305,7 @@ var AJUDES = {
   'On dormir': 'Preus reals d’ara mateix, per a les vostres dates i per a tots. Els busca trivago, que compara Booking, Trip.com, Agoda, Airbnb i més.<br><br>El preu gran és per persona i nit. «Qualitat-preu» té en compte el preu, la nota i si queda lluny del centre.<br><br>Toca’n un per obrir la web on s’ha trobat. En tornar, pots apuntar que ja està reservat o desar-lo a l’itinerari com a «per reservar».',
   'Com anar-hi': 'Preus reals d’ara mateix: els vols, de Kiwi.com, i els busos, trens i ferris, de 12Go. Els vols es miren com a molt per a 9 persones, que és el màxim que deixen.<br><br>«Recomanats» té en compte el preu, les hores, les escales i no haver de matinar gaire. Toca’n un per obrir la web on es compra. En tornar, pots apuntar que ja el teniu o desar-lo a l’itinerari com a «per reservar».',
   'Notes i documents': 'Informació útil per a tothom: l’assegurança, telèfons, adreces, enllaços… Hi pots adjuntar PDF o fotos. Tot es desa xifrat amb la contrasenya del viatge.',
-  'Quan paga la resta': '<b>Ara</b>: cadascú torna la seva part a qui ho ha pagat i hi penja el comprovant. Va bé per a hotels i vols.<br><b>Al final del viatge</b>: ningú paga res encara; es descompta quan passeu comptes. Va bé per a menjars, taxis i compres.<br><br>Ho pots canviar sempre que vulguis: els pagaments ja fets no es perden.',
+  'Quan paga la resta': '<b>Ara</b>: cadascú torna la seva part a qui ho ha pagat i ho marca. Si vol, hi pot penjar el comprovant. Va bé per a hotels i vols.<br><b>Al final del viatge</b>: ningú paga res encara; es descompta quan passeu comptes. Va bé per a menjars, taxis i compres.<br><br>Ho pots canviar sempre que vulguis: els pagaments ja fets no es perden.',
   'Arxius': 'Bitllets, confirmacions, factures… en PDF o foto. Es desen xifrats i tothom del viatge els pot obrir.',
   'Tornada': 'Si el bitllet inclou la tornada, posa-la aquí i sortirà també al calendari, a l’itinerari i al mapa.',
   'Entre qui es reparteix': 'Toca els noms per treure o posar gent. Amb «A parts iguals» l’import es divideix igual entre els marcats; amb «Imports concrets» poses quant li toca a cadascú (per exemple, si cadascú ha menjat una cosa diferent).',
@@ -431,7 +431,7 @@ function ferExcel(XL){
   if (RES.length) { ws = full('Reserves', '#E58E1A'); titol(ws, 'Detalls de les reserves', 'Una fila per reserva (si la van fer dues persones, surt una fila per a cadascuna).');
     var filesR = []; RES.forEach(function(x){ var o = x.o, k = x.k, fi = k === 'transports' ? dn(o.dataArribada) : k === 'allotjaments' ? dn(o.sortida) : null;
       (o.reserves && o.reserves.length ? o.reserves : [{}]).forEach(function(rr){
-        filesR.push([{ v: k === 'transports' ? o.tipus || 'Transport' : k === 'allotjaments' ? o.tipus || 'Allotjament' : 'Activitat', bold: true }, titolDe(k, o) + (k === 'allotjaments' && o.ciutat ? ', ' + o.ciutat : ''), k === 'transports' ? [o.companyia, o.num].filter(Boolean).join(' · ') : habit(o), dataXL(x.n), dataXL(fi),
+        filesR.push([{ v: k === 'transports' ? o.tipus || 'Transport' : k === 'allotjaments' ? o.tipus || 'Allotjament' : 'Activitat', bold: true }, titolDe(k, o) + (k === 'allotjaments' && o.ciutat ? ', ' + o.ciutat : ''), k === 'transports' ? [o.companyia, o.num, textEscales({ t: o })].filter(Boolean).join(' · ') : habit(o), dataXL(x.n), dataXL(fi),
           k === 'allotjaments' && x.n != null && fi != null ? fi - x.n : null, o.tornada && o.tornada.activa ? 'Sí' : '', rr.pagador || '', num(rr.preu) || null, dataXL(dn(rr.dataPagament)), rr.pagada ? { v: 'Sí', color: '#1F7A4A', bold: true } : 'No', o.plataforma || '', rr.localitzador || '', rr.pin || '', o.adreca || '', o.telefon || '', o.notes || '']); }); });
     taula(ws, 4, [{ t: 'Tipus', a: 14 }, { t: 'Què', a: 32 }, { t: 'Detall', a: 24, w: 1 }, { t: 'Inici', f: FMTD, a: 12 }, { t: 'Fi / arribada', f: FMTD, a: 13 }, { t: 'Nits', n: 1, a: 7 }, { t: 'Anada i tornada', c: 1, a: 10, w: 1 }, { t: 'Qui la paga', a: 14 }, { t: 'Import', n: 1, f: FMT }, { t: 'Es pot pagar fins', f: FMTD, a: 13 }, { t: 'Pagada', c: 1, a: 9 },
       { t: 'Plataforma', a: 16 }, { t: 'Localitzador', a: 16 }, { t: 'PIN', a: 10 }, { t: 'Adreça', a: 34, w: 1 }, { t: 'Telèfon', a: 16 }, { t: 'Notes', a: 40, w: 1 }], filesR, { color: '#C9780F' });
@@ -453,7 +453,7 @@ function ferExcel(XL){
   // ---------- 8. Itinerari
   ws = full('Itinerari', '#2F7FD1'); titol(ws, 'Itinerari', dates);
   var ev = [];
-  T.forEach(function(l){ ev.push([l.d0, hm(l.h0), l.h0 || '', l.t.tipus || 'Transport', l.o + ' → ' + l.de, [l.t.pla ? 'per reservar' : '', l.t.companyia, l.num, l.h1 ? 'arriba ' + (l.d1 > l.d0 ? fdC(l.d1) + ' ' : '') + l.h1 : '', locs(l.t) ? 'loc. ' + locs(l.t) : ''].filter(Boolean).join(' · ')]); });
+  T.forEach(function(l){ ev.push([l.d0, hm(l.h0), l.h0 || '', l.t.tipus || 'Transport', l.o + ' → ' + l.de, [l.t.pla ? 'per reservar' : '', l.t.companyia, l.num, textEscales(l), l.h1 ? 'arriba ' + (l.d1 > l.d0 ? fdC(l.d1) + ' ' : '') + l.h1 : '', locs(l.t) ? 'loc. ' + locs(l.t) : ''].filter(Boolean).join(' · ')]); });
   llista('allotjaments').forEach(function(a){ var e = dn(a.entrada), x = dn(a.sortida); if (e != null) ev.push([e, 1200, '', 'Allotjament', (a.nom || (a.pla ? 'Per reservar' : 'Allotjament')) + (a.ciutat ? ', ' + a.ciutat : ''), [x != null ? (x - e) + ' nits, fins ' + fdC(x) : '', a.adreca, locs(a) ? 'reserva ' + locs(a) : ''].filter(Boolean).join(' · ')]); });
   llista('activitats').concat(plansDesp()).forEach(function(x){ if (dn(x.data) != null) ev.push([dn(x.data), hm(x.hora), x.hora || '', 'Activitat', x.nom || 'Activitat', [x.tipus, x.ciutat, x.puntTrobada].filter(Boolean).join(' · ')]); });
   ev.sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; });

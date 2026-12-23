@@ -66,6 +66,7 @@ SERV.webDespesa = function(o){
       var nou = { tipus: tipus, data: /^\d{4}-\d{2}-\d{2}$/.test(o.data || '') ? o.data : SV.avui(), concepte: String(o.concepte || '').trim().slice(0, 120),
         categoria: subsG(S).some(function(c){ return c.sub === o.categoria; }) ? o.categoria : (subsG(S)[0] || {}).sub || 'altres', ciutat: String(o.ciutat || '').trim().slice(0, 80),
         quant: q, moneda: mon, canvi: canvi, eur: Math.round(q / canvi * 100) / 100, pagador: o.pagador, entre: entre, arxius: arxius };
+      if (o.treuPla) S.activitats = (S.activitats || []).filter(function(x){ return !(x.pla && x.id === o.treuPla); });
       if (/^\d{2}:\d{2}$/.test(o.hora || '') && nou.categoria === 'entrades' && tipus !== 'liquidacio') nou.hora = o.hora;   // les activitats surten al calendari i a l'itinerari
       if (parts) nou.parts = parts;
       if (tipus !== 'liquidacio') {
@@ -416,18 +417,18 @@ function triaTipus(k){ var w = $('.rs-tp .tg-cos'); if (!w || (w.dataset.k || ''
 /* sempre el mateix diàleg, sigui una part d'un hotel, uns comptes del final o la reserva en si.
    x = { titol, desc, items: [{ t, q, ref }], factura, obl, fer: function(fitxer, refs), altre: { t, fer } } */
 function dialegPagat(x){
-  var it = x.items || [], obl = !!x.obl, fx = null, marca = ' <small>' + (obl ? (x.factura ? 'obligatori' : 'obligatòria') : 'opcional') + '</small>', txt = x.factura ? 'Adjunta la factura o el comprovant' : 'Adjunta la captura del bizum o de la transferència';
+  var it = x.items || [], obl = !!x.obl, fx = null, txt = x.factura ? 'Adjunta la factura o el comprovant' : 'Adjunta la captura del bizum o de la transferència'; txt = obl ? '<b class="oblig">' + txt + '</b>' : txt + ' <small>opcional</small>';
   var marcats = function(){ return it.filter(function(y, i){ var c = $('[data-pgi="' + i + '"]'); return !c || c.checked; }); };
   obrirFull(x.titol || 'Marcar com a pagat', '<section>' + (x.cap || '') + (x.desc ? '<p class="pdesc">' + x.desc + '</p>' : '') +
     (it.length > 1 ? '<div class="pg-its">' + it.map(function(y, i){ return '<label><input type="checkbox" checked data-pgi="' + i + '"><span>' + esc(y.t) + '</span><b>' + eur(y.q) + '</b></label>'; }).join('') + '</div>' : '') +
-    '<label class="drop" id="drop"><span class="gran">' + CLIP + '</span><span id="cnom">' + txt + marca + '</span>' +
+    '<label class="drop' + (obl ? '' : ' mini') + '" id="drop"><span class="gran">' + CLIP + '</span><span id="cnom">' + txt + '</span>' +
     '<input type="file" id="cfile" accept="image/*,application/pdf,.pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>' +
     (x.altre ? '<button class="linkbtn" type="button" id="pg_altre">' + x.altre.t + '</button>' : '') + (x.nota ? '<p class="pg-nota">' + x.nota + '</p>' : '') + '</section>',
     '<span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button><button class="btn pri" id="save"' + (obl ? ' disabled' : '') + '>' + (x.boto || 'Marcar com a pagat') + '</button>');
   var estat = function(){ $('#save').disabled = (obl && !fx) || (it.length > 0 && !marcats().length); if ($('#pg_q')) $('#pg_q').textContent = eur(marcats().reduce(function(a, y){ return a + y.q; }, 0)); };
   $$('[data-pgi]').forEach(function(c){ c.onchange = estat; });
   $('#cfile').onchange = function(){ fx = this.files && this.files[0] || null; var gran = fx && fx.size > 15 * 1024 * 1024; if (gran) fx = null; $('#err').textContent = gran ? 'L’arxiu és massa gran (màxim 15 MB).' : '';
-    $('#cnom').innerHTML = fx ? esc(fx.name) : txt + marca; $('#drop').classList.toggle('ple', !!fx); estat(); };
+    $('#cnom').innerHTML = fx ? esc(fx.name) : txt; $('#drop').classList.toggle('ple', !!fx); estat(); };
   if (x.altre) $('#pg_altre').onclick = function(){ tancar(); x.altre.fer(); };
   $('#save').onclick = function(){ var b = this, refs = marcats().map(function(y){ return y.ref; }); if (b.disabled) return; b.disabled = true; b.textContent = 'Desant…';
     desarAmb((fx ? reduirImatge(fx) : Promise.resolve(null)).then(function(f){ return x.fer(f, refs); }), 'Pagament apuntat').catch(function(){ b.disabled = false; b.textContent = x.boto || 'Marcar com a pagat'; }); }; }
@@ -436,7 +437,7 @@ var NOTA_PAG = 'Un cop marcat, només el propietari del viatge ho pot desfer.';
 function pagarParts(de, a, L){
   var q = L.reduce(function(s, x){ return s + x.p.q; }, 0);
   dialegPagat({ cap: capPagat(de, a, q), desc: L.length === 1 ? 'Per «' + esc(titolDe(L[0].k, L[0].o)) + '»' + (L[0].p.dif ? ', la diferència entre les dues reserves' : '') + '.' : '',
-    items: L.map(function(x){ return { t: titolDe(x.k, x.o) + (x.p.dif ? ' (diferència)' : ''), q: x.p.q, ref: x.p.ref }; }), obl: opc('comprovant'), nota: NOTA_PAG,
+    items: L.map(function(x){ return { t: titolDe(x.k, x.o) + (x.p.dif ? ' (diferència)' : ''), q: x.p.q, ref: x.p.ref }; }), obl: opc('calComprovant'), nota: NOTA_PAG,
     fer: function(f, refs){ return call('webPagar', { refs: refs, fitxer: f }); } }); }
 /* un dels pagaments dels comptes del final */
 function pagarFinal(d){
@@ -444,7 +445,7 @@ function pagarFinal(d){
     fer: function(f){ return call('webDespesa', { tipus: 'liquidacio', quant: Math.round(d.q * 100) / 100, moneda: monedaBase(), canvi: 1, data: SV.avui(), pagador: d.de, entre: [d.a], fitxersNous: f ? [f] : [] }); } }); }
 /* la reserva en si, pagada a l'hotel o a la companyia */
 function pagarReserva(ref){ var p = ref.split('|'), o = trobaD(p[0], p[1]), r = o && o.reserves[+p[2]]; if (!r) return;
-  dialegPagat({ titol: 'Marcar com a pagada', boto: 'Marcar com a pagada', desc: '<b>' + esc(r.pagador) + '</b> ja ha pagat la reserva «' + esc(titolItem(p[0], o)) + '»' + (num(r.preu) ? ' (' + eur(num(r.preu)) + ')' : '') + '.', factura: true, obl: opc('comprovant'), nota: NOTA_PAG,
+  dialegPagat({ titol: 'Marcar com a pagada', boto: 'Marcar com a pagada', desc: '<b>' + esc(r.pagador) + '</b> ja ha pagat la reserva «' + esc(titolItem(p[0], o)) + '»' + (num(r.preu) ? ' (' + eur(num(r.preu)) + ')' : '') + '.', factura: true, obl: opc('calComprovant'), nota: NOTA_PAG,
     fer: function(f){ return call('webPagar', { reserva: true, k: p[0], id: p[1], ri: +p[2], fitxer: f }); } }); }
 
 /* =================== QUAN PAGA LA RESTA =================== */
@@ -454,7 +455,7 @@ function quanHtml(fi, ctx){
     return '<button type="button" role="radio" data-pmode="' + x[0] + '" aria-checked="' + (fi === (x[0] === 'comptat')) + '"><i aria-hidden="true"></i><span><b>' + x[1] + '</b><small data-qt="' + x[0] + '"></small></span></button>'; }).join('') + '</div>'; }
 function textosQuan(pagador, cad){
   var a = $('#modal [data-qt="comprovant"]'), b = $('#modal [data-qt="comptat"]'); if (!a || !b) return;
-  a.innerHTML = 'Cadascú paga ' + (cad > .004 ? '<b>' + eur(cad) + '</b>' : 'la seva part') + ' a ' + (pagador ? '<b>' + esc(pagador) + '</b>' : 'qui ho ha pagat') + (opc('comprovant') ? ' i hi penja el comprovant.' : '.');
+  a.innerHTML = 'Cadascú paga ' + (cad > .004 ? '<b>' + eur(cad) + '</b>' : 'la seva part') + ' a ' + (pagador ? '<b>' + esc(pagador) + '</b>' : 'qui ho ha pagat') + (opc('calComprovant') ? ' i hi penja el comprovant.' : '.');
   b.textContent = 'Ningú paga res encara. Queda apuntat i ho descompteu quan passeu comptes.'; }
 document.addEventListener('click', function(e){ var b = e.target.closest('[data-pmode]'); if (!b) return; var g = b.closest('.quan');
   $$('[data-pmode]', g).forEach(function(x){ x.setAttribute('aria-checked', x === b); });
@@ -468,7 +469,8 @@ function canvisWeb(){ if (CANVIS_WEB) return CANVIS_WEB;
   CANVIS_WEB = fetch('https://open.er-api.com/v6/latest/' + monedaBase()).then(function(r){ return r.json(); }).then(function(j){ if (j.result !== 'success') throw new Error('sense canvis'); return j.rates; })
     .catch(function(e){ CANVIS_WEB = null; throw e; }); return CANVIS_WEB; }
 /* g = despesa que s'edita · liq = { de, a, q } per apuntar diners tornats · sub0 = tipus triat al menú («tornar» = diners tornats) */
-function formDespesa(g, liq, sub0){
+/* pla = un pla de l'itinerari que ja s'ha pagat: en desar la despesa, el pla es treu */
+function formDespesa(g, liq, sub0, pla0){
   var M = membres(), base = monedaBase(), C = (D.config && D.config.canvis) || {};
   var tipus = g ? g.tipus : (liq || sub0 === 'tornar' ? 'liquidacio' : 'despesa'), liqM = tipus === 'liquidacio';
   var st = { tipus: tipus, entre: g ? g.entre.slice() : M.slice(), mode: g && g.parts ? 'imports' : 'iguals', parts: Object.assign({}, g && g.parts) };
@@ -559,10 +561,11 @@ function formDespesa(g, liq, sub0){
   $('#g_mon').onchange = function(){ posaCanvi(); parts(); }; $('#g_q').oninput = function(){ st.autoQ = false; eq(); }; $('#g_canvi').oninput = eq; $('#g_pag').onchange = chips;
   $('#g_parts').addEventListener('input', function(e){ var x = e.target.closest('[data-gpart]'); if (x) { st.parts[x.dataset.gpart] = x.value; eq(); } });
   if (g && g.moneda !== base) $('#g_canvi').value = g.canvi;
+  if (pla0 && !g) { $('#g_conc').value = pla0.nom || ''; if (pla0.data) $('#g_data').value = pla0.data; if ($('#g_hora')) $('#g_hora').value = pla0.hora || ''; if (pla0.est > 0) { $('#g_mon').value = base; $('#g_q').value = ambCentims(Math.round(pla0.est * st.entre.length * 100) / 100); } }
   arx(); chips(); if (!(g && g.moneda !== base)) posaCanvi(); else { $('#g_cvl').textContent = 'Canvi: quants ' + g.moneda + ' fan 1 ' + base; eq(); }
   if (!g && !liqM && !petita()) setTimeout(function(){ var c = $('#g_conc'); c && c.focus(); }, 30);
   $('#save').onclick = function(){ var b = this, mon2 = $('#g_mon').value; b.disabled = true; if (nous.length) b.textContent = 'Pujant…';
-    var o = { id: g ? g.id : '', tipus: st.tipus, concepte: liqM ? '' : val('g_conc'), categoria: liqM ? (g || {}).categoria : $('#g_cat').value, quant: $('#g_q').value, moneda: mon2, canvi: mon2 === base ? 1 : $('#g_canvi').value, data: val('g_data'), hora: liqM ? '' : val('g_hora'), pagador: $('#g_pag').value, entre: st.entre, treure: treure, pagament: liqM ? '' : quanTriat() };
+    var o = { id: g ? g.id : '', tipus: st.tipus, concepte: liqM ? '' : val('g_conc'), categoria: liqM ? (g || {}).categoria : $('#g_cat').value, quant: $('#g_q').value, moneda: mon2, canvi: mon2 === base ? 1 : $('#g_canvi').value, data: val('g_data'), hora: liqM ? '' : val('g_hora'), pagador: $('#g_pag').value, entre: st.entre, treure: treure, pagament: liqM ? '' : quanTriat(), treuPla: pla0 && !g ? pla0.id : '' };
     if (!liqM && st.mode === 'imports') { o.parts = {}; st.entre.forEach(function(m){ o.parts[m] = st.parts[m]; });
       var sm2 = Math.round(sumaParts() * 100) / 100; o.quant = sm2;
       if (!(sm2 > 0)) { $('#err').textContent = 'Posa l’import de cada persona.'; b.disabled = false; b.textContent = 'Desar'; return; } }
@@ -578,14 +581,14 @@ function posaVista(v){ VISTA_M = v; memo('vistaM', v); }
 function anarPestanya(t){ TAB = t; $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.tab === t); }); pintar(); }
 function repinta(){ var y = window.scrollY; pintar(); window.scrollTo(0, y); }
 /* a l'ordinador, «Qui deu a qui» acompanya la llista en baixar. Si és més alt que la finestra, primer baixa amb la pàgina i s'enganxa quan ja se n'ha vist el final: així no cal una segona barra de desplaçament */
-function enganxa(){ var q = $('.dm-q'); if (q) q.style.top = Math.min(18, window.innerHeight - q.offsetHeight - 92) + 'px'; }
+function enganxa(){ var q = $('.dm-q'); if (q) q.style.top = Math.min($('#tabs').offsetHeight + 18, window.innerHeight - q.offsetHeight - 92) + 'px'; }   // per sota de la barra de pestanyes
 var pintarAbansDesp = pintar;
 pintar = function(){ pintarAbansDesp.apply(this, arguments); if (TAB === 'desp' && D) enganxa(); };
 window.addEventListener('resize', enganxa);
 document.addEventListener('click', function(e){
   var t = e.target.closest('[data-vm],[data-ordre],[data-tg],[data-tgmes],[data-dx],[data-marcar],[data-qd],[data-qdfets],[data-cpm],[data-pagres],[data-desp],[data-anartab],[data-anarres]');
   if (!t || !D) return; var d = t.dataset, p, o, x;
-  if (d.vm) { posaVista(d.vm); if (TAB !== 'desp') anarPestanya('desp'); else pintar(); window.scrollTo(0, 0); }
+  if (d.vm) { posaVista(d.vm); if (TAB !== 'desp') anarPestanya('desp'); else pintar(); aDalt(); }
   else if (d.ordre) { ORDRE_M = d.ordre; memo('ordreM', ORDRE_M); repinta(); }
   else if (d.tg) { if (TG_TANC[d.tg]) delete TG_TANC[d.tg]; else TG_TANC[d.tg] = 1; memo('tgT', JSON.stringify(TG_TANC)); repinta(); }
   else if (d.tgmes) { TG_TOT[d.tgmes] = 1; repinta(); }
@@ -597,10 +600,10 @@ document.addEventListener('click', function(e){
   else if (d.cpm) { if (CP_OB[d.cpm]) delete CP_OB[d.cpm]; else CP_OB[d.cpm] = 1; repinta(); }
   else if (d.pagres) pagarReserva(d.pagres);
   else if (d.desp) { o = trobaD('despeses', d.desp); if (o) formDespesa(o); }
-  else if (d.anartab) { if (d.vmset) posaVista(d.vmset); anarPestanya(d.anartab); window.scrollTo(0, 0); }
+  else if (d.anartab) { if (d.vmset) posaVista(d.vmset); anarPestanya(d.anartab); aDalt(); }
   else if (d.anarres) { p = d.anarres.split('|'); var k = KIND_INV[p[0]]; o = llista(k).filter(function(y){ return idNet(y.id) === p[1]; })[0]; if (!o) return;
     posaVista('llista'); delete TG_TANC[k]; TG_TOT[k] = 1; DX_OB[k + ':' + o.id] = 1; anarPestanya('desp');
-    x = document.getElementById(idD(k, o)); if (!x) { window.scrollTo(0, 0); return; } x.scrollIntoView({ block: 'center', behavior: 'smooth' }); x.classList.add('flash'); } });
+    x = document.getElementById(idD(k, o)); if (!x) { aDalt(); return; } x.scrollIntoView({ block: 'center', behavior: 'smooth' }); x.classList.add('flash'); } });
 document.addEventListener('change', function(e){
   if (e.target.id === 'rh_qui') { QUI_R = e.target.value; repinta(); }
   else if (e.target.id === 'qd_qui' || e.target.id === 'jo_qui') { SOC = e.target.value; repinta(); } });

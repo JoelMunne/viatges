@@ -39,13 +39,14 @@
   function pintarViatges(){ var recs = endreca(VW.viatgesRecordats()), resta = recs.slice(1);
     $('#trips').innerHTML = recs.length ? targeta(recs[0], true) : ''; $('#s_trips').hidden = !recs.length; $('#main').classList.toggle('sense', !recs.length); $('#hero').classList.toggle('buida', !recs.length); $('#lema').hidden = !!recs.length;
     var m = $('#mes'); if (m) m.remove(); if (resta.length) $('.accs').insertAdjacentHTML('beforebegin', '<section id="mes"><h2 class="mes-h">Més viatges</h2><div class="trips">' + resta.map(function(r){ return targeta(r); }).join('') + '</div></section>');
-    recs.forEach(function(r, i){ VW.fons($('.tv[data-id="' + r.id + '"] .tv-f'), r.foto || 'platja', GRAD_PC, i ? 700 : 1400); });
+    recs.forEach(function(r){ var el = $('.tv[data-id="' + r.id + '"] .tv-f'); if (r.port) VW.portada.fons(el, r.port, GRAD_PC); else VW.portada.auto(r.nom, [], r.inici).then(function(c){ VW.portada.fons(el, c, GRAD_PC); }, function(){ VW.portada.fons(el, { id: 'cala' }, GRAD_PC); }); });
     return recs;
   }
   /* el nom, les dates i la foto poden haver canviat des de l'últim cop: es miren sense obrir el viatge */
   pintarViatges().forEach(function(r){
     VW.infoPublica(r.id).then(function(pub){ if (!pub) return; var x = {};
-      if (pub.nom && pub.nom !== r.nom) x.nom = pub.nom; if (pub.foto && pub.foto !== r.foto) x.foto = pub.foto;
+      if (pub.nom && pub.nom !== r.nom) x.nom = pub.nom;
+      if (pub.foto && pub.foto !== 'platja' && r.port && pub.foto !== (r.port.id || r.port.q)) VW.portada.deId(pub.foto).then(function(c){ VW.retocar(r.id, { port: c }); VW.portada.fons($('.tv[data-id="' + r.id + '"] .tv-f'), c, GRAD_PC); }, function(){});
       if ((pub.inici || '') !== (r.inici || '') && pub.inici) x.inici = pub.inici; if ((pub.final || '') !== (r.final || '') && pub.final) x.final = pub.final;
       if (Object.keys(x).length) { VW.retocar(r.id, x); pintarViatges(); } })
       .catch(function(e){ if (/No existeix/.test(e.message)) { var a = $('.tv[data-id="' + r.id + '"]'); if (a) { a.classList.add('mort'); a.querySelector('.tv-d').innerHTML = '<b>Ja no existeix</b>'; } } });
@@ -73,7 +74,8 @@
     if (!VW.ID.test(id)) { pv.hidden = true; ultim = ''; return; }
     tPrev = setTimeout(function(){ if (id === ultim) return; ultim = id;
       VW.infoPublica(id).then(function(pub){ if (idDe($('#o_id').value) !== id) return; pv.className = 'prev'; pv.hidden = false;
-        pv.innerHTML = '<i style="background-image:url(&quot;' + VW.fotoUrl((pub && pub.foto) || 'platja', 200) + '&quot;)"></i><span><b>' + esc((pub && pub.nom) || id) + '</b><small>' + esc((pub && periode(pub.inici, pub.final)) || 'Viatge trobat') + '</small></span>'; })
+        pv.innerHTML = '<i></i><span><b>' + esc((pub && pub.nom) || id) + '</b><small>' + esc((pub && periode(pub.inici, pub.final)) || 'Viatge trobat') + '</small></span>';
+        var mini = pv.querySelector('i'), pf = pub && pub.foto; (pf && pf !== 'platja' ? VW.portada.deId(pf) : VW.portada.auto(pub && pub.nom || '', [], pub && pub.inici)).then(function(c){ VW.portada.fons(mini, c); }, function(){ VW.portada.fons(mini, { id: 'cala' }); }); })
         .catch(function(e){ if (idDe($('#o_id').value) !== id) return; pv.className = 'prev no'; pv.hidden = false;
           pv.textContent = /No existeix/.test(e.message) ? 'No hi ha cap viatge amb aquest nom. Revisa l’enllaç.' : e.message; }); }, 450); });
   $('#fob').addEventListener('submit', function(ev){ ev.preventDefault();
@@ -81,14 +83,13 @@
     if (!VW.ID.test(id)) { $('#o_err').textContent = 'Aquest enllaç o nom de viatge no és correcte.'; return; }
     b.disabled = true; b.textContent = 'Obrint…';
     VW.obrir(id, $('#o_pass').value).then(function(v){ var c = v.estat.config || {};
-      if ($('#o_rec').checked) VW.recordar(id, v.auth, v.dekB64, c.nom, { foto: c.foto || 'platja', inici: c.inici || '', final: c.final || '' });
+      if ($('#o_rec').checked) VW.recordar(id, v.auth, v.dekB64, c.nom, { inici: c.inici || '', final: c.final || '' });
       else VW.temporal(id, v.auth, v.dekB64);
       anar(id); })
       .catch(function(e){ $('#o_err').textContent = e.message; b.disabled = false; b.textContent = 'Obrir el viatge'; }); });
 
   /* ---------- crear un viatge, en cinc passos ---------- */
-  var W = { pas: 1, foto: VW.fotoAtzar(), pers: [], tocat: false }, NP = 6;
-  var fotosFetes = false;
+  var W = { pas: 1, port: { id: 'cala' }, pers: [], tocat: false }, NP = 6;
   var BASE_TXT = base.replace(/^https?:\/\//, '') + 'viatge.html#';
   function url(){ $('#c_url').innerHTML = esc(BASE_TXT) + '<b>' + esc($('#c_id').value || '…') + '</b>'; }
   url();
@@ -100,7 +101,7 @@
   $('#wiz').addEventListener('click', function(e){ if (e.target.id === 'wiz') tancarW(); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('#wiz').hidden) tancarW(); });
 
-  var DESPRES = { 2: 'El nom, les dates i la foto es poden canviar després. L’enllaç, no.', 3: 'Després podràs afegir, canviar o treure persones.', 4: 'Ho podràs canviar després a Configuració.', 5: 'Ho podràs canviar després a Configuració.' };
+  var DESPRES = { 2: 'La foto surt sola, segons el nom i els llocs on aneu. Després ho podràs canviar tot menys l’enllaç.', 3: 'Després podràs afegir, canviar o treure persones.', 4: 'Ho podràs canviar després a Configuració.', 5: 'Ho podràs canviar després a Configuració.' };
   var ICONES = ['👑', '🧭', '👥', '💶', '🏷️', '🔑'], COLORS = ['#E58E1A', '#0E8C7A', '#0B5E73', '#2E8B57', '#8A4FD6', '#E58E1A'];
   function mostrar(n){ W.pas = n; $('#w_err').textContent = ''; $('#w_ic').textContent = ICONES[n - 1]; $('#w_ic').style.setProperty('--c', COLORS[n - 1]); $('#w_pas').textContent = 'Pas ' + n + ' de ' + NP; $('#w_desp').textContent = DESPRES[n] || ''; $('#w_desp').hidden = !DESPRES[n];
     $$('.step').forEach(function(s){ s.hidden = +s.dataset.step !== n; });
@@ -119,11 +120,13 @@
     if (!c) VW.botoGoogle($('#gbtn'), function(){ google(); }).catch(function(e){ $('#gbtn').textContent = e.message; }); }
   $('#g_sortir').onclick = function(){ VW.sortirGoogle(); google(); };
 
-  /* pas 2: el viatge i la foto */
-  function portada(){ VW.fons($('#port'), W.foto, GRAD_PC, 1200);
+  /* pas 2: el viatge. La foto surt sola del nom, mentre s'escriu */
+  var tFoto = null, kFoto = null;
+  function portada(){ VW.portada.fons($('#port'), W.port, GRAD_PC);
     $('#port_nom').textContent = $('#c_nom').value.trim() || 'El teu viatge';
     $('#port_b').innerHTML = talo($('#c_ini').value, $('#c_fi').value);
-    $$('#fotos [data-foto]').forEach(function(b){ b.setAttribute('aria-checked', b.dataset.foto === W.foto); }); }
+    var nom = $('#c_nom').value.trim(), ini = $('#c_ini').value, k = nom + '|' + ini; if (k === kFoto) return; kFoto = k; clearTimeout(tFoto);
+    tFoto = setTimeout(function(){ VW.portada.auto(nom, [], ini).then(function(c){ if (kFoto !== k) return; W.port = c; VW.portada.fons($('#port'), c, GRAD_PC); }, function(){ if (kFoto === k) kFoto = null; }); }, nom ? 500 : 0); }
   function dies(){ var i = dn($('#c_ini').value), f = dn($('#c_fi').value);
     $('#c_dies').textContent = i != null && f != null && f < i ? 'L’últim dia no pot ser abans del primer.' : ''; }
   $('#c_nom').addEventListener('input', function(){ if (!W.tocat) $('#c_id').value = VW.slug(this.value); portada(); url(); });
@@ -132,11 +135,6 @@
   $('#wiz').addEventListener('input', function(){ $('#w_err').textContent = ''; });
   $('#wiz').addEventListener('change', function(){ $('#w_err').textContent = ''; });
   ['#c_ini', '#c_fi'].forEach(function(s){ $(s).addEventListener('change', function(){ if (s === '#c_ini' && $('#c_ini').value && !$('#c_fi').value) $('#c_fi').min = $('#c_ini').value; dies(); portada(); }); });
-  $('#f_atzar').onclick = function(){ W.foto = VW.fotoAtzar(W.foto); portada(); };
-  $('#f_totes').onclick = function(){ var g = $('#fotos'), obre = g.hidden;
-    if (!fotosFetes) { g.innerHTML = VW.FOTOS.map(function(f){ return '<button type="button" class="fth" role="radio" data-foto="' + f.id + '" aria-checked="false" style="background-image:url(&quot;' + VW.fotoUrl(f.id, 300) + '&quot;)"><span>' + esc(f.nom) + '</span></button>'; }).join(''); fotosFetes = true; }
-    g.hidden = !obre; this.setAttribute('aria-expanded', obre); this.textContent = obre ? 'Amagar les fotos' : 'Triar-la jo'; portada(); };
-  $('#fotos').addEventListener('click', function(e){ var b = e.target.closest('[data-foto]'); if (!b) return; W.foto = b.dataset.foto; portada(); });
 
   /* pas 3: qui hi va */
   function cara(n){ return '<i class="cara" aria-hidden="true">' + esc(String(n).trim().split(/\s+/).slice(0, 2).map(function(x){ return x.charAt(0).toUpperCase(); }).join('')) + '</i>'; }
@@ -177,7 +175,7 @@
   function opcions(){ var o = {}; $$('[data-opc]').forEach(function(i){ o[i.dataset.opc] = i.checked; }); o.moneda = $('#c_mon').value; o.pestanya = 'mapa'; return o; }
   function resum(){ var x = $('#resum'); x.innerHTML = '<div class="tv prova"><span class="tv-f"><b>' + esc($('#c_nom').value.trim()) + '</b></span><span class="tv-b">' + talo($('#c_ini').value, $('#c_fi').value) + '</span></div>' +
       '<div class="cares" role="img" aria-label="' + esc(W.pers.join(', ')) + '">' + W.pers.map(function(p){ return cara(p); }).join('') + '</div><p class="enl"><span aria-hidden="true">🔗</span><span>' + esc(BASE_TXT) + '<b>' + esc($('#c_id').value) + '</b></span></p>';
-    VW.fons(x.querySelector('.tv-f'), W.foto, GRAD_PC, 1200); }
+    VW.portada.fons(x.querySelector('.tv-f'), W.port, GRAD_PC); }
 
   /* validació de cada pas abans de continuar */
   function comprova(n){
@@ -204,10 +202,10 @@
     var id = $('#c_id').value, nom = $('#c_nom').value.trim(), ini = $('#c_ini').value, fi = $('#c_fi').value;
     b.disabled = true; $('#w_ant').disabled = true; b.textContent = 'Creant el viatge…';
     VW.crear(id, $('#c_pass').value, {
-      config: { nom: nom, membres: W.pers.slice(), inici: ini, final: fi, colors: {}, colorsUsats: [], plataformes: VW.PLATAFORMES.slice(), propietari: correu, foto: W.foto, opcions: opcions(),
+      config: { nom: nom, membres: W.pers.slice(), inici: ini, final: fi, colors: {}, colorsUsats: [], plataformes: VW.PLATAFORMES.slice(), propietari: correu, opcions: opcions(),
         subtipus: triats('subs'), tipusT: triats('tt'), tipusA: triats('ta') },
       transports: [], allotjaments: [], activitats: [], seq: {} }, tok, true)
-      .then(function(v){ VW.recordar(id, v.auth, v.dekB64, nom, { foto: W.foto, inici: ini, final: fi });
+      .then(function(v){ VW.recordar(id, v.auth, v.dekB64, nom, { port: W.port, inici: ini, final: fi });
         try { sessionStorage.setItem('vw-creador-' + id, '1'); } catch (e) { } v.publicar(); anar(id); })
       .catch(function(e){ b.disabled = false; $('#w_ant').disabled = false; b.textContent = 'Crear el viatge';
         if (/sessió de Google/.test(e.message)) { VW.sortirGoogle(); mostrar(1); }

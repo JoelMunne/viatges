@@ -47,7 +47,7 @@ var VW = (function(){
   /* obert sense «recordar»: només dura mentre la pestanya és oberta */
   function temporal(id, auth, dekB64){ try { sessionStorage.setItem('vw-tmp-' + id, JSON.stringify({ auth: auth, dek: dekB64 })); } catch (e) { } }
   function sessioTmp(id){ try { return JSON.parse(sessionStorage.getItem('vw-tmp-' + id) || 'null'); } catch (e) { return null; } }
-  function viatgesRecordats(){ var s = llegirSessions(); return Object.keys(s).map(function(id){ return { id: id, nom: s[id].nom, vist: s[id].vist, foto: s[id].foto, inici: s[id].inici, final: s[id].final }; }).sort(function(a, b){ return (b.vist || 0) - (a.vist || 0); }); }
+  function viatgesRecordats(){ var s = llegirSessions(); return Object.keys(s).map(function(id){ return { id: id, nom: s[id].nom, vist: s[id].vist, port: s[id].port, inici: s[id].inici, final: s[id].final }; }).sort(function(a, b){ return (b.vist || 0) - (a.vist || 0); }); }
 
   /* ---------- un viatge obert ---------- */
   function Viatge(id, auth, dek, dekB64){ this.id = id; this.auth = auth; this.dek = dek; this.dekB64 = dekB64; this.v = 0; this.estat = null; }
@@ -83,8 +83,8 @@ var VW = (function(){
   /* un mateix comprovant pot servir per a més d'un pagament: només s'esborra quan ja no surt enlloc del viatge */
   Viatge.prototype.esborrar = function(fids){ var tot = JSON.stringify(this.estat || {}); fids = (fids || []).filter(function(f, i, a){ return f && a.indexOf(f) === i && tot.indexOf('"' + f + '"') < 0; }); if (!fids.length) return Promise.resolve();
     return post('esborrar', { id: this.id, auth: this.auth, fids: fids }).catch(function(){}); };
-  /* el nom i les dates es poden veure sense contrasenya (a la pantalla d'entrar); la resta, no */
-  Viatge.prototype.publicar = function(){ var c = (this.estat && this.estat.config) || {}, pub = { nom: c.nom || '', inici: c.inici || '', final: c.final || '', foto: c.foto || '' };
+  /* el nom i les dates es poden veure sense contrasenya (a la pantalla d'entrar), i la foto només si el propietari n'ha triat una (la que surt sola pot dir on aneu); la resta, no */
+  Viatge.prototype.publicar = function(){ var c = (this.estat && this.estat.config) || {}, pub = { nom: c.nom || '', inici: c.inici || '', final: c.final || '', foto: c.portada || '' };
     if (this._pub === JSON.stringify(pub)) return; this._pub = JSON.stringify(pub);
     return post('pub', { id: this.id, auth: this.auth, pub: pub }).catch(function(){}); };
   /* recuperació amb Google: el propietari guarda (o treu) la clau del viatge al servidor */

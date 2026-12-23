@@ -98,12 +98,12 @@ var NODE = {
     var hi = avui >= x.de && (avui < x.a || (avui === x.a && !N.slice(j + 1).some(function(y){ return y.t === 'parada' && y.de <= avui; })));
     var cap = '<h3>' + esc(x.c) + (hi ? ' <em>Hi sou avui</em>' : '') + '</h3>';
     // de pas: només se'n surt o s'hi fa escala, sense dormir-hi
-    if (!x.nits && !x.H.length && !x.X.length) return '<div class="rv-pas' + (hi ? ' ara' : '') + '" id="p-' + x.i + '" data-p="' + x.i + '">' + num + cap + '<span>' + punts([fdC(x.de), escala(x, N, j)]) + '</span></div>';
+    if (!x.nits && !x.H.length && !x.X.length) return '<div class="rv-pas' + (hi ? ' ara' : '') + '" id="p-' + x.i + '" data-p="' + x.i + '">' + num + cap + '<span>' + punts([fdC(x.de), escala(x, N, j)]) + '</span>' + (pasT(N, j) ? botoFer(x.c) : '') + '</div>';
     var foto = fotoDe(x.c);
-    return '<section class="rv-p' + (hi ? ' ara' : '') + (foto ? ' amb-foto' : '') + '" id="p-' + x.i + '" data-p="' + x.i + '" data-foto="' + esc(x.c) + '" style="--c:' + color(x.c) + '"><header>' + (foto ? fotoHtml(foto) : '') + num + cap + '<span class="rv-d"><b>' + rangCurt(x.de, x.a) + '</b>' + (x.nits ? '<small>' + nitsT(x.nits) + '</small>' : '') + '</span></header>' +
+    return '<section class="rv-p' + (hi ? ' ara' : '') + (foto ? ' amb-foto' : '') + '" id="p-' + x.i + '" data-p="' + x.i + '" data-foto="' + esc(x.c) + '" style="--c:' + color(x.c) + '"><header>' + (foto ? fotoHtml(foto) : '') + (x.nits ? '<em class="rv-tm" data-cw="' + x.i + '" hidden></em>' : '') + num + cap + '<span class="rv-d"><b>' + rangCurt(x.de, x.a) + '</b>' + (x.nits ? '<small>' + nitsT(x.nits) + '</small>' : '') + '</span></header>' +
       x.H.slice().sort(function(a, b){ return dn(a.entrada) - dn(b.entrada); }).map(function(a){ return filaHotel(a, x, avui); }).join('') +
       x.B.map(function(b){ return '<div class="rv-buit"><span class="rv-ic" aria-hidden="true">🌙</span><span><b>' + nitsT(b.a - b.de) + ' sense allotjament</b>' + (x.B.length > 1 || x.H.length ? '<small>' + rangCurt(b.de, b.a) + '</small>' : '') + '</span>' + '<span class="rv-bts">' + botoCerca(cercaLlit(x.c, b.de, b.a)) + botoIdees('p-' + x.i) + '</span></div>'; }).join('') +
-      x.X.map(function(o){ return filaPla(o, x.c, avui); }).join('') + '</section>'; },
+      x.X.map(function(o){ return filaPla(o, x.c, avui); }).join('') + '<div class="rv-fer">' + botoFer(x.c, null, 'Què fer a ' + esc(nomCurt(x.c))) + '</div></section>'; },
   tram: function(x, N, j, avui){ return filaTram(x.l, avui); },
   prop: function(){ return '<div class="rv-prop" aria-hidden="true"></div>'; },
   /* encara no hi ha res reservat: nits sense lloc on dormir i/o sense saber com s'hi va */
@@ -124,7 +124,7 @@ function botoIdees(id){ return '<button class="chipbtn ia" data-idees="' + id + 
 /* una fila que s'obre en tocar-la: a la vista, el que cal; a dins, la resta */
 function filaIti(f){
   var ob = ITD_OB[f.id] != null ? ITD_OB[f.id] : !!f.avui, det = (f.fets ? '<div class="facts">' + f.fets + '</div>' : '') + (f.arx || f.acc ? '<div class="peu-p">' + (f.arx || '') + (f.acc || '') + '</div>' : ''), cap = '<span class="rv-ic" aria-hidden="true">' + f.ic + '</span><span class="rv-t"><b>' + esc(f.tit) + '</b>' + (f.sub ? '<small>' + f.sub + '</small>' : '') + '</span>';
-  return '<article class="rv-f ' + f.cl + (f.peu ? ' amb-peu' : '') + (ob && det ? ' obert' : '') + '" id="' + f.id + '">' + (det ? '<button class="rv-cap" data-rv="' + f.id + '" aria-expanded="' + ob + '">' + cap + (f.arx ? '<span class="rv-clip" title="Té arxius">' + CLIP + '</span>' : '') + CHEV + '</button>' : '<div class="rv-cap">' + cap + '</div>') +
+  return '<article class="rv-f ' + f.cl + (f.peu ? ' amb-peu' : '') + (ob && det ? ' obert' : '') + '" id="' + f.id + '">' + (det ? '<button class="rv-cap" data-rv="' + f.id + '" aria-expanded="' + ob + '">' + cap + (f.arx ? '<span class="rv-clip" title="Té arxius">' + CLIP + '</span>' : '') + '<span class="rv-ob" aria-hidden="true">' + CHEV + '</span></button>' : '<div class="rv-cap">' + cap + '</div>') +
     (f.peu ? '<div class="rv-peu">' + f.peu + '</div>' : '') + (det ? '<div class="rv-det">' + det + '</div>' : '') + '</article>'; }
 function arxIti(o){ return (o.arxius || []).map(function(f){ return f.id ? '<button class="chipbtn" data-fitxer="' + esc(f.id) + '">📄 ' + esc(f.nom) + '</button>' : '<a class="chipbtn" target="_blank" rel="noopener" href="' + esc(f.url) + '">📄 ' + esc(f.nom) + '</a>'; }).join(''); }
 function llocIti(q){ return q ? '<a class="rv-ll" target="_blank" rel="noopener" title="Obrir-ho a Google Maps" href="' + mapaUrl(q) + '">' + ICO_PIN + ' <span>' + esc(q) + '</span></a>' : ''; }
@@ -145,29 +145,30 @@ function filaHotel(o, p, avui){
     peu: peuPla('A', o, cercaLlit(o.ciutat, e, s, o.id, o.pais)), fets: fet('Habitacions', o.hab) + ((o.fer || []).length ? fet('Què s’hi pot fer', o.fer.join(', ')) : ''), arx: '',
     acc: (o.nom ? '<a class="chipbtn" target="_blank" rel="noopener" href="' + mapaUrl(o.adreca || o.nom) + '">Google Maps</a>' : '') + (o.url ? '<button class="chipbtn" ' + cercaLlit(o.ciutat, e, s, o.id, o.pais) + '>Buscar-ne un altre</button>' : '') + treuPla(o) });
   return filaIti({ id: cardId('A', o.id), cl: 'k-A', ic: aIcon(o.tipus), tit: nom, avui: avui === e,
-    sub: punts([sencer || e == null ? '' : rangCurt(e, s) + (s != null ? ' · ' + nitsT(s - e) : ''), o.plataforma, o.esmorzar ? 'esmorzar inclòs' : '', !p ? o.ciutat : '']),
-    peu: llocIti(o.adreca) + avisPagament('allotjaments', o),
-    fets: fet('Núm. reserva', locs(o)) + fet('PIN', (o.reserves || []).map(function(r){ return r.pin; }).filter(Boolean).join(' · ')) + telefon(o.telefon) + fet('Habitacions', habit(o)) + cancelIti(o), arx: arxIti(o), acc: editaIti('A', o, nom) }); }
+    sub: punts([sencer || e == null ? '' : rangCurt(e, s) + (s != null ? ' · ' + nitsT(s - e) : ''), !p ? o.ciutat : '']),
+    peu: avisPagament('allotjaments', o),
+    fets: (o.adreca ? '<span>' + llocIti(o.adreca) + '</span>' : '') + fet('Reservat a', o.plataforma) + fet('Esmorzar', o.esmorzar ? 'inclòs' : '') + fet('Núm. reserva', locs(o)) + fet('PIN', (o.reserves || []).map(function(r){ return r.pin; }).filter(Boolean).join(' · ')) + telefon(o.telefon) + fet('Habitacions', habit(o)) + cancelIti(o), arx: arxIti(o), acc: editaIti('A', o, nom) }); }
 /* una activitat reservada, o una despesa d'«Activitats i entrades» */
 function filaPla(o, c, avui){
+  if (o.pla) return filaFer(o, c);
   var d = dn(o.data), g = o.desp, nom = o.nom || 'Activitat';
   return filaIti({ id: cardId(g ? 'G' : 'X', o.id), cl: 'k-X', ic: '🎟️', tit: nom, avui: false,
     sub: punts([fdC(d), o.hora, g ? '' : o.tipus, o.ciutat && o.ciutat.trim().toLowerCase() !== String(c || '').toLowerCase() ? o.ciutat : '']),
-    peu: g ? avisDespesa(g) : llocIti(o.puntTrobada) + avisPagament('activitats', o),
-    fets: g ? '' : fet('Núm. reserva', locs(o)) + fet('Reservat a', o.plataforma) + telefon(o.telefon) + cancelIti(o), arx: arxIti(g || o),
+    peu: g ? avisDespesa(g) : avisPagament('activitats', o),
+    fets: g ? '' : (o.puntTrobada ? '<span>' + llocIti(o.puntTrobada) + '</span>' : '') + fet('Núm. reserva', locs(o)) + fet('Reservat a', o.plataforma) + telefon(o.telefon) + cancelIti(o), arx: arxIti(g || o),
     acc: g ? '<button class="chipbtn" data-desp="' + esc(g.id) + '" aria-label="Editar ' + esc(nom) + '">Editar</button>' : editaIti('X', o, nom) }); }
 function avisDespesa(g){ if (alFinal('despeses', g)) return ''; var f = partsDe('despeses', g).filter(function(p){ return !p.fet && p.q > .004; }).length;
   return f ? '<button class="pin falta anar" data-andesp="' + esc(g.id) + '">' + (f === 1 ? 'Falta 1' : 'Falten ' + f) + ' per pagar →</button>' : ''; }
 /* un trajecte entre dues parades */
 function filaTram(l, avui){
-  if (l.t.pla) return filaIti({ id: cardId('T', l.t.id), cl: 'k-T pla m-' + modeDe(l.t.tipus), ic: tIcon(l.t.tipus), tit: String(l.t.tipus || 'Transport').split('/')[0].trim() + ' a ' + (l.de || '?'), avui: false, sub: punts([esc(fdC(l.d0)), l.h0 ? '<b class="rv-h">' + esc(l.h0) + (l.h1 ? ' – ' + esc(l.h1) + (l.d1 > l.d0 ? '<sup>+' + (l.d1 - l.d0) + '</sup>' : '') : '') + '</b>' : esc(l.t.dur || ''), esc([l.t.companyia, l.num].filter(Boolean).join(' ')), l.t.est ? (l.t.url ? diners(l.t.est) : aprox(l.t.est)) + ' per persona' + (l.t.url && l.t.plataforma ? ' a ' + esc(l.t.plataforma) : '') : ''], true),
+  if (l.t.pla) return filaIti({ id: cardId('T', l.t.id), cl: 'k-T pla m-' + modeDe(l.t.tipus), ic: tIcon(l.t.tipus), tit: String(l.t.tipus || 'Transport').split('/')[0].trim() + ' a ' + (l.de || '?'), avui: false, sub: punts([esc(fdC(l.d0)), l.h0 ? '<b class="rv-h">' + esc(l.h0) + (l.h1 ? ' – ' + esc(l.h1) + (l.d1 > l.d0 ? '<sup>+' + (l.d1 - l.d0) + '</sup>' : '') : '') + '</b>' : esc(l.t.dur || ''), esc([l.t.companyia, l.num].filter(Boolean).join(' ')), esc(textEscales(l)), l.t.est ? (l.t.url ? diners(l.t.est) : aprox(l.t.est)) + ' per persona' + (l.t.url && l.t.plataforma ? ' a ' + esc(l.t.plataforma) : '') : ''], true),
     peu: peuPla('T', l.t, cercaCami(l.o, l.de, l.d0, l.t.id)), fets: l.t.preu ? fet('Entre tots', diners(l.t.preu)) + fet('Dura', l.t.dur) : '', arx: '', acc: (l.t.url ? '<button class="chipbtn" ' + cercaCami(l.o, l.de, l.d0, l.t.id) + '>Buscar-ne un altre</button>' : '') + treuPla(l.t) });
   var o = l.t, mes = l.d1 - l.d0, md = modeDe(o.tipus), tipus = String(o.tipus || 'Transport').split('/')[0].trim(), alt = /^altres?$/i.test(tipus);
   var h = l.h0 || l.h1 ? '<b class="rv-h">' + esc(l.h0 || '?') + (l.h1 ? ' – ' + esc(l.h1) + (mes > 0 ? '<sup title="Arriba ' + esc(fdC(l.d1)) + '">+' + mes + '</sup>' : '') : '') + '</b>' : '';
   return filaIti({ id: cardId('T', o.id, l.torn), cl: 'k-T m-' + md, ic: tIcon(o.tipus), tit: (alt ? 'Trajecte' : tipus) + ' a ' + (l.de || '?'), avui: avui === l.d0,
-    sub: punts([esc(fdC(l.d0)), h, esc([o.companyia, l.num].filter(Boolean).join(' '))], true),
+    sub: punts([esc(fdC(l.d0)), h, esc([o.companyia, l.num].filter(Boolean).join(' ')), esc(textEscales(l))], true),
     peu: l.torn ? '' : avisPagament('transports', o),
-    fets: (mes > 0 ? fet('Arriba', fdC(l.d1) + (l.h1 ? ', ' + l.h1 : '')) : '') + fet('Localitzador', locs(o)) + fet('Reservat a', o.plataforma) + fet('Equipatge', o.equipatge) + cancelIti(o), arx: arxIti(o), acc: parella({ k: 'T', o: o, l: l }) + editaIti('T', o, (l.o || '') + ' → ' + (l.de || '')) }); }
+    fets: (mes > 0 ? fet('Arriba', fdC(l.d1) + (l.h1 ? ', ' + l.h1 : '')) : '') + fetsEscales(l) + fet('Localitzador', locs(o)) + fet('Reservat a', o.plataforma) + fet('Equipatge', o.equipatge) + cancelIti(o), arx: arxIti(o), acc: parella({ k: 'T', o: o, l: l }) + editaIti('T', o, (l.o || '') + ' → ' + (l.de || '')) }); }
 
 /* ---------- obrir, anar-hi i lligar-ho amb el mapa ---------- */
 function obreIti(id, si){ var el = document.getElementById(id), b = el && el.querySelector('.rv-cap[data-rv]'); if (!b) return el; ITD_OB[id] = si; el.classList.toggle('obert', si); b.setAttribute('aria-expanded', si); return el; }
@@ -175,7 +176,34 @@ function ressalta(el, dalt){ if (!el) return; el.scrollIntoView({ block: dalt &&
 anarA = function(id){ if (TAB !== 'iti' || !document.getElementById(id)) anarPestanya('iti'); obreIti(id, true); ressalta(document.getElementById(id)); };
 NOUS_TABS.iti = function(){ return pintarIti(); };
 var pintarAbansIti = pintar;
-pintar = function(){ pintarAbansIti.apply(this, arguments); if (TAB === 'iti' && D) posaFotos(); };
+pintar = function(){ pintarAbansIti.apply(this, arguments); if (TAB === 'iti' && D) { posaFotos(); posaTemps(); rodaRuta(); } else if (RODA) { RODA.fi(); RODA = null; } };
+
+/* ---------- la tira de la ruta roda sola ----------
+   Si no hi cap sencera, passa a poc a poc i sense parar, com una cinta. Amb el dit o el ratolí a sobre es para i es pot moure a mà; quan es deixa, torna a rodar des d'on és.
+   A qui té demanat al dispositiu que les coses no es moguin, no li roda. */
+var RODA = null, RODA_X = 0;
+function rodaRuta(){
+  if (RODA) { RODA.fi(); RODA = null; } var w = $('.it-res .rl-w'), l = w && w.querySelector('.rl'); if (!l || !l.animate || (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) || w.scrollWidth <= w.clientWidth + 6) return;
+  // la mateixa tira dues vegades seguides: en acabar la primera, la segona ja és al seu lloc
+  w.classList.add('roda'); var n = l.children.length; l.insertAdjacentHTML('beforeend', '<li class="rl-g" aria-hidden="true"></li>'); Array.prototype.slice.call(l.children, 0, n).forEach(function(x){ var c = x.cloneNode(true); c.setAttribute('aria-hidden', 'true'); $$('button', c).forEach(function(b){ b.tabIndex = -1; }); l.appendChild(c); });
+  var W = l.children[n + 1].offsetLeft - l.children[0].offsetLeft, dur = W / 30 * 1000, a = null, t = 0, viu = true, arr = null, mou = false;   // 30 píxels per segon
+  var on = function(){ return a ? (a.currentTime % dur) / dur * W : w.scrollLeft % W; };
+  var para = function(){ clearTimeout(t); if (!a) return; var x = on(); a.cancel(); a = null; mou = true; w.scrollLeft = x + W <= w.scrollWidth - w.clientWidth ? x + W : x; };
+  var roda = function(){ clearTimeout(t); if (!viu || a || !w.isConnected) return; var x = on(); mou = true; w.scrollLeft = 0; a = l.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(' + -W + 'px)' }], { duration: dur, iterations: Infinity }); a.currentTime = x / W * dur; };
+  var torna = function(ms){ clearTimeout(t); t = setTimeout(roda, ms); };
+  w.scrollLeft = RODA_X < W ? RODA_X : 0; torna(RODA_X ? 300 : 1400);
+  w.addEventListener('touchstart', para, { passive: true }); ['touchend', 'touchcancel'].forEach(function(e){ w.addEventListener(e, function(){ torna(2200); }, { passive: true }); });
+  w.addEventListener('scroll', function(){ if (mou) { mou = false; return; } if (!a && !arr && !w.matches(':hover')) torna(1800); }, { passive: true });   // mentre encara llisca de l'embranzida, no
+  w.addEventListener('pointerenter', function(e){ if (e.pointerType === 'mouse') para(); }); w.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse' && !arr) torna(500); });
+  w.addEventListener('focusin', function(e){ if (e.target.matches(':focus-visible')) para(); }); w.addEventListener('focusout', function(){ torna(1500); });
+  // amb el ratolí també es pot agafar i arrossegar
+  var mouM = function(e){ var d = e.clientX - arr.x; if (Math.abs(d) > 4) { arr.m = true; w.classList.add('arr'); } if (arr.m) w.scrollLeft = arr.s - d; }, fiM = function(){ window.removeEventListener('mousemove', mouM); window.removeEventListener('mouseup', fiM); var m = arr && arr.m; arr = null; if (m) setTimeout(function(){ w.classList.remove('arr'); }, 0); if (!w.matches(':hover')) torna(500); };
+  w.addEventListener('mousedown', function(e){ if (e.button) return; para(); arr = { x: e.clientX, s: w.scrollLeft }; window.addEventListener('mousemove', mouM); window.addEventListener('mouseup', fiM); });
+  w.addEventListener('dragstart', function(e){ e.preventDefault(); });
+  RODA = { fi: function(){ viu = false; clearTimeout(t); RODA_X = on() || 0; if (a) a.cancel(); a = null; }, W: W, on: on, para: para, roda: roda, get va(){ return !!a; } }; }
+/* si canvia l'amplada (o arriben les lletres de debò), es torna a mirar si hi cap */
+var tRoda = 0; function refesRoda(){ clearTimeout(tRoda); tRoda = setTimeout(function(){ if (TAB === 'iti' && D && !OBERT) { var w = $('.it-res .rl-w'); if (!w) return; if (RODA) { RODA.fi(); RODA = null; } var N = rutaIti(); w.outerHTML = liniaRuta(N, dn(SV.avui())); posaFotos(); rodaRuta(); } }, 250); }
+var RODA_A = window.innerWidth; window.addEventListener('resize', function(){ if (window.innerWidth !== RODA_A) { RODA_A = window.innerWidth; refesRoda(); } }); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refesRoda);
 var MAPA_OBRE = null;   // la parada que s'ha d'obrir quan es dibuixi el mapa
 document.addEventListener('click', function(e){
   var t = e.target.closest('[data-rv],[data-paramapa],[data-andesp],[data-nit]'); if (!t || !D) return; var d = t.dataset, p;

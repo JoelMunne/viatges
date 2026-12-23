@@ -80,7 +80,9 @@ function llegeixIdees(t, f){
 /* on és un lloc: el que ja sap el viatge o el cercador de llocs */
 function onIdea(nom, pais, ref, torna){ var l = llocDe(nom); if (l) return Promise.resolve([l.lat, l.lon]); if (!nom) return Promise.resolve(null);
   return cercaPhoton(nom + (pais ? ', ' + pais : ''), ref ? { lat: ref[0], lon: ref[1] } : null).then(function(R){ var n = pla(nom), M = R.filter(function(x){ return x.pob && pla(x.nom) === n; });   // si n'hi ha més d'un que es digui igual, el que queda més a prop de la ruta (de Kuta n'hi ha una a Bali i una a Lombok)
-    if (ref && M.length > 1) M.sort(function(a, b){ return km([a.lat, a.lon], ref) - km([b.lat, b.lon], ref); }); var x = M[0] || R[0]; return x ? [x.lat, x.lon] : null; }).catch(function(){ return torna ? null : new Promise(function(ok){ setTimeout(ok, 800 + Math.random() * 1200); }).then(function(){ return onIdea(nom, pais, ref, 1); }); }); }   // si se li pregunten massa coses alhora diu que no: es torna a provar un cop
+    if (ref && M.length > 1) M.sort(function(a, b){ return km([a.lat, a.lon], ref) - km([b.lat, b.lon], ref); }); if (M[0]) return [M[0].lat, M[0].lon];
+    // amb un nom que no és el del país («Florència», «Basilea»): el cercador en tres llengües
+    return cercaLloc(nom, ref ? { lat: ref[0], lon: ref[1] } : null).then(function(T){ return T.filter(function(x){ return (x.noms || []).some(function(y){ return pla(y) === n; }); })[0] || R[0]; }, function(){ return R[0]; }).then(function(x){ return x ? [x.lat, x.lon] : null; }); }).catch(function(){ return torna ? null : new Promise(function(ok){ setTimeout(ok, 800 + Math.random() * 1200); }).then(function(){ return onIdea(nom, pais, ref, 1); }); }); }   // si se li pregunten massa coses alhora diu que no: es torna a provar un cop
 /* un trajecte que no pot ser (un bus de 1.500 km, un vol de mitja hora a 5 €…) es corregeix segons la distància */
 function posaTram(p, A, B){ if (!A || !B) return p; p.A = A; p.B = B; var d = km(A, B) * 1.25, recta = km(A, B);
   if (p.mode !== 'Vol' && recta > 750) { p.mode = 'Vol'; p.hores = 0; p.preu = 0; } else if (p.mode === 'Vol' && recta < 110) { p.mode = 'Bus'; p.hores = 0; p.preu = 0; }
@@ -166,8 +168,8 @@ function textIdea(f, o){ var n = membres().length || 1, v = function(p){ return 
 /* ---------- posar-la a l'itinerari: queda com a «per reservar» i no compta als diners fins que es reserva de debò ---------- */
 SERV.webPlans = function(L, treu, llocs){ return VIATGE.canviar(function(S){ potEditarS(S);
     (llocs || []).forEach(function(x){ S.llocs = S.llocs || {}; var k = String(x.clau).trim().toLowerCase().slice(0, 200); if (k && !S.llocs[k]) S.llocs[k] = { lat: Math.round(x.lat * 1e5) / 1e5, lon: Math.round(x.lon * 1e5) / 1e5, nom: String(x.nom || '').slice(0, 160) }; });
-    if (treu) ['transports', 'allotjaments'].forEach(function(k){ S[k] = (S[k] || []).filter(function(o){ return !(o.pla && treu.indexOf(o.id) >= 0); }); });
-    (L || []).forEach(function(x){ var k = x.k; if (k !== 'transports' && k !== 'allotjaments') return; S[k] = S[k] || []; var o = SV.copia(x.o); o.id = SV.nouId(S, k); o.pla = 1; o.reserves = []; o.arxius = []; S[k].push(o); }); SV.colorsNous(S); })
+    if (treu) ['transports', 'allotjaments', 'activitats'].forEach(function(k){ S[k] = (S[k] || []).filter(function(o){ return !(o.pla && treu.indexOf(o.id) >= 0); }); });
+    (L || []).forEach(function(x){ var k = x.k; if (!SV.pref[k]) return; S[k] = S[k] || []; var o = SV.copia(x.o); o.id = SV.nouId(S, k); o.pla = 1; o.reserves = []; o.arxius = []; S[k].push(o); }); SV.colorsNous(S); })
   .then(function(){ return SV.copia(VIATGE.estat); }); };
 function posaIdea(f, o){ var tip = function(m){ return { Vaixell: 'Vaixell / ferri', Minibus: 'Minibus / transfer', Taxi: 'Minibus / transfer' }[m] || m; }, L = [], ll = [];
   o.S.forEach(function(p){ if (p.t === 't') { if (f.k !== 'com' && !f.sense && p.fi) return; if (f.k === 'zona' && (p.fi || p.de === f.lloc)) return;   // dins d'un mateix lloc, el primer i l'últim trajecte són des de l'aeroport

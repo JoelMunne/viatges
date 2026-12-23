@@ -3,11 +3,22 @@ var ID = decodeURIComponent((location.hash || '').replace(/^#/, '')).toLowerCase
 window.addEventListener('hashchange', function(){ location.reload(); });
 function plataformes(){ return (D && D.config && D.config.plataformes) || VW.PLATAFORMES; }
 function enllac(){ return location.origin + location.pathname + '#' + ID; }
-/* foto de portada: la del viatge, o la que recorda aquest dispositiu mentre encara no s'ha obert */
-var GRAD_TOP = 'linear-gradient(100deg,rgba(9,32,56,.82) 0%,rgba(9,32,56,.55) 40%,rgba(9,32,56,.12) 75%,rgba(9,32,56,.05) 100%),linear-gradient(0deg,rgba(9,32,56,.55),rgba(9,32,56,0) 55%)';
-function posaFoto(id){ id = id || (D && D.config && D.config.foto) || ((VW.sessio(ID) || {}).foto) || 'platja'; VW.fons($('.top'), id, GRAD_TOP); }
-var pintar0 = pintar; pintar = function(){ pintar0.apply(this, arguments); if (!(CFG && CFG.foto)) posaFoto(); };
-function extraSessio(c){ return { foto: c.foto || 'platja', inici: c.inici || '', final: c.final || '' }; }
+/* la foto de la capçalera: la que ha triat el propietari o, si no n'ha triat cap, la que surt sola del nom i dels llocs (portada.js).
+   Aquest dispositiu recorda l'última, i així en tornar a obrir el viatge surt de seguida */
+var PORT_K = '';
+function llocsPortada(){ var V = {}, L = []; rutaIti().forEach(function(x){ if (x.t !== 'parada') return; var k = pla(x.c), l = V[k]; if (!l) { l = V[k] = { c: x.c, n: 0 }; var o = onEs(x.c); if (o) l.ll = [o.lat, o.lon]; L.push(l); } l.n += x.nits || 0; });
+  return L.some(function(l){ return l.n; }) ? L.filter(function(l){ return l.n; }).sort(function(a, b){ return b.n - a.n; }) : L; }   // un lloc de pas només compta si no n'hi ha cap on us quedeu
+function posaPortada(c){ VW.portada.posa($('#topf'), c, $('#topc')); }
+function posaFoto(){
+  var s = VW.sessio(ID) || {}; if (!D) { if (s.port) posaPortada(s.port); return; }
+  var c = D.config || {}, L = c.portada ? null : llocsPortada(), k = JSON.stringify([c.portada || '', c.nom, c.inici, L]); if (k === PORT_K) return; PORT_K = k;
+  if (s.port && !$('#topf').firstChild) posaPortada(s.port);
+  (c.portada ? VW.portada.deId(c.portada) : VW.portada.auto(c.nom, L, c.inici)).then(function(x){ if (PORT_K !== k) return; posaPortada(x); if (VW.sessio(ID)) VW.retocar(ID, { port: x }); })
+    .catch(function(){ if (PORT_K !== k) return; PORT_K = ''; if (!$('#topf').firstChild) posaPortada({ id: VW.portada.tema(c.nom, c.inici) }); }); }
+/* abans d'entrar només se'n sap el nom: la foto surt del nom, si no és que el propietari n'ha triat una */
+function posaFotoPub(pub){ if ((VW.sessio(ID) || {}).port || D) return; var va = function(c){ if (!D) posaPortada(c); }; (pub && pub.foto && pub.foto !== 'platja' ? VW.portada.deId(pub.foto) : VW.portada.auto(pub && pub.nom || '', [], pub && pub.inici)).then(va, function(){ va({ id: 'cala' }); }); }
+var pintar0 = pintar; pintar = function(){ pintar0.apply(this, arguments); if (!CFG) posaFoto(); };
+function extraSessio(c){ return { inici: c.inici || '', final: c.final || '' }; }
 
 function iniciar(){
   document.body.classList.add('tancat');
@@ -39,11 +50,11 @@ function pantallaClau(){
     '<button class="linkbtn perdut" type="button" id="k_perdut">He perdut la contrasenya</button></form>';
   $('#k_perdut').onclick = recuperarAcces;
   $('#k_pass').focus();
-  VW.infoPublica(ID).then(function(pub){ posaFoto((pub && pub.foto) || 'platja'); if (!pub || !pub.nom) return;
+  VW.infoPublica(ID).then(function(pub){ posaFotoPub(pub); if (!pub || !pub.nom) return;
     $('#nom').textContent = pub.nom; document.title = pub.nom; if (!$('#ctit')) return; $('#ctit h2').textContent = pub.nom;
     var i = dn(pub.inici), f = dn(pub.final);
     if (i != null && f != null) $('#cdat').textContent = fdC(i) + ' – ' + fdC(f) + ' ' + dd(f).getUTCFullYear() + ' · ' + (f - i + 1) + ' dies'; })
-    .catch(function(e){ posaFoto('platja'); if (/No existeix/.test(e.message) && $('#fclau')) $('#main').innerHTML = '<div class="clau" id="noexist"><div class="ctit"><h2>No trobem aquest viatge</h2></div><p>Potser l’han eliminat o l’enllaç està mal copiat. Demana’l un altre cop a qui te l’ha passat.</p><a class="btn pri" href="./">Anar a l’inici</a></div>'; });
+    .catch(function(e){ posaFotoPub(null); if (/No existeix/.test(e.message) && $('#fclau')) $('#main').innerHTML = '<div class="clau" id="noexist"><div class="ctit"><h2>No trobem aquest viatge</h2></div><p>Potser l’han eliminat o l’enllaç està mal copiat. Demana’l un altre cop a qui te l’ha passat.</p><a class="btn pri" href="./">Anar a l’inici</a></div>'; });
   $('#fclau').onsubmit = function(ev){ ev.preventDefault(); var b = $('#k_ok'), p = $('#k_pass').value; if (!p) return;
     b.disabled = true; b.textContent = 'Obrint…'; $('#kerr').textContent = '';
     VW.obrir(ID, p).then(function(v){ if ($('#k_rec').checked) VW.recordar(ID, v.auth, v.dekB64, (v.estat.config || {}).nom, extraSessio(v.estat.config || {})); else VW.temporal(ID, v.auth, v.dekB64); entrar(v); })
@@ -59,7 +70,7 @@ function recuperarAcces(){
     '<div class="err" id="r_err" role="alert"></div><button class="linkbtn perdut" type="button" id="r_tornar">Tornar a escriure la contrasenya</button></div>';
   $('#r_tornar').onclick = pantallaClau;
   VW.infoPublica(ID).then(function(pub){ if (!pub || !pub.nom || !$('#frec')) return; var i = dn(pub.inici), f = dn(pub.final);
-    nom = pub.nom; $('#frec .ctit h2').textContent = pub.nom; $('#nom').textContent = pub.nom; document.title = pub.nom; posaFoto(pub.foto || 'platja');
+    nom = pub.nom; $('#frec .ctit h2').textContent = pub.nom; $('#nom').textContent = pub.nom; document.title = pub.nom; posaFotoPub(pub);
     if (i != null && f != null) { dat = fdC(i) + ' – ' + fdC(f) + ' ' + dd(f).getUTCFullYear() + ' · ' + (f - i + 1) + ' dies'; $('#frec .ctit span').textContent = dat; } }).catch(function(){});
   var boto = function(){ VW.botoGoogle($('#r_g'), function(token, correu){
       $('#r_err').textContent = ''; $('#r_g').innerHTML = '<span class="hint">Comprovant ' + esc(correu) + '…</span>';
@@ -97,7 +108,7 @@ function assegurarCustodia(){ if (!CREADOR || !VIATGE || custodiaFeta || !VW.tok
 
 /* ---------- opcions del viatge ---------- */
 var MONEDES = [{ s: '€', n: 'Euro (€)' }, { s: '$', n: 'Dòlar ($)' }, { s: '£', n: 'Lliura (£)' }, { s: 'CHF', n: 'Franc suís (CHF)' }];
-var OPC_DEF = { comprovant: true, dataPag: true, mitjana: true, nomesCreador: false, moneda: '€', pestanya: 'mapa' };
+var OPC_DEF = { calComprovant: false, dataPag: true, mitjana: true, nomesCreador: false, moneda: '€', pestanya: 'mapa' };
 /* per quina pestanya s'obre: la que hagi triat el propietari o, si no, el mapa. («pestanya: cal» es posava sol en crear el viatge: no vol dir que ningú l'hagi triat) */
 function pestInicial(o){ o = o || {}; var T = ['cal', 'iti', 'mapa', 'desp', 'din']; return T.indexOf(o.pest) >= 0 ? o.pest : o.pestanya !== 'cal' && T.indexOf(o.pestanya) >= 0 ? o.pestanya : 'mapa'; }
 function opc(k){ var o = (D && D.config && D.config.opcions) || {}; return k in o ? o[k] : OPC_DEF[k]; }
@@ -159,19 +170,25 @@ function demanarCreador(seguent){
     .catch(function(e){ $('#gbtn').innerHTML = ''; $('#err').textContent = e.message; }); };
   boto();
 }
+/* la tria de la foto: l'automàtica, les dels llocs del viatge i les de sempre */
+function fotosPortada(){ var g = $('#fd_fotos'), L = llocsPortada(), nom = (D.config || {}).nom, A = null, T = [];
+  var mini = function(x){ return VW.portada.pera(x, 330, 88).u; }, nomDe = function(id){ if (!id) return 'Automàtica'; var t = T.filter(function(x){ return x.q === id; })[0]; return t ? t.c : /^q/.test(id) ? 'Un lloc' : VW.foto(id).nom; };
+  var tile = function(id, u, t, auto){ return '<button type="button" class="fth' + (auto ? ' au' : '') + '" role="radio" aria-checked="' + (id === CFG.port) + '" data-port="' + esc(id) + '"' + (u ? ' style="background-image:url(&quot;' + esc(u) + '&quot;)"' : '') + '><span>' + (auto ? ICO_IA : '') + esc(t) + '</span></button>'; };
+  var pinta = function(){ if (!g.isConnected) return; g.innerHTML = tile('', A && mini(A), 'Automàtica', 1) + T.map(function(x){ return tile(x.q, mini(x), x.c); }).join('') + VW.FOTOS.map(function(f){ return tile(f.id, VW.fotoUrl(f.id, 400), f.nom); }).join(''); resum(); };
+  var resum = function(){ $('#fd_nom').textContent = nomDe(CFG.port); var c = CFG.port ? T.filter(function(x){ return x.q === CFG.port; })[0] || (/^q/.test(CFG.port) ? null : { id: CFG.port }) : A; if (c) $('#fd_mini').style.backgroundImage = 'url("' + mini(c) + '")'; };
+  g.onclick = function(e){ var b = e.target.closest('[data-port]'); if (!b) return; CFG.port = b.dataset.port; $$('[data-port]', g).forEach(function(x){ x.setAttribute('aria-checked', x === b); }); resum(); var c = CFG.port ? T.filter(function(x){ return x.q === CFG.port; })[0] || { id: CFG.port } : A; if (c) posaPortada(c); };
+  pinta(); VW.portada.auto(nom, L, (D.config || {}).inici).then(function(x){ A = x; pinta(); }, function(){});
+  VW.portada.totes(nom, L).then(function(x){ T = x; pinta(); }, function(){}); }
 function configuracio(){
   if (!CREADOR) { demanarCreador(configuracio); return; }
   OBERT = true; var c = D.config || {};
-  if (!CFG) CFG = { noms: {}, treure: [], afegir: [], plat: plataformes().slice(), opc: Object.assign({}, OPC_DEF, c.opcions || {}), foto: c.foto || 'platja' };
+  if (!CFG) CFG = { noms: {}, treure: [], afegir: [], plat: plataformes().slice(), opc: Object.assign({}, OPC_DEF, c.opcions || {}), port: c.portada || '' };
   var ciutats = ciutatsUsades(), M = membres();
   var h = '<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="Configuració"><header><h2>Configuració</h2><button class="x" id="xf" aria-label="Tancar">✕</button></header>';
   h += '<section><h3>Viatge</h3><div class="fg">' + F('c_nom', 'Nom del viatge', { v: c.nom, full: 1, req: 1 }) + F('c_inici', 'Primer dia', { t: 'date', v: c.inici }) + F('c_final', 'Últim dia', { t: 'date', v: c.final }) + '</div></section>';
-  var fAra = VW.FOTOS.filter(function(f){ return f.id === CFG.foto; })[0] || VW.FOTOS[0];
-  h += '<section><h3>Foto de portada</h3><p class="hint">Surt a dalt de tot del viatge, a la pantalla de la contrasenya i a la pàgina d’inici.</p>' +
-    '<details class="fotodet"><summary><span class="fd-mini" id="fd_mini" style="background-image:url(&quot;' + VW.fotoUrl(fAra.id, 200) + '&quot;)"></span><span class="fd-t"><b id="fd_nom">' + esc(fAra.nom) + '</b><small>Toca per canviar-la</small></span>' + CHEV + '</summary>' +
-    '<div class="fotos" role="radiogroup" aria-label="Foto de portada">' +
-    VW.FOTOS.map(function(f){ return '<button type="button" class="fth" role="radio" aria-checked="' + (f.id === CFG.foto) + '" data-foto="' + f.id + '" style="background-image:url(&quot;' + VW.fotoUrl(f.id, 360) + '&quot;)"><span>' + esc(f.nom) + '</span></button>'; }).join('') +
-    '</div><button class="linkbtn" type="button" id="f_atzar">Triar-ne una a l’atzar</button></details></section>';
+  h += '<section><h3>Foto de portada</h3><p class="hint">Surt sola, segons el nom del viatge i els llocs on aneu, i canvia si canvieu la ruta. Si en tries una, es queda aquella per a tothom.</p>' +
+    '<details class="fotodet"><summary><span class="fd-mini" id="fd_mini"></span><span class="fd-t"><b id="fd_nom">Automàtica</b><small>Toca per canviar-la</small></span>' + CHEV + '</summary>' +
+    '<div class="fotos" id="fd_fotos" role="radiogroup" aria-label="Foto de portada"></div></details></section>';
   h += '<section><h3>Compartir</h3><div class="share"><code id="c_link">' + esc(enllac()) + '</code><button class="btn sec" id="c_copia" type="button">Copiar</button></div>' +
     '<p class="hint">Qui tingui l’enllaç haurà d’escriure la contrasenya del viatge. Només veurà aquest viatge.</p></section>';
   h += '<section><h3>Persones del grup</h3>';
@@ -190,7 +207,7 @@ function configuracio(){
   h += '<section><h3>Colors de les ciutats al calendari</h3><p class="hint">Cada ciutat nova rep un color automàticament, el més diferent possible dels altres. Si no t’agrada, toca’l per canviar-lo.</p>' + ciutats.map(function(x, i){ return '<div class="colorrow"><input type="color" id="cc' + i + '" data-c="' + esc(x) + '" value="' + (/^#[0-9a-f]{6}$/i.test(color(x)) ? color(x) : '#a9b4bf') + '"><span>' + esc(x) + '</span></div>'; }).join('') + '</section>';
   var O = CFG.opc, chk = function(k, t, d){ return '<label class="opc"><input type="checkbox" data-opc="' + k + '"' + (O[k] ? ' checked' : '') + '><span><b>' + t + '</b><small>' + d + '</small></span></label>'; };
   h += '<section><h3>Opcions del viatge</h3>' +
-    chk('comprovant', 'Cal el comprovant per marcar un pagament', 'La captura del bizum, de la transferència o la factura. Si ho treus, és opcional.') +
+    chk('calComprovant', 'Cal el comprovant per marcar un pagament', 'La captura del bizum, de la transferència o la factura. Si no ho actives, adjuntar-lo és opcional.') +
     chk('dataPag', 'Cada reserva diu fins quan es pot pagar', 'I surt un avís si passa la data i encara no està pagada.') +
     chk('mitjana', 'Un transport en dues reserves costa igual a tothom', 'Si una part del grup treu els bitllets a un altre preu, la web calcula la diferència que s’han de tornar. Si ho treus, cadascú paga el preu de la seva reserva.') +
     chk('nomesCreador', 'Només el propietari afegeix, edita i elimina reserves', 'La resta del grup només pot mirar i marcar els seus pagaments.') +
@@ -214,12 +231,9 @@ function configuracio(){
   if ($('#c_moneda')) $('#c_moneda').onchange = function(){ CFG.opc.moneda = (MONEDES.filter(function(m){ return m.n === val('c_moneda'); })[0] || MONEDES[0]).s; };
   if ($('#c_pest')) $('#c_pest').onchange = function(){ CFG.opc.pest = { 'Calendari': 'cal', 'Itinerari': 'iti', 'Mapa': 'mapa', 'Despeses': 'desp', 'Resum': 'din' }[val('c_pest')] || 'mapa'; };
   var refer = function(){ guardarNoms(); var v = { nom: val('c_nom'), inici: val('c_inici'), final: val('c_final') }; configuracio(); $('#c_nom').value = v.nom; $('#c_inici').value = v.inici; $('#c_final').value = v.final; };
-  $('#xf').onclick = $('#cancel').onclick = function(){ CFG = null; tancar(); posaFoto(); };
-  $('#scrim').addEventListener('click', function(e){ if (e.target.id === 'scrim') { CFG = null; tancar(); posaFoto(); } });
-  var triaFoto = function(id){ CFG.foto = id; $$('.fth[data-foto]').forEach(function(b){ b.setAttribute('aria-checked', b.dataset.foto === id); }); posaFoto(id);
-    var f = VW.FOTOS.filter(function(x){ return x.id === id; })[0]; if (f) { $('#fd_nom').textContent = f.nom; $('#fd_mini').style.backgroundImage = 'url("' + VW.fotoUrl(id, 200) + '")'; } };
-  $$('.fth[data-foto]').forEach(function(b){ b.onclick = function(){ triaFoto(b.dataset.foto); }; });
-  $('#f_atzar').onclick = function(){ var id = VW.fotoAtzar(CFG.foto); triaFoto(id); var b = $('.fth[data-foto="' + id + '"]'); b && b.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+  $('#xf').onclick = $('#cancel').onclick = function(){ CFG = null; tancar(); PORT_K = ''; posaFoto(); };
+  $('#scrim').addEventListener('click', function(e){ if (e.target.id === 'scrim') { CFG = null; tancar(); PORT_K = ''; posaFoto(); } });
+  fotosPortada();
   $('#c_copia').onclick = compartir;
   $$('[data-ptr]').forEach(function(b){ b.onclick = function(){ var m = b.dataset.ptr, i = CFG.treure.indexOf(m); if (i >= 0) CFG.treure.splice(i, 1); else CFG.treure.push(m); refer(); }; });
   $$('[data-pna]').forEach(function(b){ b.onclick = function(){ CFG.afegir.splice(+b.dataset.pna, 1); refer(); }; });
@@ -231,7 +245,7 @@ function configuracio(){
   $('#c_elim').onclick = eliminarViatge;
   $('#save').onclick = function(){
     guardarNoms(); $('#err').textContent = '';
-    var nc = { nom: val('c_nom'), inici: val('c_inici'), final: val('c_final'), plataformes: CFG.plat, colors: {}, opcions: CFG.opc, foto: CFG.foto }, pass = '';
+    var nc = { nom: val('c_nom'), inici: val('c_inici'), final: val('c_final'), plataformes: CFG.plat, colors: {}, opcions: CFG.opc, portada: CFG.port }, pass = '';
     $$('[data-c]').forEach(function(e){ nc.colors[e.dataset.c] = e.value; });
     {
       var noms = {}; Object.keys(CFG.noms).forEach(function(m){ var n = String(CFG.noms[m]).trim(); if (n && n !== m) noms[m] = n; });

@@ -8,7 +8,7 @@ function call(fn){ var a = Array.prototype.slice.call(arguments, 1);
   var f = SERV[fn]; if (!f) return Promise.reject(new Error('Funció desconeguda: ' + fn));
   try { return Promise.resolve(f.apply(null, a)); } catch (e) { return Promise.reject(e); } }
 
-function opcS(S, k){ var o = (S.config && S.config.opcions) || {}, d = { comprovant: true, dataPag: true, mitjana: true, nomesCreador: false }; return k in o ? o[k] : d[k]; }
+function opcS(S, k){ var o = (S.config && S.config.opcions) || {}, d = { calComprovant: false, dataPag: true, mitjana: true, nomesCreador: false }; return k in o ? o[k] : d[k]; }   // el comprovant és opcional si el propietari no diu el contrari
 function potEditarS(S){ if (opcS(S, 'nomesCreador') && !CREADOR) throw new Error('Només el propietari del viatge pot afegir, editar o eliminar reserves.'); }
 
 var SV = {
@@ -74,13 +74,13 @@ var SERV = {
           M.forEach(function(m){ var f = form[m] || 'no', partPagada = jaP.indexOf(m) >= 0;
             if (m === r.pagador) est[m] = 'pagat';
             else if (partPagada && (!admin || f !== 'no')) est[m] = 'pagat';   // una part pagada no es perd en editar (només el propietari pot treure la persona)
-            else est[m] = f === 'no' ? 'no' : 'pendent'; });                   // i ningú passa a pagat sense comprovant
+            else est[m] = f === 'no' ? 'no' : 'pendent'; });                   // i ningú passa a pagat només per editar la reserva
           var cmp = {}; Object.keys((rv && rv.comprovants) || {}).forEach(function(m){ if (est[m] === 'pagat') cmp[m] = rv.comprovants[m]; else fora = fora.concat(rv.comprovants[m].map(function(c){ return c.id; })); });
           var out = { preu: parseFloat(r.preu) || 0, pagador: r.pagador || '', dataPagament: r.dataPagament || '', localitzador: r.localitzador || '', estats: est, comprovants: cmp };
           if (k === 'allotjaments') out.pin = r.pin || '';
           if (rv && rv.pagada) { if (rv.pagador === out.pagador) out.pagada = rv.pagada; else fora.push(rv.pagada.id); }
           if (!out.pagada && r.jaPagada) {   // s'ha marcat al formulari que qui fa la reserva ja l'ha pagada
-            if (!factures[i] && opcS(S, 'comprovant')) throw new Error('Adjunta la factura per marcar la reserva com a pagada.');
+            if (!factures[i] && opcS(S, 'calComprovant')) throw new Error('Adjunta la factura per marcar la reserva com a pagada.');
             out.pagada = factures[i] ? { id: factures[i].fid, data: SV.avui() } : { data: SV.avui() }; }
           return out; });
         RV.forEach(function(rv, vi){ if (usats[vi]) return; var jaP = hanPagat(rv);
@@ -106,7 +106,7 @@ var SERV = {
      p = { reserva: true, k, id, ri } quan la reserva ja està pagada a l'hotel o a la companyia */
   webPagar: function(p){
     var f = (p && p.fitxer) || {}, amb = typeof f.b64 === 'string' && !!f.b64, mime = String(f.mime || '');
-    if (!amb && opcS(VIATGE.estat, 'comprovant')) throw new Error('Cal adjuntar un comprovant.');
+    if (!amb && opcS(VIATGE.estat, 'calComprovant')) throw new Error('Cal adjuntar un comprovant.');
     if (amb && !/^application\/pdf$|^image\/[\w.+-]+$|^application\/(msword|vnd\.openxmlformats-officedocument\.wordprocessingml\.document)$/.test(mime)) throw new Error('El comprovant ha de ser una imatge, un PDF o un document de Word.');
     if (amb && f.b64.length > 21 * 1024 * 1024) throw new Error('El comprovant és massa gran (màxim 15 MB).');
     return (amb ? VIATGE.pujar({ nom: 'Comprovant - ' + (f.nom || 'pagament'), mime: mime, b64: f.b64 }) : Promise.resolve(null)).then(function(fid){
@@ -156,8 +156,8 @@ var SERV = {
       if (nc.nom != null) { if (!String(nc.nom).trim()) throw new Error('Posa un nom al viatge.'); c.nom = String(nc.nom).trim(); }
       if (nc.inici != null || nc.final != null) { var i = nc.inici || '', f = nc.final || '';
         if (i && f && f < i) throw new Error('La data final no pot ser abans de la d’inici.'); c.inici = i; c.final = f; }
-      if (nc.foto != null && VW.FOTOS.some(function(f){ return f.id === nc.foto; })) c.foto = nc.foto;
-      if (nc.opcions) { var op = {}; ['comprovant', 'dataPag', 'mitjana', 'nomesCreador'].forEach(function(k){ if (k in nc.opcions) op[k] = !!nc.opcions[k]; });
+      if (nc.portada != null) { if (/^q\d{1,20}$/.test(nc.portada) || VW.FOTOS.some(function(f){ return f.id === nc.portada; })) c.portada = nc.portada; else delete c.portada; delete c.foto; }   // sense triar-ne cap, la foto surt sola
+      if (nc.opcions) { var op = {}; ['calComprovant', 'dataPag', 'mitjana', 'nomesCreador'].forEach(function(k){ if (k in nc.opcions) op[k] = !!nc.opcions[k]; });
         if (['€', '$', '£', 'CHF'].indexOf(nc.opcions.moneda) >= 0) op.moneda = nc.opcions.moneda;
         ['pestanya', 'pest'].forEach(function(k){ if (['cal', 'iti', 'mapa', 'desp', 'din'].indexOf(nc.opcions[k]) >= 0) op[k] = nc.opcions[k]; });
         c.opcions = Object.assign(c.opcions || {}, op); }
