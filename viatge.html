@@ -1600,7 +1600,7 @@ button.ca-d:focus-visible{outline:2.5px solid var(--jade);outline-offset:-3px;bo
 .ca-vol.mig{padding:0 4px 3px}.ca-vol.mig .cv-r{flex-direction:column;gap:0}.ca-vol.mig .cv-r i{width:100%;flex:none;height:17px}.ca-vol.mig .cv-r b{font-size:14px}.ca-vol.mig .cv-h,.ca-vol.mig small{display:none}
 .ca-vol.te{border-top-left-radius:0;border-bottom-left-radius:0}.ca-vol.td{border-top-right-radius:0;border-bottom-right-radius:0}
 .ca-vol.pla::after{content:'';position:absolute;inset:0;border:3px dashed #C9AEEB;border-radius:inherit}
-@media (min-width:641px){.ca-x em.lv{display:none}.ca-s.hores:not(:has(em:not(.lv))) .ca-d{min-height:calc(var(--n) + var(--bh) + 14px)}.ca-s.hores:not(:has(em:not(.lv))) .ca-n{margin-bottom:0}}
+@media (min-width:701px){.ca-x em.lv{display:none}.ca-s.hores:not(:has(.ca-x em:not(.lv))) .ca-d{min-height:calc(var(--n) + var(--bh) + 14px)}.ca-s.hores:not(:has(.ca-x em:not(.lv))) .ca-n{margin-bottom:0}}
 /* el temps: els graus i les gotes (dies que hi plou) */
 .go{display:inline-flex;align-items:center;gap:1.5px}.go svg{flex:none;width:.72em;height:.86em;fill:#2F8FD6}.go svg.no{fill:none;stroke:#A9B7C4;stroke-width:1.3}
 .tm-g{display:flex;align-items:center;gap:4px}.tm-g .go{font-size:18px}.tm-g small{font:600 13.5px/1.2 var(--body);color:var(--muted)}
@@ -1644,7 +1644,7 @@ button.ca-d:focus-visible{outline:2.5px solid var(--jade);outline-offset:-3px;bo
   .ca-d{min-height:calc(var(--n) + var(--bh) + var(--id)/2 + 23px);padding:8px 0 4px}
   .ca-n{height:22px;margin-bottom:calc(var(--n) - 30px + var(--bh) + var(--id)/2 + 1px);font-size:16.5px;line-height:22px;gap:2px}.ca-n small{font-size:11.5px}
   .ca-w{top:8px;right:9px;gap:2px;font-size:14px}.ca-w.mig{display:none}.ca-b .ca-w i{font-size:13px}
-  .ca-b:has(.ca-w:not(.mig):not(:empty)) b,.ca-b:has(.ca-w:not(.mig):not(:empty)) small{max-width:calc(100% - 45px)}.ca-b:has(.ca-w.mig) b,.ca-b:has(.ca-w.mig) small{max-width:none}
+  .ca-b:has(.ca-w:not(.mig):not(:empty)) b,.ca-b:has(.ca-w:not(.mig):not(:empty)) small{max-width:calc(100% - 50px)}.ca-b:has(.ca-w.mig) b,.ca-b:has(.ca-w.mig) small{max-width:none}
   .ca-b{padding:8px 9px 0 11px;border-radius:15px}.ca-b b{font-size:16.5px}.ca-b small{font-size:13px}
   .ca-b.curt{padding:8px 4px 0}.ca-b.curt b{font-size:13.5px;line-height:1.1}.ca-b.falta b{font-size:15px}.ca-b.falta.curt b{font-size:16px}
   .ca-s.hores .ca-d{min-height:calc(var(--n) + var(--bh) + 31px)}
@@ -1655,7 +1655,7 @@ button.ca-d:focus-visible{outline:2.5px solid var(--jade);outline-offset:-3px;bo
   .cdr header{gap:12px;min-height:88px;padding:11px 12px}.cdr-d{min-width:78px;padding:6px 9px 7px}.cdr-d b{font-size:18px}.cdr-n b{font-size:19px}.cdr-b{gap:5px}.cdr-b button{width:34px;height:34px}
   .cdr ul{padding:3px 14px}.cdr-p{padding:5px 14px 15px}.cdr-r{flex-wrap:wrap}.cdr-r .rv-bts{flex-basis:100%;padding-left:49px}
 }
-@media (max-width:350px){.ca{--ig:20px}.ca-i.dos{--id:21px;font-size:11.5px}}
+@media (max-width:350px){.ca-b .ca-w{display:none!important}.ca-b:has(.ca-w) b,.ca-b:has(.ca-w) small{max-width:none!important}.ca{--ig:20px}.ca-i.dos{--id:21px;font-size:11.5px}}
 @media (prefers-reduced-motion:reduce){.cdr{animation:none}}
 
 
@@ -1827,6 +1827,28 @@ body.tancat .clau{position:relative;z-index:4;margin:clamp(-120px,-13vh,-70px) a
 /* buscar una adreça amb un botó, quan les propostes no surten soles */
 .sug-b b{display:flex;align-items:center;gap:8px;color:var(--jade)}.sug-b svg{flex:none}
 .sug-i:disabled{cursor:default;color:var(--muted)}.sug-i:disabled b{font-weight:600}
+
+/* ---------- el vol que surt i arriba el mateix dia: també un bitllet ---------- */
+.ca-s{isolation:isolate}
+/* si no hi cap a la franja, penja a sota: el mateix bitllet, enganxat a la vora de les fotos */
+.ca-vol.sota{position:relative;z-index:1;width:100%;margin:-16px 0 3px;padding:7px 9px 6px;border-radius:14px;box-shadow:0 0 0 3px #fff,0 5px 14px rgba(15,24,42,.17)}
+.ca-vol.sota .cv-r b{font-size:15.5px}.ca-vol.sota .cv-h{font-size:12.5px}.ca-vol.sota small{font-size:12px}
+.ca-x>em:not(.lv)+.ca-vol.sota{margin-top:4px}
+.ca-vol small s{text-decoration:none}@media (max-width:1000px){.ca-vol small s{display:none}}
+.ca-x em.ds{display:flex;align-items:center;gap:3px}@media (min-width:701px){.ca-x em.ds.lv{display:none}}.ca-x em.ds i{font-style:normal;font-weight:400;font-size:14px}
+@media (min-width:701px) and (max-width:1000px){.ca-vol,.ca-vol.sota{padding-left:8px;padding-right:8px}.cv-r{gap:2px}.cv-r b{font-size:14px}.ca-vol.sota .cv-r b{font-size:13px}.ca-vol.sota .cv-r i svg{font-size:14px;padding:0 1px}.cv-r i svg{font-size:15px}.cv-h{font-size:12px}.ca-vol small{font-size:11.5px}}
+@media (min-width:701px) and (max-width:767px){.ca-vol,.ca-vol.sota{padding-left:6px;padding-right:6px}.cv-r b{font-size:12.5px}.ca-vol.sota .cv-r b{font-size:12px}.cv-r i svg,.ca-vol.sota .cv-r i svg{font-size:13px;padding:0 1px}.cv-h,.ca-vol.sota .cv-h{font-size:11.5px}}
+.ca-b.just .ca-w{right:11px}@media (max-width:800px){.ca-b.just .ca-w{display:none}.ca-b.just:has(.ca-w) b,.ca-b.just:has(.ca-w) small{max-width:none!important}}
+@media (max-width:700px){
+  .ca-b.curt{padding-left:2px;padding-right:2px}.ca-b.just{padding:8px 5px 0 9px}.ca-b.just b{font-size:15px}.ca-b.just small{font-size:12.5px}
+  .ca-x em.arr{color:var(--muted);font-weight:600;line-height:14px}.ca-d:has(.arr){padding-bottom:13px}
+  .ca-x>em+.ca-vol.sota{margin-top:4px}.ca-x em.ds{gap:1px;margin-top:2px}.ca-x em.ds i{font-size:12.5px}
+  /* penjat, al mòbil: tot dins d'un bitllet dret, de dalt a baix */
+  .ca-vol.sota{gap:0;width:calc(100% - 4px);margin-top:-13px;padding:5px 2px 6px;border-radius:12px}
+  .ca-vol.sota .cv-r,.ca-vol.sota .cv-h{display:contents}
+  .ca-vol.sota .cv-r b{order:1;font-size:13.5px;line-height:15px}.ca-vol.sota .cv-h span{order:2;font-size:11.5px;line-height:13px;font-weight:600}
+  .ca-vol.sota .cv-r i{order:3;width:76%;height:13px;margin:0 auto}.ca-vol.sota .cv-r b:last-child{order:4}.ca-vol.sota .cv-h span:last-child{order:5}.ca-vol.sota small{display:none}
+}
 </style>
 </head>
 <body>
@@ -1861,9 +1883,9 @@ body.tancat .clau{position:relative;z-index:4;margin:clamp(-120px,-13vh,-70px) a
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798063854"></script>
-<script src="js/portada.js?v=1798063854"></script>
-<script src="js/servidor.js?v=1798063854"></script>
+<script src="js/comu.js?v=1798065811"></script>
+<script src="js/portada.js?v=1798065811"></script>
+<script src="js/servidor.js?v=1798065811"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -2299,18 +2321,18 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1798063854"></script>
-<script src="js/extres.js?v=1798063854"></script>
-<script src="js/llocs.js?v=1798063854"></script>
-<script src="js/diners.js?v=1798063854"></script>
-<script src="js/fotos.js?v=1798063854"></script>
-<script src="js/itinerari.js?v=1798063854"></script>
-<script src="js/idees.js?v=1798063854"></script>
-<script src="js/calendari.js?v=1798063854"></script>
-<script src="js/formes.js?v=1798063854"></script>
-<script src="js/preus.js?v=1798063854"></script>
-<script src="js/fer.js?v=1798063854"></script>
-<script src="js/escales.js?v=1798063854"></script>
-<script src="js/mapa.js?v=1798063854"></script>
+<script src="js/app-viatge.js?v=1798065811"></script>
+<script src="js/extres.js?v=1798065811"></script>
+<script src="js/llocs.js?v=1798065811"></script>
+<script src="js/diners.js?v=1798065811"></script>
+<script src="js/fotos.js?v=1798065811"></script>
+<script src="js/itinerari.js?v=1798065811"></script>
+<script src="js/idees.js?v=1798065811"></script>
+<script src="js/calendari.js?v=1798065811"></script>
+<script src="js/formes.js?v=1798065811"></script>
+<script src="js/preus.js?v=1798065811"></script>
+<script src="js/fer.js?v=1798065811"></script>
+<script src="js/escales.js?v=1798065811"></script>
+<script src="js/mapa.js?v=1798065811"></script>
 </body>
 </html>
