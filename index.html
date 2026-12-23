@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Organitzador de viatges</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,11 +16,9 @@
   --display:'Bricolage Grotesque','Figtree',system-ui,sans-serif; --body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
 *{box-sizing:border-box;min-width:0}
-html{background:#0B2A3F}
+html{background:var(--paper)}
 html,body{margin:0;color:var(--ink);font:16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
-body{min-height:100vh;background:transparent}
-/* la foto fa de fons de tota la pàgina */
-.bg{position:fixed;inset:0;z-index:-1;background:var(--sea) center/cover no-repeat}
+body{min-height:100vh;background:var(--paper)}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
 [hidden]{display:none!important}
@@ -28,49 +26,59 @@ button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- capçalera ---------- */
-.hero{position:relative;color:#fff;min-height:clamp(250px,36vh,360px);display:flex;align-items:flex-end;
-  padding:clamp(40px,6vw,64px) max(4vw,14px) clamp(26px,3vw,36px)}
-.hero-in{width:100%;max-width:1120px;margin:0 auto;text-align:center;display:flex;flex-direction:column;align-items:center}
-.hero h1{font:800 clamp(40px,6.4vw,72px)/.98 var(--display);letter-spacing:-.03em;margin:0 0 14px;text-shadow:0 2px 18px rgba(0,20,40,.35)}
-.hero p{margin:0 auto 22px;max-width:560px;font-size:clamp(16px,1.6vw,18px);color:#E8EFF5;text-shadow:0 1px 10px rgba(0,20,40,.5)}
-.hero .cta{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:14px;background:#fff;color:var(--ink);font-weight:700;font-size:16.5px;padding:14px 22px 14px 18px;box-shadow:0 8px 24px rgba(0,20,40,.25)}
-.hero .cta svg{color:var(--jade)}
-.hero .cta:hover{background:#F2FAF8}
-.credit{position:absolute;right:max(2vw,12px);top:10px;font-size:11.5px;color:rgba(255,255,255,.75);text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.hero{position:relative;overflow:hidden;background:var(--ink);color:#fff}
+.bg{position:absolute;inset:0;background:var(--ink) center/cover no-repeat}
+.hero-in{position:relative;width:min(1040px,100% - 2 * max(4vw,18px));margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + clamp(56px,8vw,92px)) 0 clamp(24px,3.4vw,38px)}
+.hero h1{font:800 clamp(36px,6vw,62px)/1 var(--display);letter-spacing:-.03em;margin:0;text-shadow:0 2px 18px rgba(9,18,36,.45)}
+.hero p{margin:10px 0 0;max-width:48ch;font-size:clamp(16px,1.5vw,18px);line-height:1.45;color:rgba(255,255,255,.88);text-shadow:0 1px 10px rgba(9,18,36,.6)}
+.credit{position:absolute;right:max(2vw,14px);top:calc(env(safe-area-inset-top,0px) + 10px);font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 6px rgba(0,0,0,.5)}
 .credit a{color:inherit}
 
 /* ---------- cos ---------- */
-main{width:min(1120px,100% - 2 * max(4vw,14px));margin:0 auto;padding-bottom:48px;position:relative}
-.card{background:#fff;border:1px solid rgba(255,255,255,.6);border-radius:22px;padding:24px;box-shadow:0 18px 44px rgba(5,18,34,.28)}
-.card h2{font:800 24px/1.1 var(--display);margin:0 0 4px}
-.card > p{margin:0 0 18px;color:var(--muted);font-size:15px}
+main{width:min(1040px,100% - 2 * max(4vw,14px));margin:0 auto;padding:26px 0 calc(env(safe-area-inset-bottom,0px) + 56px)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mes-h{font:800 21px/1.2 var(--display);margin:30px 0 12px}
 
-/* targetes de viatge */
-.trips{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
-.pc{display:flex;flex-direction:column;border-radius:18px;overflow:hidden;text-decoration:none;color:inherit;background:#fff;border:1px solid var(--line);transition:transform .15s,box-shadow .15s}
-.pc:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(20,40,60,.14)}
-.pc-foto{position:relative;aspect-ratio:16/10;background:var(--sea) center/cover no-repeat;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 16px;color:#fff}
-.pc-foto h3{margin:0;font:800 21px/1.08 var(--display);letter-spacing:-.01em;text-shadow:0 1px 12px rgba(0,20,40,.45);overflow-wrap:anywhere}
-.pill{position:absolute;top:12px;left:12px;border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:700;background:var(--amber);color:#3A2600}
-.pill.ara{background:var(--jade);color:#fff}
-.pill.fet{background:rgba(9,32,56,.55);color:#fff;backdrop-filter:blur(4px)}
-.pc-peu{display:flex;align-items:center;gap:10px;padding:11px 16px 13px;font-size:14px;color:var(--muted)}
-.pc-peu span{flex:1}
-.pc-peu i{font-style:normal;color:var(--jade);font-weight:700}
-.pc.mort{opacity:.6}
-.pc.mort .pc-peu i{display:none}
-.pc.nou{border:2px dashed #C9D3CC;background:#F8FAF8;align-items:center;justify-content:center;text-align:center;gap:6px;padding:22px 18px;min-height:220px;font:inherit;color:var(--ink);cursor:pointer}
-.pc.nou:hover{border-color:var(--jade);background:var(--jade-l)}
-.pc.nou .mes{width:48px;height:48px;border-radius:50%;background:var(--jade);color:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
-.pc.nou b{font-size:17px}
-.pc.nou small{color:var(--muted);font-size:13.5px;max-width:220px}
-.bts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
-.wiz.petit{width:min(470px,100%)}
-.wiz header .sub{margin:8px 0 0;color:var(--muted);font-size:15px}
-.wiz form.cos{gap:14px}
-.perdut{align-self:center;font-size:14.5px}
-.buit{margin-top:14px;border:1.5px dashed var(--line);border-radius:18px;padding:26px 22px;text-align:center;color:var(--muted)}
-.buit b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+/* un viatge és un bitllet: la foto i, passada la línia de punts, les dates i el que falta */
+.tv{position:relative;display:grid;grid-template-rows:1fr auto;border-radius:20px;background:var(--ink);color:#fff;text-decoration:none}
+a.tv{transition:transform .18s ease,box-shadow .18s ease}
+@media (hover:hover){a.tv:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(15,24,42,.2)}}
+.tv-f{position:relative;display:flex;align-items:flex-end;min-height:150px;padding:16px 18px;border-radius:20px 20px 0 0;background:var(--sea) center/cover no-repeat;overflow:hidden}
+.tv-f h3,.tv-f b{margin:0;font:800 22px/1.1 var(--display);letter-spacing:-.015em;text-shadow:0 1px 14px rgba(9,18,36,.6);overflow-wrap:anywhere}
+.tv-b{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:76px;padding:14px 18px 15px}
+.tv-b::before{content:'';position:absolute;top:-1px;left:16px;right:16px;border-top:2px dashed rgba(255,255,255,.32)}
+.tv-b>i{position:absolute;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--fons,var(--paper))}.tv-b>i:nth-of-type(1){left:-9px}.tv-b>i:nth-of-type(2){right:-9px}
+.tv-b b{display:block;font:700 18px/1.25 var(--display);white-space:nowrap}
+.tv-b small{display:block;font-size:14px;line-height:1.35;color:rgba(255,255,255,.74)}
+.tv-c{text-align:right}.tv-c b{font:800 27px/1.05 var(--display);color:var(--amber);letter-spacing:-.02em}
+.tv-c small{white-space:nowrap}
+.tv.fet .tv-f{filter:saturate(.72)}.tv.fet .tv-c b{font-size:16px;color:rgba(255,255,255,.74);letter-spacing:0}
+.tv.mort{opacity:.62}.tv.mort .tv-c{display:none}
+.trips{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.trips .gran{grid-column:1/-1}
+.gran .tv-f{min-height:clamp(210px,30vw,300px);padding:22px 24px}
+.gran .tv-f h3{font-size:clamp(28px,4.4vw,44px);line-height:1.03;letter-spacing:-.025em;max-width:16ch}
+.gran .tv-b{padding:18px 24px 19px}.gran .tv-b b{font-size:20px}.gran .tv-c b{font-size:44px}.gran.ara .tv-c b{font-size:32px}
+@media (min-width:800px){
+  .tv.gran{grid-template:1fr/minmax(0,1fr) 270px}
+  .gran .tv-f{border-radius:20px 0 0 20px;padding:28px 30px}
+  .gran .tv-b{flex-direction:column-reverse;align-items:flex-start;justify-content:space-between;padding:26px 28px 26px 32px}
+  .gran .tv-b::before{top:18px;bottom:18px;left:-1px;right:auto;border-top:0;border-left:2px dashed rgba(255,255,255,.32)}
+  .gran .tv-b>i:nth-of-type(1){left:-9px;top:-9px}.gran .tv-b>i:nth-of-type(2){left:-9px;right:auto;top:auto;bottom:-9px}
+  .gran .tv-b b{font-size:22px}
+  .gran .tv-c{text-align:left}.gran .tv-c b{font-size:72px;line-height:.95}.gran.ara .tv-c b{font-size:48px}.gran .tv-c small{margin-top:4px;font-size:15.5px}
+  .gran.fet .tv-c b{font-size:24px;line-height:1.2}
+}
+/* què s'hi pot fer */
+.accs{display:grid;gap:12px;margin-top:22px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.acc{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--ink);text-align:left;transition:border-color .15s,background .15s}
+.acc:hover{border-color:#B9CFC8;background:#FBFDFC}
+.acc b{display:block;font:700 18px/1.25 var(--display)}.acc small{display:block;font-size:14.5px;line-height:1.35;color:var(--muted)}
+.rod{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--c,#0E8C7A) 15%,#fff);color:var(--c,#0E8C7A);font-size:23px;font-style:normal;line-height:1}
+.sense .accs{margin-top:0}.sense .acc{padding:22px 20px}.sense .rod{width:56px;height:56px;font-size:27px}
+/* les cares del grup */
+.cares{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.cara{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--jade-l);color:#0A5D51;font:700 12.5px/1 var(--display);font-style:normal;letter-spacing:.2px}
 
 /* formularis */
 label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;color:var(--ink)}
@@ -112,21 +120,22 @@ label.f input:focus,label.f select:focus{border-color:var(--jade);outline:none;b
 .scrim{position:fixed;inset:0;z-index:50;background:rgba(15,28,48,.5);display:flex;align-items:center;justify-content:center;padding:20px}
 .wiz{background:#fff;width:min(640px,100%);max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);border-radius:24px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 70px rgba(10,25,45,.35);animation:entra .22s ease-out}
 @keyframes entra{from{transform:translateY(18px);opacity:.3}to{transform:none;opacity:1}}
-.wiz header{padding:20px 24px 14px;border-bottom:1px solid #EEF1EE}
+.wiz header{padding:18px 22px 14px;border-bottom:1px solid #EEF1EE}
+.wiz .rod{width:42px;height:42px;font-size:21px}
 .wiz .top{display:flex;align-items:center;gap:12px}
 .wiz h2{font:800 24px/1.1 var(--display);margin:0;flex:1}
-.x{border:0;background:#EEF1EE;width:36px;height:36px;border-radius:50%;font-size:15px;color:var(--muted)}
+.x{flex:none;border:0;background:#EEF1EE;width:38px;height:38px;border-radius:50%;font-size:15px;color:var(--muted)}
 .x:hover{background:#E3E8E4;color:var(--ink)}
-.pasos{list-style:none;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:14px 0 0;padding:0}
-.pasos li{font-size:12.5px;font-weight:700;color:var(--soft);padding-top:8px;border-top:4px solid #E3E8E4}
-.pasos li.fet{color:var(--jade);border-color:var(--jade)}
-.pasos li[aria-current=step]{color:var(--ink);border-color:var(--ink)}
+.pasos{list-style:none;display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:14px 0 0;padding:0}
+.pasos li{height:5px;border-radius:99px;background:#E3E8E4;overflow:hidden;text-indent:200%;white-space:nowrap}
+.pasos li.fet{background:var(--jade)}
+.pasos li[aria-current=step]{background:var(--amber)}
+.wiz h2 small{display:block;margin-top:2px;font:500 14px/1.3 var(--body);color:var(--muted);letter-spacing:0}
 .wiz .cos{padding:20px 24px;overflow:auto;flex:1}
-.step h3{font:800 21px/1.15 var(--display);margin:0 0 6px}
-.step > p{margin:0 0 16px;color:var(--muted);font-size:15px}
-.nota{display:flex;gap:8px;align-items:flex-start;margin-top:16px;padding:10px 12px;border-radius:12px;background:var(--jade-l);color:#0B5D52;font-size:13.5px;font-weight:600}
-.nota svg{flex:none;margin-top:1px}
-.nota.av{background:#FFF4DE;color:#7A4A00}
+.step h3{font:800 22px/1.15 var(--display);margin:0 0 5px}
+.step > p{margin:0 0 16px;color:var(--muted);font-size:15.5px}
+.nota{margin:16px 0 0;font-size:14px;color:var(--muted)}
+.despres{margin:18px 0 0;font-size:14px;color:var(--muted)}
 .wiz footer{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 24px 18px;border-top:1px solid #EEF1EE}
 .wiz footer .sp{flex:1}
 .wiz footer .err{flex-basis:100%}
@@ -143,12 +152,10 @@ label.f input:focus,label.f select:focus{border-color:var(--jade);outline:none;b
 .url b{color:var(--jade)}
 .dies{font-size:13.5px;color:var(--muted);font-weight:600;margin-top:-6px}
 .dies:empty{display:none}
-/* portada */
-.port{position:relative;aspect-ratio:3/1;border-radius:16px;background:var(--sea) center/cover no-repeat;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:14px 16px;overflow:hidden;margin-bottom:6px}
-.port b{font:800 23px/1.1 var(--display);text-shadow:0 1px 12px rgba(0,20,40,.5);overflow-wrap:anywhere}
-.port small{font-size:13.5px;color:#E8EFF5;text-shadow:0 1px 8px rgba(0,20,40,.5)}
-.step h3+.port{margin-top:12px}
-.port-acc{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 12px -8px}
+/* portada: el bitllet, tal com quedarà */
+.tv.prova{--fons:#fff;margin-bottom:8px}.prova .tv-f{min-height:clamp(130px,26vw,170px)}.prova .tv-f b{font-size:clamp(23px,5vw,28px)}
+.port-acc{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.port-acc .lnk{border:1px solid var(--line);border-radius:99px;padding:7px 14px;color:var(--ink);font-size:14.5px}.port-acc .lnk:hover{border-color:#B9CFC8;background:#F6FAF8}
 .fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:0 0 18px}
 .fth{position:relative;aspect-ratio:16/10;border:0;border-radius:11px;background:#DDE3DE center/cover no-repeat;padding:0;overflow:hidden;outline:2.5px solid transparent;outline-offset:2px}
 .fth span{position:absolute;left:0;right:0;bottom:0;padding:12px 7px 4px;font-size:11.5px;font-weight:700;color:#fff;text-align:left;background:linear-gradient(0deg,rgba(9,32,56,.75),rgba(9,32,56,0))}
@@ -157,9 +164,10 @@ label.f input:focus,label.f select:focus{border-color:var(--jade);outline:none;b
 /* persones */
 .tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:56px;padding:8px;border:1.5px solid var(--line);border-radius:12px;background:#fff;cursor:text}
 .tags:focus-within{border-color:var(--jade);box-shadow:0 0 0 4px var(--jade-l)}
-.tag{display:inline-flex;align-items:center;gap:2px;background:var(--jade-l);color:#0B5D52;border-radius:999px;padding:4px 4px 4px 12px;font-weight:700;font-size:14.5px}
-.tag button{border:0;background:none;width:24px;height:24px;border-radius:50%;color:#4D8F84;font-size:11px}
-.tag button:hover{background:#C8E6DF;color:var(--rose)}
+.tag{display:inline-flex;align-items:center;gap:7px;background:#F1F6F4;color:var(--ink);border-radius:999px;padding:4px 5px 4px 4px;font-weight:600;font-size:15px}
+.tag .cara{width:30px;height:30px;font-size:11.5px;background:var(--jade);color:#fff}
+.tag button{border:0;background:none;width:28px;height:28px;margin-left:-4px;border-radius:50%;color:#6E7F8C;font-size:12px}
+.tag button:hover{background:#E2EAE6;color:var(--rose)}
 .tags input{border:0;outline:0;flex:1;min-width:150px;padding:6px;font-size:16px}
 .padd{display:flex;gap:12px;margin-top:10px;align-items:center}
 .padd .btn{padding:10px 18px}
@@ -184,24 +192,31 @@ label.opc span{display:flex;flex-direction:column;gap:2px}
 label.opc b{font-size:15px}
 label.opc small{color:var(--muted);font-size:13.5px;line-height:1.4}
 /* resum */
-.res{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:18px 0 0;padding:14px 16px;border-radius:14px;background:#F6F8F6;font-size:14.5px}
-.res dt{color:var(--muted);font-weight:600}
-.res dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.res{margin:22px 0 0}
+.enl{display:flex;align-items:baseline;gap:8px;margin:14px 0 0;font-size:14.5px;color:var(--muted);overflow-wrap:anywhere}
 
 @media (max-width:560px){
-  .card{padding:20px 16px;border-radius:20px}
-  .trips{grid-template-columns:minmax(0,1fr)}
-  .pc.nou{min-height:150px}
+  main{padding-top:16px}
+  .trips{grid-template-columns:minmax(0,1fr);gap:14px}
+  /* els altres viatges, en una fila: la foto petita i les dades */
+  .trips .tv:not(.gran){grid-template:auto/112px minmax(0,1fr)}
+  .tv:not(.gran):not(.prova) .tv-f{min-height:112px;padding:0;border-radius:20px 0 0 20px}
+  .tv:not(.gran):not(.prova) .tv-f h3{display:none}
+  .tv:not(.gran):not(.prova) .tv-b{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:12px 16px 12px 18px}
+  .tv:not(.gran):not(.prova) .tv-b::before{top:14px;bottom:14px;left:-1px;right:auto;border-top:0;border-left:2px dashed rgba(255,255,255,.32)}
+  .tv:not(.gran):not(.prova) .tv-b>i:nth-of-type(1){left:-9px;top:-9px}.tv:not(.gran):not(.prova) .tv-b>i:nth-of-type(2){left:-9px;right:auto;top:auto;bottom:-9px}
+  .tv:not(.gran):not(.prova) .tv-c{text-align:left}.tv:not(.gran):not(.prova) .tv-c b{font-size:15px;display:inline}.tv:not(.gran):not(.prova) .tv-c small{display:inline;margin-left:5px}
+  .tv:not(.gran):not(.prova) .tv-d b{font-size:14.5px;font-weight:500;font-family:var(--body);color:rgba(255,255,255,.86);display:inline}.tv:not(.gran):not(.prova) .tv-d small{display:inline;margin-left:5px}
+  .gran .tv-f{min-height:236px;padding:18px 20px}.gran .tv-b{padding:16px 20px 17px}
+  .accs{gap:10px}
   .scrim{padding:0;align-items:flex-end}
   .wiz{border-radius:22px 22px 0 0;max-height:94vh;max-height:94dvh;width:100%}
   .wiz header,.wiz .cos{padding-left:18px;padding-right:18px}
-  .wiz footer{padding:12px 18px 16px}
-  .pasos li{font-size:0;padding-top:0}
-  .pasos li[aria-current=step]{font-size:12.5px;padding-top:7px;white-space:nowrap}
-  .pasos li:nth-child(n+5)[aria-current=step]{display:flex;justify-content:flex-end}   /* els últims noms no surten per la dreta */
+  .wiz footer{padding:12px 18px calc(env(safe-area-inset-bottom,0px) + 16px)}
   .g2:not(.dates){grid-template-columns:minmax(0,1fr)}
-  .port{aspect-ratio:2/1}
 }
+.tv-b .tv-n{display:none}
+@media (max-width:560px){.tv:not(.gran):not(.prova) .tv-b .tv-n{display:block;font:700 18px/1.2 var(--display);white-space:normal;overflow-wrap:anywhere;margin-bottom:2px}}
 /* botó i selector d'emojis */
 .embtn{width:52px;flex:none;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;position:relative}
 .embtn::after{content:'▾';position:absolute;right:4px;bottom:3px;font-size:9px;color:var(--soft)}
@@ -229,33 +244,31 @@ label.opc>span{flex:1;min-width:0}
 </style>
 </head>
 <body>
-<div class="bg" id="bg" aria-hidden="true"></div>
 <header class="hero" id="hero">
+  <div class="bg" id="bg" aria-hidden="true"></div>
   <div class="hero-in">
     <h1>Organitzador de viatges</h1>
-    <p>El calendari, l’itinerari i els comptes de cada viatge, en un sol lloc. Cada viatge té la seva contrasenya i tot es desa xifrat.</p>
-    <button class="cta" id="nou" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Crear un viatge</button>
+    <p id="lema">El mapa, el calendari, l’itinerari i els comptes de cada viatge, en un sol lloc.</p>
   </div>
   <span class="credit" id="credit"></span>
 </header>
 
-<main>
-  <section class="card" aria-labelledby="h_trips">
-    <h2 id="h_trips">Els teus viatges</h2>
-    <p id="trips_p">Els que ja has obert en aquest dispositiu. Toca’n un per entrar-hi.</p>
+<main id="main">
+  <section aria-labelledby="h_trips" id="s_trips">
+    <h2 class="sr" id="h_trips">Els teus viatges</h2>
     <div class="trips" id="trips"></div>
-    <div class="buit" id="buit" hidden><b>Encara no tens cap viatge aquí</b>Si te n’han passat un, afegeix-lo amb l’enllaç i la contrasenya.
-      <div class="bts"><button class="btn" type="button" id="afegir2">Afegir un viatge</button></div></div>
   </section>
-
+  <div class="accs">
+    <button class="acc" id="nou" type="button"><i class="rod" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></i><span><b>Crear un viatge</b><small>Tria la foto, les dates i qui hi va</small></span></button>
+    <button class="acc" type="button" data-afegir><i class="rod" style="--c:#E58E1A" aria-hidden="true">🔗</i><span><b>M’han passat un viatge</b><small>Obre’l amb l’enllaç i la contrasenya</small></span></button>
+  </div>
 </main>
 
 <!-- afegir un viatge que t'han passat -->
 <div class="scrim" id="obr" hidden>
   <div class="wiz petit" role="dialog" aria-modal="true" aria-labelledby="o_tit">
     <header>
-      <div class="top"><h2 id="o_tit">Afegir un viatge</h2><button class="x" type="button" id="o_x" aria-label="Tancar">✕</button></div>
-      <p class="sub">Enganxa l’enllaç que t’han passat i escriu la contrasenya del viatge.</p>
+      <div class="top"><i class="rod" style="--c:#E58E1A" aria-hidden="true">🔗</i><h2 id="o_tit">Obrir un viatge<small>Amb l’enllaç i la contrasenya que t’han passat</small></h2><button class="x" type="button" id="o_x" aria-label="Tancar">✕</button></div>
     </header>
     <form class="cos col" id="fob" autocomplete="on">
       <label class="f"><span>Enllaç o nom del viatge</span><input id="o_id" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Enganxa l’enllaç aquí" required></label>
@@ -273,21 +286,21 @@ label.opc>span{flex:1;min-width:0}
 <div class="scrim" id="wiz" hidden>
   <div class="wiz" role="dialog" aria-modal="true" aria-labelledby="w_tit">
     <header>
-      <div class="top"><h2 id="w_tit">Crear un viatge</h2><button class="x" type="button" id="w_x" aria-label="Tancar">✕</button></div>
+      <div class="top"><i class="rod" id="w_ic" aria-hidden="true">👑</i><h2 id="w_tit">Crear un viatge<small id="w_pas">Pas 1 de 6</small></h2><button class="x" type="button" id="w_x" aria-label="Tancar">✕</button></div>
       <ol class="pasos" id="pasos"><li>Propietari</li><li>Viatge</li><li>Qui hi va</li><li>Pagaments</li><li>Tipus</li><li>Contrasenya</li></ol>
     </header>
     <div class="cos" id="w_cos">
       <section class="step" data-step="1">
         <h3>Qui és el propietari?</h3>
-        <p>Entra amb Google. Seràs el propietari del viatge: l’únic que podrà entrar a la seva configuració. La resta del grup hi entra amb l’enllaç i la contrasenya, sense Google.</p>
+        <p>Entra amb Google: només tu podràs canviar la configuració. La resta hi entra amb l’enllaç i la contrasenya, sense cap compte.</p>
         <div id="gpas"><div id="gbtn"></div></div>
         <div class="qui" id="gok" hidden><span class="av" id="g_av"></span><span>Propietari<b id="g_correu"></b></span><button type="button" class="lnk" id="g_sortir">Canviar de compte</button></div>
       </section>
 
       <section class="step" data-step="2" hidden>
         <h3>El viatge</h3>
-        <div class="port" id="port"><b id="port_nom">El teu viatge</b><small id="port_dat">Tria les dates</small></div>
-        <div class="port-acc"><button type="button" class="lnk" id="f_atzar">Una altra foto a l’atzar</button><button type="button" class="lnk" id="f_totes" aria-expanded="false">Triar-la jo</button></div>
+        <div class="tv prova"><span class="tv-f" id="port"><b id="port_nom">El teu viatge</b></span><span class="tv-b" id="port_b"></span></div>
+        <div class="port-acc"><button type="button" class="lnk" id="f_atzar">🔀 Una altra foto</button><button type="button" class="lnk" id="f_totes" aria-expanded="false">Triar-la jo</button></div>
         <div class="fotos" id="fotos" role="radiogroup" aria-label="Foto de portada" hidden></div>
         <div class="col">
           <label class="f"><span>Nom del viatge</span><input id="c_nom" placeholder="Estiu a Itàlia 2027" maxlength="80"></label>
@@ -298,15 +311,13 @@ label.opc>span{flex:1;min-width:0}
           </div>
           <div class="dies" id="c_dies"></div>
         </div>
-        <div class="nota"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>El nom, les dates i la foto els podràs canviar després des de Configuració. L’enllaç, en canvi, ja no es podrà canviar.</span></div>
       </section>
 
       <section class="step" data-step="3" hidden>
         <h3>Qui hi va?</h3>
-        <p>Escriu cada nom i prem Intro o el botó Afegir. Si en tens una llista, enganxa-la: els noms se separen sols.</p>
+        <p>Escriu un nom i prem Afegir, o enganxa la llista sencera.</p>
         <div class="tags" id="tags"><input id="p_in" placeholder="Nom d’una persona" aria-label="Nom d’una persona" autocomplete="off"></div>
         <div class="padd"><button class="btn sec" type="button" id="p_add">Afegir</button><span class="cnt" id="p_cnt"></span></div>
-        <div class="nota"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Després podràs afegir, canviar o treure persones des de Configuració, i els imports es tornaran a calcular sols.</span></div>
       </section>
 
       <section class="step" data-step="4" hidden>
@@ -317,31 +328,30 @@ label.opc>span{flex:1;min-width:0}
         <label class="opc"><input type="checkbox" data-opc="mitjana" checked><span><b>Un transport en dues reserves costa igual a tothom</b><small>Si una part del grup treu els bitllets a un altre preu, la web calcula la diferència que s’han de tornar.</small></span></label>
         <label class="opc"><input type="checkbox" data-opc="nomesCreador"><span><b>Només tu afegeixes, edites i elimines reserves</b><small>La resta del grup només pot mirar i marcar els seus pagaments.</small></span></label>
         <div class="g2" style="margin-top:14px"><label class="f"><span>Moneda</span><select id="c_mon"><option value="€">Euro (€)</option><option value="$">Dòlar ($)</option><option value="£">Lliura (£)</option><option value="CHF">Franc suís (CHF)</option></select></label></div>
-<div class="nota"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Totes aquestes opcions es poden canviar després des de Configuració.</span></div>
       </section>
 
       <section class="step" data-step="5" hidden>
         <h3>Quins tipus fareu servir?</h3>
-        <p>Són les opcions que sortiran en apuntar despeses i reserves. Toca’ls per treure’ls o tornar-los a posar, i afegeix-ne si en falta algun.</p>
+        <p>Toca els que no us calguin per treure’ls, i afegeix-ne si en falta algun.</p>
         <div class="tbloc" data-tl="subs"><h4 class="subs-h">🍜 Despeses del dia a dia</h4><div class="subs"></div>
           <div class="sub-nou"><button type="button" class="embtn" aria-label="Triar la icona" title="Triar la icona"></button><input maxlength="40" placeholder="P. ex. Bugaderia" aria-label="Nom del tipus nou"><button type="button" class="btn sec">Afegir</button></div></div>
         <div class="tbloc" data-tl="tt"><h4 class="subs-h">✈️ Transports</h4><div class="subs"></div>
           <div class="sub-nou"><button type="button" class="embtn" aria-label="Triar la icona" title="Triar la icona"></button><input maxlength="40" placeholder="P. ex. Llanxa" aria-label="Nom del tipus nou"><select class="camp" aria-label="Com es mou"><option value="carretera">🚌 Per carretera</option><option value="avio">✈️ En avió</option><option value="tren">🚆 En tren</option><option value="vaixell">⛴️ En vaixell</option></select><button type="button" class="btn sec">Afegir</button></div></div>
         <div class="tbloc" data-tl="ta"><h4 class="subs-h">🏨 Allotjaments</h4><div class="subs"></div>
           <div class="sub-nou"><button type="button" class="embtn" aria-label="Triar la icona" title="Triar la icona"></button><input maxlength="40" placeholder="P. ex. Ryokan" aria-label="Nom del tipus nou"><button type="button" class="btn sec">Afegir</button></div></div>
-        <div class="nota"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Més endavant en pots afegir més des de la configuració.</span></div>
       </section>
 
       <section class="step" data-step="6" hidden>
         <h3>La contrasenya del viatge</h3>
-        <p>La passaràs al grup juntament amb l’enllaç. Qui no la tingui no podrà veure res.</p>
+        <p>La passaràs al grup amb l’enllaç. Sense ella no es pot veure res.</p>
         <div class="g2">
           <label class="f"><span>Contrasenya</span><span class="pw"><input id="c_pass" type="password" autocomplete="new-password" minlength="4"><button type="button" data-ull="c_pass">Mostrar</button></span></label>
           <label class="f"><span>Repeteix-la</span><input id="c_pass2" type="password" autocomplete="new-password"></label>
         </div>
-        <dl class="res" id="resum"></dl>
-        <div class="nota"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg><span>Es pot canviar després des de Configuració. I si es perd, com que ets el propietari, en podràs posar una de nova des de «He perdut la contrasenya», entrant amb Google.</span></div>
+        <div class="res" id="resum"></div>
+        <p class="nota">Si es perd, en podràs posar una de nova entrant amb el teu compte de Google.</p>
       </section>
+      <p class="despres" id="w_desp">Tot això ho podràs canviar després a Configuració.</p>
     </div>
     <footer>
       <div class="err" id="w_err" role="alert"></div>
@@ -352,7 +362,7 @@ label.opc>span{flex:1;min-width:0}
   </div>
 </div>
 
-<script src="js/comu.js?v=1798045865"></script>
-<script src="js/app-inici.js?v=1798045865"></script>
+<script src="js/comu.js?v=1798046482"></script>
+<script src="js/app-inici.js?v=1798046482"></script>
 </body>
 </html>
