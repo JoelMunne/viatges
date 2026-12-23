@@ -78,9 +78,9 @@ function llegeixIdees(t, f){
     return { titol: iaText(x.titol, 60) || E.map(function(e){ return e.lloc; }).join(' i '), resum: iaText(x.resum, 220), E: E, fi: fi }; }).filter(Boolean);
   return R.length ? R : null; }
 /* on és un lloc: el que ja sap el viatge o el cercador de llocs */
-function onIdea(nom, pais, ref){ var l = llocDe(nom); if (l) return Promise.resolve([l.lat, l.lon]); if (!nom) return Promise.resolve(null);
+function onIdea(nom, pais, ref, torna){ var l = llocDe(nom); if (l) return Promise.resolve([l.lat, l.lon]); if (!nom) return Promise.resolve(null);
   return cercaPhoton(nom + (pais ? ', ' + pais : ''), ref ? { lat: ref[0], lon: ref[1] } : null).then(function(R){ var n = pla(nom), M = R.filter(function(x){ return x.pob && pla(x.nom) === n; });   // si n'hi ha més d'un que es digui igual, el que queda més a prop de la ruta (de Kuta n'hi ha una a Bali i una a Lombok)
-    if (ref && M.length > 1) M.sort(function(a, b){ return km([a.lat, a.lon], ref) - km([b.lat, b.lon], ref); }); var x = M[0] || R[0]; return x ? [x.lat, x.lon] : null; }).catch(function(){ return null; }); }
+    if (ref && M.length > 1) M.sort(function(a, b){ return km([a.lat, a.lon], ref) - km([b.lat, b.lon], ref); }); var x = M[0] || R[0]; return x ? [x.lat, x.lon] : null; }).catch(function(){ return torna ? null : new Promise(function(ok){ setTimeout(ok, 800 + Math.random() * 1200); }).then(function(){ return onIdea(nom, pais, ref, 1); }); }); }   // si se li pregunten massa coses alhora diu que no: es torna a provar un cop
 /* un trajecte que no pot ser (un bus de 1.500 km, un vol de mitja hora a 5 €…) es corregeix segons la distància */
 function posaTram(p, A, B){ if (!A || !B) return p; p.A = A; p.B = B; var d = km(A, B) * 1.25, recta = km(A, B);
   if (p.mode !== 'Vol' && recta > 750) { p.mode = 'Vol'; p.hores = 0; p.preu = 0; } else if (p.mode === 'Vol' && recta < 110) { p.mode = 'Bus'; p.hores = 0; p.preu = 0; }
@@ -89,7 +89,7 @@ function posaTram(p, A, B){ if (!A || !B) return p; p.A = A; p.B = B; var d = km
   p.km = Math.round(recta); return p; }
 function comprovaIdees(R, f){
   var ini = f.k === 'zona' ? Promise.resolve(null) : onIdea(f.c0), fi = f.k === 'zona' ? Promise.resolve(null) : onIdea(f.c1);
-  return Promise.all([ini, fi, f.k === 'zona' ? onIdea(f.lloc) : null]).then(function(I){ var ref = I[2] || I[0] || I[1]; return Promise.all([I[0], I[1]].concat(R.map(function(x){ return Promise.all(x.E.map(function(e){ return onIdea(e.lloc, e.pais, ref); })); }))); }).then(function(P){
+  return Promise.all([ini, fi, f.k === 'zona' ? onIdea(f.lloc) : null]).then(function(I){ var ref = I[2] || I[0] || I[1], ja = {}; return Promise.all([I[0], I[1]].concat(R.map(function(x){ return Promise.all(x.E.map(function(e){ var k = pla(e.lloc + '|' + e.pais); return ja[k] = ja[k] || onIdea(e.lloc, e.pais, ref); })); }))); }).then(function(P){
     return R.map(function(x, n){ var Q = P[n + 2], abans = P[0], dia = f.de, de = f.c0, S = [], ref = P[0] || P[1] || (llocDe(f.lloc) ? [llocDe(f.lloc).lat, llocDe(f.lloc).lon] : null);
       if (Q.some(function(q){ return q && ref && km(q, ref) > 9000; })) return null;   // un lloc amb el mateix nom a l'altra punta del món
       x.E.forEach(function(e, i){
