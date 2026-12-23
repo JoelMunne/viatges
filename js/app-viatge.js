@@ -267,10 +267,6 @@ function eliminarViatge(){
       .catch(function(e){ d.querySelector('#el_err').textContent = e.message; ok.disabled = false; ok.textContent = 'Eliminar-lo per sempre'; }); };
 }
 
-/* calendari personalitzat: què es veu (es recorda en aquest dispositiu) */
-document.addEventListener('change', function(e){ var k = e.target && e.target.dataset && e.target.dataset.vis; if (!k) return;
-  VISP[k] = e.target.checked; try { localStorage.setItem('vw-cvis', JSON.stringify(VISP)); } catch (x) { } var y = window.scrollY; pintar(); window.scrollTo(0, y);
-  var n = document.querySelector('[data-vis="' + k + '"]'); n && n.focus(); });
 
 $('#share').onclick = compartir;
 /* s'obre quan ja s'han carregat tots els scripts (extres.js inclòs): si no, el viatge desat al dispositiu es pintava abans d'hora */

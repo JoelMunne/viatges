@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798042893';   // la posa build.py
+var VW_VERSIO = '1798045561';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -287,7 +287,7 @@ function infoitza(arrel){
 }
 /* ajudes per als títols de tota la web (s'afegeixen soles al costat de cada títol) */
 var AJUDES = {
-  'Calendari': 'Cada setmana és una fila. Les barres són els allotjaments i els transports, i el color de cada dia és la ciutat on sou. Toca qualsevol cosa per anar-la a veure a l’itinerari. Amb − i + canvies la mida; a «Personalitzat» tries què es veu.',
+  'Calendari': 'Cada fila és una setmana i cada foto, un lloc on dormiu. Les rodones són els trajectes, amb l’hora de sortida.<br><br>A ratlles hi ha el que falta: en taronja, llocs sense allotjament; en gris, nits per decidir.<br><br><b>Toca un dia</b> per veure tot el que hi ha i afegir-hi coses. Els graus són els que hi sol fer aquells dies (mitjana de 5 anys); quan faltin menys de 15 dies, la previsió.',
   'Itinerari': 'La ruta sencera, parada per parada i amb els mateixos números que el mapa: on dormiu, què hi feu i com aneu d’un lloc a l’altre.<br><br>A dalt teniu tot el viatge d’una ullada: el cercle verd vol dir que ja hi teniu on dormir i, a ratlles, el que encara falta. Toca una parada per anar-hi.<br><br>Toca qualsevol cosa per veure’n el localitzador, els bitllets i les notes. El que surt amb ratlles és el que encara falta per reservar.<br><br>Els diners són a «Despeses»: si en una reserva hi ha gent que encara ha de pagar, surt un avís taronja que t’hi porta.<br><br>Les fotos són de Wikimedia Commons.',
   'Despeses': 'Tot el que costa el viatge. Toca una despesa per veure qui ha pagat, marcar un pagament o editar-la.<br><br>Sempre hi ha algú que avança els diners. La resta li torna la seva part de dues maneres:<br><b>Ara</b>: cadascú li paga i hi penja el comprovant. És el normal en hotels i vols.<br><b>Al final del viatge</b>: queda apuntat i es passen comptes al final. És el normal en menjars, taxis i compres.<br><br>Cada cercle és una persona: <b>taronja</b> si ha de pagar ara, <b>blau</b> si ho farà al final i <b>verd</b> si ja ha pagat o és qui ha avançat els diners.<br><br>A <b>Qui deu a qui</b> hi ha tot el que falta per pagar.<br><br>Un vol, un tren o un bus entre ciutats s’afegeix com a reserva, i així surt al calendari i al mapa. Un taxi o un tuk-tuk per la ciutat, com a «Taxis i desplaçaments».',
   'Per pagar ara': 'Les parts que cadascú encara ha de tornar a qui va avançar els diners. Toca la persona quan hagi fet el bizum o la transferència, i penja-hi el comprovant. Si una persona en deu més d’una a la mateixa, es paguen totes juntes.',
@@ -334,10 +334,6 @@ window.addEventListener('scroll', function(){ if (IPOP) tancaInfo(); }, true);
 ['#main', '#modal'].forEach(function(sel){ var el = $(sel); if (!el) return;
   new MutationObserver(function(){ tancaInfo(); infoitza(el); ajudesTitols(el); datesBuides(el); }).observe(el, { childList: true }); });
 
-/* el desplegable de «Personalitzat» del calendari es tanca en tocar fora */
-document.addEventListener('click', function(e){
-  if (typeof VOBERT === 'undefined' || !VOBERT || e.target.closest('.vdrop,[data-cmode]')) return;
-  VOBERT = false; var v = $('.vdrop'); if (v) v.remove(); var pb = $('[data-cmode="pers"]'); if (pb) pb.setAttribute('aria-expanded', 'false'); });
 
 /* =================== DESCARREGAR EN EXCEL =================== */
 /* un llibre només per mirar: valors (cap fórmula), fulls protegits, colors, filtres i capçaleres fixes */
@@ -607,29 +603,11 @@ function ordenarConfig(sh){
 new MutationObserver(function(){ var sh = document.querySelector('#modal .sheet[aria-label="Configuració"]'); if (sh) { seccionsTipus(sh); ordenarConfig(sh); } else CFG_OBERTS = {}; /* en tornar a entrar, tot tancat */ }).observe($('#modal'), { childList: true, subtree: true });
 
 /* =================== ZOOM AMB DOS DITS =================== */
-/* la pàgina sencera no fa zoom (si no, també s'amplien les barres de dalt i de baix);
-   al calendari, pessigar amb dos dits l'amplia o el redueix com els botons − i + */
+/* la pàgina sencera no fa zoom (si no, també s'amplien les barres de dalt i de baix) */
 (function(){
   // Safari de l'iPhone no fa cas de «user-scalable=no»: s'atura el gest de pessigar a mà (menys al mapa, que té el seu zoom).
   // Si la pàgina ja estava ampliada, sí que es deixa pessigar, perquè es pugui tornar a la mida normal.
   var lliure = function(e){ var vv = window.visualViewport; return (vv && vv.scale > 1.01) || (e.target && e.target.closest && e.target.closest('.maplibregl-map')); };
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function(t){ document.addEventListener(t, function(e){ if (!lliure(e)) e.preventDefault(); }, { passive: false }); });
   document.addEventListener('touchmove', function(e){ if (e.touches.length > 1 && !lliure(e)) e.preventDefault(); }, { passive: false });
-  var P = null, raf = 0;
-  var dist = function(t){ return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); };
-  document.addEventListener('touchstart', function(e){
-    if (e.touches.length !== 2 || TAB !== 'cal' || !petita()) return;
-    var g = e.target.closest && e.target.closest('.calgrid'); if (!g) return;
-    var w = g.parentNode, r = w.getBoundingClientRect(), gr = g.getBoundingClientRect(), cx = (e.touches[0].clientX + e.touches[1].clientX) / 2, cy = (e.touches[0].clientY + e.touches[1].clientY) / 2;
-    P = { g: g, w: w, d0: dist(e.touches), z0: ZOOM || 1, px: cx - r.left + w.scrollLeft, vx: cx - r.left, py: cy - gr.top, y0: window.scrollY };
-  }, { passive: true });
-  document.addEventListener('touchmove', function(e){
-    if (!P || e.touches.length !== 2) return; e.preventDefault();
-    var z = Math.max(1, Math.min(3, P.z0 * dist(e.touches) / P.d0));
-    cancelAnimationFrame(raf); raf = requestAnimationFrame(function(){ if (!P) return; ZOOM = Math.round(z * 100) / 100; var k = ZOOM / P.z0;
-      P.g.style.setProperty('--esc', ZOOM); P.g.classList.toggle('ico-off', ZOOM < 2);
-      P.w.scrollLeft = P.px * k - P.vx; window.scrollTo(0, P.y0 + P.py * (k - 1)); });
-  }, { passive: false });
-  var fi = function(e){ if (!P || (e.touches && e.touches.length >= 2)) return; P = null; cancelAnimationFrame(raf); try { empaquetar(); } catch (x) { } };
-  document.addEventListener('touchend', fi, { passive: true }); document.addEventListener('touchcancel', fi, { passive: true });
 })();
