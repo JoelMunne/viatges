@@ -114,7 +114,7 @@ window.addEventListener('resize', function(){ if (TAB === 'cal' && D) ajustaCal(
 if (document.fonts) { document.fonts.ready.then(function(){ if (TAB === 'cal' && D) ajustaCal(); }); if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ if (TAB === 'cal' && D) ajustaCal(); }); }
 document.addEventListener('click', function(e){ var t = e.target.closest('[data-cdia],[data-cmou],[data-cnou]'), d; if (!t || !D) { if (e.target.closest('#fabbg')) DIA_NOU = null; return; } d = t.dataset;
   if (d.cdia) obreDia(CAL_DIA === +d.cdia ? null : +d.cdia); else if (d.cmou) obreDia(d.cmou === 'x' ? null : CAL_DIA + +d.cmou, d.cmou === 'x' ? 0 : +d.cmou);
-  else if (d.cnou) { DIA_NOU = +d.cnou; e.stopPropagation(); menuAfegir(); obrirFab(true); } });
+  else if (d.cnou) { DIA_NOU = +d.cnou; e.stopPropagation(); menuAfegir(); var m = $('#fabmenu'), tt = m.querySelector('.fm-t'); if (tt) tt.textContent = 'Què vols afegir el ' + curtDia(DIA_NOU) + '?'; m._h = ''; obrirFab(true); } });
 /* passar de dia amb el dit, o amb les fletxes del teclat */
 var CAL_X = null;
 document.addEventListener('touchstart', function(e){ CAL_X = e.touches.length === 1 && e.target.closest('.cdr') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
@@ -124,4 +124,4 @@ document.addEventListener('keydown', function(e){ var b = e.target.closest && e.
 document.addEventListener('click', function(e){ var b = e.target.closest('[data-new]'); if (!b || DIA_NOU == null) return; var n = DIA_NOU, Q = dadesCal(), L = llocDia(n, Q), c = L.p ? L.p.c : '', fi = n + 1; DIA_NOU = null;
   Q.N.forEach(function(x){ (x.B || []).forEach(function(k){ if (k.de <= n && n < k.a) fi = k.a; }); });
   setTimeout(function(){ omple(b.dataset.new === 'transports' ? ['T', c, '', ds(n)] : ['A', c, '', ds(n), ds(fi)]); ['f_data', 'g_data'].forEach(function(id){ var i = $('#' + id); if (i) i.value = ds(n); }); datesBuides(document); }, 0); });
-$('#fab').addEventListener('click', function(){ DIA_NOU = null; }, true);
+$('#fab').addEventListener('click', function(){ if (DIA_NOU != null || !$('#fabmenu')._h) { DIA_NOU = null; menuAfegir(); } }, true);
