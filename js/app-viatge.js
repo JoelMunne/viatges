@@ -33,7 +33,9 @@ function entrar(v){
   VIATGE = v; document.body.classList.remove('tancat');
   try { CREADOR = sessionStorage.getItem('vw-creador-' + ID) === '1' && !!VW.tokenGoogle(); } catch (e) { }
   var c = (v.estat.config || {});
-  if (!D) { TAB = pestInicial(c.opcions); $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.tab === TAB); }); }
+  /* des del missatge que recorda un pagament s'obre directament «Qui deu a qui» (només aquest cop: en recarregar, torna a obrir-se com sempre) */
+  var deu = !D && /[?&]deutes\b/.test(location.search); if (deu) { VISTA_M = 'deutes'; try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } }
+  if (!D) { TAB = deu ? 'desp' : pestInicial(c.opcions); $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.tab === TAB); }); }
   if (VW.sessio(ID)) VW.recordar(ID, v.auth, v.dekB64, c.nom, extraSessio(c));
   D = SV.copia(v.estat); VER = JSON.stringify(D); pintar(); v.publicar(); assegurarCustodia();
   // obert amb la còpia local: es mira de seguida si hi ha res de nou al servidor

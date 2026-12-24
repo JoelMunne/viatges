@@ -77,6 +77,7 @@ var SERV = {
             else est[m] = f === 'no' ? 'no' : 'pendent'; });                   // i ningú passa a pagat només per editar la reserva
           var cmp = {}; Object.keys((rv && rv.comprovants) || {}).forEach(function(m){ if (est[m] === 'pagat') cmp[m] = rv.comprovants[m]; else fora = fora.concat(rv.comprovants[m].map(function(c){ return c.id; })); });
           var out = { preu: parseFloat(r.preu) || 0, pagador: r.pagador || '', dataPagament: r.dataPagament || '', localitzador: r.localitzador || '', estats: est, comprovants: cmp };
+          if (r.sense && !out.preu) out.sense = true;   // encara no se'n sap el preu (que no vol dir que sigui gratis)
           if (k === 'allotjaments') out.pin = r.pin || '';
           if (rv && rv.pagada) { if (rv.pagador === out.pagador) out.pagada = rv.pagada; else fora.push(rv.pagada.id); }
           if (!out.pagada && r.jaPagada) {   // s'ha marcat al formulari que qui fa la reserva ja l'ha pagada
