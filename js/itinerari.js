@@ -1,8 +1,10 @@
 /* =================== ITINERARI: la ruta, parada per parada ===================
    Cada parada porta el mateix número que al mapa: on dormiu i què hi feu. Entre parada i parada, com s'hi va.
-   El que encara falta per reservar (nits sense allotjament, trajectes sense transport) surt al lloc on toca, amb el botó per afegir-ho.
-   Els detalls (localitzador, bitllets, notes…) s'obren en tocar cada cosa. Els diners són a Despeses. */
+   El que encara falta per reservar (nits sense allotjament, trajectes sense transport) surt al lloc on toca.
+   Cada cosa és una fila i només se'n veu l'essencial: tocant-la s'obre amb els detalls, els arxius i els botons. Tocant la foto surt el que es pot fer amb aquell lloc. */
 var ITD_OB = {};   // què hi ha desplegat
+var ICO_FER = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.300"/><path d="M15.800 8.200l-2.100 5.500-5.500 2.100 2.100-5.500z"/></svg>';   // una brúixola
+var ICO_PUNTS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5.500" cy="12" r="1.900"/><circle cx="12" cy="12" r="1.900"/><circle cx="18.500" cy="12" r="1.900"/></svg>';
 var ICO_LUPA = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21"/></svg>';
 
 /* les despeses «Activitats i entrades» també són plans: surten al calendari i a l'itinerari el dia que toquen */
@@ -68,9 +70,12 @@ function pintarIti(){
   if (!N.length) return h + '<div class="empty">L’itinerari és buit. Toca el botó verd per posar-hi el primer vol o allotjament.</div></div>';
   var avui = dn(SV.avui()), tot = N.nits + N.buides + N.plans, falten = N.senses + N.tplans, forats = foratsIdees(N), cos = N.map(function(x, j){ return NODE[x.t](x, N, j, avui); }).join(''), ple = !N.buides && !N.plans && !falten;
   var res = tot ? '<div class="it-res"><div class="rl-cap"><span>' + (ple ? '✓ <b>Tot reservat</b>' : '<b>' + N.nits + ' de ' + tot + '</b> ' + (tot === 1 ? 'nit reservada' : 'nits reservades')) + '</span>' +
-    (falten ? '<span>' + (falten === 1 ? 'Falta <b>1</b> trajecte' : 'Falten <b>' + falten + '</b> trajectes') + '</span>' : ple ? '<span>' + nitsT(tot) + '</span>' : '') + '</div>' + liniaRuta(N, avui) + (forats.length ? '<button class="id-obre" data-idees="' + forats[0].id + '">' + ICO_IA + 'Idees per omplir ' + (forats.length === 1 ? 'el forat' : 'els ' + forats.length + ' forats') + '</button>' : '') + '</div>' : '';
+    (falten ? '<span>' + (falten === 1 ? 'Falta <b>1</b> trajecte' : 'Falten <b>' + falten + '</b> trajectes') + '</span>' : ple ? '<span>' + nitsT(tot) + '</span>' : '') + '</div>' + liniaRuta(N, avui) + accionsIti(N, forats) + '</div>' : '';
   return h + res + '<div class="rv">' + cos + '</div></div>'; }
 
+/* el que val per a tot el viatge, un sol cop i a dalt: omplir el que falta i buscar què fer. De cada lloc en concret, tocant la seva foto */
+function accionsIti(N, forats){ var on = N.some(function(x){ return x.t === 'parada' && x.nits; });
+  return forats.length || on ? '<div class="it-ac">' + (forats.length ? '<button data-idees="' + forats[0].id + '">' + ICO_IA + '<span>Omplir ' + (forats.length === 1 ? 'el forat' : 'els ' + forats.length + ' forats') + '</span></button>' : '') + (on ? '<button data-fer="">' + (forats.length ? ICO_FER : ICO_IA) + '<span>Què fer' + (forats.length ? '' : ' als llocs on aneu') + '</span></button>' : '') + '</div>' : ''; }
 function nitsT(n){ return n + (n === 1 ? ' nit' : ' nits'); }
 /* el viatge d'una ullada: cada parada amb la seva foto i, entremig, com s'hi va. El cercle verd ja té on dormir; a ratlles, el que falta. Tocant-ho es va a aquella part */
 function liniaRuta(N, avui){
@@ -94,23 +99,24 @@ var NODE = {
     (x.H.length || x.X.length ? '<section class="rv-p" style="--c:' + color(x.c) + '">' + x.H.map(function(a){ return filaHotel(a, null, avui); }).join('') + x.X.map(function(o){ return filaPla(o, x.c, avui); }).join('') + '</section>' : ''); },
   solt: function(x, N, j, avui){ return '<section class="rv-p">' + x.H.map(function(a){ return filaHotel(a, null, avui); }).join('') + x.X.map(function(o){ return filaPla(o, '', avui); }).join('') + '</section>'; },
   parada: function(x, N, j, avui){
-    var num = '<button class="rv-num' + (x.H.length ? '' : ' buit') + '" data-paramapa="' + x.i + '" title="Veure-ho al mapa" aria-label="Parada ' + (x.i + 1) + ': veure-la al mapa">' + (x.i + 1) + '</button>';
+    var num = '<span class="rv-num' + (x.H.length ? '' : ' buit') + '">' + (x.i + 1) + '</span>', mes = '<button class="rv-lloc" data-lloc="' + x.i + '" aria-label="' + esc(x.c) + ': què fer-hi, veure-ho al mapa…"><i>' + ICO_PUNTS + '</i></button>';
     var hi = avui >= x.de && (avui < x.a || (avui === x.a && !N.slice(j + 1).some(function(y){ return y.t === 'parada' && y.de <= avui; })));
     var cap = '<h3>' + esc(x.c) + (hi ? ' <em>Hi sou avui</em>' : '') + '</h3>';
     // de pas: només se'n surt o s'hi fa escala, sense dormir-hi
-    if (!x.nits && !x.H.length && !x.X.length) return '<div class="rv-pas' + (hi ? ' ara' : '') + '" id="p-' + x.i + '" data-p="' + x.i + '">' + num + cap + '<span>' + punts([fdC(x.de), escala(x, N, j)]) + '</span>' + (pasT(N, j) ? botoFer(x.c) : '') + '</div>';
+    if (!x.nits && !x.H.length && !x.X.length) return '<div class="rv-pas' + (hi ? ' ara' : '') + '" id="p-' + x.i + '" data-p="' + x.i + '">' + num + cap + '<span>' + punts([fdC(x.de), escala(x, N, j)]) + '</span>' + mes + '</div>';
     var foto = fotoDe(x.c);
-    return '<section class="rv-p' + (hi ? ' ara' : '') + (foto ? ' amb-foto' : '') + '" id="p-' + x.i + '" data-p="' + x.i + '" data-foto="' + esc(x.c) + '" style="--c:' + color(x.c) + '"><header>' + (foto ? fotoHtml(foto) : '') + (x.nits ? '<em class="rv-tm" data-cw="' + x.i + '" hidden></em>' : '') + num + cap + '<span class="rv-d"><b>' + rangCurt(x.de, x.a) + '</b>' + (x.nits ? '<small>' + nitsT(x.nits) + '</small>' : '') + '</span></header>' +
+    return '<section class="rv-p' + (hi ? ' ara' : '') + (foto ? ' amb-foto' : '') + '" id="p-' + x.i + '" data-p="' + x.i + '" data-foto="' + esc(x.c) + '" style="--c:' + color(x.c) + '"><header>' + (foto ? fotoHtml(foto, true) : '') + (x.nits ? '<em class="rv-tm" data-cw="' + x.i + '" hidden></em>' : '') + num + cap + '<span class="rv-d"><b>' + rangCurt(x.de, x.a) + '</b>' + (x.nits ? '<small>' + nitsT(x.nits) + '</small>' : '') + '</span>' + mes + '</header>' +
       x.H.slice().sort(function(a, b){ return dn(a.entrada) - dn(b.entrada); }).map(function(a){ return filaHotel(a, x, avui); }).join('') +
-      x.B.map(function(b){ return '<div class="rv-buit"><span class="rv-ic" aria-hidden="true">🌙</span><span><b>' + nitsT(b.a - b.de) + ' sense allotjament</b>' + (x.B.length > 1 || x.H.length ? '<small>' + rangCurt(b.de, b.a) + '</small>' : '') + '</span>' + '<span class="rv-bts">' + botoCerca(cercaLlit(x.c, b.de, b.a)) + botoIdees('p-' + x.i) + '</span></div>'; }).join('') +
-      x.X.map(function(o){ return filaPla(o, x.c, avui); }).join('') + '<div class="rv-fer">' + botoFer(x.c, null, 'Què fer a ' + esc(nomCurt(x.c))) + '</div></section>'; },
+      x.B.map(function(b){ return '<button class="rv-buit" ' + cercaLlit(x.c, b.de, b.a) + '><span class="rv-ic" aria-hidden="true">🌙</span><span class="rv-t"><b>' + nitsT(b.a - b.de) + ' sense allotjament</b>' + (x.B.length > 1 || x.H.length ? '<small>' + rangCurt(b.de, b.a) + '</small>' : '') + '</span>' + vaCap('Buscar') + '</button>'; }).join('') +
+      x.X.map(function(o){ return filaPla(o, x.c, avui); }).join('') + '</section>'; },
   tram: function(x, N, j, avui){ return filaTram(x.l, avui); },
   prop: function(){ return '<div class="rv-prop" aria-hidden="true"></div>'; },
   /* encara no hi ha res reservat: nits sense lloc on dormir i/o sense saber com s'hi va */
   falta: function(x, N, j, avui){ var ara = x.B.some(function(b){ return b.de <= avui && avui < b.a; });
     var tit = x.nits ? nitsT(x.nits) + ' per decidir' : x.torna ? 'Falta la tornada a ' + esc(x.c1) : esc(deN(x.c0)).replace(/^d/, 'D') + ' a ' + esc(x.c1);
     var sub = x.nits ? punts([rangCurt(x.B[0].de, x.B[x.B.length - 1].a), x.torna && x.c1 ? 'i falta la tornada a ' + x.c1 : x.c0 && x.c1 ? 'entre ' + x.c0 + ' i ' + x.c1 : '']) : 'Sense transport apuntat';
-    return '<div class="rv-falta' + (ara ? ' ara' : '') + '" id="f-' + j + '"><div>' + (x.nits ? '<span class="rv-ic" aria-hidden="true">🌙</span>' : '') + '<span><b>' + tit + '</b><small>' + sub + '</small></span><span class="rv-bts">' + (!x.nits && x.c0 && x.c1 ? botoCerca(cercaCami(x.c0, x.c1, x.n1)) : cercaForat(N, j)) + (x.nits || (x.c0 && x.c1) ? botoIdees('f-' + j) : '') + '</span></div></div>'; }
+    var fa = x.nits ? 'data-idees="f-' + j + '"' : x.c0 && x.c1 ? cercaCami(x.c0, x.c1, x.n1) : '', cos = '<span class="rv-ic" aria-hidden="true">' + (x.nits ? '🌙' : '?') + '</span><span class="rv-t"><b>' + tit + '</b><small>' + sub + '</small></span>';
+    return '<div class="rv-falta' + (ara ? ' ara' : '') + '" id="f-' + j + '">' + (fa ? '<button class="rv-fb" ' + fa + '>' + cos + (x.nits ? vaCap('Idees', 'ia') : vaCap('Buscar')) + '</button>' : '<div class="rv-fb">' + cos + '</div>') + '</div>'; }
 };
 /* un lloc sense cap nit apuntada. Si al costat hi ha nits per decidir no es pot dir que hi esteu «de pas»: només se sap que hi arribeu o que en sortiu */
 function pasT(N, j){ var x = N[j]; if (!x || x.t !== 'parada' || x.nits) return ''; var nits = function(y){ return !!(y && y.t === 'falta' && y.nits); }, a = nits(N[j - 1]), b = nits(N[j + 1]); return a === b ? '' : a ? 'en sortiu' : 'hi arribeu'; }
@@ -119,13 +125,15 @@ function cercaForat(N, j){ var x = N[j], a = N[j - 1], b = x.B[0]; return b && p
 /* quanta estona s'està en un lloc de pas, si se saben les hores */
 function escala(x, N, j){ var a = N[j - 1], b = N[j + 1], p = pasT(N, j); if (p) return p; if (!a || !b || a.t !== 'tram' || b.t !== 'tram' || !a.l.h1 || !b.l.h0) return 'de pas';
   var m = (b.l.d0 - a.l.d1) * 1440 + hm(b.l.h0) - hm(a.l.h1); return m > 0 && m <= 1440 ? 'escala de ' + (m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min') : 'de pas'; }
+/* on porta una fila que falta per decidir: és text, no un botó a part, perquè es toca tota la fila */
+function vaCap(t, cl){ return '<span class="rv-va' + (cl ? ' ' + cl : '') + '">' + t + CHEV + '</span>'; }
 function botoIdees(id){ return '<button class="chipbtn ia" data-idees="' + id + '">' + ICO_IA + 'Idees</button>'; }
 
-/* una fila que s'obre en tocar-la: a la vista, el que cal; a dins, la resta */
+/* una fila: a la vista, què és i quan (i, si en falta, el pagament). Es toca tota i a dins hi ha la resta: les dades, els arxius i els botons */
 function filaIti(f){
   var ob = ITD_OB[f.id] != null ? ITD_OB[f.id] : !!f.avui, det = (f.fets ? '<div class="facts">' + f.fets + '</div>' : '') + (f.arx || f.acc ? '<div class="peu-p">' + (f.arx || '') + (f.acc || '') + '</div>' : ''), cap = '<span class="rv-ic" aria-hidden="true">' + f.ic + '</span><span class="rv-t"><b>' + esc(f.tit) + '</b>' + (f.sub ? '<small>' + f.sub + '</small>' : '') + '</span>';
-  return '<article class="rv-f ' + f.cl + (f.peu ? ' amb-peu' : '') + (ob && det ? ' obert' : '') + '" id="' + f.id + '">' + (det ? '<button class="rv-cap" data-rv="' + f.id + '" aria-expanded="' + ob + '">' + cap + (f.arx ? '<span class="rv-clip" title="Té arxius">' + CLIP + '</span>' : '') + '<span class="rv-ob" aria-hidden="true">' + CHEV + '</span></button>' : '<div class="rv-cap">' + cap + '</div>') +
-    (f.peu ? '<div class="rv-peu">' + f.peu + '</div>' : '') + (det ? '<div class="rv-det">' + det + '</div>' : '') + '</article>'; }
+  return '<article class="rv-f ' + f.cl + (f.peu ? ' amb-peu' : '') + (ob && det ? ' obert' : '') + '" id="' + f.id + '"><div class="rv-top">' + (det ? '<button class="rv-cap" data-rv="' + f.id + '" aria-expanded="' + ob + '">' + cap + (f.arx ? '<span class="rv-clip" title="Té arxius">' + CLIP + '</span>' : '') + CHEV + '</button>' : '<div class="rv-cap">' + cap + '</div>') +
+    (f.peu ? '<div class="rv-peu">' + f.peu + '</div>' : '') + '</div>' + (det ? '<div class="rv-det">' + det + '</div>' : '') + '</article>'; }
 function arxIti(o){ return (o.arxius || []).map(function(f){ return f.id ? '<button class="chipbtn" data-fitxer="' + esc(f.id) + '">📄 ' + esc(f.nom) + '</button>' : '<a class="chipbtn" target="_blank" rel="noopener" href="' + esc(f.url) + '">📄 ' + esc(f.nom) + '</a>'; }).join(''); }
 function llocIti(q){ return q ? '<a class="rv-ll" target="_blank" rel="noopener" title="Obrir-ho a Google Maps" href="' + mapaUrl(q) + '">' + ICO_PIN + ' <span>' + esc(q) + '</span></a>' : ''; }
 function editaIti(k, o, nom){ return potEditar() ? '<button class="chipbtn" data-obre="' + k + ':' + esc(o.id) + '" aria-label="Editar ' + esc(nom) + '">Editar</button>' : ''; }
@@ -133,7 +141,8 @@ function cancelIti(o){ return fet('Cancel·lació gratis fins', o.cancelFins ? f
 
 /* el que encara s'ha de reservar: els preus d'avui, apuntar la reserva quan estigui feta i treure-ho */
 function peuPla(k, o, cerca){ var u = /^https:\/\//.test(o.url || '') ? o.url : '';
-  return (u ? '<a class="pin falta anar" target="_blank" rel="noopener" href="' + esc(u) + '" title="Obrir ' + esc(o.plataforma || 'la web') + '">' + (k === 'A' ? 'Reservar' : 'Comprar') + ' →</a>' : '<button class="pin falta anar" ' + cerca + '>' + (k === 'A' ? 'Buscar on dormir' : 'Buscar com anar-hi') + ' →</button>') + (potEditar() ? '<button class="chipbtn" data-obre="' + k + ':' + esc(o.id) + '">Ja està reservat</button>' : ''); }
+  return (u ? '<a class="pin falta anar" target="_blank" rel="noopener" href="' + esc(u) + '" title="Obrir ' + esc(o.plataforma || 'la web') + '">' + (k === 'A' ? 'Reservar' : 'Comprar') + ' →</a>' : '<button class="pin falta anar" ' + cerca + '>' + (k === 'A' ? 'Buscar on dormir' : 'Buscar com anar-hi') + ' →</button>'); }
+function jaReservat(k, o){ return potEditar() ? '<button class="chipbtn" data-obre="' + k + ':' + esc(o.id) + '">Ja està reservat</button>' : ''; }
 /* obren el cercador de preus reals (preus.js), amb el lloc i els dies posats */
 function cercaLlit(lloc, de, a, id, pais, fins){ return 'data-prllits="' + esc([lloc, de, a, id || '', pais || '', fins || ''].join('|')) + '"'; }   // fins: si es poden triar les nits, fins a quin dia
 function cercaCami(c0, c1, dia, id){ return 'data-prcamins="' + esc([c0, c1, dia, id || ''].join('|')) + '"'; }
@@ -143,7 +152,7 @@ function filaHotel(o, p, avui){
   var e = dn(o.entrada), s = dn(o.sortida), sencer = p && e === p.de && s === p.a, nom = o.nom || 'Allotjament';
   if (o.pla) return filaIti({ id: cardId('A', o.id), cl: 'k-A pla', ic: '🌙', tit: o.nom || 'Allotjament per reservar', avui: false, sub: punts([sencer || e == null ? '' : rangCurt(e, s) + ' · ' + nitsT(s - e), o.nota ? estrella(o.nota) : '', o.est ? (o.url ? diners(o.est) : aprox(o.est)) + ' per persona i nit' : '', o.preu ? diners(o.preu) + ' en total' + (o.plataforma ? ' a ' + esc(o.plataforma) : '') : ''], true),
     peu: peuPla('A', o, cercaLlit(o.ciutat, e, s, o.id, o.pais)), fets: fet('Habitacions', o.hab) + ((o.fer || []).length ? fet('Què s’hi pot fer', o.fer.join(', ')) : ''), arx: '',
-    acc: (o.nom ? '<a class="chipbtn" target="_blank" rel="noopener" href="' + mapaUrl(o.adreca || o.nom) + '">Google Maps</a>' : '') + (o.url ? '<button class="chipbtn" ' + cercaLlit(o.ciutat, e, s, o.id, o.pais) + '>Buscar-ne un altre</button>' : '') + treuPla(o) });
+    acc: jaReservat('A', o) + (o.nom ? '<a class="chipbtn" target="_blank" rel="noopener" href="' + mapaUrl(o.adreca || o.nom) + '">Google Maps</a>' : '') + (o.url ? '<button class="chipbtn" ' + cercaLlit(o.ciutat, e, s, o.id, o.pais) + '>Buscar-ne un altre</button>' : '') + treuPla(o) });
   return filaIti({ id: cardId('A', o.id), cl: 'k-A', ic: aIcon(o.tipus), tit: nom, avui: avui === e,
     sub: punts([sencer || e == null ? '' : rangCurt(e, s) + (s != null ? ' · ' + nitsT(s - e) : ''), !p ? o.ciutat : '']),
     peu: avisPagament('allotjaments', o),
@@ -162,13 +171,21 @@ function avisDespesa(g){ if (alFinal('despeses', g)) return ''; var f = partsDe(
 /* un trajecte entre dues parades */
 function filaTram(l, avui){
   if (l.t.pla) return filaIti({ id: cardId('T', l.t.id), cl: 'k-T pla m-' + modeDe(l.t.tipus), ic: tIcon(l.t.tipus), tit: String(l.t.tipus || 'Transport').split('/')[0].trim() + ' a ' + (l.de || '?'), avui: false, sub: punts([esc(fdC(l.d0)), l.h0 ? '<b class="rv-h">' + esc(l.h0) + (l.h1 ? ' – ' + esc(l.h1) + (l.d1 > l.d0 ? '<sup>+' + (l.d1 - l.d0) + '</sup>' : '') : '') + '</b>' : esc(l.t.dur || ''), esc([l.t.companyia, l.num].filter(Boolean).join(' ')), esc(textEscales(l)), l.t.est ? (l.t.url ? diners(l.t.est) : aprox(l.t.est)) + ' per persona' + (l.t.url && l.t.plataforma ? ' a ' + esc(l.t.plataforma) : '') : ''], true),
-    peu: peuPla('T', l.t, cercaCami(l.o, l.de, l.d0, l.t.id)), fets: l.t.preu ? fet('Entre tots', diners(l.t.preu)) + fet('Dura', l.t.dur) : '', arx: '', acc: (l.t.url ? '<button class="chipbtn" ' + cercaCami(l.o, l.de, l.d0, l.t.id) + '>Buscar-ne un altre</button>' : '') + treuPla(l.t) });
+    peu: peuPla('T', l.t, cercaCami(l.o, l.de, l.d0, l.t.id)), fets: l.t.preu ? fet('Entre tots', diners(l.t.preu)) + fet('Dura', l.t.dur) : '', arx: '', acc: jaReservat('T', l.t) + (l.t.url ? '<button class="chipbtn" ' + cercaCami(l.o, l.de, l.d0, l.t.id) + '>Buscar-ne un altre</button>' : '') + treuPla(l.t) });
   var o = l.t, mes = l.d1 - l.d0, md = modeDe(o.tipus), tipus = String(o.tipus || 'Transport').split('/')[0].trim(), alt = /^altres?$/i.test(tipus);
   var h = l.h0 || l.h1 ? '<b class="rv-h">' + esc(l.h0 || '?') + (l.h1 ? ' – ' + esc(l.h1) + (mes > 0 ? '<sup title="Arriba ' + esc(fdC(l.d1)) + '">+' + mes + '</sup>' : '') : '') + '</b>' : '';
   return filaIti({ id: cardId('T', o.id, l.torn), cl: 'k-T m-' + md, ic: tIcon(o.tipus), tit: (alt ? 'Trajecte' : tipus) + ' a ' + (l.de || '?'), avui: avui === l.d0,
-    sub: punts([esc(fdC(l.d0)), h, esc([o.companyia, l.num].filter(Boolean).join(' ')), esc(textEscales(l))], true),
+    sub: punts([esc(fdC(l.d0)), h, escalesDe(l).length ? plural(escalesDe(l).length, 'escala', 'escales') : ''], true),
     peu: l.torn ? '' : avisPagament('transports', o),
-    fets: (mes > 0 ? fet('Arriba', fdC(l.d1) + (l.h1 ? ', ' + l.h1 : '')) : '') + fetsEscales(l) + fet('Localitzador', locs(o)) + fet('Reservat a', o.plataforma) + fet('Equipatge', o.equipatge) + cancelIti(o), arx: arxIti(o), acc: parella({ k: 'T', o: o, l: l }) + editaIti('T', o, (l.o || '') + ' → ' + (l.de || '')) }); }
+    fets: fet(md === 'avio' ? 'Vol' : 'Companyia', [o.companyia, l.num].filter(Boolean).join(' ')) + (mes > 0 ? fet('Arriba', fdC(l.d1) + (l.h1 ? ', ' + l.h1 : '')) : '') + fetsEscales(l) + fet('Localitzador', locs(o)) + fet('Reservat a', o.plataforma) + fet('Equipatge', o.equipatge) + cancelIti(o), arx: arxIti(o), acc: parella({ k: 'T', o: o, l: l }) + editaIti('T', o, (l.o || '') + ' → ' + (l.de || '')) }); }
+
+/* ---------- un lloc: el que s'hi pot fer, tot junt ----------
+   Surt tocant la foto (o el nom) d'una parada. Així a la llista no cal repetir els mateixos botons a cada lloc */
+function obreLloc(i){ var x = rutaIti().filter(function(y){ return y.t === 'parada' && y.i === i; })[0]; if (!x) return; var ft = fotoDe(x.c), w = x.nits && tempsDe(x), b = x.B[0];
+  var f = function(at, ic, t, s, cl){ return '<button ' + at + '><i class="' + (cl || '') + '" aria-hidden="true">' + ic + '</i><span><b>' + t + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</span>' + CHEV + '</button>'; };
+  obrirFull(x.c, '<section class="ll-m"><p class="ll-s">' + punts([rangCurt(x.de, x.a), x.nits ? nitsT(x.nits) : 'de pas']) + '</p>' + (w ? filaTemps(w) : '') + '<div class="mn">' +
+    f('data-fer="' + esc(x.c) + '"', ICO_IA, 'Què fer a ' + esc(nomCurt(x.c)), 'Plans proposats per una IA', 'ia') + (b ? f(cercaLlit(x.c, b.de, b.a), ICO_LUPA, 'Buscar allotjament', nitsT(quantesNits(x.B)) + ' sense on dormir') : '') +
+    f('data-paramapa="' + x.i + '"', ICO_PIN, 'Veure-ho al mapa') + '</div>' + (ft ? '<p class="ll-c">' + credFoto(ft) + '</p>' : '') + '</section>', ''); $('.sheet').classList.add('menu'); }
 
 /* ---------- obrir, anar-hi i lligar-ho amb el mapa ---------- */
 function obreIti(id, si){ var el = document.getElementById(id), b = el && el.querySelector('.rv-cap[data-rv]'); if (!b) return el; ITD_OB[id] = si; el.classList.toggle('obert', si); b.setAttribute('aria-expanded', si); return el; }
@@ -206,10 +223,11 @@ var tRoda = 0; function refesRoda(){ clearTimeout(tRoda); tRoda = setTimeout(fun
 var RODA_A = window.innerWidth; window.addEventListener('resize', function(){ if (window.innerWidth !== RODA_A) { RODA_A = window.innerWidth; refesRoda(); } }); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refesRoda);
 var MAPA_OBRE = null;   // la parada que s'ha d'obrir quan es dibuixi el mapa
 document.addEventListener('click', function(e){
-  var t = e.target.closest('[data-rv],[data-paramapa],[data-andesp],[data-nit]'); if (!t || !D) return; var d = t.dataset, p;
+  var t = e.target.closest('[data-rv],[data-paramapa],[data-andesp],[data-nit],[data-lloc]'); if (!t || !D) return; var d = t.dataset, p;
   if (d.nit) { if (TAB === 'iti') ressalta(document.getElementById(d.nit), true); else anarA(d.nit); }
   else if (d.rv) obreIti(d.rv, t.getAttribute('aria-expanded') !== 'true');
-  else if (d.paramapa) { MAPA_OBRE = +d.paramapa; anarPestanya('mapa'); window.scrollTo(0, 0); }
+  else if (d.lloc) obreLloc(+d.lloc);
+  else if (d.paramapa) { if (OBERT) tancar(); MAPA_OBRE = +d.paramapa; anarPestanya('mapa'); window.scrollTo(0, 0); }
   else if (d.andesp) { var g = trobaD('despeses', d.andesp); if (!g) return; posaVista('llista'); delete TG_TANC[subDe(g).sub]; TG_TOT[subDe(g).sub] = 1; DX_OB['despeses:' + g.id] = 1; anarPestanya('desp'); p = document.getElementById(idD('despeses', g)); if (p) { p.scrollIntoView({ block: 'center', behavior: 'smooth' }); p.classList.add('flash'); } } });
 /* el formulari de reserva, amb el que ja se sap posat */
 function omple(p){ var v = function(id, x){ var e = $('#' + id); if (e && x) e.value = x; };

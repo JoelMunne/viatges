@@ -14,8 +14,11 @@ function pla(t){ return String(t || '').normalize('NFD').replace(/[\u0300-\u036f
 function clauFoto(c){ return String(c || '').trim().toLowerCase(); }
 function fotoDe(c){ var f = FOTOS[clauFoto(c)]; return f && f.u ? f : null; }
 function desaFoto(c, f){ f.t = Date.now(); FOTOS[clauFoto(c)] = f; try { localStorage.setItem('vw-fotos2', JSON.stringify(FOTOS)); } catch (e) {} return f; }
-function fotoHtml(f){ var t = f.g ? 'Foto genèrica · Pexels' : 'Foto: ' + [f.a, f.l, 'Wikimedia Commons'].filter(Boolean).join(' · ');
-  return '<img class="rv-foto' + (f.b ? '' : ' alta') + '" src="' + esc(f.u) + '" alt="" loading="lazy" decoding="async"><a class="rv-cred" href="' + esc(f.p) + '" target="_blank" rel="noopener noreferrer" title="' + esc(t) + '" aria-label="Autor i llicència de la foto">©</a>'; }
+function autorFoto(f){ return f.g ? 'Foto genèrica · Pexels' : 'Foto: ' + [f.a, f.l, 'Wikimedia Commons'].filter(Boolean).join(' · '); }
+function credFoto(f){ return '<a href="' + esc(f.p) + '" target="_blank" rel="noopener noreferrer">' + esc(autorFoto(f)) + '</a>'; }
+/* sense = sense el «©» a sobre (a l'itinerari, l'autor surt tocant la foto) */
+function fotoHtml(f, sense){
+  return '<img class="rv-foto' + (f.b ? '' : ' alta') + '" src="' + esc(f.u) + '" alt="" loading="lazy" decoding="async">' + (sense ? '' : '<a class="rv-cred" href="' + esc(f.p) + '" target="_blank" rel="noopener noreferrer" title="' + esc(autorFoto(f)) + '" aria-label="Autor i llicència de la foto">©</a>'); }
 
 /* «Ninh Binh province», «Illa de Bali» o «Ubud, Bali» també es busquen com a «Ninh Binh», «Bali» i «Ubud» */
 var GENERICS = 'islands?|isle|illa|illes|islas?|ciutat|ciudad|city|town|village|poble|pueblo|province|província|provincia|region|regió|región|district|districte|distrito|county|comarca|state|estat|estado|prefecture|prefectura|department|departament|departamento|municipality|municipi|municipio|governorate|regency|zona|area|àrea';
@@ -79,7 +82,7 @@ function generica(c){ var t = pla(c), L = /platja|playa|beach|\bbay\b|badia|bahi
   return { u: VW.fotoUrl(L[h % L.length], 1200), p: 'https://www.pexels.com', a: '', l: '', b: 0, g: 1 }; }
 
 /* demana les que falten i les posa quan arriben, sense tornar a pintar res més (posaFoto, d'app-viatge.js, és la foto de portada del viatge) */
-function posaFotoLloc(x, f){ if (!f || x.classList.contains('amb-foto')) return; x.classList.add('amb-foto'); x.querySelector('header').insertAdjacentHTML('afterbegin', fotoHtml(f)); }
+function posaFotoLloc(x, f){ if (!f || x.classList.contains('amb-foto')) return; x.classList.add('amb-foto'); x.querySelector('header').insertAdjacentHTML('afterbegin', fotoHtml(f, !!x.querySelector('.rv-lloc'))); }
 /* la mateixa foto en petit: als punts rodons no cal baixar la gran (pesa vint vegades menys i surt de seguida) */
 function fotoPetita(f){ var w = f.b ? 960 : 330, u = String(f.u || ''), m = u.match(/^(https:\/\/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/[\w-]+)\/(thumb\/)?(\w\/\w\w)\/([^\/?]+)/);
   return f.g ? u.replace(/([?&]w=)\d+/, function(z, a){ return a + '300'; }) : m && /\.(jpe?g|png|webp)$/i.test(m[4]) ? m[1] + '/thumb/' + m[3] + '/' + m[4] + '/' + (m[2] ? w : Math.max(w, 500)) + 'px-' + m[4] : u; }

@@ -115,10 +115,13 @@ function preguntaGoogle(f, gust){ var n = membres().length || 1, q = 'Som ' + n 
 function horesT(h){ var m = Math.round(h * 60 / 5) * 5; return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : ''); }
 function aprox(v){ return '≈ ' + (v >= 20 ? Math.round(v / 5) * 5 : Math.round(v)).toLocaleString('ca-ES') + ' ' + opc('moneda'); }
 var ICO_IA = '<svg class="ico-ia" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M10 3.2c.5 4.6 2.2 6.3 6.8 6.8-4.6.5-6.3 2.2-6.8 6.8-.5-4.6-2.2-6.3-6.8-6.8C7.800 9.500 9.500 7.800 10 3.200zM18.300 13.600c.3 2.600 1.200 3.500 3.800 3.800-2.600.3-3.500 1.200-3.800 3.800-.3-2.600-1.200-3.500-3.800-3.800 2.600-.3 3.500-1.200 3.800-3.800z"/></svg>';
+/* si ja se sap on o cap a on, també es pot buscar directament, sense la IA */
+function cercaIdea(f){ var at = f.k === 'zona' ? cercaLlit(f.lloc, f.de, f.a) : f.k === 'com' ? cercaCami(f.c0, f.c1, f.a) : f.nou && f.c0 ? cercaLlit(f.c0, f.de, Math.min(f.de + 3, f.a), '', '', f.a) : '';
+  return at ? '<button type="button" class="id-bu" ' + at + '>' + ICO_LUPA + '<span>' + (f.k === 'com' ? 'Buscar com anar-hi' : 'Buscar allotjament a ' + esc(nomCurt(f.k === 'zona' ? f.lloc : f.c0))) + '</span>' + CHEV + '</button>' : ''; }
 function obreIdees(id){
   var N = rutaIti(), F = foratsIdees(N), f = F.filter(function(x){ return x.id === id; })[0] || F[0]; if (!f) { toast('Ja no falta res per decidir.'); return; } IDEA_F = f;
   obrirFull('Idees', '<section class="id-cap">' + (F.length > 1 ? '<div class="id-fs" role="group" aria-label="Què vols decidir">' + F.map(function(x){ return '<button type="button" data-idf="' + x.id + '" aria-pressed="' + (x === f) + '"><b>' + titolForat(x) + '</b><small>' + rangCurt(x.de, x.a) + '</small></button>'; }).join('') + '</div>' : '') +
-    '<div class="id-t"><i>' + ICO_IA + '</i><span><b>' + titolForat(f) + '</b><small>' + punts(subForat(f)) + '</small></span></div>' +
+    '<div class="id-t"><i>' + ICO_IA + '</i><span><b>' + titolForat(f) + '</b><small>' + punts(subForat(f)) + '</small></span></div>' + cercaIdea(f) +
     '<form class="id-g" id="id_g"><input id="id_gust" maxlength="160" autocomplete="off" enterkeyhint="send" placeholder="Què us ve de gust? Platja, barat, poc bus…" aria-label="Què us ve de gust" value="' + esc((IDEES[f.clau] || {}).gust || '') + '"><button class="btn pri" type="submit">Demanar</button></form></section><section id="id_cos" aria-live="polite"></section>',
     '<p class="id-avis">La ruta la pensa una IA; els preus són els d’ara a Kiwi.com, 12Go i trivago. Els que porten ≈ són aproximats.</p><div class="pr-cmp"><a id="id_goo" target="_blank" rel="noopener">Preguntar-ho també a Google</a></div>');
   $('.sheet').classList.add('idees');
