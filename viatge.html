@@ -2133,6 +2133,11 @@ button.av-x:focus-visible{outline:0}button.av-x:focus-visible::before{outline:2.
 .dm-af{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 17px 0 13px;border:0;border-radius:999px;background:var(--jade);color:#fff;font:700 15px var(--body);cursor:pointer;box-shadow:0 4px 12px rgba(14,140,122,.26);transition:background .15s}
 .dm-af:hover{background:#0b7466}.dm-af span{font-size:18px;line-height:1}
 .fab-menu.dalt{bottom:auto}
+/* els mateixos vehicles, a les files de l'itinerari i del dia i entre parada i parada */
+.rv-ic.veh{overflow:hidden}.rv-ic.veh .tr-e{width:100%;height:100%;flex:none;font-style:normal}
+.rv-ic.veh .tr-e svg{height:12.5px;margin-bottom:5px}.rv-ic.veh .tr-tren svg{height:11px;margin-bottom:4px}.rv-ic.veh .tr-vaixell svg{height:14px;margin-bottom:4px}.rv-ic.veh .tr-e i{font-size:15px}
+.rv-ic.veh .tr-avio{align-items:center;background:linear-gradient(135deg,#DDE6F6,#ECE9F5 55%,#F9E9DF);color:#4A5A78}.rv-ic.veh .tr-avio svg{height:18px;margin:0}
+.rl-t i svg{display:block;width:auto;height:13px}.rl-t i>svg[viewBox="0 0 24 24"]{height:19px;color:#4A5A78}.rl-t i i{position:static;transform:none;width:auto;height:auto;background:none}
 </style>
 </head>
 <body>
@@ -2167,9 +2172,9 @@ button.av-x:focus-visible{outline:0}button.av-x:focus-visible::before{outline:2.
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798145904"></script>
-<script src="js/portada.js?v=1798145904"></script>
-<script src="js/servidor.js?v=1798145904"></script>
+<script src="js/comu.js?v=1798146413"></script>
+<script src="js/portada.js?v=1798146413"></script>
+<script src="js/servidor.js?v=1798146413"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -2614,21 +2619,21 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/app-viatge.js?v=1798145904"></script>
-<script src="js/extres.js?v=1798145904"></script>
-<script src="js/llocs.js?v=1798145904"></script>
-<script src="js/diners.js?v=1798145904"></script>
-<script src="js/fotos.js?v=1798145904"></script>
-<script src="js/itinerari.js?v=1798145904"></script>
-<script src="js/idees.js?v=1798145904"></script>
-<script src="js/calendari.js?v=1798145904"></script>
-<script src="js/formes.js?v=1798145904"></script>
-<script src="js/preus.js?v=1798145904"></script>
-<script src="js/fer.js?v=1798145904"></script>
-<script src="js/escales.js?v=1798145904"></script>
-<script src="js/omplir.js?v=1798145904"></script>
-<script src="js/avui.js?v=1798145904"></script>
-<script src="js/camins.js?v=1798145904"></script>
-<script src="js/mapa.js?v=1798145904"></script>
+<script src="js/app-viatge.js?v=1798146413"></script>
+<script src="js/extres.js?v=1798146413"></script>
+<script src="js/llocs.js?v=1798146413"></script>
+<script src="js/diners.js?v=1798146413"></script>
+<script src="js/fotos.js?v=1798146413"></script>
+<script src="js/itinerari.js?v=1798146413"></script>
+<script src="js/idees.js?v=1798146413"></script>
+<script src="js/calendari.js?v=1798146413"></script>
+<script src="js/formes.js?v=1798146413"></script>
+<script src="js/preus.js?v=1798146413"></script>
+<script src="js/fer.js?v=1798146413"></script>
+<script src="js/escales.js?v=1798146413"></script>
+<script src="js/omplir.js?v=1798146413"></script>
+<script src="js/avui.js?v=1798146413"></script>
+<script src="js/camins.js?v=1798146413"></script>
+<script src="js/mapa.js?v=1798146413"></script>
 </body>
 </html>

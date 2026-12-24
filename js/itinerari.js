@@ -85,7 +85,7 @@ function liniaRuta(N, avui){
     h += '<li class="rl-n ' + cl + '">' + (on ? '<button data-nit="' + on + '" title="' + esc(t) + '" aria-label="' + esc(t) + '">' + d + '</button>' : '<span>' + d + '</span>') + '</li>'; };
   N.forEach(function(x, j){
     if (x.t === 'casa') node('casa', '', '<i class="rl-f"></i>', esc(x.c), curtDia(x.n), '');
-    else if (x.t === 'tram') con = { ic: tIcon(x.l.t.tipus), f: x.l.t.pla };
+    else if (x.t === 'tram') con = { ic: modeDe(x.l.t.tipus) === 'avio' ? ICO_VOLA : vehicleDe(x.l.t.tipus), f: x.l.t.pla };
     else if (x.t === 'prop') con = {};
     else if (x.t === 'falta') { if (!x.nits) { con = { f: 1, ic: '?' }; return; } con = { f: 1 };
       node('falta', 'f-' + j, '<i class="rl-f">' + x.nits + '</i>', x.nits === 1 ? 'nit' : 'nits', 'per decidir', nitsT(x.nits) + ' per decidir, ' + rangCurt(x.B[0].de, x.B[x.B.length - 1].a)); con = { f: 1 }; }
@@ -131,7 +131,7 @@ function botoIdees(id){ return '<button class="chipbtn ia" data-idees="' + id + 
 
 /* una fila: a la vista, què és i quan (i, si en falta, el pagament). Es toca tota i a dins hi ha la resta: les dades, els arxius i els botons */
 function filaIti(f){
-  var ob = ITD_OB[f.id] != null ? ITD_OB[f.id] : !!f.avui, det = (f.fets ? '<div class="facts">' + f.fets + '</div>' : '') + (f.arx || f.acc ? '<div class="peu-p">' + (f.arx || '') + (f.acc || '') + '</div>' : ''), cap = '<span class="rv-ic" aria-hidden="true">' + f.ic + '</span><span class="rv-t"><b>' + esc(f.tit) + '</b>' + (f.sub ? '<small>' + f.sub + '</small>' : '') + '</span>';
+  var ob = ITD_OB[f.id] != null ? ITD_OB[f.id] : !!f.avui, det = (f.fets ? '<div class="facts">' + f.fets + '</div>' : '') + (f.arx || f.acc ? '<div class="peu-p">' + (f.arx || '') + (f.acc || '') + '</div>' : ''), cap = '<span class="rv-ic' + (f.veh ? ' veh' : '') + '" aria-hidden="true">' + f.ic + '</span><span class="rv-t"><b>' + esc(f.tit) + '</b>' + (f.sub ? '<small>' + f.sub + '</small>' : '') + '</span>';
   return '<article class="rv-f ' + f.cl + (f.peu ? ' amb-peu' : '') + (ob && det ? ' obert' : '') + '" id="' + f.id + '"><div class="rv-top">' + (det ? '<button class="rv-cap" data-rv="' + f.id + '" aria-expanded="' + ob + '">' + cap + (f.arx ? '<span class="rv-clip" title="Té arxius">' + CLIP + '</span>' : '') + CHEV + '</button>' : '<div class="rv-cap">' + cap + '</div>') +
     (f.peu ? '<div class="rv-peu">' + f.peu + '</div>' : '') + '</div>' + (det ? '<div class="rv-det">' + det + '</div>' : '') + '</article>'; }
 function arxIti(o){ return (o.arxius || []).map(function(f){ return f.id ? '<button class="chipbtn" data-fitxer="' + esc(f.id) + '">📄 ' + esc(f.nom) + '</button>' : '<a class="chipbtn" target="_blank" rel="noopener" href="' + esc(f.url) + '">📄 ' + esc(f.nom) + '</a>'; }).join(''); }
@@ -170,11 +170,11 @@ function avisDespesa(g){ if (alFinal('despeses', g)) return ''; var f = partsDe(
   return f ? '<button class="pin falta anar" data-andesp="' + esc(g.id) + '">' + (f === 1 ? 'Falta 1' : 'Falten ' + f) + ' per pagar →</button>' : ''; }
 /* un trajecte entre dues parades */
 function filaTram(l, avui){
-  if (l.t.pla) return filaIti({ id: cardId('T', l.t.id), cl: 'k-T pla m-' + modeDe(l.t.tipus), ic: tIcon(l.t.tipus), tit: String(l.t.tipus || 'Transport').split('/')[0].trim() + ' a ' + (l.de || '?'), avui: false, sub: punts([esc(fdC(l.d0)), l.h0 ? '<b class="rv-h">' + esc(l.h0) + (l.h1 ? ' – ' + esc(l.h1) + (l.d1 > l.d0 ? '<sup>+' + (l.d1 - l.d0) + '</sup>' : '') : '') + '</b>' : esc(l.t.dur || ''), esc([l.t.companyia, l.num].filter(Boolean).join(' ')), esc(textEscales(l)), l.t.est ? (l.t.url ? diners(l.t.est) : aprox(l.t.est)) + ' per persona' + (l.t.url && l.t.plataforma ? ' a ' + esc(l.t.plataforma) : '') : ''], true),
+  if (l.t.pla) return filaIti({ id: cardId('T', l.t.id), cl: 'k-T pla m-' + modeDe(l.t.tipus), veh: 1, ic: icTrans(l.t.tipus), tit: String(l.t.tipus || 'Transport').split('/')[0].trim() + ' a ' + (l.de || '?'), avui: false, sub: punts([esc(fdC(l.d0)), l.h0 ? '<b class="rv-h">' + esc(l.h0) + (l.h1 ? ' – ' + esc(l.h1) + (l.d1 > l.d0 ? '<sup>+' + (l.d1 - l.d0) + '</sup>' : '') : '') + '</b>' : esc(l.t.dur || ''), esc([l.t.companyia, l.num].filter(Boolean).join(' ')), esc(textEscales(l)), l.t.est ? (l.t.url ? diners(l.t.est) : aprox(l.t.est)) + ' per persona' + (l.t.url && l.t.plataforma ? ' a ' + esc(l.t.plataforma) : '') : ''], true),
     peu: peuPla('T', l.t, cercaCami(l.o, l.de, l.d0, l.t.id)), fets: l.t.preu ? fet('Entre tots', diners(l.t.preu)) + fet('Dura', l.t.dur) : '', arx: '', acc: jaReservat('T', l.t) + (l.t.url ? '<button class="chipbtn" ' + cercaCami(l.o, l.de, l.d0, l.t.id) + '>Buscar-ne un altre</button>' : '') + treuPla(l.t) });
   var o = l.t, mes = l.d1 - l.d0, md = modeDe(o.tipus), tipus = String(o.tipus || 'Transport').split('/')[0].trim(), alt = /^altres?$/i.test(tipus);
   var h = l.h0 || l.h1 ? '<b class="rv-h">' + esc(l.h0 || '?') + (l.h1 ? ' – ' + esc(l.h1) + (mes > 0 ? '<sup title="Arriba ' + esc(fdC(l.d1)) + '">+' + mes + '</sup>' : '') : '') + '</b>' : '';
-  return filaIti({ id: cardId('T', o.id, l.torn), cl: 'k-T m-' + md, ic: tIcon(o.tipus), tit: (alt ? 'Trajecte' : tipus) + ' a ' + (l.de || '?'), avui: avui === l.d0,
+  return filaIti({ id: cardId('T', o.id, l.torn), cl: 'k-T m-' + md, veh: 1, ic: icTrans(o.tipus), tit: (alt ? 'Trajecte' : tipus) + ' a ' + (l.de || '?'), avui: avui === l.d0,
     sub: punts([esc(fdC(l.d0)), h, escalesDe(l).length ? plural(escalesDe(l).length, 'escala', 'escales') : ''], true),
     peu: l.torn ? '' : avisPagament('transports', o),
     fets: fet(md === 'avio' ? 'Vol' : 'Companyia', [o.companyia, l.num].filter(Boolean).join(' ')) + (mes > 0 ? fet('Arriba', fdC(l.d1) + (l.h1 ? ', ' + l.h1 : '')) : '') + fetsEscales(l) + fet('Localitzador', locs(o)) + fet('Reservat a', o.plataforma) + fet('Equipatge', o.equipatge) + cancelIti(o), arx: arxIti(o), acc: parella({ k: 'T', o: o, l: l }) + editaIti('T', o, (l.o || '') + ' → ' + (l.de || '')) }); }
