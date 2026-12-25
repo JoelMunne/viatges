@@ -1068,13 +1068,6 @@ button.jo-q .chv{transform:rotate(-90deg);flex:none;margin-left:auto;color:inher
 .mf-cap button{width:34px;height:34px;border:0;border-radius:50%;background:#EFF3F0;display:grid;place-items:center;font-size:20px;line-height:1;color:var(--ink);flex:none;padding:0 0 2px}
 .mf-cap button[data-mf=x]{font-size:14px;padding:0}
 .mf-cap button:hover{background:#DFE8E3}
-.mfit.amb-foto>header{padding:12px 16px 11px;border-bottom:4px solid var(--c);border-radius:0;min-height:128px}
-.mfit.amb-foto .mf-cap .mp-n{border:3px solid #fff;min-width:36px;height:36px}
-.mfit.amb-foto .mf-cap>b{font-size:24px;line-height:30px;text-shadow:0 1px 10px rgba(13,20,38,.6)}
-.mfit.amb-foto .mf-cap button{position:absolute!important;top:9px;width:34px;height:34px;background:rgba(13,20,38,.46);color:#fff}
-.mfit.amb-foto .mf-cap button:hover{background:rgba(13,20,38,.75)}
-.mfit.amb-foto .mf-cap button[data-mf=x]{right:10px}.mfit.amb-foto .mf-cap button[data-mf="1"]{right:50px}.mfit.amb-foto .mf-cap button[data-mf="-1"]{right:90px}
-.mfit.amb-foto .rv-cred{right:auto;left:10px;top:10px}
 .mf-f{display:flex;align-items:center;gap:12px;padding:12px 0 0}
 .mf-f>span{flex:1;min-width:0;display:flex;flex-direction:column}
 .mf-f .dx-dt{flex:none;align-self:center;display:flex}
@@ -1110,7 +1103,6 @@ button.jo-q .chv{transform:rotate(-90deg);flex:none;margin-left:auto;color:inher
 .mg-v{z-index:7;pointer-events:none}
 .mg-v>span{display:block;width:38px;height:38px;filter:drop-shadow(0 4px 5px rgba(15,24,42,.35))}
 .mfit.viu{left:50%;transform:translateX(-50%);animation:mfviu .28s ease-out}
-.mfit.viu.amb-foto .mf-cap button[data-mf="1"]{right:10px}.mfit.viu.amb-foto .mf-cap button[data-mf="-1"]{right:50px}
 @keyframes mfviu{from{transform:translate(-50%,14px);opacity:0}}
 .mf-va{display:flex;align-items:center;gap:13px;padding:13px 0 0}
 .mf-va>i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#FCF1E0;font-size:21px;font-style:normal;line-height:1}
@@ -2267,6 +2259,50 @@ details.cfgg.perill .cg-ic{color:var(--rose)}
 .sheet>header{z-index:6}.sheet>.foot{z-index:5}
 /* a les pantalles molt amples, el botó verd es queda al costat del contingut i no a la punta de la finestra */
 @media (min-width:1560px){.fab,.fab-menu:not(.dalt){right:calc((100vw - 1420px)/2 + 6px)}}
+
+/* ---------- les fotos de cada destinació ----------
+   A la fitxa del mapa, unes quantes fotos que passen soles (o amb el dit). A dalt, quantes n'hi ha i què s'hi veu; a baix, el número i el nom de la parada */
+.mfit>.mf-gf{position:relative;margin:0 -16px;padding:0;height:clamp(140px,23vh,186px);border-bottom:4px solid var(--c);border-radius:18px 18px 0 0;background:color-mix(in srgb,var(--c) 55%,#1B2640);color:#fff;overflow:hidden;isolation:isolate}
+.gf,.gf-r,.gf-fos{position:absolute;inset:0}
+.gf-r{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;outline:0;cursor:zoom-in}.gf-r::-webkit-scrollbar{display:none}
+.gf-s{flex:0 0 100%;height:100%;overflow:hidden;scroll-snap-align:center;scroll-snap-stop:always}
+.gf-s img,.gf-fos{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 45%;-webkit-user-select:none;user-select:none}
+.gf-s img{opacity:0;transition:opacity .4s}.gf-s img.hi{opacity:1}
+.gf:not(.gran) .gf-s.ara img{animation:gfs 7s ease-out both}@keyframes gfs{to{transform:scale(1.07)}}
+.gf-fos{opacity:1;transition:opacity .8s ease;pointer-events:none}.gf-fos.fora{opacity:0}
+.gf:not(.gran)::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(13,20,38,.5),rgba(13,20,38,.12) 32%,rgba(13,20,38,0) 46%,rgba(13,20,38,.34) 68%,rgba(13,20,38,.8))}
+.gf.cerca:not(:has(img.hi)) .gf-r{background:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.13) 50%,rgba(255,255,255,0) 70%) 0 0/220% 100%;animation:gfc 1.3s linear infinite}@keyframes gfc{from{background-position:120% 0}to{background-position:-60% 0}}
+/* quantes n'hi ha i per quina va, com a les històries */
+.gf-p{position:absolute;z-index:2;left:12px;right:12px;top:8px;display:flex;gap:4px;pointer-events:none}.gf-p i{position:relative;flex:1;height:3px;border-radius:9px;background:rgba(255,255,255,.38);overflow:hidden}
+.gf-p i::after{content:'';position:absolute;inset:0;border-radius:9px;background:#fff;transform:scaleX(0);transform-origin:0 50%}.gf-p i.fet::after,.gf-p i.ara::after{transform:none}.gf[style*="--ms"]:not(.ma) .gf-p i.ara::after{animation:gfp var(--ms) linear both}@keyframes gfp{from{transform:scaleX(0)}}
+.gf.una .gf-p,.gf.una .gf-a{display:none}
+.gf-t{position:absolute;z-index:2;left:10px;right:54px;top:17px;display:flex;align-items:center;gap:7px;pointer-events:none}.gf.una .gf-t{top:10px}
+.gf-t .rv-cred{position:relative;inset:auto;top:auto;right:auto;flex:none;pointer-events:auto}.gf-t .rv-cred[hidden]{display:none}
+.gf-t b{min-width:0;margin:-8px 0;padding:8px 8px 8px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 13.5px/1.3 var(--body);text-shadow:0 0 3px rgba(13,20,38,.6),0 1px 8px rgba(13,20,38,.75)}
+.gf-a{position:absolute;z-index:2;top:50%;width:34px;height:34px;margin-top:-17px;padding:0 0 2px;border:0;border-radius:50%;display:none;place-items:center;background:rgba(255,255,255,.92);color:var(--ink);font-size:20px;line-height:1;box-shadow:0 2px 8px rgba(13,20,38,.3);opacity:0;transition:opacity .16s}.gf-a[data-ga="-1"]{left:10px}.gf-a[data-ga="1"]{right:10px}
+@media (hover:hover){.gf-a{display:grid}.gf:hover .gf-a,.gf-a:focus-visible{opacity:1}.gf-a:hover{background:#fff}}
+.mf-gf:has(.gf-r:focus-visible){outline:3px solid var(--jade);outline-offset:-3px}
+.mf-ti{position:absolute;z-index:2;left:12px;right:14px;bottom:10px;display:flex;align-items:center;gap:11px;pointer-events:none}
+.mf-ti>b{min-width:0;font:700 23px/1.12 var(--display);overflow-wrap:anywhere;text-wrap:balance;text-shadow:0 1px 10px rgba(13,20,38,.6)}
+.mf-pas{flex:none;display:flex;align-items:center;height:36px;border:2px solid #fff;border-radius:999px;background:var(--ink);pointer-events:auto}
+.mf-pas i{min-width:12px;font:700 15px/1 var(--body);font-style:normal;text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}.mf-pas i:only-child{padding:0 11px}
+.mf-pas button{position:relative;width:30px;height:32px;padding:0 0 2px;border:0;background:none;color:#fff;font-size:20px;line-height:1;opacity:.85}.mf-pas button::after{content:'';position:absolute;inset:-8px -2px}.mf-pas button[data-mf="-1"]::after{left:-10px}
+@media (hover:hover){.mf-pas button:hover{opacity:1}}
+.mf-x{position:absolute;z-index:3;right:10px;top:17px;width:32px;height:32px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(13,20,38,.5);color:#fff;font-size:13.5px;line-height:1}.mf-x::after{content:'';position:absolute;inset:-7px}.mf-x:hover{background:rgba(13,20,38,.78)}
+.mfit.viu .gf-t{right:14px}
+/* al punt rodó, la foto nova es fon damunt de l'altra */
+.mp-f img.gir{transition:opacity 1s ease}
+/* senceres */
+.vis{position:fixed;inset:0;z-index:95;background:#0A1020;color:#fff;animation:visx .2s ease-out;touch-action:pan-x}@keyframes visx{from{opacity:0}}
+.vis .gf{inset:0}.vis .gf-s img,.vis .gf-fos{object-fit:contain;object-position:50% 50%}.vis .gf-r{cursor:default}.vis .gf-t{display:none}
+.vis .gf-p{left:50%;right:auto;top:auto;bottom:calc(66px + env(safe-area-inset-bottom));transform:translateX(-50%);gap:6px}.vis .gf-p i{flex:none;width:7px;height:7px}.vis .gf-p i.fet::after{transform:scaleX(0)}.vis .gf-p i.ara{width:20px}
+.vis .gf-a{width:44px;height:44px;margin-top:-22px;font-size:25px;opacity:.9}.vis .gf-a[data-ga="-1"]{left:18px}.vis .gf-a[data-ga="1"]{right:18px}
+.vis>header{position:absolute;z-index:3;left:0;right:0;top:0;display:flex;align-items:flex-start;gap:14px;padding:calc(14px + env(safe-area-inset-top)) 14px 30px 18px;background:linear-gradient(180deg,rgba(10,16,32,.82),rgba(10,16,32,0));pointer-events:none}
+.vis>header span{flex:1;min-width:0}.vis>header b{display:block;font:700 21px/1.2 var(--display)}.vis>header small{display:block;margin-top:2px;font-size:15px;line-height:1.35;color:#D5DCEA}
+.vis-x{flex:none;width:40px;height:40px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);color:#fff;font-size:15px;line-height:1;pointer-events:auto}.vis-x:hover{background:rgba(255,255,255,.28)}
+.vis>footer{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:34px 18px calc(14px + env(safe-area-inset-bottom));text-align:center;line-height:1.35;background:linear-gradient(0deg,rgba(10,16,32,.82),rgba(10,16,32,0));pointer-events:none}.vis>footer a{pointer-events:auto;font-size:13px;line-height:1.35;color:#B9C4D8;text-decoration:none}.vis>footer a:hover{color:#fff;text-decoration:underline}
+@media (prefers-reduced-motion:reduce){.gf:not(.gran) .gf-s.ara img,.gf.cerca .gf-r,.vis{animation:none!important}.gf-s img{transition:none}}
+@supports not (color:color-mix(in srgb,red,blue)){.mfit>.mf-gf{background:#1B2640}}
 </style>
 </head>
 <body>
@@ -2301,10 +2337,10 @@ details.cfgg.perill .cg-ic{color:var(--rose)}
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798224299"></script>
-<script src="js/icones.js?v=1798224299"></script>
-<script src="js/portada.js?v=1798224299"></script>
-<script src="js/servidor.js?v=1798224299"></script>
+<script src="js/comu.js?v=1798225771"></script>
+<script src="js/icones.js?v=1798225771"></script>
+<script src="js/portada.js?v=1798225771"></script>
+<script src="js/servidor.js?v=1798225771"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -2748,23 +2784,24 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/passos.js?v=1798224299"></script>
-<script src="js/app-viatge.js?v=1798224299"></script>
-<script src="js/extres.js?v=1798224299"></script>
-<script src="js/llocs.js?v=1798224299"></script>
-<script src="js/diners.js?v=1798224299"></script>
-<script src="js/fotos.js?v=1798224299"></script>
-<script src="js/itinerari.js?v=1798224299"></script>
-<script src="js/idees.js?v=1798224299"></script>
-<script src="js/calendari.js?v=1798224299"></script>
-<script src="js/formes.js?v=1798224299"></script>
-<script src="js/preus.js?v=1798224299"></script>
-<script src="js/fer.js?v=1798224299"></script>
-<script src="js/escales.js?v=1798224299"></script>
-<script src="js/fusos.js?v=1798224299"></script>
-<script src="js/omplir.js?v=1798224299"></script>
-<script src="js/avui.js?v=1798224299"></script>
-<script src="js/camins.js?v=1798224299"></script>
-<script src="js/mapa.js?v=1798224299"></script>
+<script src="js/passos.js?v=1798225771"></script>
+<script src="js/app-viatge.js?v=1798225771"></script>
+<script src="js/extres.js?v=1798225771"></script>
+<script src="js/llocs.js?v=1798225771"></script>
+<script src="js/diners.js?v=1798225771"></script>
+<script src="js/fotos.js?v=1798225771"></script>
+<script src="js/itinerari.js?v=1798225771"></script>
+<script src="js/idees.js?v=1798225771"></script>
+<script src="js/calendari.js?v=1798225771"></script>
+<script src="js/formes.js?v=1798225771"></script>
+<script src="js/preus.js?v=1798225771"></script>
+<script src="js/fer.js?v=1798225771"></script>
+<script src="js/escales.js?v=1798225771"></script>
+<script src="js/fusos.js?v=1798225771"></script>
+<script src="js/omplir.js?v=1798225771"></script>
+<script src="js/avui.js?v=1798225771"></script>
+<script src="js/galeria.js?v=1798225771"></script>
+<script src="js/camins.js?v=1798225771"></script>
+<script src="js/mapa.js?v=1798225771"></script>
 </body>
 </html>
