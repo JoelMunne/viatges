@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798226615';   // la posa build.py
+var VW_VERSIO = '1798226952';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -69,7 +69,7 @@ pintar = function(){
 function menuAfegir(){ var m = $('#fabmenu'); if (!m || !D) return; var res = potEditar();
   var b = function(k, ic, n, c, sol){ return '<button data-new="' + esc(k) + '"' + (sol ? ' class="sol"' : '') + '><i style="--c:' + c + '" aria-hidden="true">' + icE(ic) + '</i><span>' + esc(n) + '</span></button>'; }, g = function(t, s){ return '<p class="fm-g"><b>' + t + '</b>' + s + '</p>'; };
   var plans = subsG().filter(function(c){ return c.sub === 'entrades'; }), dia = subsG().filter(function(c){ return c.sub !== 'entrades'; }), bs = function(L){ return L.map(function(c, i){ return b('dia:' + c.sub, c.ic, c.n, c.c, i === L.length - 1 && L.length % 2); }).join(''); };   // si l'últim queda sol a la fila, l'omple
-  var h = '<b class="fm-t">Què vols afegir?</b><label class="fm-esc"><i aria-hidden="true">' + ICO_LLEGIR + '</i><span><b>Escanejar</b><small>Un tiquet o una reserva, i s’omple sol</small></span><input type="file" id="escan_f" accept="' + OM_AC + '" aria-label="Escanejar un tiquet o una reserva"></label>' + (res ? g(plans.length ? 'Reserves i plans' : 'Reserves', 'surten al calendari i a l’itinerari') + b('allotjaments', '🏨', 'Allotjament', '#0E8C7A') + b('transports', '✈️', 'Vol, tren, bus…', '#E58E1A') + plans.map(function(c){ return b('dia:' + c.sub, c.ic, c.n, c.c); }).join('') + '<button data-fer=""' + (plans.length % 2 ? '' : ' class="sol"') + '><i class="ia" aria-hidden="true">' + ICO_IA + '</i><span>Buscar què fer</span></button>' + g('Despeses del dia a dia', 'només als comptes') + bs(dia) : bs(dia.concat(plans))) +
+  var h = '<b class="fm-t">Què vols afegir?</b><label class="fm-esc"><i aria-hidden="true">' + ICO_LLEGIR + '</i><span><b>Escanejar</b><small>Un tiquet o una reserva, i s’omple sol</small></span><input type="file" id="escan_f" accept="' + OM_AC + '" aria-label="Escanejar un tiquet o una reserva"></label>' + (res ? g(plans.length ? 'Reserves i plans' : 'Reserves', 'surten al calendari i a l’itinerari') + '<div class="fm-r">' + b('allotjaments', '🏨', 'Allotjament', '#0E8C7A') + b('transports', '✈️', 'Vol, tren, bus…', '#E58E1A') + plans.map(function(c){ return b('dia:' + c.sub, c.ic, c.n, c.c); }).join('') + '</div>' + g('Despeses del dia a dia', 'només als comptes') + bs(dia) : bs(dia.concat(plans))) +
     (TAB === 'desp' && hiHaDespeses() ? '<button class="fm-torna" data-new="dia:tornar"><i style="--c:#1B2640" aria-hidden="true">' + icE('🤝') + '</i><span>Tornar diners a algú</span></button>' : '');
   if (m._h !== h) { m._h = h; m.innerHTML = h; } }
 /* a l'iPhone una data o una hora sense omplir surt en blanc: s'apunta aquí i l'estil hi posa un text */

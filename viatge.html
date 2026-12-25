@@ -2303,6 +2303,13 @@ details.cfgg.perill .cg-ic{color:var(--rose)}
 .vis>footer{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:34px 18px calc(14px + env(safe-area-inset-bottom));text-align:center;line-height:1.35;background:linear-gradient(0deg,rgba(10,16,32,.82),rgba(10,16,32,0));pointer-events:none}.vis>footer a{pointer-events:auto;font-size:13px;line-height:1.35;color:#B9C4D8;text-decoration:none}.vis>footer a:hover{color:#fff;text-decoration:underline}
 @media (prefers-reduced-motion:reduce){.gf:not(.gran) .gf-s.ara img,.gf.cerca .gf-r,.vis{animation:none!important}.gf-s img{transition:none}}
 @supports not (color:color-mix(in srgb,red,blue)){.mfit>.mf-gf{background:#1B2640}}
+
+/* ---------- el menú «Afegir» ----------
+   Les reserves, en gran i de costat; les despeses del dia a dia, més compactes a sota */
+.fm-r{grid-column:1/-1;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.fab-menu .fm-r button{flex-direction:column;justify-content:flex-start;gap:9px;min-height:108px;padding:15px 6px 12px;text-align:center;font-size:14px;line-height:1.22;text-wrap:balance}.fab-menu .fm-r i{width:48px;height:48px}.fab-menu .fm-r i .gl{width:26px;height:26px}
+.fab-menu .fm-esc i{color:#fff}
+.fab-menu button span{min-width:0}@media (max-width:374px){.fab-menu>button{gap:8px;padding:9px 6px 9px 8px;font-size:13.5px}.fab-menu>button i{width:36px;height:36px}}
 </style>
 </head>
 <body>
@@ -2337,10 +2344,10 @@ details.cfgg.perill .cg-ic{color:var(--rose)}
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798226615"></script>
-<script src="js/icones.js?v=1798226615"></script>
-<script src="js/portada.js?v=1798226615"></script>
-<script src="js/servidor.js?v=1798226615"></script>
+<script src="js/comu.js?v=1798226952"></script>
+<script src="js/icones.js?v=1798226952"></script>
+<script src="js/portada.js?v=1798226952"></script>
+<script src="js/servidor.js?v=1798226952"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -2784,24 +2791,24 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/passos.js?v=1798226615"></script>
-<script src="js/app-viatge.js?v=1798226615"></script>
-<script src="js/extres.js?v=1798226615"></script>
-<script src="js/llocs.js?v=1798226615"></script>
-<script src="js/diners.js?v=1798226615"></script>
-<script src="js/fotos.js?v=1798226615"></script>
-<script src="js/itinerari.js?v=1798226615"></script>
-<script src="js/idees.js?v=1798226615"></script>
-<script src="js/calendari.js?v=1798226615"></script>
-<script src="js/formes.js?v=1798226615"></script>
-<script src="js/preus.js?v=1798226615"></script>
-<script src="js/fer.js?v=1798226615"></script>
-<script src="js/escales.js?v=1798226615"></script>
-<script src="js/fusos.js?v=1798226615"></script>
-<script src="js/omplir.js?v=1798226615"></script>
-<script src="js/avui.js?v=1798226615"></script>
-<script src="js/galeria.js?v=1798226615"></script>
-<script src="js/camins.js?v=1798226615"></script>
-<script src="js/mapa.js?v=1798226615"></script>
+<script src="js/passos.js?v=1798226952"></script>
+<script src="js/app-viatge.js?v=1798226952"></script>
+<script src="js/extres.js?v=1798226952"></script>
+<script src="js/llocs.js?v=1798226952"></script>
+<script src="js/diners.js?v=1798226952"></script>
+<script src="js/fotos.js?v=1798226952"></script>
+<script src="js/itinerari.js?v=1798226952"></script>
+<script src="js/idees.js?v=1798226952"></script>
+<script src="js/calendari.js?v=1798226952"></script>
+<script src="js/formes.js?v=1798226952"></script>
+<script src="js/preus.js?v=1798226952"></script>
+<script src="js/fer.js?v=1798226952"></script>
+<script src="js/escales.js?v=1798226952"></script>
+<script src="js/fusos.js?v=1798226952"></script>
+<script src="js/omplir.js?v=1798226952"></script>
+<script src="js/avui.js?v=1798226952"></script>
+<script src="js/galeria.js?v=1798226952"></script>
+<script src="js/camins.js?v=1798226952"></script>
+<script src="js/mapa.js?v=1798226952"></script>
 </body>
 </html>
