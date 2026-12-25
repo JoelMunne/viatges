@@ -41,8 +41,7 @@ function icDespesa(g){ var c = subDe(g), t = pla(g.concepte || ''), x = (CONC_IC
 function partEur(g, m){ var v = +g.eur || 0;
   if (g.parts && typeof g.parts === 'object') { var q = +g.quant || 0; return q ? v * (+g.parts[m] || 0) / q : 0; }
   var n = (g.entre || []).length; return n && g.entre.indexOf(m) >= 0 ? v / n : 0; }
-var CODI_BASE = { '€': 'EUR', '$': 'USD', '£': 'GBP', 'CHF': 'CHF' };
-function monedaBase(S){ var o = ((S || D || {}).config || {}).opcions || {}; return CODI_BASE[o.moneda || '€'] || 'EUR'; }
+function monedaBase(S){ var o = ((S || D || {}).config || {}).opcions || {}; return MDA.codi(o.moneda); }
 function eur2(v){ v = Math.round((+v || 0) * 100) / 100; return v.toLocaleString('ca-ES', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
 
 /* =================== «servidor»: despeses del dia a dia =================== */
@@ -526,9 +525,13 @@ document.addEventListener('click', function(e){ var b = e.target.closest('[data-
 function quanTriat(){ var b = $('#modal [data-pmode][aria-checked="true"]'); return b ? b.dataset.pmode : ''; }
 
 /* =================== FORMULARI D'UNA DESPESA =================== */
-var MONEDES_G = ['EUR', 'USD', 'GBP', 'CHF', 'THB', 'VND', 'IDR', 'MYR', 'SGD', 'KHR', 'LAK', 'PHP', 'JPY', 'CNY', 'KRW', 'INR', 'LKR', 'NPR', 'AUD', 'NZD', 'CAD', 'MXN', 'BRL', 'ARS', 'MAD', 'TRY', 'EGP', 'AED', 'CZK', 'HUF', 'PLN', 'NOK', 'SEK', 'DKK', 'ISK'];
-var CANVIS_WEB = null;
-function canvisWeb(){ if (CANVIS_WEB) return CANVIS_WEB;
+/* el desplegable de monedes: tancat, el codi; obert, el nom sencer, i primer les del viatge */
+function selMoneda(id, mon){ return '<span class="mon-s"><b>' + esc(mon) + '</b><select id="' + id + '" aria-label="Moneda">' + MDA.opcions(mon, monedesViatge(), 'Del viatge') + '</select></span>'; }
+/* un import d'exemple en la moneda d'on es va */
+function phLocal(){ var m = monedesViatge()[1] || 'USD', n = { VND: '2.450.000', IDR: '1.500.000', LAK: '950.000', KHR: '250.000', KRW: '120.000', JPY: '14.000' }[m]; return (n || (MDA.sencera(m) ? '12.000' : '120')) + ' ' + m; }
+/* els canvis d'avui respecte a la moneda del viatge (open.er-api.com, gratuït) */
+var CANVIS_WEB = null, CANVIS_DE = '';
+function canvisWeb(){ if (CANVIS_WEB && CANVIS_DE === monedaBase()) return CANVIS_WEB; CANVIS_DE = monedaBase();
   CANVIS_WEB = fetch('https://open.er-api.com/v6/latest/' + monedaBase()).then(function(r){ return r.json(); }).then(function(j){ if (j.result !== 'success') throw new Error('sense canvis'); return j.rates; })
     .catch(function(e){ CANVIS_WEB = null; throw e; }); return CANVIS_WEB; }
 /* g = despesa que s'edita · liq = { de, a, q } per apuntar diners tornats · sub0 = tipus triat al menú («tornar» = diners tornats) */
@@ -541,15 +544,17 @@ function formDespesa(g, liq, sub0, pla0){
   var st = { tipus: tipus, entre: g ? g.entre.slice() : M.slice(), mode: g && g.parts ? 'imports' : 'iguals', parts: Object.assign({}, g && g.parts) };
   var cat0 = g ? subDe(g).sub : (subsG().some(function(c){ return c.sub === sub0; }) ? sub0 : subsG()[0].sub), jo = SOC || memo('jo'), tipusL = subsG();
   if (!liqM && g && !tipusL.some(function(c){ return c.sub === cat0; })) tipusL = tipusL.concat([subDe(g)]);   // un tipus que ja no és a la llista del viatge
-  var mon = g ? g.moneda : (memo('moneda') || base), pag = g ? g.pagador : liq ? liq.de : M.indexOf(jo) >= 0 ? jo : M[0] || '';
+  var mon = g ? g.moneda : base, pag = g ? g.pagador : liq ? liq.de : M.indexOf(jo) >= 0 ? jo : M[0] || '';
   if (liq) st.entre = [liq.a];
   var jaP = !liqM && g && g.estats ? g.entre.filter(function(m){ return m !== g.pagador && g.estats[m] === 'pagat'; }) : [];   // ja han pagat la seva part: no es poden treure, ni es pot canviar a qui han pagat
   var treure = [], nous = [], ph = function(){ return (subsG().filter(function(c){ return c.sub === (liqM ? '' : $('#g_cat') ? $('#g_cat').value : cat0); })[0] || {}).ph || 'Descriu la despesa…'; };
   var quiSel = '<label class="f"><span>' + (liqM ? 'Qui torna els diners' : 'Qui ho ha pagat') + '</span><select id="g_pag"' + (jaP.length ? ' disabled title="Ja hi ha gent que li ha pagat la seva part"' : '') + '>' + M.map(function(m){ return '<option' + (m === pag ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select></label>';
   var repart = (liqM ? '' : '<div class="gmode" role="group" aria-label="Com es reparteix"><button type="button" data-gmode="iguals">A parts iguals</button><button type="button" data-gmode="imports">Imports concrets</button></div>') + '<div class="mchips" id="g_entre"></div><div class="gparts" id="g_parts" hidden></div><p class="hint" id="g_pp"></p><p class="hint" id="g_sug"></p>';
   var tiquet = '<section class="fo-tk"><div>' + F('g_q', 'Import', { t: 'number', v: g ? ambCentims(g.quant) : (liq ? Math.round(liq.q * 100) / 100 : ''), ph: '0,00' }) +
-    '<label class="f"><span>Moneda</span><select id="g_mon">' + MONEDES_G.concat(MONEDES_G.indexOf(mon) < 0 ? [mon] : []).map(function(m){ return '<option' + (m === mon ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label></div>' +
-    '<label class="f" id="g_cv"><span id="g_cvl"></span><span class="cv-in"><input id="g_canvi" type="number" step="any" min="0" inputmode="decimal"><b id="g_eq"></b></span></label></section>';
+    '<label class="f"><span>Moneda</span>' + selMoneda('g_mon', mon) + '</label></div>' +
+    '<label class="f" id="g_cv"><b id="g_eq"></b><span class="cv-in">1 ' + base + ' =<input id="g_canvi" type="number" step="any" min="0" inputmode="decimal"><i id="g_cvm"></i></span></label></section>';
+  /* el canvi: quants dongs fan 1 euro (surt sol, i es pot corregir) */
+  var cvt = function(m, ph2){ var i = $('#g_canvi'); if (!i) return; $('#g_cvm').textContent = m; i.placeholder = ph2 || ''; i.setAttribute('aria-label', 'Canvi: quants ' + m + ' fan 1 ' + base); };
   var dia0 = liqM ? SV.avui() : diaDefecte(cat0), data = F('g_data', 'Data', { t: 'date', v: g ? g.data : dia0 }), arxSec = function(t, txt){ return '<section class="s-arx"><h3>' + t + ' <small class="opc">opcional</small></h3><div class="files" id="g_arx"></div>' +
     '<label class="drop mini"><span class="gran">' + CLIP + '</span><span>' + txt + '</span><input type="file" id="g_file" accept="image/*,application/pdf,.pdf" multiple></label></section>'; };
   /* per passos: què s'ha pagat i quant · qui ho ha pagat i entre qui es reparteix · quin dia i quan paga la resta */
@@ -588,7 +593,7 @@ function formDespesa(g, liq, sub0, pla0){
   var sumaParts = function(){ return st.entre.reduce(function(a, m){ return a + (parseFloat(st.parts[m]) || 0); }, 0); };
   var eq = function(){
     var mon2 = $('#g_mon').value, q = parseFloat($('#g_q').value) || 0, cv = mon2 === base ? 1 : parseFloat($('#g_canvi').value) || 0;
-    $('#g_cv').hidden = mon2 === base;
+    $('#g_cv').hidden = mon2 === base; $('.mon-s b').textContent = mon2;
     var e = cv ? q / cv : 0;
     $('#g_eq').textContent = mon2 !== base && q && cv ? '≈ ' + eur(e) : '';
     // amb imports concrets, el total és la suma del que li toca a cadascú (no cal escriure'l)
@@ -608,13 +613,13 @@ function formDespesa(g, liq, sub0, pla0){
       pi.disabled = !ne; pi.nextSibling.textContent = mon2 === base ? opc('moneda') : mon2; posaPP(pi, st.perCap != null ? st.perCap : ne ? q / ne : 0); $('#g_pp small').textContent = (mon2 !== base && q && cv && ne ? '≈ ' + eur(e / ne) + ' · ' : '') + (ne ? ne === M.length ? 'tothom' : plural(ne, 'persona', 'persones') : 'Marca qui hi participa'); }
     else $('#g_pp').textContent = '';
     textosQuan($('#g_pag').value, st.entre.length ? e / st.entre.length : 0); };
-  var posaCanvi = function(){ var mon2 = $('#g_mon').value; $('#g_cvl').textContent = 'Canvi: quants ' + mon2 + ' fan 1 ' + base; if (mon2 === base) { eq(); return; }
+  var posaCanvi = function(){ var mon2 = $('#g_mon').value; cvt(mon2); if (mon2 === base) { eq(); return; }
     var guard = g && g.moneda === mon2 ? g.canvi : C[mon2];
     if (guard) { $('#g_canvi').value = guard; eq(); return; }
-    $('#g_canvi').value = ''; $('#g_cvl').textContent = 'Canvi: buscant el d’avui…';
-    canvisWeb().then(function(R){ if (!$('#g_mon') || $('#g_mon').value !== mon2) return; $('#g_cvl').textContent = 'Canvi: quants ' + mon2 + ' fan 1 ' + base;
+    $('#g_canvi').value = ''; cvt(mon2, 'buscant…'); eq();
+    canvisWeb().then(function(R){ if (!$('#g_mon') || $('#g_mon').value !== mon2) return; cvt(mon2, R[mon2] ? '' : 'escriu-lo');
       if (!$('#g_canvi').value && R[mon2]) $('#g_canvi').value = Math.round(R[mon2] * 10000) / 10000; eq(); })
-      .catch(function(){ if ($('#g_cvl')) $('#g_cvl').textContent = 'Canvi: quants ' + mon2 + ' fan 1 ' + base + ' (escriu-lo tu)'; eq(); }); };
+      .catch(function(){ cvt(mon2, 'escriu-lo'); if ($('#g_mon')) eq(); }); };
   $('#scrim').addEventListener('click', function(e){
     var p = e.target.closest('[data-gent]'); if (p) { var m = p.dataset.gent;
       if (jaP.indexOf(m) >= 0) { toast(m + ' ja ha pagat la seva part: per treure’l, el propietari ha de desfer abans el pagament.'); return; }
@@ -631,14 +636,14 @@ function formDespesa(g, liq, sub0, pla0){
   $('#g_parts').addEventListener('input', function(e){ var x = e.target.closest('[data-gpart]'); if (x) { st.parts[x.dataset.gpart] = x.value; eq(); } });
   if (g && g.moneda !== base) $('#g_canvi').value = g.canvi;
   if (pla0 && !g) { $('#g_conc').value = pla0.nom || ''; if (pla0.data) $('#g_data').value = pla0.data; if ($('#g_hora')) $('#g_hora').value = pla0.hora || ''; if (pla0.est > 0) { $('#g_mon').value = base; $('#g_q').value = ambCentims(Math.round(pla0.est * st.entre.length * 100) / 100); } }
-  arx(); chips(); if (!(g && g.moneda !== base)) posaCanvi(); else { $('#g_cvl').textContent = 'Canvi: quants ' + g.moneda + ' fan 1 ' + base; eq(); }
+  arx(); chips(); if (!(g && g.moneda !== base)) posaCanvi(); else { cvt(g.moneda); eq(); }
   if (!liqM) { if (!g) { FDG = { posa: function(f){ if (nous.indexOf(f) < 0) { nous.push(f); arx(); } }, treu: function(f){ nous = nous.filter(function(x){ return x !== f; }); arx(); } }; OM = null; capsaOmplir(); } passos(!g); }
   $('#save').onclick = function(){ var b = this, mon2 = $('#g_mon').value; b.disabled = true; if (nous.length) b.textContent = 'Pujant…';
     var o = { id: g ? g.id : '', tipus: st.tipus, concepte: liqM ? '' : val('g_conc'), categoria: liqM ? (g || {}).categoria : $('#g_cat').value, quant: $('#g_q').value, moneda: mon2, canvi: mon2 === base ? 1 : $('#g_canvi').value, data: val('g_data'), hora: liqM ? '' : val('g_hora'), pagador: $('#g_pag').value, entre: st.entre, treure: treure, pagament: liqM ? '' : quanTriat(), treuPla: pla0 && !g ? pla0.id : '' };
     if (!liqM && st.mode === 'imports') { o.parts = {}; st.entre.forEach(function(m){ o.parts[m] = st.parts[m]; });
       var sm2 = Math.round(sumaParts() * 100) / 100; o.quant = sm2;
       if (!(sm2 > 0)) { $('#err').textContent = 'Posa l’import de cada persona.'; pasDe($('#g_parts')); b.disabled = false; b.textContent = 'Desar'; return; } }
-    memo('moneda', mon2); if (!liqM) memo('jo', o.pagador);
+    if (!liqM) memo('jo', o.pagador);
     if (TAB === 'desp') { posaVista(liqM ? 'deutes' : 'llista'); if (!liqM && TG_TANC[o.categoria]) { delete TG_TANC[o.categoria]; memo('tgT', JSON.stringify(TG_TANC)); } }   // en desar es veu on ha quedat
     Promise.all(nous.map(function(f){ return reduirImatge(f); })).then(function(fx){ o.fitxersNous = fx;
       return desarAmb(call('webDespesa', o), liqM ? 'Apuntat: diners tornats' : 'Despesa desada'); }).catch(function(){ b.disabled = false; b.textContent = 'Desar'; }); };

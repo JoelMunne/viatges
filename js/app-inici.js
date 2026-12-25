@@ -173,6 +173,7 @@
   function triats(k){ return TL[k].filter(function(x){ return x.on; }).map(function(x){ var o = Object.assign({}, x); delete o.on; return o; }); }
 
   /* pas 5: resum */
+  $('#c_mon').innerHTML = MDA.opcions('EUR', MDA.HAB);
   function opcions(){ var o = {}; $$('[data-opc]').forEach(function(i){ o[i.dataset.opc] = i.checked; }); o.moneda = $('#c_mon').value; o.pestanya = 'mapa'; return o; }
   function resum(){ var x = $('#resum'); x.innerHTML = '<div class="tv prova"><span class="tv-f"><b>' + esc($('#c_nom').value.trim()) + '</b></span><span class="tv-b">' + talo($('#c_ini').value, $('#c_fi').value) + '</span></div>' +
       '<div class="cares" role="img" aria-label="' + esc(W.pers.join(', ')) + '">' + W.pers.map(function(p){ return cara(p); }).join('') + '</div><p class="enl"><span aria-hidden="true">' + ico('link') + '</span><span>' + esc(BASE_TXT) + '<b>' + esc($('#c_id').value) + '</b></span></p>';

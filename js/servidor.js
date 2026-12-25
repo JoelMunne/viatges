@@ -25,6 +25,11 @@ var SV = {
     o.reserves.forEach(function(r){ var x = q * SV.partics(S, r).length - (parseFloat(r.preu) || 0); if (x > .005 && (!mes || x > mes.x)) mes = { r: r, x: x }; if (x < -.005 && (!menys || x < menys.x)) menys = { r: r, x: x }; });
     if (!mes || !menys || !mes.r.pagador || !menys.r.pagador || mes.r.pagador === menys.r.pagador) return null;
     return { de: mes.r.pagador, a: menys.r.pagador, q: Math.min(mes.x, -menys.x) }; },
+  /* es canvia la moneda del viatge: tot el que hi ha apuntat es passa a la nova. f = quants de la nova fan 1 de la vella. Una despesa conserva l'import i la moneda en què es va pagar */
+  canviaMoneda: function(S, vella, nova, f){ var z = MDA.sencera(nova), r = function(v){ v = parseFloat(v); return isNaN(v) ? v : z ? Math.round(v * f) : Math.round(v * f * 100) / 100; };
+    ['transports', 'allotjaments', 'activitats'].forEach(function(k){ (S[k] || []).forEach(function(o){ (o.reserves || []).forEach(function(x){ if (x.preu) x.preu = r(x.preu); }); ['est', 'preu'].forEach(function(c){ if (typeof o[c] === 'number' && o[c]) o[c] = r(o[c]); }); }); });
+    (S.despeses || []).forEach(function(g){ g.canvi = g.moneda === nova ? 1 : (+g.canvi || 1) / f; g.eur = Math.round((+g.quant || 0) / g.canvi * 100) / 100; });
+    var C = S.config.canvis || {}, N = {}; Object.keys(C).forEach(function(m){ if (m !== nova && C[m] > 0) N[m] = C[m] / f; }); N[vella] = 1 / f; S.config.canvis = N; },
   /* tots els arxius xifrats que penjen d'una reserva */
   arxiusItem: function(o){ var f = (o.arxius || []).map(function(a){ return a.id; });
     (o.reserves || []).forEach(function(r){ if (r.pagada) f.push(r.pagada.id); Object.keys(r.comprovants || {}).forEach(function(m){ (r.comprovants[m] || []).forEach(function(c){ f.push(c.id); }); }); });
@@ -159,7 +164,7 @@ var SERV = {
         if (i && f && f < i) throw new Error('La data final no pot ser abans de la d’inici.'); c.inici = i; c.final = f; }
       if (nc.portada != null) { if (/^q\d{1,20}$/.test(nc.portada) || VW.FOTOS.some(function(f){ return f.id === nc.portada; })) c.portada = nc.portada; else delete c.portada; delete c.foto; }   // sense triar-ne cap, la foto surt sola
       if (nc.opcions) { var op = {}; ['calComprovant', 'dataPag', 'mitjana', 'nomesCreador'].forEach(function(k){ if (k in nc.opcions) op[k] = !!nc.opcions[k]; });
-        if (['€', '$', '£', 'CHF'].indexOf(nc.opcions.moneda) >= 0) op.moneda = nc.opcions.moneda;
+        if (nc.opcions.moneda && MDA.codi(nc.opcions.moneda) !== monedaBase(S)) { if (nc.canvi > 0) SV.canviaMoneda(S, monedaBase(S), MDA.codi(nc.opcions.moneda), nc.canvi); op.moneda = MDA.codi(nc.opcions.moneda); }
         ['pestanya', 'pest'].forEach(function(k){ if (['cal', 'iti', 'mapa', 'desp', 'din'].indexOf(nc.opcions[k]) >= 0) op[k] = nc.opcions[k]; });
         c.opcions = Object.assign(c.opcions || {}, op); }
       if (nc.plataformes) c.plataformes = nc.plataformes.map(function(x){ return String(x).trim(); }).filter(Boolean);

@@ -109,11 +109,10 @@ function assegurarCustodia(){ if (!CREADOR || !VIATGE || custodiaFeta || !VW.tok
   custodiaFeta = true; VIATGE.custodia(true).catch(function(){ custodiaFeta = false; }); }
 
 /* ---------- opcions del viatge ---------- */
-var MONEDES = [{ s: '€', n: 'Euro (€)' }, { s: '$', n: 'Dòlar ($)' }, { s: '£', n: 'Lliura (£)' }, { s: 'CHF', n: 'Franc suís (CHF)' }];
 var OPC_DEF = { calComprovant: false, mitjana: true, nomesCreador: false, moneda: '€', pestanya: 'mapa' };
 /* per quina pestanya s'obre: la que hagi triat el propietari o, si no, el mapa. («pestanya: cal» es posava sol en crear el viatge: no vol dir que ningú l'hagi triat) */
 function pestInicial(o){ o = o || {}; var T = ['cal', 'iti', 'mapa', 'desp', 'din']; return T.indexOf(o.pest) >= 0 ? o.pest : o.pestanya !== 'cal' && T.indexOf(o.pestanya) >= 0 ? o.pestanya : 'mapa'; }
-function opc(k){ var o = (D && D.config && D.config.opcions) || {}; return k in o ? o[k] : OPC_DEF[k]; }
+function opc(k){ var o = (D && D.config && D.config.opcions) || {}; return k === 'moneda' ? MDA.simbol(o.moneda) : k in o ? o[k] : OPC_DEF[k]; }   // de la moneda, el símbol (el codi és monedaBase)
 function potEditar(){ return CREADOR || !opc('nomesCreador'); }
 
 /* ---------- compartir ----------
@@ -225,7 +224,7 @@ function configuracio(){
   h += '<section><h3>Opcions del viatge</h3>' +
     chk('calComprovant', 'Cal el comprovant per marcar un pagament', 'La captura del bizum, de la transferència o la factura. Si no ho actives, adjuntar-lo és opcional.') +
     chk('nomesCreador', 'Només el propietari afegeix, edita i elimina reserves', 'La resta del grup només pot mirar i marcar els seus pagaments.') +
-    '<div class="fg" style="margin-top:8px">' + F('c_moneda', 'Moneda', { sel: MONEDES.map(function(m){ return m.n; }), v: (MONEDES.filter(function(m){ return m.s === O.moneda; })[0] || MONEDES[0]).n }) +
+    '<div class="fg" style="margin-top:8px">' + '<label class="f full"><span>Moneda del viatge</span><select id="c_moneda">' + MDA.opcions(MDA.codi(O.moneda), [MDA.codi(O.moneda)].concat(monedesViatge(), MDA.HAB)) + '</select></label>' +
     F('c_pest', 'Pestanya en obrir el viatge', { sel: ['Calendari', 'Mapa', 'Itinerari', 'Despeses', 'Resum'], v: { cal: 'Calendari', iti: 'Itinerari', mapa: 'Mapa', desp: 'Despeses', din: 'Resum' }[pestInicial(O)] }) + '</div></section>';
   h += '<section><h3>Contrasenya del viatge</h3><div class="fg">' +
       F('c_pass', 'Contrasenya nova', { t: 'password', ph: 'Sense canvis' }) + F('c_pass2', 'Repeteix-la', { t: 'password' }) + '</div>' +
@@ -242,7 +241,7 @@ function configuracio(){
   $('#modal').innerHTML = h; $('#modal .sheet').scrollTop = y0;
   var guardarNoms = function(){ $$('[data-orig]').forEach(function(e){ if (!e.disabled) CFG.noms[e.dataset.orig] = e.value; }); };
   $$('[data-opc]').forEach(function(e){ e.onchange = function(){ CFG.opc[e.dataset.opc] = e.checked; }; });
-  if ($('#c_moneda')) $('#c_moneda').onchange = function(){ CFG.opc.moneda = (MONEDES.filter(function(m){ return m.n === val('c_moneda'); })[0] || MONEDES[0]).s; };
+  if ($('#c_moneda')) $('#c_moneda').onchange = function(){ CFG.opc.moneda = this.value; };
   if ($('#c_pest')) $('#c_pest').onchange = function(){ CFG.opc.pest = { 'Calendari': 'cal', 'Itinerari': 'iti', 'Mapa': 'mapa', 'Despeses': 'desp', 'Resum': 'din' }[val('c_pest')] || 'mapa'; };
   var refer = function(){ guardarNoms(); var v = { nom: val('c_nom'), inici: val('c_inici'), final: val('c_final') }; configuracio(); $('#c_nom').value = v.nom; $('#c_inici').value = v.inici; $('#c_final').value = v.final; };
   $('#xf').onclick = $('#cancel').onclick = function(){ CFG = null; tancar(); PORT_K = ''; posaFoto(); };
@@ -269,13 +268,21 @@ function configuracio(){
       if (pass && pass.length < 4) { $('#err').textContent = 'La contrasenya ha de tenir almenys 4 caràcters.'; return; }
     }
     if (!nc.nom) { $('#err').textContent = 'Posa un nom al viatge.'; return; }
-    var b = this; b.disabled = true; b.textContent = 'Desant…'; guardant(true);
+    var b = this, vella = monedaBase(), nova = MDA.codi(CFG.opc.moneda);
+    /* una altra moneda, i ja hi ha imports apuntats: es passen al canvi d'avui (i abans es pregunta) */
+    if (nova !== vella && !nc.canvi && hiHaDespeses()) { b.disabled = true; b.textContent = 'Buscant el canvi…'; var torna = function(){ if (!b.isConnected) return; b.disabled = false; b.textContent = 'Desar'; };
+      canvisWeb().then(function(R){ torna(); if (!b.isConnected) return; var f = R[nova]; if (!(f > 0)) throw 0; var x = f >= 1 ? '1 ' + vella + ' = ' + (+f.toPrecision(5)).toLocaleString('ca-ES') + ' ' + nova : '1 ' + nova + ' = ' + (+(1 / f).toPrecision(5)).toLocaleString('ca-ES') + ' ' + vella;
+          confirmar('Tot el que ja hi ha apuntat es passarà ' + (/^[AEIOU]/.test(vella) ? 'd’' : 'de ') + vella + ' a ' + nova + ', al canvi d’avui (' + x + ').', 'Canviar la moneda', function(){ nc.canvi = f; desaConfig(nc, pass, b); }); })
+        .catch(function(){ torna(); $('#err').textContent = 'Ara no es pot saber a quant va el canvi. Torna-ho a provar d’aquí a una estona.'; }); return; }
+    desaConfig(nc, pass, b); };
+}
+function desaConfig(nc, pass, b){
+    b.disabled = true; b.textContent = 'Desant…'; guardant(true);
     call('webConfig', nc)
       .then(function(d){ D = d; VER = JSON.stringify(d); if (VW.sessio(ID)) VW.recordar(ID, VIATGE.auth, VIATGE.dekB64, d.config.nom, extraSessio(d.config)); return pass ? VIATGE.canviarContrasenya(pass) : null; })
       .then(function(){ guardant(false); CFG = null; tancar(); pintar(); toast(pass ? 'Desat. Contrasenya canviada: passa-la al grup.' : 'Desat'); })
       .catch(function(e){ treuPantalla(false); pastillaDesant(false); $('#err').textContent = e.message; b.disabled = false; b.textContent = 'Desar';
         if (/sessió de Google/.test(e.message)) { CREADOR = false; VW.sortirGoogle(); } });
-  };
 }
 
 /* eliminar tot el viatge: cal escriure el seu nom per confirmar-ho */
