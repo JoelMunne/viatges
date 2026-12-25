@@ -6,7 +6,8 @@
      3. les de la guia de viatges Wikivoyage
      4. si encara en falten, les altres que s'han fet a prop
    Només s'hi envia el nom del lloc i les coordenades. Es busquen un sol cop i queden desades en aquest dispositiu. */
-var GALS = (function(){ try { return JSON.parse(localStorage.getItem('vw-gal1') || '{}') || {}; } catch (e) { return {}; } })(), GALS_ARA = {}, GAL_N = 7;
+try { localStorage.removeItem('vw-gal1'); } catch (e) { }
+var GALS = (function(){ try { return JSON.parse(localStorage.getItem('vw-gal2') || '{}') || {}; } catch (e) { return {}; } })(), GALS_ARA = {}, GAL_N = 7;
 var GAL_SI = /park|garden|temple|pagoda|shrine|beach|palace|mosque|bridge|tower|skyscraper|island|\blakes?\b|\bbay\b|\bcove|waterfall|market|square|plaza|fort\b|fortress|citadel|cathedral|church|basilica|abbey|monastery|volcano|mountain|\bhills?\b|\bpeak|cave|cliff|canyon|gorge|glacier|fjord|geyser|desert|dune|historic|landmark|resort|monument|museum|gallery|opera|theat|street|avenue|neighbou?rhood|quarter|old town|heritage|scenic|landscape|river|forest|jungle|reserve|castle|mausoleum|mascot|village|canal|\bzoo\b|aquarium|rice|terrace|viewpoint|observation|\bpier\b|harbou?r|lagoon|reef|ruins|archaeolog|complex|statue|fountain|amusement|lighthouse|windmill|vineyard|arts cent|cultural cent|observatory|promenade|waterfront|cable car|national park/i;
 var GAL_NI = /airport|universit|school|college|hospital|station|stadium|company|\bbank\b|agency|district|province|regency|planning area|\bwards?\b|commune|municipal|battle|\bwar\b|dynasty|election|summit|parliament|ministry|court|railway|metro|\bline\b|embassy|prison|race track|circuit|exchange|academy|institute|murder|attack|disaster|office|countr|\bcity\b|\btown\b|capital|newspaper|airline|police|festival|people|language|footbal|\bteam\b|organi[sz]ation|headquarters|cemetery|protected area of|^place in/i;
 /* animals i plantes de prop (també amb el nom en llatí: «Ixora coccinea 01.jpg»), vehicles, menjar, interiors, gent… */
@@ -15,27 +16,29 @@ var GAL_FORA = /\([A-Z][a-z]+ [a-z]{3,}( [a-z]{3,})?\)|butterfl|dragonfl|damself
 
 function galDe(c){ var g = GALS[clauFoto(c)], f = fotoDe(c); return g && g.F && g.F.length ? g.F : f ? [f] : []; }
 function desaGal(c, F, P){ GALS[clauFoto(c)] = { t: Date.now(), F: F, on: P ? [+P[0].toFixed(2), +P[1].toFixed(2)] : null }; var K = Object.keys(GALS); if (K.length > 90) K.sort(function(a, b){ return GALS[a].t - GALS[b].t; }).slice(0, 25).forEach(function(k){ delete GALS[k]; });
-  try { localStorage.setItem('vw-gal1', JSON.stringify(GALS)); } catch (e) { } return F; }
+  try { localStorage.setItem('vw-gal2', JSON.stringify(GALS)); } catch (e) { } return F; }
 /* cal buscar-les? Si l'altra vegada en van sortir poques, es torna a provar al cap d'una setmana; i si s'ha corregit on és el lloc, també */
 function calGal(c, P){ var g = GALS[clauFoto(c)]; return !g || (P && g.on && km(P, g.on) > 40) || (g.F.length < 4 && Date.now() - g.t > 6048e5) || Date.now() - g.t > 15552e6; }
 
 /* P = [lat, lon], on és el lloc (si se sap) */
 function buscaGal(c, P){
   var k = clauFoto(c); if (GALS_ARA[k]) return GALS_ARA[k];
-  var noms = nomsFoto(c), nom = noms[noms.length - 1], clau = pla(nom), x0 = P ? null : onEs(c), gran = REGIO.test(String(c).trim()), r = gran ? 45 : 18, fallen = 0; if (x0) P = [x0.lat, x0.lon];
+  var noms = nomsFoto(c), nom = noms[noms.length - 1], clau = pla(nom), x0 = P ? null : onEs(c), gran = REGIO.test(String(c).trim()), r = gran ? 45 : 18, fallen = 0, noms1 = []; if (x0) P = [x0.lat, x0.lon];
   var on = P ? P[0].toFixed(3) + ',' + P[1].toFixed(3) : '', prop = function(km){ return 'nearcoord:' + km + 'km,' + on; }, buit = function(){ fallen++; return []; }, ordre = function(q){ return (q.pages || []).sort(function(a, b){ return a.index - b.index; }); };
   /* 1. el que hi ha per veure, del més conegut al menys */
   var veure = on ? wikiQ('en.wikipedia.org', 'generator=search&gsrlimit=50&prop=pageimages%7Cdescription%7Clanglinks&lllang=ca&lllimit=50&piprop=name&pilimit=50&gsrsearch=' + encodeURIComponent(prop(r))).then(function(q){
-    return ordre(q).filter(function(p){ var d = galQue(p); return p.pageimage && GAL_SI.test(d) && !GAL_NI.test(d) && !FOTO_NO.test(p.pageimage); }).slice(0, 18).map(function(p, i){ var ca = ((p.langlinks || [])[0] || {}).title, d = galQue(p);
-      return { t: 'File:' + p.pageimage.replace(/_/g, ' '), n: galNom(ca || p.title, c), e: p.title, v: 10 - i * .3 - (/museum|gallery|theat|opera/i.test(d) ? 1.6 : 0) + (/beach|island|\bbay\b|lake|waterfall|mountain|volcano|garden|temple|pagoda|landmark|landscape|scenic|heritage/i.test(d) ? .8 : 0) }; }); }).catch(buit) : Promise.resolve([]);
+    var B = ordre(q).filter(function(p){ var d = galQue(p); return GAL_SI.test(d) && !GAL_NI.test(d); }), nom = function(p){ return galNom(((p.langlinks || [])[0] || {}).title || p.title, c); };
+    noms1 = B.map(function(p){ return { n: nom(p), k: galNucli(p.title, clau), m: galMena(p.title) }; }).filter(function(x){ return x.n; }).sort(function(a, b){ return b.k.length - a.k.length; });
+    return B.filter(function(p){ return p.pageimage && !FOTO_NO.test(p.pageimage); }).slice(0, 18).map(function(p, i){ var d = galQue(p);
+      return { t: 'File:' + p.pageimage.replace(/_/g, ' '), n: nom(p), e: p.title, v: 10 - i * .3 - (/museum|gallery|theat|opera/i.test(d) ? 1.6 : 0) + (/beach|island|\bbay\b|lake|waterfall|mountain|volcano|garden|temple|pagoda|landmark|landscape|scenic|heritage/i.test(d) ? .8 : 0) }; }); }).catch(buit) : Promise.resolve([]);
   /* 2. les reconegudes com a bones, fetes allà */
   var bones = on ? wikiQ('commons.wikimedia.org', 'generator=search&gsrnamespace=6&gsrlimit=40&gsrsearch=' + encodeURIComponent(prop(gran ? 30 : 12) + ' haswbstatement:P6731=Q63348069|P6731=Q63348049|P6731=Q63348040')).then(function(q){ return ordre(q).map(function(p, i){ return { t: p.title, v: 4 - i * .04 }; }); }).catch(buit) : Promise.resolve([]);
   /* 3. les de la guia */
   var guia = wikiQ(WV, 'prop=images%7Ccoordinates&imlimit=500&titles=' + encodeURIComponent(noms.join('|'))).then(function(q){ return [].concat.apply([], (q.pages || []).filter(function(p){ return !p.missing && !(wikiDist(p, P) > 150); }).map(function(p){ return (p.images || []).map(function(m){ return { t: m.title, v: 3 }; }); })); }).catch(buit);
   return GALS_ARA[k] = Promise.all([veure, bones, guia]).then(function(R){
     var S = R[0], net = function(L, n){ return L.filter(function(x){ return !FOTO_NO.test(x.t) && !/banner/i.test(x.t) && !GAL_FORA.test(x.t) && !GAL_BITXO.test(x.t); }).slice(0, n); };
-    // el títol d'una foto diu què s'hi veu? Si hi surt un dels llocs de la llista, en porta el nom
-    var diu = function(x){ var t = pla(x.t); var y = S.filter(function(s){ var e = pla(s.e).replace(/\s*[,(].*$/, ''); return e.length > 5 && t.indexOf(e) >= 0; })[0]; if (y) { x.n = y.n; x.v += 1.5; } if (FOTO_MES.test(x.t)) x.v += 2; if (clau && t.indexOf(clau) >= 0) x.v += 1; if (FOTO_MENYS.test(x.t)) x.v -= 4; return x; };
+    // el títol d'una foto diu què s'hi veu? Si hi surt un dels llocs que hi ha a prop, en porta el nom
+    var diu = function(x){ var t = pla(x.t), z = ' ' + t.replace(/^file:/, '').replace(/[^a-z0-9]+/g, ' ') + ' ', M = galMena(x.t), y = noms1.filter(function(s){ return z.indexOf(' ' + s.k + ' ') >= 0 && (!s.m.length || !M.length || s.m.some(function(w){ return M.indexOf(w) >= 0; })); })[0]; if (y) { x.n = y.n; x.v += 1.5; } if (FOTO_MES.test(x.t)) x.v += 2; if (clau && t.indexOf(clau) >= 0) x.v += 1; if (FOTO_MENYS.test(x.t)) x.v -= 4; return x; };
     var L = S.concat(net(R[1], 22).map(diu)); L = L.concat(net(R[2], 50 - L.length).map(diu)); return galInfo(L, 1000); }).then(function(L){
     if (L.length >= 7 || !on) return L;
     return wikiQ('commons.wikimedia.org', 'generator=geosearch&ggsnamespace=6&ggslimit=50&ggsradius=10000&ggscoord=' + P[0] + '%7C' + P[1]).then(function(q){ return galInfo((q.pages || []).filter(function(p){ return !FOTO_NO.test(p.title) && !GAL_FORA.test(p.title) && !GAL_BITXO.test(p.title); }).map(function(p){ return { t: p.title, v: (FOTO_MES.test(p.title) ? 2 : 0) + (pla(p.title).indexOf(clau) >= 0 ? 1 : 0) - (FOTO_MENYS.test(p.title) ? 4 : 0) }; }), 1200); }, buit).then(function(M){ return L.concat(M.filter(function(x){ return !L.some(function(y){ return y.t === x.t; }); })); }); })
@@ -48,6 +51,11 @@ function buscaGal(c, P){
     return desaGal(c, F, P); }, function(e){ delete GALS_ARA[k]; throw e; }); }
 /* què és, segons la Viquipèdia, sense dir on: «Landmark in Ho Chi Minh City, Vietnam» → «Landmark» */
 function galQue(p){ return String(p.description || '').split(/ (?:in|near|at) (?=[A-Z]|the |central |northern |southern |eastern |western )/)[0]; }
+/* el que distingeix un nom: «The Fullerton Hotel Singapore» → «fullerton», «Tràng An Scenic Landscape Complex» → «trang an». Es treuen les paraules corrents (i el nom del lloc) del davant i del darrere */
+var GAL_GEN = /^(the|of|and|at|in|national|museum|temple|pagoda|church|cathedral|basilica|bridge|tower|parks?|gardens?|palace|market|lake|river|beach|islands?|street|road|square|house|building|hotel|resort|complex|scenic|landscape|mosque|fort|fortress|city|province|ancient|historic|old|new|great|royal|imperial|grand|central|north|south|east|west|area|site|centre|center|nature|reserve|mount|bay|capital|town)$/;
+function galNucli(t, clau){ var L = clau.split(/[^a-z0-9]+/), M = pla(t).replace(/\([^)]*\)|,.*$/g, ' ').split(/[^a-z0-9]+/).filter(Boolean), N = M.slice(), gen = function(w){ return GAL_GEN.test(w) || L.indexOf(w) >= 0; }; while (N.length && gen(N[0])) N.shift(); while (N.length && gen(N[N.length - 1])) N.pop(); N = N.join(' '); return N.length > 4 ? N : M.join(' '); }
+/* quina mena de lloc diu un nom: la platja de Bãi Cháy no és el pont de Bãi Cháy */
+function galMena(t){ return pla(t).match(/bridge|beach|tower|park|garden|museum|temple|pagoda|church|cathedral|basilica|hotel|resort|market|lake|palace|mosque|street|river|waterfall|cave|island|bay\b|hill|mountain|volcano|square/g) || []; }
 /* «Temple of Literature, Hanoi» → «Temple of Literature». Si es diu igual que el lloc, res: ja ho posa al costat */
 function galNom(t, c){ var n = String(t).replace(/\s*\([^)]*\)\s*$/, '').split(/,\s/)[0].trim(), a = pla(n), b = nomsFoto(c).map(pla); return b.indexOf(a) >= 0 ? '' : n.slice(0, 60); }
 /* mida, autor i llicència de cadascuna. Només les prou grans i apaïsades */
