@@ -647,6 +647,13 @@ input.gq-auto{background:#F5F7F6 !important;color:var(--ink);font-weight:700;cur
 .fdet>div{padding:4px 14px 14px}
 .sheet label.opc{padding:8px 0;margin:6px 0 0;border:0}
 .sheet label.opc b{color:var(--ink)}
+/* dues coses de sí o no, l'una al costat de l'altra */
+.opc2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 4px}
+.sheet .opc2 label.opc{margin:0;padding:9px 10px 9px 13px;gap:8px;min-height:52px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px rgba(27,38,64,.08)}
+.sheet .opc2 label.opc b{font-size:14.5px;line-height:1.2}
+.opc2 label.opc input[type=checkbox]{width:44px;height:27px}
+.opc2 label.opc input[type=checkbox]::before{width:23px;height:23px}
+.opc2 label.opc input[type=checkbox]:checked::before{transform:translateX(17px)}
 .files:empty{display:none}
 /* els botons de desar sempre a la vista, encara que el formulari sigui llarg */
 .sheet{padding-bottom:0}
@@ -2344,10 +2351,10 @@ details.cfgg.perill .cg-ic{color:var(--rose)}
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798227590"></script>
-<script src="js/icones.js?v=1798227590"></script>
-<script src="js/portada.js?v=1798227590"></script>
-<script src="js/servidor.js?v=1798227590"></script>
+<script src="js/comu.js?v=1798228282"></script>
+<script src="js/icones.js?v=1798228282"></script>
+<script src="js/portada.js?v=1798228282"></script>
+<script src="js/servidor.js?v=1798228282"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -2588,7 +2595,7 @@ function pintarPdf(arr){
 /* confirmació dins la pàgina (els diàlegs del navegador no funcionen dins la web de Google) */
 function confirmar(text, ok, fet){
   var d = document.createElement('div'); d.className = 'scrim'; d.style.zIndex = 70;
-  d.innerHTML = '<div class="sheet conf" role="alertdialog" aria-modal="true"><p>' + esc(text) + '</p><div class="foot"><span class="sp"></span><button class="btn sec">Cancel·lar</button><button class="btn pri' + (/^(Elimina|Esborra|Treu|Desfe)/.test(ok) ? ' perill' : '') + '">' + esc(ok) + '</button></div></div>';
+  d.innerHTML = '<div class="sheet conf" role="alertdialog" aria-modal="true"><p>' + esc(text) + '</p><div class="foot"><span class="sp"></span><button class="btn sec">Cancel·lar</button><button class="btn pri' + (/^(Elimina|Esborra|Treu|Desfe|Descarta)/.test(ok) ? ' perill' : '') + '">' + esc(ok) + '</button></div></div>';
   var tanca = function(){ d.remove(); document.removeEventListener('keydown', tecla, true); }, tecla = function(e){ if (e.key === 'Escape') { e.stopPropagation(); tanca(); } };   // Esc només tanca la pregunta, no el formulari de sota
   document.body.appendChild(d); document.addEventListener('keydown', tecla, true); var bs = d.querySelectorAll('button'); bs[1].focus();
   bs[0].onclick = tanca; bs[1].onclick = function(){ tanca(); fet(); };
@@ -2609,6 +2616,7 @@ function F(id, lbl, o){ o = o || {}; var v = o.v == null ? '' : o.v;
 /* un pas del formulari: una pregunta i el que cal per respondre-la */
 function pas(n, titol, cos, sota){ return '<div class="pas" data-n="' + n + '"><h3 class="pas-t" tabindex="-1">' + titol + '</h3>' + (sota ? '<p class="pas-s">' + sota + '</p>' : '') + cos + '</div>'; }
 /* dades separades per punts: si la línia es parteix, ho fa entre dades i el punt no queda penjat al final */
+function teRentadora(o){ return /^s/i.test(o.rentadora || ''); }   // abans es triava entre «Sí», «No» i «A prop»
 function punts(L, html){ return '<span class="pts"><span>' + L.filter(Boolean).map(function(x){ return '<span>' + (html ? x : esc(x)) + '</span>'; }).join('') + '</span></span>'; }
 function deN(n){ return (/^[aeiouàèéíòóúh]/i.test(n) ? 'd’' : 'de ') + n; }   // «de Joel», «d’Enric»
 function junt(t){ return String(t).replace(/ /g, '\u00a0'); }   // que una data no es parteixi en dues línies
@@ -2640,13 +2648,12 @@ function formulari(k, o){
       F('t_num', 'Núm. de vol o servei', { v: r.num, full: 1 }) + '</div></section>'));
     P.push(pas('Detalls', 'Alguna dada més?', '<section><div class="fg">' + F('f_companyia', 'Companyia', { v: o.companyia, ph: 'Amb qui aneu' }) + F('f_num', 'Núm. de vol o servei', { v: o.num, ph: 'VJ916' }) + res2 + F('f_equipatge', 'Equipatge inclòs', { v: o.equipatge, ph: '23 kg' }) + F('f_plataforma', 'On s’ha reservat', { v: o.plataforma, list: 'dl-plat', ph: 'Web o agència' }) + F('f_cancelFins', 'Cancel·lació gratis fins', { t: 'date', v: o.cancelFins }) +
       F('f_notes', 'Notes', { area: 1, full: 1, v: o.notes, ph: 'El que calgui recordar' }) + '</div></section>' + arxius, 'Tot és opcional. El que no sàpigues, ho pots posar un altre dia.'));
-  } else if (k === 'allotjaments') { var llits = [['f_habitacions', 'Habitacions', o.habitacions], ['f_dobles', 'Llits dobles', o.dobles], ['f_individuals', 'Llits individuals', o.individuals], ['f_sofas', 'Sofàs llit', o.sofas], ['f_supletoris', 'Supletoris o lliteres', o.supletoris]], ambLlits = llits.some(function(x){ return num(x[2]) > 0; }) || o.rentadora || o.esmorzar;
+  } else if (k === 'allotjaments') { var llits = [['f_habitacions', 'Habitacions', o.habitacions], ['f_dobles', 'Llits dobles', o.dobles], ['f_individuals', 'Llits individuals', o.individuals], ['f_sofas', 'Sofàs llit', o.sofas], ['f_supletoris', 'Supletoris o lliteres', o.supletoris]], ambLlits = llits.some(function(x){ return num(x[2]) > 0; }) || teRentadora(o) || o.esmorzar;
     if (nou) P.push(pas('Tipus', 'On dormireu?', triaTip));
     P.push(pas('Allotjament', 'Quin és i quins dies?', (nou ? '' : triaTip) + '<section><div class="fg">' + F('f_nom', 'Nom', { v: o.nom, full: 1, ph: 'Com es diu l’allotjament' }) + F('f_ciutat', 'Ciutat o zona', { v: o.ciutat, list: 1, ph: 'On és', full: 1 }) + F('f_adreca', 'Adreça', { v: o.adreca, full: 1, ph: 'Opcional, per veure’l al mapa' }) + '</div></section>' +
       '<section><div class="fg fg-nits">' + F('f_entrada', 'Entrada', { t: 'date', v: o.entrada }) + '<em id="f_nits" aria-live="polite"></em>' + F('f_sortida', 'Sortida', { t: 'date', v: o.sortida }) + '</div></section>'));
     P.push(pas('Detalls', 'Alguna dada més?', '<section><div class="fg">' + res2 + F('f_plataforma', 'On s’ha reservat', { v: o.plataforma, list: 'dl-plat', ph: 'Web o agència' }) + F('f_telefon', 'Telèfon o WhatsApp', { v: o.telefon, ph: '+84…' }) + F('f_monedaLocal', 'Preu en moneda local', { v: o.monedaLocal, ph: '2.450.000 VND' }) + F('f_cancelFins', 'Cancel·lació gratis fins', { t: 'date', v: o.cancelFins }) + '</div></section>' +
-      '<section><details class="fdet"' + (ambLlits ? ' open' : '') + '><summary><i class="cg-ic" aria-hidden="true">' + ico('bed') + '</i><span><b>Habitacions i serveis</b></span>' + CHEV + '</summary><div><div class="sts">' + llits.map(function(x){ return F(x[0], x[1], { t: 'number', v: x[2], pas: 1 }); }).join('') + '</div><div class="fg">' + F('f_rentadora', 'Rentadora', { sel: ['Sí','No','A prop'], buit: 1, v: o.rentadora, full: 1 }) + '</div>' +
-      '<label class="opc"><input type="checkbox" id="f_esmorzar"' + (o.esmorzar ? ' checked' : '') + '><span><b>Esmorzar inclòs</b></span></label></div></details></section><section><div class="fg">' + F('f_notes', 'Notes', { area: 1, full: 1, v: o.notes, ph: 'El que calgui recordar' }) + '</div></section>' + arxius, 'Tot és opcional. El que no sàpigues, ho pots posar un altre dia.'));
+      '<section><details class="fdet"' + (ambLlits ? ' open' : '') + '><summary><i class="cg-ic" aria-hidden="true">' + ico('bed') + '</i><span><b>Habitacions i serveis</b></span>' + CHEV + '</summary><div><div class="sts">' + llits.map(function(x){ return F(x[0], x[1], { t: 'number', v: x[2], pas: 1 }); }).join('') + '</div><div class="opc2">' + [['f_esmorzar', 'Esmorzar inclòs', o.esmorzar], ['f_rentadora', 'Rentadora', teRentadora(o)]].map(function(x){ return '<label class="opc"><input type="checkbox" id="' + x[0] + '"' + (x[2] ? ' checked' : '') + '><span><b>' + x[1] + '</b></span></label>'; }).join('') + '</div></div></details></section><section><div class="fg">' + F('f_notes', 'Notes', { area: 1, full: 1, v: o.notes, ph: 'El que calgui recordar' }) + '</div></section>' + arxius, 'Tot és opcional. El que no sàpigues, ho pots posar un altre dia.'));
   } else {
     P.push(pas('Activitat', 'Què fareu i quan?', '<section><div class="fg">' + F('f_nom', 'Què és', { v: o.nom, full: 1, ph: 'Excursió, entrada, classe…' }) + F('f_tipus', 'Tipus', { sel: TIPUS_X, v: o.tipus || 'Activitat' }) + F('f_ciutat', 'Ciutat o zona', { v: o.ciutat, list: 1, ph: 'On és' }) +
       F('f_data', 'Data', { t: 'date', v: o.data }) + F('f_hora', 'Hora d’inici', { t: 'time', v: o.hora }) + F('f_puntTrobada', 'Punt de trobada', { v: o.puntTrobada, full: 1, ph: 'Opcional' }) + '</div></section>'));
@@ -2659,7 +2666,7 @@ function formulari(k, o){
   $('#modal').innerHTML = h;
   pintarReserves(); pintarFitxers();
   $('#xf').onclick = $('#cancel').onclick = tancar;
-  $('#scrim').addEventListener('click', function(e){ if (e.target.id === 'scrim') tancar(); });
+  $('#scrim').addEventListener('click', function(e){ if (e.target.id === 'scrim') demanaTancar(); });
   if ($('#addres')) $('#addres').onclick = function(){ llegirReserves(); if (FRM.o.reserves.length >= 2) return; var est = {}; M.forEach(function(m){ est[m] = 'no'; }); FRM.o.reserves.push({ oi: -1, pagador: '', preu: '', estats: est }); pintarReserves(); };
   $('#f_files').onchange = function(){ Array.prototype.forEach.call(this.files || [], function(f){ if (f.size > 15 * 1024 * 1024) { $('#err').textContent = f.name + ' és massa gran (màxim 15 MB).'; return; } FRM.nous.push(f); }); this.value = ''; pintarFitxers(); };
   $('#save').onclick = function(){ desar(); };
@@ -2729,7 +2736,10 @@ function pintarFitxers(){
   $$('[data-trn]').forEach(function(b){ b.onclick = function(){ FRM.nous.splice(+b.dataset.trn, 1); pintarFitxers(); }; });
 }
 function tancar(){ $('#modal').innerHTML = ''; OBERT = false; FRM = null; }
-document.addEventListener('keydown', function(e){ if (e.key !== 'Escape') return; if (OBERT) tancar(); else if (!$('#fabmenu').classList.contains('hide')) { tancarFab(); (window.fabDalt && fabDalt() ? $('.dm-af') : $('#fab')).focus(); } });
+/* tocant fora o amb Esc: si s'hi ha escrit alguna cosa, abans es pregunta. La creu i «Cancel·lar» tanquen i prou */
+function demanaTancar(){ var sh = $('#modal .sheet'), x = $('#xf'), fora = function(){ if (x && x.isConnected) x.click(); else tancar(); }; if (sh && sh.dataset.escrit && $('#save')) confirmar('Hi ha canvis sense desar. Els vols descartar?', 'Descartar', fora); else fora(); }
+document.addEventListener('input', function(e){ var sh = e.isTrusted && e.target.closest && e.target.closest('#modal .sheet'); if (sh) sh.dataset.escrit = '1'; }, true);
+document.addEventListener('keydown', function(e){ if (e.key !== 'Escape') return; if (OBERT) demanaTancar(); else if (!$('#fabmenu').classList.contains('hide')) { tancarFab(); (window.fabDalt && fabDalt() ? $('.dm-af') : $('#fab')).focus(); } });
 
 /* si falta alguna cosa: es diu què, es marca el camp i s'hi va */
 function malament(t, camps){ var e = new Error(t); e.camps = camps; return e; }
@@ -2750,7 +2760,7 @@ function desar(tard){
       if (o.tornada.activa) falten([['t_dataSortida', 'la data de la tornada']]);
     } else if (k === 'allotjaments') {
       Object.assign(o, { nom: g('nom'), tipus: g('tipus'), ciutat: g('ciutat'), adreca: g('adreca'), entrada: g('entrada'), sortida: g('sortida'), habitacions: g('habitacions'), dobles: g('dobles'), individuals: g('individuals'), sofas: g('sofas'), supletoris: g('supletoris'),
-        rentadora: g('rentadora'), esmorzar: val('f_esmorzar'), plataforma: g('plataforma'), telefon: g('telefon'), monedaLocal: g('monedaLocal'), cancelFins: g('cancelFins'), notes: g('notes') });
+        rentadora: val('f_rentadora') ? 'Sí' : o.rentadora === 'A prop' ? 'A prop' : '', esmorzar: val('f_esmorzar'), plataforma: g('plataforma'), telefon: g('telefon'), monedaLocal: g('monedaLocal'), cancelFins: g('cancelFins'), notes: g('notes') });
       falten([['f_nom', 'el nom'], ['f_ciutat', 'la ciutat'], ['f_entrada', 'el dia d’entrada'], ['f_sortida', 'el dia de sortida']]);
       if (o.sortida <= o.entrada) throw malament('La sortida ha de ser després de l’entrada.', ['f_sortida']);
     } else {
@@ -2764,8 +2774,7 @@ function desar(tard){
       if (amb && !tard) {
         if (buit) throw mesTard('Posa el preu total' + lbl + ' (0 si és gratis).', ['r' + i + '_preu']);
         if (!r.pagador && num(r.preu) > 0) throw mesTard('Tria qui ho paga' + lbl + '.', ['r' + i + '_pagador']);
-        if (r.jaPagada && !r.pagada && !r.fact && opc('calComprovant')) throw new Error('Adjunta la factura de la reserva' + lbl + ' (o desmarca que ja està pagada).');
-        if (r.pagador && num(r.preu) > 0 && !r.dataPagament && opc('dataPag') && !alFinal(k, o) && !r.pagada && !r.jaPagada) throw mesTard('Posa fins quan es pot pagar la reserva' + lbl + ', o marca que ja està pagada.', ['r' + i + '_dataPagament']); }
+        if (r.jaPagada && !r.pagada && !r.fact && opc('calComprovant')) throw new Error('Adjunta la factura de la reserva' + lbl + ' (o desmarca que ja està pagada).'); }   // fins quan es pot pagar no és obligatori
       if (r.jaPagada && (!r.pagador || buit)) r.jaPagada = false;
       r.sense = buit; r.preu = buit ? '' : num(r.preu); if (!r.pagador) return; r.estats[r.pagador] = 'pagat';
       FRM.o.reserves.forEach(function(x){ if (x !== r && x.estats[r.pagador] && x.estats[r.pagador] !== 'no') throw new Error(r.pagador + ' no pot ser a les dues reserves.'); });
@@ -2791,24 +2800,24 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/passos.js?v=1798227590"></script>
-<script src="js/app-viatge.js?v=1798227590"></script>
-<script src="js/extres.js?v=1798227590"></script>
-<script src="js/llocs.js?v=1798227590"></script>
-<script src="js/diners.js?v=1798227590"></script>
-<script src="js/fotos.js?v=1798227590"></script>
-<script src="js/itinerari.js?v=1798227590"></script>
-<script src="js/idees.js?v=1798227590"></script>
-<script src="js/calendari.js?v=1798227590"></script>
-<script src="js/formes.js?v=1798227590"></script>
-<script src="js/preus.js?v=1798227590"></script>
-<script src="js/fer.js?v=1798227590"></script>
-<script src="js/escales.js?v=1798227590"></script>
-<script src="js/fusos.js?v=1798227590"></script>
-<script src="js/omplir.js?v=1798227590"></script>
-<script src="js/avui.js?v=1798227590"></script>
-<script src="js/galeria.js?v=1798227590"></script>
-<script src="js/camins.js?v=1798227590"></script>
-<script src="js/mapa.js?v=1798227590"></script>
+<script src="js/passos.js?v=1798228282"></script>
+<script src="js/app-viatge.js?v=1798228282"></script>
+<script src="js/extres.js?v=1798228282"></script>
+<script src="js/llocs.js?v=1798228282"></script>
+<script src="js/diners.js?v=1798228282"></script>
+<script src="js/fotos.js?v=1798228282"></script>
+<script src="js/itinerari.js?v=1798228282"></script>
+<script src="js/idees.js?v=1798228282"></script>
+<script src="js/calendari.js?v=1798228282"></script>
+<script src="js/formes.js?v=1798228282"></script>
+<script src="js/preus.js?v=1798228282"></script>
+<script src="js/fer.js?v=1798228282"></script>
+<script src="js/escales.js?v=1798228282"></script>
+<script src="js/fusos.js?v=1798228282"></script>
+<script src="js/omplir.js?v=1798228282"></script>
+<script src="js/avui.js?v=1798228282"></script>
+<script src="js/galeria.js?v=1798228282"></script>
+<script src="js/camins.js?v=1798228282"></script>
+<script src="js/mapa.js?v=1798228282"></script>
 </body>
 </html>

@@ -143,7 +143,7 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
   else if (d.om === 'correu') { var ob = !$('#om_t'); pintaOmplir({ correu: ob }); if (ob) $('#om_t').focus(); }
   else if (d.om === 'llegeix') { var t = $('#om_t').value; if (t.trim()) llegeixReserva(function(){ return Promise.resolve({ T: [t] }); }); else $('#om_t').focus(); }
   else if (d.om === 'desfes') desfesOmplir(); });
-document.addEventListener('paste', function(e){ var b = e.clipboardData; if (!b || !$('#om') || (!FRM && !FDG)) return; var f = b.files && b.files[0]; if (f && llegible(f) && !(OM && OM.fitxer)) { e.preventDefault(); triaPdf(f); return; }   // una captura copiada, en qualsevol lloc del formulari
+document.addEventListener('paste', function(e){ var b = e.clipboardData; if (!b || !$('#om') || (!FRM && !FDG)) return; var f = b.files && b.files[0], tx = (b.getData('text/plain') || '').trim(); if (f && !tx && llegible(f) && !(OM && OM.fitxer)) { e.preventDefault(); triaPdf(f); return; }   // una captura copiada, en qualsevol lloc del formulari. Si també porta text (l'Excel i el Word hi posen totes dues coses), s'enganxa el text
   if (e.target.id !== 'om_t') return; var h = b.getData('text/html'), t = b.getData('text/plain'); if ((t || '').trim().length > 60) { e.preventDefault(); llegeixReserva(function(){ return Promise.resolve({ T: [t].concat(h ? [textHtml(h)] : []) }); }); } });
 /* en escriure en un camp omplert sol, deixa d'estar marcat */
 document.addEventListener('input', function(e){ if (e.isTrusted && OM && OM.plens[e.target.id]) { delete OM.plens[e.target.id]; e.target.classList.remove('om-ple'); } });
@@ -156,4 +156,4 @@ document.addEventListener('dragleave', function(e){ if (!e.relatedTarget || !(e.
 /* només en una reserva nova (o en un «per reservar» que ja s'ha reservat): en una que ja hi és, no s'hi ha de canviar res sense voler */
 var formulariOmp = formulari;
 formulari = function(k, o){ FDG = null; var r = formulariOmp(k, o); OM = null; if (FRM && (k === 'transports' || k === 'allotjaments') && (!FRM.o.id || FRM.o.pla)) capsaOmplir(); return r; };
-var tancarOmp = tancar; tancar = function(){ FDG = null; OM = null; tancarOmp.apply(this, arguments); };
+var tancarOmp = tancar; tancar = function(){ if (!SALTA_TANCAR) { FDG = null; OM = null; } tancarOmp.apply(this, arguments); };

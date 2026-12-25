@@ -60,4 +60,4 @@ document.addEventListener('click', function(e){ var t = e.target.closest && e.ta
 /* Retorn: endavant (a l'últim pas, desa) */
 document.addEventListener('keydown', function(e){ if (e.key !== 'Enter' || e.defaultPrevented || !FP || !FP.nou || !e.target.closest('.pas') || !e.target.matches('input:not([type=checkbox]):not([type=file])')) return; if (document.querySelector('.sug:not([hidden])')) return; e.preventDefault(); if ($('#fp_s') && !$('#fp_s').hidden) seguentPas(); });
 ['input', 'change', 'click'].forEach(function(t){ $('#modal').addEventListener(t, function(){ if (FP) setTimeout(function(){ if (!FP) return; miraPas(); }, 10); }); });
-var tancarPas = tancar; tancar = function(){ FP = null; tancarPas.apply(this, arguments); };
+var tancarPas = tancar; tancar = function(){ if (!SALTA_TANCAR) FP = null; tancarPas.apply(this, arguments); };   // (SALTA_TANCAR: acaba de contestar el servidor, i el formulari que hi ha obert ja és un altre)

@@ -163,7 +163,8 @@ function filaHotel(o, p, avui){
   return filaIti({ id: cardId('A', o.id), cl: 'k-A c-A', n: e, ic: icE(aIcon(o.tipus)), tit: nom, avui: avui === e,
     sub: punts([sencer || e == null || s == null ? '' : nitsT(s - e) + ', fins al ' + curtDia(s), !p ? o.ciutat : '']),
     peu: avisPagament('allotjaments', o),
-    fets: (o.adreca ? '<span>' + llocIti(o.adreca) + '</span>' : '') + fet('Reservat a', o.plataforma) + fet('Esmorzar', o.esmorzar ? 'inclòs' : '') + fet('Núm. reserva', locs(o)) + fet('PIN', (o.reserves || []).map(function(r){ return r.pin; }).filter(Boolean).join(' · ')) + telefon(o.telefon) + fet('Habitacions', habit(o)) + cancelIti(o), arx: arxIti(o), acc: editaIti('A', o, nom) }); }
+    fets: (o.adreca ? '<span>' + llocIti(o.adreca) + '</span>' : '') + fet('Reservat a', o.plataforma) + fet('Inclou', inclou(o)) + fet('Núm. reserva', locs(o)) + fet('PIN', (o.reserves || []).map(function(r){ return r.pin; }).filter(Boolean).join(' · ')) + telefon(o.telefon) + fet('Habitacions', habit(o)) + cancelIti(o), arx: arxIti(o), acc: editaIti('A', o, nom) }); }
+function inclou(o){ var L = [o.esmorzar ? 'esmorzar' : '', teRentadora(o) ? 'rentadora' : o.rentadora === 'A prop' ? 'rentadora a prop' : ''].filter(Boolean).join(' i '); return L && L[0].toUpperCase() + L.slice(1); }
 /* una activitat reservada, o una despesa d'«Activitats i entrades» */
 function filaPla(o, c, avui){
   if (o.pla) return filaFer(o, c);

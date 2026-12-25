@@ -110,7 +110,7 @@ function assegurarCustodia(){ if (!CREADOR || !VIATGE || custodiaFeta || !VW.tok
 
 /* ---------- opcions del viatge ---------- */
 var MONEDES = [{ s: '€', n: 'Euro (€)' }, { s: '$', n: 'Dòlar ($)' }, { s: '£', n: 'Lliura (£)' }, { s: 'CHF', n: 'Franc suís (CHF)' }];
-var OPC_DEF = { calComprovant: false, dataPag: true, mitjana: true, nomesCreador: false, moneda: '€', pestanya: 'mapa' };
+var OPC_DEF = { calComprovant: false, mitjana: true, nomesCreador: false, moneda: '€', pestanya: 'mapa' };
 /* per quina pestanya s'obre: la que hagi triat el propietari o, si no, el mapa. («pestanya: cal» es posava sol en crear el viatge: no vol dir que ningú l'hagi triat) */
 function pestInicial(o){ o = o || {}; var T = ['cal', 'iti', 'mapa', 'desp', 'din']; return T.indexOf(o.pest) >= 0 ? o.pest : o.pestanya !== 'cal' && T.indexOf(o.pestanya) >= 0 ? o.pestanya : 'mapa'; }
 function opc(k){ var o = (D && D.config && D.config.opcions) || {}; return k in o ? o[k] : OPC_DEF[k]; }
@@ -162,7 +162,7 @@ function demanarCreador(seguent){
     '<div class="gbtn" id="gbtn"><span class="hint">Carregant Google…</span></div><div class="err" id="err" role="alert"></div></div></div></section>' +
     '<section>' + blocDispositiu() + '</section></div></div>';
   $('#xf').onclick = tancar;
-  $('#scrim').addEventListener('click', function(e){ if (e.target.id === 'scrim') tancar(); });
+  $('#scrim').addEventListener('click', function(e){ if (e.target.id === 'scrim') demanaTancar(); });
   $('#c_oblida').onclick = tancarSessio;
   var boto = function(){ VW.botoGoogle($('#gbtn'), function(token, correu){
       $('#err').textContent = ''; $('#gbtn').innerHTML = '<span class="hint">Comprovant ' + esc(correu) + '…</span>';
@@ -210,7 +210,6 @@ function configuracio(){
   var O = CFG.opc, chk = function(k, t, d){ return '<label class="opc"><input type="checkbox" data-opc="' + k + '"' + (O[k] ? ' checked' : '') + '><span><b>' + t + '</b><small>' + d + '</small></span></label>'; };
   h += '<section><h3>Opcions del viatge</h3>' +
     chk('calComprovant', 'Cal el comprovant per marcar un pagament', 'La captura del bizum, de la transferència o la factura. Si no ho actives, adjuntar-lo és opcional.') +
-    chk('dataPag', 'Cada reserva diu fins quan es pot pagar', 'I surt un avís si passa la data i encara no està pagada.') +
     chk('mitjana', 'Un transport en dues reserves costa igual a tothom', 'Si una part del grup treu els bitllets a un altre preu, la web calcula la diferència que s’han de tornar. Si ho treus, cadascú paga el preu de la seva reserva.') +
     chk('nomesCreador', 'Només el propietari afegeix, edita i elimina reserves', 'La resta del grup només pot mirar i marcar els seus pagaments.') +
     '<div class="fg" style="margin-top:8px">' + F('c_moneda', 'Moneda', { sel: MONEDES.map(function(m){ return m.n; }), v: (MONEDES.filter(function(m){ return m.s === O.moneda; })[0] || MONEDES[0]).n }) +
@@ -234,7 +233,7 @@ function configuracio(){
   if ($('#c_pest')) $('#c_pest').onchange = function(){ CFG.opc.pest = { 'Calendari': 'cal', 'Itinerari': 'iti', 'Mapa': 'mapa', 'Despeses': 'desp', 'Resum': 'din' }[val('c_pest')] || 'mapa'; };
   var refer = function(){ guardarNoms(); var v = { nom: val('c_nom'), inici: val('c_inici'), final: val('c_final') }; configuracio(); $('#c_nom').value = v.nom; $('#c_inici').value = v.inici; $('#c_final').value = v.final; };
   $('#xf').onclick = $('#cancel').onclick = function(){ CFG = null; tancar(); PORT_K = ''; posaFoto(); };
-  $('#scrim').addEventListener('click', function(e){ if (e.target.id === 'scrim') { CFG = null; tancar(); PORT_K = ''; posaFoto(); } });
+  $('#scrim').addEventListener('click', function(e){ if (e.target.id === 'scrim') demanaTancar(); });
   fotosPortada();
   $('#c_copia').onclick = compartir;
   $$('[data-ptr]').forEach(function(b){ b.onclick = function(){ var m = b.dataset.ptr, i = CFG.treure.indexOf(m); if (i >= 0) CFG.treure.splice(i, 1); else CFG.treure.push(m); refer(); }; });

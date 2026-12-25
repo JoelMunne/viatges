@@ -279,7 +279,7 @@ function idNet(id){ return String(id).replace(/[^\w-]/g, ''); }
 function idD(k, o){ return k === 'despeses' ? 'g-' + idNet(o.id) : 'r-' + KIND[k] + '-' + idNet(o.id); }
 function resPendent(o){ var P = (o.reserves || []).filter(function(r){ return r.pagador && num(r.preu) > 0 && !r.pagada; });   // la reserva encara no s'ha pagat a l'hotel o a la companyia
   if (!P.length) return null; var d = P.map(function(r){ return dn(r.dataPagament); }).filter(function(n){ return n != null; }).sort(function(a, b){ return a - b; })[0];
-  return d == null && !opc('dataPag') ? null : { d: d, tard: d != null && dn(SV.avui()) > d }; }
+  return { d: d == null ? null : d, tard: d != null && dn(SV.avui()) > d }; }
 function filaD(k, o, dia){
   var c = k + ':' + o.id, ob = !!DX_OB[c], t = tipusInfo(k, o), n = dataDe(k, o), tot = importDe(k, o), cad = cadascu(k, o), gent = gentDe(k, o), pg = pagadorsDe(k, o), base = monedaBase();
   var parcial = gent.length && gent.length < membres().length, pend = k !== 'despeses' && resPendent(o), nits = k === 'allotjaments' ? dn(o.sortida) - dn(o.entrada) : 0;
@@ -335,8 +335,8 @@ function liniesReserva(k, o){
   var R = o.reserves || [], seva = R.length > 1 ? 'la seva reserva' : 'la reserva';
   return R.map(function(r, ri){ if (!r.pagador || !num(r.preu)) return ''; var ref = k + '|' + o.id + '|' + ri, d = dn(r.dataPagament), qui = '<b>' + esc(r.pagador) + '</b>';
     if (r.pagada) return '<div class="dx-r ok"><span>✓ ' + qui + ' ja ha pagat ' + seva + '</span>' + (r.pagada.id || CREADOR ? '<button class="chipbtn" data-desfer="' + esc(ref) + '|*"' + (r.pagada.id ? ' data-comp="' + esc(r.pagada.id) + '" data-nom="Factura de la reserva" title="Veure la factura"' : '') + '>' + (r.pagada.id ? 'Factura' : 'Desfer-ho') + '</button>' : '') + '</div>';
-    if (d == null && !opc('dataPag')) return ''; var tard = d != null && dn(SV.avui()) > d;
-    return '<div class="dx-r ' + (tard ? 'ko' : 'rsv') + '"><span>' + qui + ' encara no ha pagat ' + seva + '. ' + (d == null ? 'Falta dir fins quan es pot pagar.' : (tard ? 'El termini era el <b>' : 'Termini: <b>') + fdM(d).replace(/ /g, '\u00a0') + '</b>') + '</span><button class="chipbtn marcar" data-pagres="' + esc(ref) + '">Marcar pagada</button></div>'; }).join(''); }
+    var tard = d != null && dn(SV.avui()) > d;
+    return '<div class="dx-r ' + (tard ? 'ko' : 'rsv') + '"><span>' + qui + ' encara no ha pagat ' + seva + '.' + (d == null ? '' : (tard ? ' El termini era el <b>' : ' Termini: <b>') + fdM(d).replace(/ /g, '\u00a0') + '</b>') + '</span><button class="chipbtn marcar" data-pagres="' + esc(ref) + '">Marcar pagada</button></div>'; }).join(''); }
 
 /* ---------- qui deu a qui: tot el que falta per pagar, en un sol lloc ---------- */
 var QD = { a: [], f: [] };
@@ -391,9 +391,11 @@ var QUI_R = '';
 var ICO_XLS = '<span class="xls-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7M8.5 15.5h7M12 12.5v6"/></svg><svg class="xls-fl" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5v6M3.5 6.2 6 8.7l2.5-2.5"/></svg></span>';
 /* un apartat: el títol fora i el contingut a la caixa blanca */
 function apartat(t, cos, dreta, cl){ return '<section class="tg obert ap' + (cl ? ' ' + cl : '') + '"><div class="ap-cap"><h3>' + t + '</h3>' + (dreta || '') + '</div><div class="tg-cos">' + cos + '</div></section>'; }
+/* sense cap reserva ni cap despesa, l'Excel sortiria buit */
+function hiHaExcel(){ return !!despesesDia().length || KS_RES.some(function(k){ return llista(k).some(function(o){ return !o.pla; }); }); }
 function pintarDin(){
   var M = membres(), nM = M.length || 1, total = totalViatge();
-  var h = '<div class="col"><div class="bar bar-xl"><h2>Resum econòmic</h2><button class="chipbtn xlsbtn" data-xlsx="1" title="Descarregar el resum en un Excel">' + ICO_XLS + '<span><span class="lt">Descarregar </span>Excel</span></button></div>';
+  var h = '<div class="col"><div class="bar bar-xl"><h2>Resum econòmic</h2>' + (hiHaExcel() ? '<button class="chipbtn xlsbtn" data-xlsx="1" title="Descarregar el resum en un Excel">' + ICO_XLS + '<span><span class="lt">Descarregar </span>Excel</span></button>' : '') + '</div>';
   if (!hiHaDespeses()) return h + '<div class="empty">Encara no hi ha cap despesa. Quan afegiu allotjaments, transports, menjars, taxis… aquí veureu el resum.</div></div>';
   // el cost real de cada persona (cadascú pot anar a reserves diferents i compartir despeses diferents) o la mitjana del grup
   var CP = costPersones(), qui = QUI_R && M.indexOf(QUI_R) >= 0 ? QUI_R : '';

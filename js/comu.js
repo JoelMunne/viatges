@@ -218,3 +218,9 @@ var VW = (function(){
     infoPublica: infoPublica, info: info, restablir: restablir, resumCodi: resumCodi, botoGoogle: botoGoogle, tokenGoogle: tokenGoogle, correuToken: correuToken, sortirGoogle: sortirGoogle, slug: slug, esc: esc, b64: b64, deB64: deB64, ID: /^[a-z0-9][a-z0-9-]{2,39}$/,
     PLATAFORMES: ['Booking', 'Airbnb', 'Trip.com', 'Agoda', 'Hostelworld', 'Expedia', 'Skyscanner', 'Kiwi.com', 'Gotogate', '12Go', 'Klook', 'GetYourGuide', 'Directe'] };
 })();
+
+/* ---------- tocar fora d'una finestra la tanca ----------
+   …però només si s'hi ha tocat de debò. Si se selecciona un text arrossegant (per copiar-lo o per enganxar-n'hi un altre a sobre) i es deixa anar fora, el navegador també en diu «clic»,
+   i la finestra es tancava amb tot el que s'hi havia escrit. */
+(function(){ var baix = null; ['pointerdown', 'mousedown', 'touchstart'].forEach(function(t){ document.addEventListener(t, function(e){ baix = e.target; }, true); });
+  document.addEventListener('click', function(e){ var f = e.target, b = baix; baix = null; if (b && b !== f && f.matches && f.matches('.scrim,.wsc,#wiz,#obr,#fabbg')) { e.stopPropagation(); e.preventDefault(); } }, true); })();

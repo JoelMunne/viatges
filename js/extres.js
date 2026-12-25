@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798227590';   // la posa build.py
+var VW_VERSIO = '1798228282';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -41,7 +41,7 @@ function obrirFull(titol, cos, peu){
   $('#modal').innerHTML = '<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(titol) + '"><header><h2>' + esc(titol) + '</h2><button class="x" id="xf" aria-label="Tancar">✕</button></header>' +
     cos + '<div class="err" id="err" role="alert"></div><div class="foot">' + peu + '</div></div></div>';
   $('#xf').onclick = tancar; if ($('#cancel')) $('#cancel').onclick = tancar;
-  $('#scrim').addEventListener('click', function(e){ if (e.target.id === 'scrim') tancar(); });
+  $('#scrim').addEventListener('click', function(e){ if (e.target.id === 'scrim') demanaTancar(); });
 }
 function memo(k, v){ try { if (v === undefined) return localStorage.getItem('vw-' + k + '-' + ID); localStorage.setItem('vw-' + k + '-' + ID, v); } catch (e) { return null; } }
 
@@ -443,7 +443,7 @@ function ferExcel(XL){
   if (RES.length) { ws = full('Reserves', '#E58E1A'); titol(ws, 'Detalls de les reserves', 'Una fila per reserva (si la van fer dues persones, surt una fila per a cadascuna).');
     var filesR = []; RES.forEach(function(x){ var o = x.o, k = x.k, fi = k === 'transports' ? dn(o.dataArribada) : k === 'allotjaments' ? dn(o.sortida) : null;
       (o.reserves && o.reserves.length ? o.reserves : [{}]).forEach(function(rr){
-        filesR.push([{ v: k === 'transports' ? o.tipus || 'Transport' : k === 'allotjaments' ? o.tipus || 'Allotjament' : 'Activitat', bold: true }, titolDe(k, o) + (k === 'allotjaments' && o.ciutat ? ', ' + o.ciutat : ''), k === 'transports' ? [o.companyia, o.num, textEscales({ t: o })].filter(Boolean).join(' · ') : habit(o), dataXL(x.n), dataXL(fi),
+        filesR.push([{ v: k === 'transports' ? o.tipus || 'Transport' : k === 'allotjaments' ? o.tipus || 'Allotjament' : 'Activitat', bold: true }, titolDe(k, o) + (k === 'allotjaments' && o.ciutat ? ', ' + o.ciutat : ''), k === 'transports' ? [o.companyia, o.num, textEscales({ t: o })].filter(Boolean).join(' · ') : [habit(o), inclou(o)].filter(Boolean).join(' · '), dataXL(x.n), dataXL(fi),
           k === 'allotjaments' && x.n != null && fi != null ? fi - x.n : null, o.tornada && o.tornada.activa ? 'Sí' : '', rr.pagador || '', num(rr.preu) || null, dataXL(dn(rr.dataPagament)), rr.pagada ? { v: 'Sí', color: '#1F7A4A', bold: true } : 'No', o.plataforma || '', rr.localitzador || '', rr.pin || '', o.adreca || '', o.telefon || '', o.notes || '']); }); });
     taula(ws, 4, [{ t: 'Tipus', a: 14 }, { t: 'Què', a: 32 }, { t: 'Detall', a: 24, w: 1 }, { t: 'Inici', f: FMTD, a: 12 }, { t: 'Fi / arribada', f: FMTD, a: 13 }, { t: 'Nits', n: 1, a: 7 }, { t: 'Anada i tornada', c: 1, a: 10, w: 1 }, { t: 'Qui la paga', a: 14 }, { t: 'Import', n: 1, f: FMT }, { t: 'Es pot pagar fins', f: FMTD, a: 13 }, { t: 'Pagada', c: 1, a: 9 },
       { t: 'Plataforma', a: 16 }, { t: 'Localitzador', a: 16 }, { t: 'PIN', a: 10 }, { t: 'Adreça', a: 34, w: 1 }, { t: 'Telèfon', a: 16 }, { t: 'Notes', a: 40, w: 1 }], filesR, { color: '#C9780F' });
