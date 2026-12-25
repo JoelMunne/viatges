@@ -31,8 +31,10 @@
   $('#credit').innerHTML = 'Foto: ' + esc(VW.foto(fh).nom) + ' · <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>';
 
   /* ---------- els teus viatges ---------- */
+  /* el segell d'un viatge que ja s'ha fet: «FET», amb el mes i l'any */
+  function segellFet(f){ var n = dn(f), d = n == null ? null : dd(n); return '<svg class="sgi" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47"/><circle class="p" cx="50" cy="50" r="41"/><text x="50" y="' + (d ? 53 : 59) + '">FET</text>' + (d ? '<text class="d" x="50" y="70">' + ['GEN', 'FEBR', 'MARÇ', 'ABR', 'MAIG', 'JUNY', 'JUL', 'AG', 'SET', 'OCT', 'NOV', 'DES'][d.getUTCMonth()] + ' ' + d.getUTCFullYear() + '</text>' : '') + '</svg>'; }
   function targeta(r, gran){ var c = compte(r.inici, r.final), nom = r.nom || r.id;
-    return '<a class="tv ' + (c ? c.c : '') + (gran ? ' gran' : '') + '" href="viatge.html#' + esc(r.id) + '" data-id="' + esc(r.id) + '"><span class="tv-f"><h3>' + esc(nom) + '</h3></span><span class="tv-b">' + talo(r.inici, r.final, nom) + '</span></a>'; }
+    return '<a class="tv ' + (c ? c.c : '') + (gran ? ' gran' : '') + '" href="viatge.html#' + esc(r.id) + '" data-id="' + esc(r.id) + '"><span class="tv-f"><h3>' + VW.titol(nom) + '</h3>' + (c && c.c === 'fet' ? segellFet(r.final || r.inici) : '') + '</span><span class="tv-b">' + talo(r.inici, r.final, nom) + '</span></a>'; }
   /* primer el que esteu fent, després els que vénen (el més proper davant), i al final els que ja s'han fet */
   function endreca(L){ var a = avui(), v = function(r){ var i = dn(r.inici), f = dn(r.final); return i == null ? [1, 0] : (f == null ? i : f) < a ? [2, -i] : [0, i]; };
     return L.slice().sort(function(x, y){ var p = v(x), q = v(y); return p[0] - q[0] || p[1] - q[1]; }); }
@@ -51,6 +53,12 @@
       if (Object.keys(x).length) { VW.retocar(r.id, x); pintarViatges(); } })
       .catch(function(e){ if (/No existeix/.test(e.message)) { var a = $('.tv[data-id="' + r.id + '"]'); if (a) { a.classList.add('mort'); a.querySelector('.tv-d').innerHTML = '<b>Ja no existeix</b>'; } } });
   });
+
+  /* en obrir un viatge, la foto de la targeta es converteix en la capçalera; en tornar, al revés */
+  function idUrl(u){ var m = /viatge\.html[^#]*#(.+)$/.exec(u || ''); try { return m && decodeURIComponent(m[1]).toLowerCase(); } catch (e) { return null; } }
+  function pesa(id){ $$('.tv-f').forEach(function(x){ x.style.viewTransitionName = ''; }); var e = id && VW.ID.test(id) && $('.tv[data-id="' + id + '"] .tv-f'); if (e) e.style.viewTransitionName = 'foto'; }
+  window.addEventListener('pageswap', function(e){ if (e.viewTransition) pesa(idUrl(e.activation && e.activation.entry && e.activation.entry.url)); });
+  window.addEventListener('pagereveal', function(e){ if (!e.viewTransition) { pesa(null); return; } var a = window.navigation && window.navigation.activation; pesa(idUrl(a && a.from && a.from.url)); var fi = function(){ pesa(null); }; e.viewTransition.finished.then(fi, fi); });
 
   /* ---------- mostrar / amagar contrasenya ---------- */
   document.addEventListener('click', function(e){ var b = e.target.closest('[data-ull]'); if (!b) return; var i = document.getElementById(b.dataset.ull), v = i.type === 'password';

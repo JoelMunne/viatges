@@ -17,20 +17,34 @@ function posaFoto(){
     .catch(function(){ if (PORT_K !== k) return; PORT_K = ''; if (!$('#topf').firstChild) posaPortada({ id: VW.portada.tema(c.nom, c.inici) }); }); }
 /* abans d'entrar només se'n sap el nom: la foto surt del nom, si no és que el propietari n'ha triat una */
 function posaFotoPub(pub){ if ((VW.sessio(ID) || {}).port || D) return; var va = function(c){ if (!D) posaPortada(c); }; (pub && pub.foto && pub.foto !== 'platja' ? VW.portada.deId(pub.foto) : VW.portada.auto(pub && pub.nom || '', [], pub && pub.inici)).then(va, function(){ va({ id: 'cala' }); }); }
-var pintar0 = pintar; pintar = function(){ pintar0.apply(this, arguments); if (!CFG) posaFoto(); };
+var pintar0 = pintar; pintar = function(){ document.body.classList.remove('obrint'); pintar0.apply(this, arguments); if (!CFG) posaFoto(); };
 function extraSessio(c){ return { inici: c.inici || '', final: c.final || '' }; }
 
 function iniciar(){
-  document.body.classList.add('tancat');
-  if (!VW.ID.test(ID)) { $('#nom').textContent = 'Viatge'; $('#main').innerHTML = '<div class="empty">Aquest enllaç no és correcte. Demana a qui l’ha creat l’enllaç del viatge.</div>'; return; }
-  $('#nom').textContent = (VW.sessio(ID) || {}).nom || 'Viatge';
-  if (VW.sessio(ID)) posaFoto();
+  /* si aquest dispositiu ja recorda el viatge, la capçalera surt de seguida al seu lloc, amb el nom i la foto; si no, la pantalla d'entrada */
+  var ses = VW.sessio(ID), dins = VW.ID.test(ID) && (ses || VW.sessioTmp(ID)); document.body.classList.toggle('obrint', !!dins); document.body.classList.toggle('tancat', !dins);
+  if (!VW.ID.test(ID)) { posaPortada({ id: 'cala' }); $('#main').innerHTML = entrada('noexist', 'Aquest enllaç no és correcte', '', '<p>Demana a qui ha creat el viatge que te’l torni a passar.</p><a class="btn pri" href="./">Anar a l’inici</a>'); return; }
+  $('#nom').textContent = (ses || {}).nom || 'Viatge';
+  if (ses) { posaFoto(); capRecordat(ses); }
   var perdut = false; try { perdut = sessionStorage.getItem('vw-recuperar') === ID; sessionStorage.removeItem('vw-recuperar'); } catch (e) { }
   VW.obrirSessio(ID).then(function(v){ if (v) entrar(v); else { pantallaClau(); if (perdut) recuperarAcces(); } })
     .catch(function(e){ $('#main').innerHTML = '<div class="empty">No s’ha pogut obrir el viatge: ' + esc(e.message) + '</div>'; });
 }
+/* mentre s'obre, les dates i el que falta ja surten a la capçalera (les recorda aquest dispositiu): així no fa cap salt quan arriben les dades */
+function capRecordat(ses){ if (D || !ses.inici || !ses.final) return; D = { config: { nom: ses.nom, inici: ses.inici, final: ses.final, membres: [], opcions: {} }, transports: [], allotjaments: [], activitats: [], despeses: [], notes: [], llocs: {} };
+  try { pintarCap(); $('#meta').lastElementChild.remove(); } catch (e) { } D = null; }
+/* la pantalla d'entrada: la foto a tota la pantalla; a sobre, el nom, les dates i el que falta, i a baix el requadre on s'escriu */
+function entrada(id, nom, dat, cos){ var f = id === 'fclau' || id === 'fnova' ? 'form' : 'div'; return '<' + f + ' class="clau" id="' + id + '"><div class="ctit" id="ctit"><h2>' + VW.titol(nom) + '</h2><div class="cdat" id="cdat">' + dat + '</div></div><div class="clau-c">' + cos + '</div></' + f + '>'; }
+function datesPub(p){ var i = dn(p && p.inici), f = dn(p && p.final); if (i == null || f == null) return ''; var a = dn(SV.avui()), n = i - a, cu = function(x){ var d = dd(x); return d.getUTCDate() + '\u00a0' + MO[d.getUTCMonth()]; };
+  return '<span>' + cu(i) + (f > i ? ' – ' + cu(f) : '') + ' ' + dd(f).getUTCFullYear() + '</span>' + (a > f ? '' : '<span>' + (n > 0 ? '<b>' + n + '</b> ' + (n === 1 ? 'dia' : 'dies') + ' per marxar' : 'Dia <b>' + (1 - n) + '</b> de ' + (f - i + 1)) + '</span>'); }
+function posaPub(pub){ posaFotoPub(pub); if (!pub || !pub.nom) return; $('#nom').textContent = pub.nom; document.title = pub.nom; if ($('#ctit')) { $('#ctit h2').innerHTML = VW.titol(pub.nom); $('#cdat').innerHTML = datesPub(pub); } }
+function campClau(id, nom, auto, extra){ return '<label class="f"><span>' + nom + '</span><span class="pw"><input id="' + id + '" type="password" autocomplete="' + auto + '" ' + (extra || '') + ' required><button type="button" data-ull="' + id + '">Mostrar</button></span></label>'; }
+function recordaClau(id){ return '<label class="opc"><input type="checkbox" id="' + id + '" checked><span><b>Recorda-la en aquest dispositiu</b></span></label>'; }
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-ull]'); if (!b) return; var i = document.getElementById(b.dataset.ull), v = i.type === 'password'; i.type = v ? 'text' : 'password'; b.textContent = v ? 'Amagar' : 'Mostrar'; i.focus(); });
+/* de la pantalla d'entrada al viatge: la foto es fa petita fins a quedar com a capçalera */
+function ambEfecte(fn){ if (!document.startViewTransition || matchMedia('(prefers-reduced-motion:reduce)').matches) { fn(); return; } return document.startViewTransition(fn).updateCallbackDone; }
 function entrar(v){
-  VIATGE = v; document.body.classList.remove('tancat');
+  VIATGE = v; document.body.classList.remove('tancat', 'obrint');
   try { CREADOR = sessionStorage.getItem('vw-creador-' + ID) === '1' && !!VW.tokenGoogle(); } catch (e) { }
   var c = (v.estat.config || {});
   /* des del missatge que recorda un pagament s'obre directament «Qui deu a qui» (només aquest cop: en recarregar, torna a obrir-se com sempre) */
@@ -44,36 +58,28 @@ function entrar(v){
   $('#sync') && ($('#sync').textContent = (window.innerWidth < 1025 ? '↻ ' : 'Al dia ') + new Date().toLocaleTimeString('ca', { hour: '2-digit', minute: '2-digit' }));
 }
 function pantallaClau(){
-  $('#main').innerHTML = '<form class="clau" id="fclau" autocomplete="on"><div class="ctit" id="ctit"><small>Viatge</small><h2>' + esc(ID) + '</h2><span id="cdat"></span></div><p>Aquest viatge està protegit. Escriu la contrasenya que t’han passat.</p>' +
-    '<input type="text" name="username" value="' + esc(ID) + '" autocomplete="username" hidden>' +
-    '<label class="f"><span>Contrasenya</span><input id="k_pass" type="password" autocomplete="current-password" required></label>' +
-    '<label class="chk"><input type="checkbox" id="k_rec" checked> Recorda-la en aquest dispositiu</label>' +
-    '<div class="err" id="kerr" role="alert"></div><button class="btn pri" id="k_ok" type="submit">Obrir el viatge</button>' +
-    '<button class="linkbtn perdut" type="button" id="k_perdut">He perdut la contrasenya</button></form>';
+  document.body.classList.remove('obrint'); document.body.classList.add('tancat');
+  $('#main').innerHTML = entrada('fclau', (VW.sessio(ID) || {}).nom || ID, '', '<input type="text" name="username" value="' + esc(ID) + '" autocomplete="username" hidden>' + campClau('k_pass', 'Contrasenya', 'current-password', 'placeholder="La que t’han passat"') + recordaClau('k_rec') +
+    '<div class="err" id="kerr" role="alert"></div><button class="btn pri" id="k_ok" type="submit">Obrir el viatge</button><button class="linkbtn perdut" type="button" id="k_perdut">He perdut la contrasenya</button>');
   $('#k_perdut').onclick = recuperarAcces;
-  $('#k_pass').focus();
-  VW.infoPublica(ID).then(function(pub){ posaFotoPub(pub); if (!pub || !pub.nom) return;
-    $('#nom').textContent = pub.nom; document.title = pub.nom; if (!$('#ctit')) return; $('#ctit h2').textContent = pub.nom;
-    var i = dn(pub.inici), f = dn(pub.final);
-    if (i != null && f != null) $('#cdat').textContent = fdC(i) + ' – ' + fdC(f) + ' ' + dd(f).getUTCFullYear() + ' · ' + (f - i + 1) + ' dies'; })
-    .catch(function(e){ posaFotoPub(null); if (/No existeix/.test(e.message) && $('#fclau')) $('#main').innerHTML = '<div class="clau" id="noexist"><div class="ctit"><h2>No trobem aquest viatge</h2></div><p>Potser l’han eliminat o l’enllaç està mal copiat. Demana’l un altre cop a qui te l’ha passat.</p><a class="btn pri" href="./">Anar a l’inici</a></div>'; });
+  if (!matchMedia('(pointer:coarse)').matches) $('#k_pass').focus();   // al mòbil, el teclat no ha de tapar la foto fins que es toqui el camp
+  VW.infoPublica(ID).then(posaPub)
+    .catch(function(e){ posaFotoPub(null); if (/No existeix/.test(e.message) && $('#fclau')) $('#main').innerHTML = entrada('noexist', 'No trobem aquest viatge', '', '<p>Potser l’han eliminat o l’enllaç està mal copiat. Demana’l un altre cop a qui te l’ha passat.</p><a class="btn pri" href="./">Anar a l’inici</a>'); });
   $('#fclau').onsubmit = function(ev){ ev.preventDefault(); var b = $('#k_ok'), p = $('#k_pass').value; if (!p) return;
     b.disabled = true; b.textContent = 'Obrint…'; $('#kerr').textContent = '';
-    VW.obrir(ID, p).then(function(v){ if ($('#k_rec').checked) VW.recordar(ID, v.auth, v.dekB64, (v.estat.config || {}).nom, extraSessio(v.estat.config || {})); else VW.temporal(ID, v.auth, v.dekB64); entrar(v); })
-      .catch(function(e){ $('#kerr').textContent = e.message; b.disabled = false; b.textContent = 'Obrir el viatge'; $('#k_pass').select(); }); };
+    VW.obrir(ID, p).then(function(v){ if ($('#k_rec').checked) VW.recordar(ID, v.auth, v.dekB64, (v.estat.config || {}).nom, extraSessio(v.estat.config || {})); else VW.temporal(ID, v.auth, v.dekB64); $('#k_pass').blur(); return ambEfecte(function(){ entrar(v); }); })
+      .catch(function(e){ if (!$('#kerr')) return; $('#kerr').textContent = e.message; b.disabled = false; b.textContent = 'Obrir el viatge'; var c = $('#fclau .clau-c'); c.classList.remove('no'); void c.offsetWidth; c.classList.add('no'); $('#k_pass').select(); }); };
 }
 
 /* ---------- contrasenya perduda: el propietari en posa una de nova amb Google ---------- */
 function recuperarAcces(){
-  var nom = ($('#ctit h2') && $('#ctit h2').textContent) || ID, dat = ($('#cdat') && $('#cdat').textContent) || '';
-  $('#main').innerHTML = '<div class="clau" id="frec"><div class="ctit"><small>Contrasenya perduda</small><h2>' + esc(nom) + '</h2><span>' + esc(dat) + '</span></div>' +
-    '<div class="dev"><span class="dev-i">' + ICO_PROP + '</span><div class="dev-t"><b>Només el propietari del viatge</b><small>Si el vas crear tu, entra amb el teu compte de Google i hi podràs posar una contrasenya nova. Si no, demana-la a qui el va crear.</small>' +
-    '<div class="gbtn" id="r_g"><span class="hint">Carregant Google…</span></div></div></div>' +
-    '<div class="err" id="r_err" role="alert"></div><button class="linkbtn perdut" type="button" id="r_tornar">Tornar a escriure la contrasenya</button></div>';
+  var nom = ($('#ctit h2') && $('#ctit h2').textContent) || ID, dat = ($('#cdat') && $('#cdat').innerHTML) || '';
+  document.body.classList.remove('obrint'); document.body.classList.add('tancat');
+  $('#main').innerHTML = entrada('frec', nom, dat, '<div class="dev"><span class="dev-i">' + ICO_PROP + '</span><div class="dev-t"><b>Només el propietari pot posar-ne una de nova</b><small>Si el vas crear tu, entra amb el teu compte de Google. Si no, demana la contrasenya a qui el va crear.</small></div></div>' +
+    '<div class="gbtn" id="r_g"><span class="hint">Carregant Google…</span></div>' +
+    '<div class="err" id="r_err" role="alert"></div><button class="linkbtn perdut" type="button" id="r_tornar">Tornar a escriure la contrasenya</button>');
   $('#r_tornar').onclick = pantallaClau;
-  VW.infoPublica(ID).then(function(pub){ if (!pub || !pub.nom || !$('#frec')) return; var i = dn(pub.inici), f = dn(pub.final);
-    nom = pub.nom; $('#frec .ctit h2').textContent = pub.nom; $('#nom').textContent = pub.nom; document.title = pub.nom; posaFotoPub(pub);
-    if (i != null && f != null) { dat = fdC(i) + ' – ' + fdC(f) + ' ' + dd(f).getUTCFullYear() + ' · ' + (f - i + 1) + ' dies'; $('#frec .ctit span').textContent = dat; } }).catch(function(){});
+  VW.infoPublica(ID).then(function(pub){ if (!pub || !pub.nom || !$('#frec')) return; nom = pub.nom; dat = datesPub(pub); posaPub(pub); }).catch(function(){});
   var boto = function(){ VW.botoGoogle($('#r_g'), function(token, correu){
       $('#r_err').textContent = ''; $('#r_g').innerHTML = '<span class="hint">Comprovant ' + esc(correu) + '…</span>';
       VW.post('recuperar', { id: ID, google: token }).then(function(){ novaContrasenya(nom, dat, correu); })
@@ -84,13 +90,10 @@ function recuperarAcces(){
   boto();
 }
 function novaContrasenya(nom, dat, correu){
-  $('#main').innerHTML = '<form class="clau" id="fnova" autocomplete="off"><div class="ctit"><small>Contrasenya nova</small><h2>' + esc(nom) + '</h2><span>' + esc(dat) + '</span></div>' +
-    '<p>Has entrat com a <b>' + esc(correu) + '</b>, el propietari. Posa-hi una contrasenya nova: l’antiga deixarà de funcionar i l’hauràs de passar al grup.</p>' +
-    '<input type="text" name="username" value="' + esc(ID) + '" autocomplete="username" hidden>' +
-    '<label class="f"><span>Contrasenya nova</span><input id="r_p1" type="password" autocomplete="new-password" minlength="4" required></label>' +
-    '<label class="f"><span>Repeteix-la</span><input id="r_p2" type="password" autocomplete="new-password" required></label>' +
-    '<label class="chk"><input type="checkbox" id="r_rec" checked> Recorda-la en aquest dispositiu</label>' +
-    '<div class="err" id="r_err" role="alert"></div><button class="btn pri" id="r_ok" type="submit">Desar i entrar</button></form>';
+  $('#main').innerHTML = entrada('fnova', nom, dat, '<p>Has entrat com a <b>' + esc(correu) + '</b>. L’antiga deixarà de funcionar: passa la nova al grup.</p>' +
+    '<input type="text" name="username" value="' + esc(ID) + '" autocomplete="username" hidden>' + campClau('r_p1', 'Contrasenya nova', 'new-password', 'minlength="4"') +
+    '<label class="f"><span>Repeteix-la</span><input id="r_p2" type="password" autocomplete="new-password" required></label>' + recordaClau('r_rec') +
+    '<div class="err" id="r_err" role="alert"></div><button class="btn pri" id="r_ok" type="submit">Desar i entrar</button>');
   $('#r_p1').focus();
   $('#fnova').onsubmit = function(ev){ ev.preventDefault(); var a = $('#r_p1').value, b = $('#r_ok');
     if (a.length < 4) { $('#r_err').textContent = 'La contrasenya ha de tenir almenys 4 caràcters.'; return; }
@@ -99,7 +102,7 @@ function novaContrasenya(nom, dat, correu){
     VW.restablir(ID, a, VW.tokenGoogle()).then(function(v){ var c = v.estat.config || {};
       if ($('#r_rec').checked) VW.recordar(ID, v.auth, v.dekB64, c.nom, extraSessio(c)); else VW.temporal(ID, v.auth, v.dekB64);
       try { sessionStorage.setItem('vw-creador-' + ID, '1'); } catch (e) { }
-      entrar(v); toast('Contrasenya nova desada. Passa-la al grup.'); })
+      return Promise.resolve(ambEfecte(function(){ entrar(v); })).then(function(){ toast('Contrasenya nova desada. Passa-la al grup.'); }); })
       .catch(function(e){ b.disabled = false; b.textContent = 'Desar i entrar'; $('#r_err').textContent = e.message;
         if (/sessió de Google/.test(e.message)) { VW.sortirGoogle(); recuperarAcces(); } }); };
 }
@@ -298,7 +301,7 @@ function eliminarViatge(){
   f.onsubmit = function(ev){ ev.preventDefault(); if (ok.disabled) return; ok.disabled = true; ok.textContent = 'Eliminant…';
     VIATGE.eliminar().then(function(){ d.remove(); CFG = null; tancar(); VIATGE = null; D = null; document.body.classList.add('tancat');
         $('#nom').textContent = 'Viatge eliminat'; $('#meta') && ($('#meta').textContent = '');
-        $('#main').innerHTML = '<div class="empty">El viatge s’ha eliminat per a tothom.</div>'; })
+        $('#main').innerHTML = entrada('noexist', 'Viatge eliminat', '', '<p>S’ha eliminat per a tothom.</p><a class="btn pri" href="./">Anar a l’inici</a>'); })
       .catch(function(e){ d.querySelector('#el_err').textContent = e.message; ok.disabled = false; ok.textContent = 'Eliminar-lo per sempre'; }); };
 }
 

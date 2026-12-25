@@ -125,7 +125,7 @@ var GAL_VA = {}, GAL_GIR = 0, GAL_POQUES = GAL_QUIET || !!(navigator.connection 
 /* la foto que li toca ara a un lloc: la mateixa al mapa i al calendari */
 function fotoAra(c){ var n = GAL_VA[clauFoto(c)], F = n == null ? null : galDe(c); return F && F[n] || fotoDe(c); }
 function galLlocs(){ var el = $('#mapa'); if (document.hidden || OBERT || (TAB === 'mapa' ? !el || /viatjant|vola|amb-fitxa/.test(el.className) : TAB !== 'cal')) return {};
-  var M = {}, alt = window.innerHeight - (petita() ? 60 : 0); $$(TAB === 'mapa' ? '#mapa .mp-f[data-fotoc]' : '.ca-b i[data-fotoc]').forEach(function(x){ var k = clauFoto(x.dataset.fotoc), r; if (galDe(k).length < 2 || !x.querySelector('img.hi')) return;
+  var M = {}, alt = window.innerHeight - (petita() ? peuBarra() : 0); $$(TAB === 'mapa' ? '#mapa .mp-f[data-fotoc]' : '.ca-b i[data-fotoc]').forEach(function(x){ var k = clauFoto(x.dataset.fotoc), r; if (galDe(k).length < 2 || !x.querySelector('img.hi')) return;
     if (TAB === 'mapa') { if (x.closest('.mp').style.visibility === 'hidden') return; } else { r = x.getBoundingClientRect(); if (r.bottom < 0 || r.top > alt) return; } (M[k] = M[k] || []).push(x); }); return M; }
 function galGira(){ var M = galLlocs(), K = Object.keys(M), n = K.length; setTimeout(galGira, n ? Math.max(1500, 10000 / n) : 2500); if (!n) return;
   var k = K[GAL_GIR++ % n], F = galDe(k), v = GAL_VA[k], j = v == null ? F[0].p === (fotoDe(k) || {}).p ? 1 : 0 : (v + 1) % F.length, u = TAB === 'mapa' ? fotoPetita(F[j]) : F[j].u, pre = new Image();

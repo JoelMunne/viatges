@@ -30,6 +30,7 @@
 <style>
 :root{
   --ink:#1B2640; --muted:#5E6B7E; --soft:#8A96A6; --paper:#F3F5F2; --line:#DCE2DD;
+  --ombra:0 0 0 1px rgba(27,38,64,.066),0 1px 2px rgba(27,38,64,.045),0 18px 32px -26px rgba(27,38,64,.42);
   --jade:#0E8C7A; --jade-d:#0B6F61; --jade-l:#E1F2EE; --amber:#FFC877; --rose:#C8364F; --sea:#0B5E73;
   --display:'Bricolage Grotesque','Figtree',system-ui,sans-serif; --body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
 }
@@ -43,11 +44,21 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--jade) 55%,white);outline-offset:2px;border-radius:6px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
+/* en obrir un viatge, la foto de la targeta es converteix en la capçalera (i en tornar, al revés) */
+@view-transition{navigation:auto}
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+::view-transition-group(foto){animation-duration:.5s;animation-timing-function:cubic-bezier(.3,.85,.25,1);overflow:clip}
+::view-transition-old(foto),::view-transition-new(foto){mix-blend-mode:normal}
+::view-transition-new(foto){animation:none}
+::view-transition-old(foto){z-index:1;height:100%;object-fit:cover;object-position:50% 38%;animation:se-nva .26s ease .24s both}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
+@keyframes se-nva{to{opacity:0}}
+
 /* ---------- capçalera ---------- */
 .hero{position:relative;overflow:hidden;background:var(--ink);color:#fff}
-.bg{position:absolute;inset:0;background:var(--ink) center/cover no-repeat}
+.bg{position:absolute;inset:0;background:var(--ink) center/cover no-repeat;transform-origin:60% 40%;animation:kb 18s cubic-bezier(.3,0,.5,1) both}@keyframes kb{to{transform:scale(1.08)}}
 .hero-in{position:relative;width:min(1040px,100% - 2 * max(4vw,18px));margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + clamp(56px,8vw,92px)) 0 clamp(24px,3.4vw,38px)}
-.hero h1{font:800 clamp(36px,6vw,62px)/1 var(--display);letter-spacing:-.03em;margin:0;text-shadow:0 2px 18px rgba(9,18,36,.45)}
+.hero h1{font:800 clamp(38px,6.4vw,68px)/.98 var(--display);letter-spacing:-.036em;margin:0;text-shadow:0 2px 18px rgba(9,18,36,.45)}
 .hero p{margin:10px 0 0;max-width:48ch;font-size:clamp(16px,1.5vw,18px);line-height:1.45;text-wrap:balance;color:rgba(255,255,255,.88);text-shadow:0 1px 10px rgba(9,18,36,.6)}
 .hero.buida .hero-in{padding-top:calc(env(safe-area-inset-top,0px) + clamp(170px,36vh,400px))}
 .credit{position:absolute;right:max(2vw,14px);top:calc(env(safe-area-inset-top,0px) + 10px);font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 6px rgba(0,0,0,.5)}
@@ -55,11 +66,16 @@ button{cursor:pointer}
 
 /* ---------- cos ---------- */
 main{width:min(1040px,100% - 2 * max(4vw,14px));margin:0 auto;padding:26px 0 calc(env(safe-area-inset-bottom,0px) + 56px)}
+.nb{white-space:nowrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.mes-h{font:800 21px/1.2 var(--display);margin:30px 0 12px}
+.mes-h{font:800 23px/1.2 var(--display);letter-spacing:-.02em;margin:30px 0 12px}
 
 /* un viatge és un bitllet: la foto i, passada la línia de punts, les dates i el que falta */
-.tv{position:relative;display:grid;grid-template-rows:1fr auto;border-radius:20px;background:var(--ink);color:#fff;text-decoration:none}
+.tv{position:relative;display:grid;grid-template-rows:1fr auto;border-radius:20px;background:var(--ink);color:#fff;text-decoration:none;box-shadow:0 1px 2px rgba(27,38,64,.1),0 22px 36px -26px rgba(27,38,64,.62);-webkit-tap-highlight-color:transparent}
+a.tv:active{transform:scale(.985)}
+/* un viatge que ja s'ha fet porta el seu segell */
+.sgi{position:absolute;top:12px;right:14px;width:82px;height:82px;transform:rotate(11deg);fill:#fff;opacity:.9;filter:drop-shadow(0 1px 6px rgba(9,18,36,.35))}.sgi circle{fill:none;stroke:#fff;stroke-width:3}.sgi .p{stroke-width:1.2}.sgi text{text-anchor:middle;font:800 25px var(--display);letter-spacing:.03em}.sgi .d{font-size:11.5px;font-weight:700;letter-spacing:.06em}
+.gran .sgi{top:20px;right:24px;width:112px;height:112px}
 a.tv{transition:transform .18s ease,box-shadow .18s ease}
 @media (hover:hover){a.tv:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(15,24,42,.2)}}
 .tv-f{position:relative;display:flex;align-items:flex-end;min-height:150px;padding:16px 18px;border-radius:20px 20px 0 0;background:var(--sea) center/cover no-repeat;overflow:hidden}
@@ -90,8 +106,8 @@ a.tv{transition:transform .18s ease,box-shadow .18s ease}
 }
 /* què s'hi pot fer */
 .accs{display:grid;gap:12px;margin-top:22px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.acc{display:flex;align-items:center;gap:14px;padding:16px 18px;border:1px solid var(--line);border-radius:20px;background:#fff;color:var(--ink);text-align:left;transition:border-color .15s,background .15s}
-.acc:hover{border-color:#B9CFC8;background:#FBFDFC}
+.acc{display:flex;align-items:center;gap:14px;padding:16px 18px;border:0;border-radius:20px;background:#fff;color:var(--ink);text-align:left;box-shadow:var(--ombra);transition:background .15s,transform .14s;-webkit-tap-highlight-color:transparent}
+.acc:hover{background:#F9FCFA}.acc:active{transform:scale(.98)}
 .acc b{display:block;font:700 18px/1.25 var(--display)}.acc small{display:block;font-size:14.5px;line-height:1.35;color:var(--muted)}
 .rod{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:color-mix(in srgb,var(--c,#0E8C7A) 15%,#fff);color:var(--c,#0E8C7A);font-size:23px;font-style:normal;line-height:1}
 .sense .accs{margin-top:0}.sense .acc{padding:22px 20px}.sense .rod{width:56px;height:56px;font-size:27px}
@@ -380,7 +396,7 @@ label.f input:focus,label.f select:focus,.sub-nou input:focus,.sub-nou select:fo
   </div>
 </div>
 
-<script src="js/comu.js?v=1798237227"></script><script src="js/icones.js?v=1798237227"></script><script src="js/monedes.js?v=1798229396"></script><script src="js/portada.js?v=1798237227"></script>
-<script src="js/app-inici.js?v=1798237227"></script>
+<script src="js/comu.js?v=1798241786"></script><script src="js/icones.js?v=1798241786"></script><script src="js/monedes.js?v=1798229396"></script><script src="js/portada.js?v=1798241786"></script>
+<script src="js/app-inici.js?v=1798241786"></script>
 </body>
 </html>

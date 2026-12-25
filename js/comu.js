@@ -49,6 +49,9 @@ var VW = (function(){
   function sessioTmp(id){ try { return JSON.parse(sessionStorage.getItem('vw-tmp-' + id) || 'null'); } catch (e) { return null; } }
   function viatgesRecordats(){ var s = llegirSessions(); return Object.keys(s).map(function(id){ return { id: id, nom: s[id].nom, vist: s[id].vist, port: s[id].port, inici: s[id].inici, final: s[id].final }; }).sort(function(a, b){ return (b.vist || 0) - (a.vist || 0); }); }
 
+  /* un nom de viatge per posar-lo ben gran: «Sud-est» no es pot partir pel guionet */
+  function titol(t){ return String(t || '').split(/\s+/).map(function(w){ return /.-./.test(w) && w.length < 18 ? '<span class="nb">' + esc(w) + '</span>' : esc(w); }).join(' '); }
+
   /* ---------- un viatge obert ---------- */
   function Viatge(id, auth, dek, dekB64){ this.id = id; this.auth = auth; this.dek = dek; this.dekB64 = dekB64; this.v = 0; this.estat = null; }
   Viatge.prototype.carregar = function(){ var self = this;
@@ -214,7 +217,7 @@ var VW = (function(){
   /* un botó amb l'emoji triat: guarda el valor a data-v */
   function botoEmoji(btn, def){ btn.dataset.v = btn.dataset.v || def || '🏷️'; btn.innerHTML = icE(btn.dataset.v);
     btn.onclick = function(){ triaEmoji(btn, function(e){ btn.dataset.v = e; btn.innerHTML = icE(e); }); }; }
-  return { SUBS_DEF: SUBS_DEF, TIPUS_T_DEF: TIPUS_T_DEF, TIPUS_A_DEF: TIPUS_A_DEF, EMOJIS: EMOJIS, triaEmoji: triaEmoji, botoEmoji: botoEmoji, post: post, obrir: obrir, obrirSessio: obrirSessio, crear: crear, recordar: recordar, retocar: retocar, temporal: temporal, oblidar: oblidar, FOTOS: FOTOS, foto: foto, fotoUrl: fotoUrl, fotoAtzar: fotoAtzar, fons: fons, sessio: sessio, viatgesRecordats: viatgesRecordats,
+  return { SUBS_DEF: SUBS_DEF, TIPUS_T_DEF: TIPUS_T_DEF, TIPUS_A_DEF: TIPUS_A_DEF, EMOJIS: EMOJIS, triaEmoji: triaEmoji, botoEmoji: botoEmoji, post: post, obrir: obrir, obrirSessio: obrirSessio, crear: crear, recordar: recordar, retocar: retocar, temporal: temporal, oblidar: oblidar, FOTOS: FOTOS, foto: foto, fotoUrl: fotoUrl, fotoAtzar: fotoAtzar, fons: fons, sessio: sessio, sessioTmp: sessioTmp, titol: titol, viatgesRecordats: viatgesRecordats,
     infoPublica: infoPublica, info: info, restablir: restablir, resumCodi: resumCodi, botoGoogle: botoGoogle, tokenGoogle: tokenGoogle, correuToken: correuToken, sortirGoogle: sortirGoogle, slug: slug, esc: esc, b64: b64, deB64: deB64, ID: /^[a-z0-9][a-z0-9-]{2,39}$/,
     PLATAFORMES: ['Booking', 'Airbnb', 'Trip.com', 'Agoda', 'Hostelworld', 'Expedia', 'Skyscanner', 'Kiwi.com', 'Gotogate', '12Go', 'Klook', 'GetYourGuide', 'Directe'] };
 })();

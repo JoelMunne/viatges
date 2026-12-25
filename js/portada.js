@@ -112,10 +112,12 @@
   /* com a fons d'un requadre, amb un degradat al damunt perquè el text es llegeixi; la canvia quan ja s'ha baixat */
   function fons(el, c, grad){ if (!el || !c) return; var k = c.id || c.q || (c.b || c.g || {}).u, x = pera(c, el.offsetWidth || 600, el.offsetHeight || 200); if (el.dataset.port === k) return; el.dataset.port = k;
     var im = new Image(); im.onload = im.onerror = function(){ if (el.dataset.port !== k) return; el.style.backgroundImage = (grad ? grad + ',' : '') + 'url("' + x.u + '")'; el.style.backgroundPosition = x.pos; el.style.backgroundSize = 'cover'; }; im.src = x.u; }
-  /* com a imatge que apareix a poc a poc (la capçalera del viatge). «cred» és on va el © */
-  function posa(el, c, cred){ if (!el || !c) return; var k = c.id || c.q || (c.b || c.g || {}).u, r = el.getBoundingClientRect(), x = pera(c, r.width || window.innerWidth, r.height || 120); if (el.dataset.port === k) return; el.dataset.port = k;
+  /* com a imatge que apareix a poc a poc (la capçalera del viatge). «cred» és on va el © · lent: passa sola d'un lloc a l'altre (pell.js), i llavors es diu quin és */
+  var KB = 0;
+  function posa(el, c, cred, lent){ if (!el || !c) return; var k = c.id || c.q || (c.b || c.g || {}).u, r = el.getBoundingClientRect(), x = pera(c, r.width || window.innerWidth, r.height || 120); if (el.dataset.port === k) return; el.dataset.port = k;
     var im = document.createElement('img'); im.alt = ''; im.decoding = 'async'; im.style.objectPosition = x.pos; im.setAttribute('fetchpriority', 'high');
-    im.onload = function(){ if (el.dataset.port !== k) { im.remove(); return; } im.classList.add('hi'); setTimeout(function(){ while (im.previousSibling) im.previousSibling.remove(); }, 700); if (cred) { cred.href = x.p; cred.title = x.t; cred.hidden = false; } };
+    if (lent) im.className = 'lent'; var o = [[70, 30], [30, 60], [60, 70], [35, 30]][KB++ % 4]; im.style.setProperty('--kx', o[0] + '%'); im.style.setProperty('--ky', o[1] + '%');
+    var t0 = Date.now(); im.onload = function(){ if (el.dataset.port !== k) { im.remove(); return; } if (!lent && Date.now() - t0 < 90) im.style.transition = 'none'; void im.offsetWidth; im.classList.add('hi'); setTimeout(function(){ while (im.previousSibling) im.previousSibling.remove(); }, lent ? 1700 : 700); if (cred) { cred.href = x.p; cred.title = x.t; cred.hidden = false; var n = cred.querySelector('span'); if (n) n.textContent = lent && c.c ? c.c.split(/[,(\/]/)[0].trim() : ''; } };
     im.onerror = function(){ im.remove(); if (el.dataset.port === k) { delete el.dataset.port; if (!c.id) posa(el, { id: 'cala' }, cred); } };
     im.src = x.u; el.appendChild(im); }
 
