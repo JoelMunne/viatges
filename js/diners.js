@@ -290,7 +290,7 @@ function filaD(k, o, dia){
   sub = sub.filter(Boolean); sub[0] = String(sub[0]).replace(/^./, function(x){ return x.toUpperCase(); });
   var E = estatD(k, o, pend), fet = E.ok ? ' ok" title="Tothom ha pagat' : '';
   return '<div class="dx' + (ob ? ' obert' : '') + '" id="' + idD(k, o) + '" style="--c:' + t.c + '"><button class="dx-cap" data-dx="' + esc(c) + '" aria-expanded="' + ob + '">' +
-    (dia || n == null ? '<span class="dx-ic' + fet + '"><span aria-hidden="true">' + icE(k === 'despeses' ? icDespesa(o) : t.ic) + '</span></span>' : '<span class="dx-dt' + fet + '"><i>' + MO[dd(n).getUTCMonth()] + '</i><b>' + dd(n).getUTCDate() + '</b></span>') +
+    (dia || n == null ? '<span class="dx-ic' + fet + '"><span aria-hidden="true">' + (k === 'transports' && logoAer(aerTram({ t: o })) || icE(k === 'despeses' ? icDespesa(o) : t.ic)) + '</span></span>' : '<span class="dx-dt' + fet + '"><i>' + MO[dd(n).getUTCMonth()] + '</i><b>' + dd(n).getUTCDate() + '</b></span>') +
     '<span class="dx-t"><b>' + esc(titolDe(k, o)) + '</b><small>' + punts(sub) + '</small>' + (E.ok ? '<span class="sr">Tothom ha pagat</span>' : '') + '</span>' +
     '<span class="dx-q"><b' + (tot ? '>' + eur(tot) : fp ? ' class="sp">Sense preu' : '>Gratis') + '</b>' + (tot && FIL.p ? '<small>' + (gent.indexOf(FIL.p) >= 0 ? 'li toquen ' + eur(partDe(k, o, FIL.p)) : 'ho ha avançat') + '</small>' : tot && gent.length > 1 ? '<small>' + (cad != null ? eur(cad) + ' cadascú' : 'imports diferents') + '</small>' : '') + '</span>' + CHEV + (E.h ? '<span class="dx-e">' + E.h + '</span>' : '') + '</button>' +
     (ob ? '<div class="dx-cos">' + detallD(k, o) + '</div>' : '') + '</div>'; }

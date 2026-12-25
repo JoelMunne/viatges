@@ -90,7 +90,7 @@ function liniaRuta(N, avui){
     h += '<li class="rl-n ' + cl + '">' + (on ? '<button data-nit="' + on + '" title="' + esc(t) + '" aria-label="' + esc(t) + '">' + d + '</button>' : '<span>' + d + '</span>') + '</li>'; };
   N.forEach(function(x, j){
     if (x.t === 'casa') node('casa', '', '<i class="rl-f"></i>', esc(x.c), curtDia(x.n), '');
-    else if (x.t === 'tram') con = { ic: icTrans(x.l.t.tipus), f: x.l.t.pla };
+    else if (x.t === 'tram') con = { ic: icTram(x.l), f: x.l.t.pla };
     else if (x.t === 'prop') con = {};
     else if (x.t === 'falta') { if (!x.nits) { con = { f: 1, ic: '?' }; return; } con = { f: 1 };
       node('falta', 'f-' + j, '<i class="rl-f">' + x.nits + '</i>', x.nits === 1 ? 'nit' : 'nits', 'per decidir', nitsT(x.nits) + ' per decidir, ' + rangCurt(x.B[0].de, x.B[x.B.length - 1].a)); con = { f: 1 }; }
@@ -177,9 +177,10 @@ function filaPla(o, c, avui){
 function avisDespesa(g){ if (alFinal('despeses', g)) return ''; var f = partsDe('despeses', g).filter(function(p){ return !p.fet && p.q > .004; }).length;
   return f ? '<button class="pin falta anar" data-andesp="' + esc(g.id) + '">' + (f === 1 ? 'Falta 1' : 'Falten ' + f) + ' per pagar →</button>' : ''; }
 /* un trajecte entre dues parades: un bitllet. A l'esquerra, quan i d'on se surt; a la dreta, quan i on s'arriba. Si no se'n saben les hores, els llocs */
-/* d'on a on, a quina hora i quant dura; a sota, el text que es passi (surt a l'itinerari i a la fitxa del mapa). Les hores són les de cada lloc: el que dura ja compta el canvi d'hora */
+/* d'on a on, a quina hora i quant dura; a sota, el text que es passi (surt a l'itinerari i a la fitxa del mapa). Les hores són les de cada lloc: el que dura ja compta el canvi d'hora.
+   A la fitxa del mapa (sense text a sota), el logo de la companyia ja és a dalt: al mig hi va l'avió, del color de la línia */
 function bitlletTram(l, sota){ var mes = l.d1 - l.d0, entre = duraT(l) || l.t.dur || '', lloc = function(h, c, m){ return '<span class="bv-l"><b>' + (h ? esc(h) + (m > 0 ? '<sup title="Arriba ' + esc(fdC(l.d1)) + '">+' + m + '</sup>' : '') : esc(nomCurt(c || '?'))) + '</b>' + (h ? '<small>' + esc(nomCurt(c || '?')) + '</small>' : '') + '</span>'; };
-  return '<span class="bv"><span class="bv-r">' + lloc(l.h0, l.o) + '<span class="bv-m"><i aria-hidden="true">' + icTrans(l.t.tipus) + '</i>' + (entre ? '<small>' + esc(entre) + '</small>' : '') + '</span>' + lloc(l.h1, l.de, mes) + '</span>' + (sota ? '<span class="bv-s">' + sota + '</span>' : '') + '</span>'; }
+  return '<span class="bv"><span class="bv-r">' + lloc(l.h0, l.o) + '<span class="bv-m"><i aria-hidden="true">' + (sota ? icTram(l) : icTrans(l.t.tipus)) + '</i>' + (entre ? '<small>' + esc(entre) + '</small>' : '') + '</span>' + lloc(l.h1, l.de, mes) + '</span>' + (sota ? '<span class="bv-s">' + sota + '</span>' : '') + '</span>'; }
 function filaTram(l, avui){
   var o = l.t, mes = l.d1 - l.d0, md = modeDe(o.tipus);
   var cap = bitlletTram(l, punts([nomTram(l), [o.companyia, l.num].filter(Boolean).join(' '), mes > 0 ? 'nit a bord' : ''].concat(o.pla ? [o.est ? (o.url ? diners(o.est) : aprox(o.est)) + ' per persona' + (o.url && o.plataforma ? ' a ' + o.plataforma : '') : ''] : []).map(function(x){ return x ? esc(x) : ''; }), true));
