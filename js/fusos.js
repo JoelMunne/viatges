@@ -24,7 +24,7 @@ function minutsTram(l){ if (!l.h0 || !l.h1 || l.d0 == null) return null; var av 
   l.canvi = dif; return m; }
 /* quant dura un trajecte, en minuts (null si no se sap o no té sentit) */
 function dura(l){ var m = minutsTram(l); return m != null && m >= 5 && m < (modeDe(l.t.tipus) === 'avio' ? 3300 : 20160) ? m : null; }
-/* «17 h 5», «2 dies 4 h» */
+/* «17 h 05», «2 dies 4 h» */
 function duraT(l){ var m = dura(l); return m == null ? '' : m < 2880 ? estonaT(m) : Math.floor(m / 1440) + ' dies' + (Math.round(m % 1440 / 60) ? ' ' + Math.round(m % 1440 / 60) + ' h' : ''); }
 /* un vol sense cap escala apuntada: només es diu que és directe si el que dura quadra amb la distància (si no, és que no s'ha apuntat l'escala) */
 function directe(l){ var m = dura(l), A = puntDe(l.o), B = puntDe(l.de); return !!(m && A && B && !escalesDe(l).length && m <= km(A, B) / 13 + 75); }

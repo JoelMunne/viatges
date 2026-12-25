@@ -168,7 +168,7 @@ function filaHotel(o, p, avui){
 function filaPla(o, c, avui){
   if (o.pla) return filaFer(o, c);
   var d = dn(o.data), g = o.desp, nom = o.nom || 'Activitat';
-  return filaIti({ id: cardId(g ? 'G' : 'X', o.id), cl: 'k-X c-X', n: d, ic: icE('🎟️'), tit: nom, avui: false,
+  return filaIti({ id: cardId(g ? 'G' : 'X', o.id), cl: 'k-X c-X', n: d, ic: icE(icActiv(nom)), tit: nom, avui: false,
     sub: punts([o.hora, g ? '' : o.tipus, o.ciutat && o.ciutat.trim().toLowerCase() !== String(c || '').toLowerCase() ? o.ciutat : '']),
     peu: g ? avisDespesa(g) : avisPagament('activitats', o),
     fets: g ? '' : (o.puntTrobada ? '<span>' + llocIti(o.puntTrobada) + '</span>' : '') + fet('Núm. reserva', locs(o)) + fet('Reservat a', o.plataforma) + telefon(o.telefon) + cancelIti(o), arx: arxIti(g || o),
