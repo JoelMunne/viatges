@@ -176,11 +176,12 @@ function filaPla(o, c, avui){
 function avisDespesa(g){ if (alFinal('despeses', g)) return ''; var f = partsDe('despeses', g).filter(function(p){ return !p.fet && p.q > .004; }).length;
   return f ? '<button class="pin falta anar" data-andesp="' + esc(g.id) + '">' + (f === 1 ? 'Falta 1' : 'Falten ' + f) + ' per pagar →</button>' : ''; }
 /* un trajecte entre dues parades: un bitllet. A l'esquerra, quan i d'on se surt; a la dreta, quan i on s'arriba. Si no se'n saben les hores, els llocs */
+/* d'on a on, a quina hora i quant dura; a sota, el text que es passi (surt a l'itinerari i a la fitxa del mapa). Les hores són les de cada lloc: el que dura ja compta el canvi d'hora */
+function bitlletTram(l, sota){ var mes = l.d1 - l.d0, entre = duraT(l) || l.t.dur || '', lloc = function(h, c, m){ return '<span class="bv-l"><b>' + (h ? esc(h) + (m > 0 ? '<sup title="Arriba ' + esc(fdC(l.d1)) + '">+' + m + '</sup>' : '') : esc(nomCurt(c || '?'))) + '</b>' + (h ? '<small>' + esc(nomCurt(c || '?')) + '</small>' : '') + '</span>'; };
+  return '<span class="bv"><span class="bv-r">' + lloc(l.h0, l.o) + '<span class="bv-m"><i aria-hidden="true">' + icTrans(l.t.tipus) + '</i>' + (entre ? '<small>' + esc(entre) + '</small>' : '') + '</span>' + lloc(l.h1, l.de, mes) + '</span>' + (sota ? '<span class="bv-s">' + sota + '</span>' : '') + '</span>'; }
 function filaTram(l, avui){
-  var o = l.t, mes = l.d1 - l.d0, md = modeDe(o.tipus), entre = duraT(l) || o.dur || '';   // les hores són les de cada lloc: el que dura ja compta el canvi d'hora
-  var lloc = function(h, c, m){ return '<span class="bv-l"><b>' + (h ? esc(h) + (m > 0 ? '<sup title="Arriba ' + esc(fdC(l.d1)) + '">+' + m + '</sup>' : '') : esc(nomCurt(c || '?'))) + '</b>' + (h ? '<small>' + esc(nomCurt(c || '?')) + '</small>' : '') + '</span>'; };
-  var cap = '<span class="bv"><span class="bv-r">' + lloc(l.h0, l.o) + '<span class="bv-m"><i aria-hidden="true">' + icTrans(o.tipus) + '</i>' + (entre ? '<small>' + esc(entre) + '</small>' : '') + '</span>' + lloc(l.h1, l.de, mes) + '</span><span class="bv-s">' +
-    punts([nomTram(l), [o.companyia, l.num].filter(Boolean).join(' '), mes > 0 ? 'nit a bord' : ''].concat(o.pla ? [o.est ? (o.url ? diners(o.est) : aprox(o.est)) + ' per persona' + (o.url && o.plataforma ? ' a ' + o.plataforma : '') : ''] : []).map(function(x){ return x ? esc(x) : ''; }), true) + '</span></span>';
+  var o = l.t, mes = l.d1 - l.d0, md = modeDe(o.tipus);
+  var cap = bitlletTram(l, punts([nomTram(l), [o.companyia, l.num].filter(Boolean).join(' '), mes > 0 ? 'nit a bord' : ''].concat(o.pla ? [o.est ? (o.url ? diners(o.est) : aprox(o.est)) + ' per persona' + (o.url && o.plataforma ? ' a ' + o.plataforma : '') : ''] : []).map(function(x){ return x ? esc(x) : ''; }), true));
   if (o.pla) return filaIti({ id: cardId('T', o.id), cl: 'k-T pla m-' + md, n: l.d0, cap: cap, avui: false,
     peu: peuPla('T', l.t, cercaCami(l.o, l.de, l.d0, l.t.id)), fets: l.t.preu ? fet('Entre tots', diners(l.t.preu)) : '', arx: '', acc: jaReservat('T', l.t) + (l.t.url ? '<button class="chipbtn" ' + cercaCami(l.o, l.de, l.d0, l.t.id) + '>Buscar-ne un altre</button>' : '') + treuPla(l.t) });
   // en obrir-lo, només el que no surt ja al bitllet (la companyia, el número i les hores hi són)

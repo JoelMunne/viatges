@@ -29,13 +29,13 @@ var MAPA = null, TINTA = '#1B2640', TERRA = '#3A4866', MAR = '#17679C', COL_MODE
 /* el transport d'un trajecte per terra o per mar: una rodona blanca damunt de la línia, amb el dibuix i la vora del mateix color */
 function vehMapa(tipus){ return '<span class="vh">' + icTrans(tipus) + '</span>'; }
 /* Cada vol té el seu color: l'anada, la tornada i els d'entremig. Estan triats perquè es distingeixin tots entre ells, també si es veuen malament els colors. Amb més vols, la resta van amb la tinta (el dia que porten a sobre els distingeix) */
-var VOL_ANADA = '#0E8C7A', VOL_TORNADA = '#E0701A', VOL_MIG = ['#6A3FD0', '#8E1B3E', '#3E9BE8'];
+var VOL_ANADA = '#0E8C7A', VOL_TORNADA = '#E0701A', VOL_MIG = ['#2A4FDB', '#B0123F', '#AE66F4', '#6B2380'];
 function aclarit(c, t){ return '#' + [1, 3, 5].map(function(i){ var x = parseInt(c.substr(i, 2), 16); return ('0' + Math.round(x + (255 - x) * t).toString(16)).slice(-2); }).join(''); }
 var ICO_PLAY = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M8 5.300v13.400c0 .9 1 1.400 1.700.9l9.800-6.700a1.100 1.100 0 0 0 0-1.800L9.700 4.400C9 3.900 8 4.400 8 5.300z"/></svg>', ICO_PAUSA = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4.200" height="14" rx="1.300"/><rect x="13.800" y="5" width="4.200" height="14" rx="1.300"/></svg>';
 var ICO_TOT = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V5.500A1.500 1.500 0 0 1 5.500 4H9M15 4h3.500A1.500 1.500 0 0 1 20 5.500V9M20 15v3.500a1.500 1.500 0 0 1-1.500 1.500H15M9 20H5.500A1.500 1.500 0 0 1 4 18.500V15"/></svg>';
 var ICO_CASA = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M11 3.400a1.600 1.600 0 0 1 2 0l7.400 6.100c.6.500.3 1.500-.5 1.500H18.500v7.500a1.500 1.500 0 0 1-1.500 1.500h-3v-5.500h-4V20H7a1.500 1.500 0 0 1-1.500-1.500V11H4.100c-.8 0-1.100-1-.5-1.500z"/></svg>';
 var CAMI_AVIO = 'M12 1.600c-1 0-1.700 1.200-1.700 2.800v5.100L2 14.600v2.200l8.300-2.600v5.100l-2.400 1.800v1.700l4.100-1.200 4.100 1.200v-1.700l-2.400-1.800v-5.100l8.300 2.600v-2.200l-8.300-5.100V4.400c0-1.600-.7-2.800-1.700-2.800z';
-function icoAvio(col, mida){ return '<svg viewBox="0 0 24 24" width="' + mida + '" height="' + mida + '" aria-hidden="true"><path fill="' + col + '" stroke="#fff" stroke-width="2.200" stroke-linejoin="round" paint-order="stroke" d="' + CAMI_AVIO + '"/></svg>'; }
+function icoAvio(col, mida){ return '<svg viewBox="0 0 24 24" width="' + mida + '" height="' + mida + '" aria-hidden="true"><path fill="' + col + '" stroke="#fff" stroke-width="3.200" stroke-linejoin="round" paint-order="stroke" d="' + CAMI_AVIO + '"/></svg>'; }
 var ICO_VOL = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" style="transform:rotate(45deg)" aria-hidden="true"><path d="' + CAMI_AVIO + '"/></svg>';
 function pintarMapa(){
   var P = paradesRuta();
@@ -121,7 +121,7 @@ function dibuixarMapa(){
       if (casa && casa.ll && (tot || Math.min.apply(null, Q.map(function(a){ return km([a[1], a[0]], [casa.ll[1], casa.ll[0]]); })) < (Q.length < 2 || D < 1000 ? 3000 : D * 1.5))) Q.push(casa.ll);
       var R = llocsRuta(); R.slice(1).forEach(function(B, n){ var A = R[n], l = A.casa || B.casa ? null : tramEntre(A.r, B.r), md = l && modeDe(l.t.tipus), c = l && md !== 'avio' && camiSabut(md, A.ll, B.ll); if (c) Q = Q.concat(c.lin); });   // i per on passa cada trajecte: un vaixell pot fer molta volta
       return Q.reduce(function(b, ll){ return b.extend(ll); }, new ml.LngLatBounds()); };
-    var vores = function(){ var x = petita() ? 48 : 78; return { top: x + 26, bottom: x + (petita() ? 84 : 46), left: x, right: x }; };
+    var vores = function(){ var x = petita() ? 48 : 78; return { top: x + (petita() ? 38 : 26), bottom: x + (petita() ? 84 : 46), left: x, right: x }; };
     /* el mapa de fons també porta noms de ciutats: el de les nostres parades no s'hi repeteix (sortia mig tapat darrere el punt) */
     var FONS = { label_city: 12e3, label_city_capital: 25e3, label_town: 3e3, label_country_1: 4e4, label_country_2: 4e4, label_country_3: 4e4 };
     var senseRepetir = function(f0, id, Q){ var l = ['>', ['distance', { type: 'MultiPoint', coordinates: Q }], FONS[id]]; return f0 ? ['all', f0, l] : l; };
@@ -210,7 +210,12 @@ function dibuixarMapa(){
     /* per quin costat va el nom d'un vol: primer, pel de fora de la corba. Així el de l'anada i el de la tornada no queden mai entre les dues línies */
     var costats = function(x, r){ var a = r.a, b = r.b, u = b.x - a.x, v = b.y - a.y, t = ((x.x - a.x) * u + (x.y - a.y) * v) / (u * u + v * v || 1), dx = x.x - a.x - u * t, dy = x.y - a.y - v * t, D = { a: -dy, b: dy, d: dx, e: -dx }; if (Math.hypot(dx, dy) < 5) return r.pla ? 'baed' : 'deba';
       return 'abde'.split('').sort(function(p, q){ return D[q] - D[p]; }).join(''); };
-    var ordena = function(){ clearTimeout(tEnd); if (!viu() || !visible() || (V && !V.fi)) return;
+    /* en arribar-hi, els avions s'enlairen: cadascun fa l'últim tros del seu vol fins on li toca, i llavors en surt el nom */
+    var enlairats = null, aterra = function(){ if (!enlairats) return; cancelAnimationFrame(enlairats.raf); enlairats.L.forEach(function(x){ x.t.f = x.b; }); enlairats = null; el.classList.remove('enlaira'); };
+    var enlaira = function(){ var L = []; vols.forEach(function(c){ if (c.md === 'avio') c.T.forEach(function(t){ if (t.el.style.visibility !== 'hidden' && t.f != null) L.push({ t: t, a: Math.max(.02, t.f - .3), b: t.f }); }); }); if (!L.length) return; var jo = enlairats = { L: L }, t0 = 0; el.classList.add('enlaira');
+      var pas = function(ts){ if (enlairats !== jo) return; if (!viu() || !visible() || V) { aterra(); return; } t0 = t0 || ts; var k = Math.min(1, (ts - t0) / 1300), q = 1 - Math.pow(1 - k, 3); L.forEach(function(x){ x.t.f = x.a + (x.b - x.a) * q; x.t.mk.setLngLat(enCami(x.t.lin, x.t.f)); gira(x.t); }); if (k < 1) jo.raf = requestAnimationFrame(pas); else aterra(); };
+      pas(performance.now()); };
+    var ordena = function(){ clearTimeout(tEnd); aterra(); if (!viu() || !visible() || (V && !V.fi)) return;
       var B = []; Object.keys(llocs).forEach(function(k){ var L = llocs[k], q = m.project(L.ll), t = tapat(L.ll); L.el.classList.toggle('sel', !!sel && sel.k === k); if (t) ensenya(L.el, false); else B.push({ L: L, el: L.el, x: q.x, y: q.y, w: L.el.offsetWidth, h: L.el.offsetHeight, pr: L.nits }); });
       var par = B.map(function(x, i){ return i; }), arrel = function(i){ return par[i] === i ? i : (par[i] = arrel(par[i])); };
       for (var i = 0; i < B.length; i++) for (var j = i + 1; j < B.length; j++) if (Math.abs(B[i].x - B[j].x) < (B[i].w + B[j].w) / 2 + 2 && Math.abs(B[i].y - B[j].y) < (B[i].h + B[j].h) / 2 + 2) par[arrel(i)] = arrel(j);
@@ -228,7 +233,7 @@ function dibuixarMapa(){
       // les escales, si no toquen cap parada
       Object.keys(escM).forEach(function(k){ var x = escM[k], q = m.project(x.ll), r = caixaDe(q.x, q.y, 15, 15), be = !tapat(x.ll) && !vis.some(function(v){ return toca(r, caixaDe(v.x, v.y, v.w, v.h)); }); ensenya(x.el, be); if (be) vis.push({ el: x.el, x: q.x, y: q.y, w: 14, h: 14, pr: -1 }); });
       var W = cos.clientWidth, H = cos.clientHeight - (caixa.hidden ? 0 : caixa.offsetHeight + 12), ocup = vis.map(function(v){ return caixaDe(v.x + 2, v.y + 1, v.w + 6, v.h + 4); });
-      ocup.push({ x0: W - 54, x1: W, y0: 0, y1: 130 }, { x0: 0, x1: 210, y0: 0, y1: 50 }, { x0: 0, x1: 190, y0: cos.clientHeight - 66, y1: cos.clientHeight }, { x0: W - (petita() ? 78 : 130), x1: W, y0: cos.clientHeight - (petita() ? 74 : 60), y1: cos.clientHeight });   // els botons i el títol
+      var R0 = cos.getBoundingClientRect(); [el.querySelector('.mg-cap'), bPlay, bTot, $('#fab'), cos.querySelector('.maplibregl-ctrl-top-right .maplibregl-ctrl')].forEach(function(e){ var r = e && !e.hidden && e.getBoundingClientRect(); if (r && r.width) ocup.push({ x0: r.left - R0.left - 5, x1: r.right - R0.left + 5, y0: r.top - R0.top - 5, y1: r.bottom - R0.top + 5 }); });   // els botons i el títol, allà on siguin
       // per on passen les línies, punt a punt: els noms miren de no tapar-les
       var PL = []; camins.forEach(function(x){ var a = null; x.lin.forEach(function(p){ var q = tapat(p) ? null : m.project(p); if (q && (q.x < -80 || q.x > W + 80 || q.y < -80 || q.y > H + 80)) q = null; if (q && a) for (var u = Math.ceil(Math.hypot(q.x - a.x, q.y - a.y) / 9), i = 1; i <= u; i++) PL.push([a.x + (q.x - a.x) * i / u, a.y + (q.y - a.y) * i / u, x.n]); a = q; }); });
       /* el nom d'un punt, al costat on menys destorba (preferint on ja era). «ord»: per quin costat es comença; «n»: el vol de qui és */
@@ -245,7 +250,8 @@ function dibuixarMapa(){
           t.f = x.f; t.mk.setLngLat(enCami(t.lin, t.f)); gira(t); ocup.push(caixaDe(x.x, x.y, w, h)); if (!av) return;
           if (dit) n.dataset.p = 'x'; else dit = posaNom({ el: t.el, x: x.x, y: x.y, w: 28, h: 28 }, costats(x, r), c.n); }); });
       // els altres hotels de la ciutat, només on hi caben
-      var z = m.getZoom(); hotels.forEach(function(h){ var q = m.project(h.getLngLat()), w = h.pla ? 30 : 16, r = caixaDe(q.x, q.y, w, w), be = z >= (h.pla ? 9.5 : 8.5) && !ocup.some(function(o){ return toca(r, o); }); ensenya(h.getElement(), be); if (be && h.pla) ocup.push(r); }); };
+      var z = m.getZoom(); hotels.forEach(function(h){ var q = m.project(h.getLngLat()), w = h.pla ? 30 : 16, r = caixaDe(q.x, q.y, w, w), be = z >= (h.pla ? 9.5 : 8.5) && !ocup.some(function(o){ return toca(r, o); }); ensenya(h.getElement(), be); if (be && h.pla) ocup.push(r); });
+      if (ara.enlaira) { ara.enlaira = false; enlaira(); } };
     /* oblida on era cada nom i cada avió: es tornen a posar al millor lloc (mentre el mapa s'acosta es queden on poden) */
     var denou = function(){ if (viu()) $$('.mp-t', el).forEach(function(t){ if (t.dataset.p !== 'x') t.dataset.p = 'b'; }); vols.forEach(function(c){ c.T.forEach(function(t){ t.f = null; }); }); };
     var endreca = function(){ clearTimeout(tEnd); if (V && !V.fi) return; tEnd = setTimeout(ordena, 30); };
@@ -258,7 +264,7 @@ function dibuixarMapa(){
        ton: null, tots igual · n, només destaca aquell · -1, tots fluixos (mentre es fa la ruta) */
     var linies = function(F, trossos, ton){ var R = [], f = function(x, s, k, L, fl, md, z){ R.push({ type: 'Feature', properties: { m: md || x.md, n: x.n == null ? -1 : x.n, z: z == null ? -1 : z, s: s, k: k, p: x.l && x.l.t.pla ? 1 : 0, f: fl ? 1 : 0 }, geometry: { type: 'LineString', coordinates: L } }); };
       F.forEach(function(x){ var k = x.col || TINTA, fl = trossos && ton != null && ton !== x.n; if (x.md !== 'avio') { (x.P || []).forEach(function(p){ if (p.lin.length < 2) return; if (trossos) camiDibuixos(p).forEach(function(L, n){ f(x, 0, k, L, fl, p.m, n); }); else f(x, 0, k, p.lin, fl, p.m); }); return; } f(x, 0, k, x.lin, fl); if (!trossos || fl || x.md !== 'avio' || x.l.t.pla) return;
-        for (var u = x.lin.length - 1, i = 0; i < u; i += 2) { var t = Math.min(1, (i + 1) / u / .72); f(x, 1, aclarit(k, .5 * (1 - t * t * (3 - 2 * t))), x.lin.slice(i, i + 3)); } });
+        for (var u = x.lin.length - 1, i = 0; i < u; i += 2) { var t = Math.min(1, (i + 1) / u / .6); f(x, 1, aclarit(k, .4 * (1 - t * t * (3 - 2 * t))), x.lin.slice(i, i + 3)); } });
       return { type: 'FeatureCollection', features: R }; };
     var dibuixa = function(){ var s = m.getSource('ruta'), av = function(x){ return x.md === 'avio'; }; if (!s) return; s.setData(linies(camins.filter(av), true, triat)); m.getSource('terra').setData(linies(camins.filter(function(x){ return !av(x); }), true, triat)); };
     /* un trajecte ben viu i els altres més fluixos (null = tots igual) */
@@ -266,17 +272,19 @@ function dibuixarMapa(){
     /* el trajecte que passa més a prop d'un punt de la pantalla */
     var camiProp = function(q, r){ var mil = null; camins.forEach(function(c){ var a = null; c.lin.forEach(function(p){ var b = tapat(p) ? null : m.project(p); if (a && b) { var x = b.x - a.x, y = b.y - a.y, t = Math.max(0, Math.min(1, ((q.x - a.x) * x + (q.y - a.y) * y) / (x * x + y * y || 1))), d = Math.hypot(a.x + x * t - q.x, a.y + y * t - q.y); if (d < r) { r = d; mil = c; } } a = b; }); }); return mil; };
     /* la fitxa d'un trajecte. Si no es veu sencer, el mapa s'allunya fins que hi cap */
-    var fitxaTram = function(c){ var l = c.l, av = c.md === 'avio', t = String(l.t.tipus || 'Trajecte').split('/')[0].trim(); sel = null;
-      obre('', '<header class="mf-cap"><i class="mf-tr ' + (av ? 'av' : 'veh m-' + c.md) + '" style="--t:' + (c.col || TINTA) + '" aria-hidden="true">' + (av ? ICO_VOL : icTrans(l.t.tipus)) + '</i><b>' + esc(l.o + ' → ' + l.de) + '</b><button data-mf="x" aria-label="Tancar">✕</button></header>' +
-        linia(esc(horaTram(l) || t), punts([/^A|^T/.test(c.nom || '') ? c.nom : l.torn ? 'Tornada' : t, [l.t.companyia, l.num].filter(Boolean).join(' '), textEscales(l), duraT(l), (av || c.P && !c.prov) && c.km >= 1 ? kmC(c.km) : '']), cardId('T', l.t.id, l.torn), false, l.d0), '');
+    var fitxaTram = function(c){ var l = c.l, av = c.md === 'avio', E = textEscales(l), nom = /^A|^T/.test(c.nom || '') ? c.nom : l.torn ? 'Tornada' : nomTipus(l.t.tipus); sel = null;
+      obre('tram', '<header class="mf-cap"><i class="mf-tr ' + (av ? 'vol' : 'veh m-' + c.md) + '" style="--t:' + (c.col || TINTA) + '" aria-hidden="true">' + (av ? ICO_VOL : icTrans(l.t.tipus)) + '</i><b>' + esc(nom + (l.d0 != null ? ', ' + fdC(l.d0) : '')) + '</b><button data-mf="x" aria-label="Tancar">✕</button></header>' +
+        '<div class="mf-bv' + (av ? '' : ' m-' + c.md) + '" style="' + (av ? '--mc:' + c.col : '') + '">' + bitlletTram(l) + '</div><div class="mf-tf"><small>' + punts([E ? E.charAt(0).toUpperCase() + E.slice(1) : av && directe(l) ? 'Vol directe' : '', [l.t.companyia, l.num].filter(Boolean).join(' '), (av || c.P && !c.prov) && c.km >= 1 ? kmC(c.km) : '', l.t.pla ? 'per reservar' : '']) + '</small><button class="chipbtn" data-anar="' + cardId('T', l.t.id, l.torn) + '">Itinerari →</button></div>', '');
       caixa.style.setProperty('--c', c.col || COL_MODE[c.md] || TINTA); destaca(c.n);
-      var alt = caixa.offsetHeight + 24, W = cos.clientWidth, H = cos.clientHeight, x = petita() ? 40 : 80, be = c.lin.every(function(p){ if (tapat(p)) return false; var q = m.project(p); return q.x > 14 && q.x < W - 14 && q.y > 14 && q.y < H - (petita() || q.x < 420 ? alt : 14); });
-      if (!be) { haMogut(); m.fitBounds(c.lin.reduce(function(b, p){ return b.extend(p); }, new ml.LngLatBounds()), { padding: { top: x + 20, left: x, right: x, bottom: Math.max(x, alt + 16) }, maxZoom: 9, duration: quiet ? 0 : 900 }); }
+      // si no es veu sencer (o es veu massa petit), el mapa s'hi posa
+      var alt = caixa.offsetHeight + 24, W = cos.clientWidth, H = cos.clientHeight, x = petita() ? c.km > 4000 ? 78 : 56 : 84, dalt = petita() ? 94 : 56, Q = c.lin.map(function(p){ return tapat(p) ? null : m.project(p); }), be = Q.every(function(q){ return q && q.x > 26 && q.x < W - 26 && q.y > dalt - 14 && q.y < H - (petita() || q.x < 420 ? alt : 14); });
+      if (be) { var X = Q.map(function(q){ return q.x; }), Y = Q.map(function(q){ return q.y; }); be = Math.max(Math.max.apply(null, X) - Math.min.apply(null, X), Math.max.apply(null, Y) - Math.min.apply(null, Y)) > 70; }
+      if (!be) { haMogut(); m.fitBounds(c.lin.reduce(function(b, p){ return b.extend(p); }, new ml.LngLatBounds()), { padding: { top: dalt + 12, left: x, right: x, bottom: Math.max(x, alt + 26) }, maxZoom: 11, duration: quiet ? 0 : 900 }); }
       endreca(); };
     /* un avió a cada tros del vol, del color del vol, i el nom («Anada», «Tornada» o el dia). On va cadascun ho decideix ordena() */
     var treuVols = function(){ vols.forEach(function(c){ c.T.forEach(function(t){ t.mk.remove(); }); }); vols = []; };
     var posaAvions = function(c, T){ c.T = T.map(function(lin){ var e = document.createElement('button'), tit = 'Vol' + (/^A|^T/.test(c.nom) ? (c.nom === 'Anada' ? ' d’anada' : ' de tornada') : '') + ': ' + c.l.o + ' → ' + c.l.de + (c.l.d0 != null ? ', ' + curtDia(c.l.d0) : ''); e.type = 'button'; e.className = 'mp mk-a' + (triat != null && triat !== c.n ? ' fluix' : ''); e.title = tit; e.setAttribute('aria-label', tit);
-        e.innerHTML = '<span class="av">' + icoAvio(c.col, 28) + '</span><span class="mp-t" data-p="x">' + esc(c.nom) + '</span>'; e.style.visibility = 'hidden';
+        e.style.setProperty('--t', fosc(c.col)); e.innerHTML = '<span class="sil">' + icoAvio(c.col, 28) + '</span><span class="mp-t" data-p="x">' + esc(c.nom) + '</span>'; e.style.visibility = 'hidden';
         e.onclick = function(ev){ ev.stopPropagation(); if (V && !V.fi) pausa(); else if (!V) fitxaTram(c); };
         return { el: e, lin: lin, f: .5, N: Math.max(48, Math.min(160, Math.round(kms(lin[0], lin[lin.length - 1]) / 50))), mk: marca(e, enCami(lin, .5)) }; }); vols.push(c); };
     /* els altres mitjans, damunt de la seva línia */
@@ -284,7 +292,7 @@ function dibuixarMapa(){
       e.onclick = function(ev){ ev.stopPropagation(); if (V && !V.fi) pausa(); else if (!V) fitxaTram(c); };
       c.T = [{ el: e, lin: c.cos, f: .5, v: 1, N: Math.max(48, Math.min(160, Math.round(c.km / 12))), mk: marca(e, enCami(c.cos, .5)) }]; vols.push(c); };
     var mira = function(e, lin, f){ var a = m.project(enCami(lin, f - .07)), b = m.project(enCami(lin, f + .07)); if (Math.abs(b.x - a.x) > 3) e.classList.toggle('esq', b.x < a.x); };
-    var gira = function(t){ if (t.v) { mira(t.el, t.lin, t.f); return; } var a = m.project(enCami(t.lin, t.f - .015)), b = m.project(enCami(t.lin, t.f + .015)); t.el.firstChild.style.transform = 'rotate(' + (Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + 90).toFixed(1) + 'deg)'; };
+    var gira = function(t){ if (t.v) { mira(t.el, t.lin, t.f); return; } var a = m.project(enCami(t.lin, t.f - .015)), b = m.project(enCami(t.lin, t.f + .015)); t.el.firstChild.firstChild.style.transform = 'rotate(' + (Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + 90).toFixed(1) + 'deg)'; };
     escolta('move', function(){ vols.forEach(function(c){ c.T.forEach(function(t){ if (t.el.style.visibility !== 'hidden') gira(t); }); }); });
     var kms = function(a, b){ return km([a[1], a[0]], [b[1], b[0]]); };
     var refer = function(){
@@ -346,13 +354,13 @@ function dibuixarMapa(){
         return; }
       veu(s.A); (s.E || []).forEach(function(x){ var y = escM[pla(x.e.c)]; if (y) { y.el.style.visibility = ''; y.el.classList.add('vist'); y.el.querySelector('.mp-t').dataset.p = 'b'; } }); var l = s.l, f = s.f;
       if (l) { vehicle = marca(document.createElement('div'), s.A.ll); var e = vehicle.getElement(); e.classList.add('mg-v'); if (s.md === 'avio') e.innerHTML = '<span>' + icoAvio(s.col || TINTA, 40) + '</span>'; else { e.classList.add('mk-v', 'm-' + s.md); e.innerHTML = vehMapa(l.t.tipus); mira(e, s.lin, .08); } }
-      obre('viu', '<div class="mf-va">' + (l ? (s.md === 'avio' ? '<i class="mf-tr av" style="--t:' + (s.col || TINTA) + '">' + ICO_VOL + '</i>' : '<i class="mf-tr veh m-' + s.md + '">' + icTrans(l.t.tipus) + '</i>') + '<span><b>' + esc(s.A.c) + ' → ' + esc(B.c) + '</b><small>' + punts([fdC(l.d0), horaTram(l), duraT(l), textEscales(l)]) + '</small></span>' : '<i class="fa">' + (f && f.nits ? f.nits : '?') + '</i><span><b>' + esc(s.A.c) + ' → ' + esc(B.c) + '</b><small>' + (f && f.nits ? punts([nitsT(f.nits) + ' per decidir', rangCurt(f.B[0].de, f.B[f.B.length - 1].a)]) : 'Falta el transport') + '</small></span>') + '</div>', ''); };
+      obre('viu', '<div class="mf-va">' + (l ? (s.md === 'avio' ? '<i class="mf-tr vol" style="--t:' + (s.col || TINTA) + '">' + ICO_VOL + '</i>' : '<i class="mf-tr veh m-' + s.md + '">' + icTrans(l.t.tipus) + '</i>') + '<span><b>' + esc(s.A.c) + ' → ' + esc(B.c) + '</b><small>' + punts([fdC(l.d0), horaTram(l), duraT(l), textEscales(l)]) + '</small></span>' : '<i class="fa">' + (f && f.nits ? f.nits : '?') + '</i><span><b>' + esc(s.A.c) + ' → ' + esc(B.c) + '</b><small>' + (f && f.nits ? punts([nitsT(f.nits) + ' per decidir', rangCurt(f.B[0].de, f.B[f.B.length - 1].a)]) : 'Falta el transport') + '</small></span>') + '</div>', ''); };
     var pinta = function(){ var s = V.S[V.i], t = Math.min(1, V.t / s.dur), ini = V.S.filter(function(x){ return x.g === s.g; }), tot = ini.reduce(function(a, x){ return a + x.dur; }, 0), fet = ini.reduce(function(a, x){ return a + (V.S.indexOf(x) < V.i ? x.dur : 0); }, 0) + V.t;
       V.segs.forEach(function(b, i){ b.style.transform = 'scaleX(' + (i < s.g ? 1 : i > s.g ? 0 : Math.min(1, fet / tot)) + ')'; });
       if (s.t === 'hi') { camera(s.B.ll, s.B.z + (quiet ? 0 : .22 * t)); return; }
       var x = quiet ? (t < .5 ? 0 : 1) : suau(t), p = enCami(s.lin, x), z0 = s.A.z + (quiet ? 0 : .22), z1 = s.B.z, alt = puja(0, .38, t) * (1 - puja(.62, 1, t));
       camera(p, (z0 + (z1 - z0) * x) * (1 - alt) + s.zm * alt); if (!s.l) return;
-      if (vehicle) { vehicle.setLngLat(p); if (s.md === 'avio') { var a = m.project(enCami(s.lin, x - .01)), b = m.project(enCami(s.lin, x + .01)); vehicle.getElement().firstChild.style.transform = 'rotate(' + (Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + 90) + 'deg)'; } else mira(vehicle.getElement(), s.lin, x); }
+      if (vehicle) { vehicle.setLngLat(p); if (s.md === 'avio') { var a = m.project(enCami(s.lin, x - .01)), b = m.project(enCami(s.lin, x + .01)); vehicle.getElement().firstChild.firstChild.style.transform = 'rotate(' + (Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI + 90) + 'deg)'; } else mira(vehicle.getElement(), s.lin, x); }
       var src = m.getSource('fet'); if (src) src.setData(linies(fets.concat([fetFins(s, x)]))); };
     var fetFins = function(s, x){ return s.md === 'avio' ? { md: s.md, col: s.col, lin: x >= 1 ? s.lin : lloFins(s.lin, x) } : { md: s.md, P: x >= 1 ? s.PL : camiFins(s.PL, x) }; };
     var tic = function(ts){ if (!V || !viu()) return; var d = V.u ? Math.min(60, ts - V.u) : 16; V.u = ts; V.raf = requestAnimationFrame(tic); if (V.p || V.fi || document.hidden || !visible()) return;
@@ -368,7 +376,7 @@ function dibuixarMapa(){
     /* Com es dibuixa cada mitjà, amb els signes dels mapes de sempre: la carretera, una línia; el tren, la via blanca i fosca; el vaixell, una ratlla blava discontínua damunt d'un riu clar (així també es veu que va per l'aigua de lluny, quan el mapa encara no dibuixa el riu); d'allà a l'allotjament, a punts. L'avió, en arc i del color del vol, amb una mica d'ombra a sota.
        El que encara és per reservar, més fluix, i els vols, ratllats */
     var capes = function(){ if (m.getSource('ruta')) return; var aigua = m.getLayer('water') && m.getPaintProperty('water', 'fill-color') || '#B5D8E4';
-      var cap = { 'line-cap': 'round', 'line-join': 'round' }, junta = { 'line-join': 'round' }, detall = ['step', ['zoom'], 0, 5, 1, 7, 2, 9, 3, 11, 4, 13, 5], f = function(md){ return ['all', ['==', ['get', 's'], 0], ['==', ['get', 'm'], md]]; }, op = function(x){ return ['case', ['==', ['get', 'f'], 1], .2 * x, ['==', ['get', 'p'], 1], .5 * x, x]; }, gruix = function(a, b, c){ return ['interpolate', ['linear'], ['zoom'], 4, a, 9, b, 14, c]; };
+      var cap = { 'line-cap': 'round', 'line-join': 'round' }, junta = { 'line-join': 'round' }, detall = ['step', ['zoom'], 0, 5, 1, 7, 2, 9, 3, 11, 4, 13, 5], f = function(md){ return ['all', ['==', ['get', 's'], 0], ['==', ['get', 'm'], md]]; }, op = function(x){ return ['case', ['==', ['get', 'f'], 1], .2 * x, ['==', ['get', 'p'], 1], .5 * x, x]; }, alt = function(x){ return ['interpolate', ['linear'], ['zoom'], 9, x, 12, ['*', .35, x]]; }, fil = function(a, b){ return ['interpolate', ['linear'], ['zoom'], 1, a, 5, b]; }, gruix = function(a, b, c){ return ['interpolate', ['linear'], ['zoom'], 4, a, 9, b, 14, c]; };
       ['terra', 'ruta', 'fet'].forEach(function(src){ m.addSource(src, { type: 'geojson', data: linies([]), tolerance: src === 'fet' ? .3 : .12 }); });
       ['terra', 'ruta', 'fet'].forEach(function(src){ var g = src === 'fet' ? 1.15 : 1, capa = function(id, filtre, lay, paint){ m.addLayer({ id: src + '-' + id, type: 'line', source: src, filter: src === 'terra' ? ['all', ['==', ['get', 'z'], detall], filtre] : filtre, layout: lay, paint: paint }); };   // a cada zoom, el seu dibuix
         if (src !== 'ruta') {
@@ -379,12 +387,13 @@ function dibuixarMapa(){
           capa('tren', f('tren'), junta, { 'line-color': TERRA, 'line-width': gruix(3.4 * g, 4.2 * g, 5.4), 'line-opacity': op(1) });
           capa('tren-v', f('tren'), junta, { 'line-color': '#fff', 'line-width': gruix(1.5 * g, 1.9 * g, 2.6), 'line-dasharray': [2.7, 2.7], 'line-opacity': op(1) });
           capa('vaixell', f('vaixell'), junta, { 'line-color': MAR, 'line-width': gruix(2.3 * g, 2.7 * g, 3.4), 'line-dasharray': [2.6, 1.5], 'line-opacity': op(1) }); if (src === 'terra') return; }
-        if (src === 'ruta') capa('ombra', ['all', f('avio'), ['==', ['get', 'f'], 0]], cap, { 'line-color': TINTA, 'line-width': 7, 'line-blur': 7, 'line-opacity': .2, 'line-translate': [0, 7] });
-        capa(src === 'fet' ? 'vora-a' : 'vora', f('avio'), cap, { 'line-color': '#fff', 'line-width': 7.4 * g, 'line-opacity': op(.92) });
-        if (src === 'fet') { capa('avio', f('avio'), cap, { 'line-color': ['get', 'k'], 'line-width': 4.6 }); return; }
-        capa('avio-f', ['all', f('avio'), ['==', ['get', 'f'], 1]], cap, { 'line-color': ['get', 'k'], 'line-width': 3, 'line-opacity': .24 });
-        capa('avio-p', ['all', f('avio'), ['==', ['get', 'f'], 0], ['==', ['get', 'p'], 1]], junta, { 'line-color': ['get', 'k'], 'line-width': 3, 'line-dasharray': [2.4, 1.7] });
-        capa('avio', ['==', ['get', 's'], 1], cap, { 'line-color': ['get', 'k'], 'line-width': 3.8 }); }); };
+        // els vols: una línia fina amb la vora blanca i, a sota, l'ombra que fa a terra. Quan ja s'és a peu de carrer, més fluixos: allà el que compta són els camins
+        if (src === 'ruta') capa('ombra', ['all', f('avio'), ['==', ['get', 'f'], 0]], cap, { 'line-color': TINTA, 'line-width': 6, 'line-blur': 6, 'line-opacity': alt(.2), 'line-translate': [0, 9] });
+        capa(src === 'fet' ? 'vora-a' : 'vora', f('avio'), cap, { 'line-color': '#fff', 'line-width': src === 'fet' ? 7 : fil(4.6, 5.8), 'line-opacity': alt(op(.92)) });
+        if (src === 'fet') { capa('avio', f('avio'), cap, { 'line-color': ['get', 'k'], 'line-width': 3.8 }); return; }
+        capa('avio-f', ['all', f('avio'), ['==', ['get', 'f'], 1]], cap, { 'line-color': ['get', 'k'], 'line-width': fil(2.2, 2.6), 'line-opacity': .24 });
+        capa('avio-p', ['all', f('avio'), ['==', ['get', 'f'], 0], ['==', ['get', 'p'], 1]], junta, { 'line-color': ['get', 'k'], 'line-width': fil(2.2, 2.6), 'line-dasharray': [2.4, 1.7], 'line-opacity': alt(1) });
+        capa('avio', ['==', ['get', 's'], 1], cap, { 'line-color': ['get', 'k'], 'line-width': fil(2.4, 3.1), 'line-opacity': alt(1) }); }); };
     var posaCasa = function(){ nau = document.createElement('div'); nau.className = 'mp casa'; nau.title = casa.c; nau.innerHTML = '<span class="mp-n">' + ICO_CASA + '</span><span class="mp-t" data-p="b">' + esc(casa.c) + '</span>'; marca(nau, casa.ll); };
     /* els altres hotels, al seu lloc exacte (si l'adreça es troba prop de la ciutat) */
     var posaHotels = function(){ P.forEach(function(p, i){ if (!LL[i]) return; p.H.forEach(function(a){ if (a.pla) return;
@@ -415,7 +424,7 @@ function dibuixarMapa(){
       if (quiet || !b) { enquadra(); if (i != null) ara.obre(i); } else { m.jumpTo(deLluny(b)); surten(); acosta(i, true); } m.redraw(); ordena(); };
     /* l'entrada: del món a la ruta (o a la parada «i», si se n'ha demanat una). Comença quan ja es veu el mapa (o al cap d'un segon, si la connexió és lenta). Els noms surten en arribar-hi */
     var nEntrada = 0, tEnt = null, cegues = false, surten = function(){ clearTimeout(tEnt); el.classList.remove('entra'); void el.offsetWidth; el.classList.add('entra'); tEnt = setTimeout(function(){ el.classList.remove('entra'); }, 1400); };
-    var acosta = function(i, ja){ var jo = ++nEntrada, fet = false, fi = function(){ if (jo !== nEntrada || !ara.volant) return; ara.volant = false; el.classList.remove('vola'); if (ara.mida) { ara.mida = 0; if (viu() && visible()) enquadra(); } denou(); endreca(); };
+    var acosta = function(i, ja){ var jo = ++nEntrada, fet = false, fi = function(){ if (jo !== nEntrada || !ara.volant) return; ara.volant = false; el.classList.remove('vola'); if (ara.mida) { ara.mida = 0; if (viu() && visible()) enquadra(); } denou(); ara.enlaira = !quiet; endreca(); };
       ara.volant = true;
       var va = function(){ if (fet || jo !== nEntrada) return; fet = true; if (!viu() || !visible() || ara.mogut || V) { fi(); return; }
           if (i != null && P[i] && llocs[clau(P[i])]) tria(clau(P[i]), i, true, 1900); else enquadra(1); setTimeout(function(){ if (jo === nEntrada) m.once('moveend', fi); }, 90); };

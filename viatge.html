@@ -1096,7 +1096,7 @@ button.jo-q .chv{transform:rotate(-90deg);flex:none;margin-left:auto;color:inher
 .mp.surt>*{animation:mps .22s cubic-bezier(.3,1.25,.5,1) backwards}
 .entra .mp>*{animation:mps .4s cubic-bezier(.3,1.3,.5,1) calc(var(--i,0)*70ms) backwards}
 .mp.surt>.mp-t{animation:mpin .22s backwards}
-.mp-t{transition:opacity .25s}.vola .mp-t{opacity:0;animation:none!important}
+.mp-t{transition:opacity .25s}.vola .mp-t,.enlaira .mk-a .mp-t{opacity:0;animation:none!important}.mk-a>.sil,.mk-v>*{transition:opacity .3s}.vola .mk-a>*,.vola .mk-v>*{opacity:0;animation:none!important}
 .entra .mp>.mp-t{animation:mpin .3s calc(var(--i,0)*70ms + .12s) backwards}
 .viatjant .mp>*{animation:none}
 .mg-viu{position:absolute;left:12px;right:12px;top:12px;z-index:6;display:flex;align-items:center;gap:12px}
@@ -1887,12 +1887,14 @@ button.rv-buit{padding:13px 14px;border:0;border-top:1px solid #EDF1EE;backgroun
 /* ---------- els vols al mapa ----------
    Un avió de debò damunt de la línia, del color del vol i mirant cap on va, i el seu nom al costat */
 .mk-a{z-index:1;width:28px;height:28px}.mk-a:hover{z-index:4}
-.mk-a .av{display:block;width:28px;height:28px;filter:drop-shadow(0 3px 3px rgba(15,24,42,.3))}.mk-a .av svg{display:block;overflow:visible}
+.mk-a .sil{display:block;width:28px;height:28px;filter:drop-shadow(0 6px 3px rgba(15,24,42,.26))}.mk-a .sil svg{display:block;overflow:visible}
 .mk-a .mp-t{padding:2px 9px;font-size:12.500px}
 .mk-a.fluix>*{opacity:.25}
 .mf-tr{flex:none;display:grid;place-items:center;width:36px;height:36px;margin-right:3px;border-radius:50%;background:#EEF2EF;font-size:18px;font-style:normal;line-height:1}
-.mf-tr.av{background:var(--t);color:#fff}
-.mf-va>i.mf-tr.av{background:var(--t);color:#fff;font-size:24px}
+.mf-tr.vol{background:var(--t);color:#fff}
+.mf-va>i.mf-tr.vol{background:var(--t);color:#fff;font-size:24px}
+/* la fitxa d'un trajecte: el mateix bitllet que a l'itinerari */
+.mf-bv{padding:15px 0 0}.mf-bv .bv{display:block}.mf-bv .bv-m{color:var(--mc,var(--ink))}.mf-tf{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:11px;padding-top:11px;border-top:1px solid #EEF2EF}.mf-tf small{min-width:0;color:var(--muted);font-size:14px;line-height:1.4}.mf-tf .chipbtn{flex:none}.mfit.tram .mf-cap>b{font-size:17px}
 .mf-pt{display:inline-block;width:11px;height:11px;margin-right:8px;border-radius:50%;background:var(--t)}
 
 /* =================== EL PAGAMENT, MÉS ENDAVANT ===================
@@ -1928,16 +1930,16 @@ button.rv-buit{padding:13px 14px;border:0;border-top:1px solid #EDF1EE;backgroun
 .sheet.sobre{outline:3px dashed #7A45C4;outline-offset:-8px}
 
 /* =================== AVUI (només durant el viatge) =================== */
-.av{margin:0 0 22px;border:1px solid var(--line);border-radius:20px;background:#fff;overflow:hidden;box-shadow:0 8px 26px rgba(15,24,42,.08)}
-.av>header{position:relative;display:flex;flex-flow:column nowrap;justify-content:space-between;align-items:stretch;gap:26px;min-height:132px;padding:14px 16px 15px;border:0;text-align:left;background:var(--c);color:#fff;overflow:hidden}
-.av>header::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(13,20,38,.34),rgba(13,20,38,.06) 38%,rgba(13,20,38,.74));pointer-events:none}
-.av>header>span{position:relative;z-index:1}
+section.av{margin:0 0 22px;border:1px solid var(--line);border-radius:20px;background:#fff;overflow:hidden;box-shadow:0 8px 26px rgba(15,24,42,.08)}
+section.av>header{position:relative;display:flex;flex-flow:column nowrap;justify-content:space-between;align-items:stretch;gap:26px;min-height:132px;padding:14px 16px 15px;border:0;text-align:left;background:var(--c);color:#fff;overflow:hidden}
+section.av>header::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(13,20,38,.34),rgba(13,20,38,.06) 38%,rgba(13,20,38,.74));pointer-events:none}
+section.av>header>span{position:relative;z-index:1}
 .av-dalt{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .av-hui{font:700 14px/1 var(--display);font-style:normal;color:#fff;background:#D67E0B;border-radius:99px;padding:8px 13px}
-.av .rv-tm{position:static;font-style:normal}
+section.av .rv-tm{position:static;font-style:normal}
 .av-n{display:flex;flex-direction:column;gap:1px;text-shadow:0 1px 10px rgba(13,20,38,.55)}.av-n small{font-size:14.5px;font-weight:500}.av-n h2{margin:0;font:800 26px/1.14 var(--display);letter-spacing:-.01em;color:#fff}
-.av>header .rv-cred{top:auto;right:9px;bottom:9px;z-index:2}
-.av ul{list-style:none;margin:0;padding:0}
+section.av>header .rv-cred{top:auto;right:9px;bottom:9px;z-index:2}
+section.av ul{list-style:none;margin:0;padding:0}
 .av-f{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:0 13px;padding:13px 16px;border-top:1px solid #EDF1EE}
 .av-f:first-child{border-top:0}
 .av-ic{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;overflow:hidden;background:var(--jade-l);font-size:22px;font-style:normal;align-self:start}
@@ -1957,7 +1959,7 @@ button.av-x:focus-visible{outline:0}button.av-x:focus-visible::before{outline:2.
 .tx{padding-bottom:26px!important}.tx-f{margin:6px 0 20px;padding:13px 16px;border-radius:16px;background:#FFF4DF;color:#5C3B06;font:600 18px/1.4 var(--body)}.tx-f small{display:block;margin-top:3px;font-size:14px;font-weight:500;color:#7D5F2C}
 .tx-n{display:block;font:800 clamp(28px,7.600vw,40px)/1.14 var(--display);overflow-wrap:anywhere}.tx-a{margin:12px 0 0;font:600 clamp(22px,5.800vw,30px)/1.34 var(--body);overflow-wrap:anywhere}
 .sheet.taxi .foot .btn{text-decoration:none;display:inline-flex;align-items:center}
-@media (max-width:640px){.av-f{padding:12px 13px;gap:0 12px}.av>header{padding:13px 14px 14px}}
+@media (max-width:640px){.av-f{padding:12px 13px;gap:0 12px}section.av>header{padding:13px 14px 14px}}
 
 /* =================== RECORDAR UN DEUTE PER WHATSAPP =================== */
 .qd-rec{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;background:#E4F6EA;color:#17803F;cursor:pointer}
@@ -2117,7 +2119,7 @@ i.emo{font-style:normal;line-height:1}
 .mp .mp-n{right:-6px;bottom:-4px;min-width:21px;height:21px;font-size:12px;box-shadow:0 0 0 1.8px #fff,0 2px 5px rgba(15,24,42,.3)}
 .mp.tr .mp-n,.mp.casa .mp-n{min-width:27px;height:27px;border-width:2.2px;font-size:12.5px;box-shadow:0 0 0 1.5px #fff,0 2px 7px rgba(15,24,42,.26)}.mp.casa .mp-n{font-size:16px}
 .mp-t{padding:3px 8px;border-radius:7px;font-size:13px;letter-spacing:.005em;background:rgba(255,255,255,.96);box-shadow:0 0 0 1px rgba(27,38,64,.09),0 2px 6px rgba(15,24,42,.15)}
-.mk-a .mp-t{padding:1.5px 7px;border-radius:6px;font-size:12.25px;font-weight:600}
+.mk-a .mp-t{padding:1.5px 7px;border-radius:6px;font-size:12.25px;font-weight:700;color:var(--t,var(--ink))}
 .mp-e .mp-t{padding:1.5px 7px;border-radius:6px}
 .mp-h .mp-n{width:15px;min-width:15px;height:15px;border:3.5px solid var(--ink);background:#fff;box-shadow:0 0 0 1.5px #fff,0 1px 5px rgba(15,24,42,.35)}
 
@@ -2279,10 +2281,10 @@ i.emo{font-style:normal;line-height:1}
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798217108"></script>
-<script src="js/icones.js?v=1798217108"></script>
-<script src="js/portada.js?v=1798217108"></script>
-<script src="js/servidor.js?v=1798217108"></script>
+<script src="js/comu.js?v=1798218051"></script>
+<script src="js/icones.js?v=1798218051"></script>
+<script src="js/portada.js?v=1798218051"></script>
+<script src="js/servidor.js?v=1798218051"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -2726,23 +2728,23 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/passos.js?v=1798217108"></script>
-<script src="js/app-viatge.js?v=1798217108"></script>
-<script src="js/extres.js?v=1798217108"></script>
-<script src="js/llocs.js?v=1798217108"></script>
-<script src="js/diners.js?v=1798217108"></script>
-<script src="js/fotos.js?v=1798217108"></script>
-<script src="js/itinerari.js?v=1798217108"></script>
-<script src="js/idees.js?v=1798217108"></script>
-<script src="js/calendari.js?v=1798217108"></script>
-<script src="js/formes.js?v=1798217108"></script>
-<script src="js/preus.js?v=1798217108"></script>
-<script src="js/fer.js?v=1798217108"></script>
-<script src="js/escales.js?v=1798217108"></script>
-<script src="js/fusos.js?v=1798217108"></script>
-<script src="js/omplir.js?v=1798217108"></script>
-<script src="js/avui.js?v=1798217108"></script>
-<script src="js/camins.js?v=1798217108"></script>
-<script src="js/mapa.js?v=1798217108"></script>
+<script src="js/passos.js?v=1798218051"></script>
+<script src="js/app-viatge.js?v=1798218051"></script>
+<script src="js/extres.js?v=1798218051"></script>
+<script src="js/llocs.js?v=1798218051"></script>
+<script src="js/diners.js?v=1798218051"></script>
+<script src="js/fotos.js?v=1798218051"></script>
+<script src="js/itinerari.js?v=1798218051"></script>
+<script src="js/idees.js?v=1798218051"></script>
+<script src="js/calendari.js?v=1798218051"></script>
+<script src="js/formes.js?v=1798218051"></script>
+<script src="js/preus.js?v=1798218051"></script>
+<script src="js/fer.js?v=1798218051"></script>
+<script src="js/escales.js?v=1798218051"></script>
+<script src="js/fusos.js?v=1798218051"></script>
+<script src="js/omplir.js?v=1798218051"></script>
+<script src="js/avui.js?v=1798218051"></script>
+<script src="js/camins.js?v=1798218051"></script>
+<script src="js/mapa.js?v=1798218051"></script>
 </body>
 </html>
