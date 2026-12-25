@@ -10,7 +10,7 @@ function textEscala(e){ var d = durEscala(e); return e.c + (d ? ' (' + d + ')' :
 /* «escala a Doha (3 h 10 min)» · «2 escales: Doha i Kuala Lumpur» */
 function textEscales(l){ var L = escalesDe(l), n = L.length; if (!n) return ''; if (n === 1) return 'escala a ' + textEscala(L[0]); var N = L.map(function(e){ return e.c; }), u = N.pop(); return n + ' escales: ' + N.join(', ') + ' i ' + u; }
 /* el detall, a la reserva oberta de l'itinerari */
-function fetsEscales(l){ return escalesDe(l).map(function(e, i, A){ return fet(A.length > 1 ? 'Escala ' + (i + 1) : 'Escala', e.h0 && e.h1 ? e.c + ', ' + e.h0 + ' – ' + e.h1 + (durEscala(e) ? ' (' + durEscala(e) + ')' : '') : [e.c, e.h0 ? 'arriba ' + e.h0 : '', e.h1 ? 'surt ' + e.h1 : ''].filter(Boolean).join(', ')); }).join(''); }
+function fetsEscales(l){ return escalesDe(l).map(function(e, i, A){ return fet(A.length > 1 ? 'Escala ' + (i + 1) : 'Escala', e.h0 && e.h1 ? e.c + ', ' + e.h0 + ' – ' + e.h1 + ' (' + estonaT((hm(e.h1) - hm(e.h0) + 1440) % 1440) + ')' : [e.c, e.h0 ? 'arriba ' + e.h0 : '', e.h1 ? 'surt ' + e.h1 : ''].filter(Boolean).join(', ')); }).join(''); }
 
 /* ---------- al formulari: només als vols, i sense cap fins que se n'afegeix una ---------- */
 var ESC_F = null;   // { f: escales de l'anada, t: de la tornada } mentre el formulari és obert
