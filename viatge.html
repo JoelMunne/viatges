@@ -2355,21 +2355,39 @@ details.cfgg.perill .cg-ic{color:var(--rose)}
 .mcomp small{display:block;margin:11px 2px 0;font-size:12.5px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.mcomp{animation:none}}
 
-/* ---------- els logos de les aerolínies: rodons, al lloc de la icona de l'avió ---------- */
-.aer{display:block;width:1.3em;height:1.3em;flex:none;object-fit:cover;border-radius:50%;background:#fff}
-.mf-tr:has(>.aer),.dx-ic:has(.aer),.av-ic:has(>.aer),.fo-ic:has(>.aer),.rv-ic:has(>.aer){background:#fff!important;box-shadow:0 0 0 1px rgba(20,30,60,.12);overflow:hidden}
-.mf-tr>.aer,.av-ic>.aer,.fo-ic>.aer,.rv-ic>.aer{width:100%;height:100%;border-radius:inherit}
-.dx-ic:has(.aer){overflow:visible}.dx-ic>span:has(>.aer){display:block;width:100%;height:100%}.dx-ic .aer{width:100%;height:100%;border-radius:12px}
-.bv-m i>.aer{width:28px;height:28px;margin:-3px 0 2px;box-shadow:0 0 0 1px rgba(20,30,60,.12)}
-.ca-bt i>.aer{width:20px;height:20px;margin:-2px 0;box-shadow:0 0 0 1.5px #fff}
-.ca-f em i>.aer{width:15px;height:15px}
-.rl-t i>.aer{width:20px;height:20px;box-shadow:0 0 0 1px rgba(20,30,60,.12)}
-.cd-ic>.aer{width:26px;height:26px}
+/* ---------- els vols: l'avió i el logo de la companyia ----------
+   Als bitllets, l'un al costat de l'altre; a les caixes d'una icona, l'avió i el logo en un racó */
+.aer{display:block;width:1.15em;height:1.15em;flex:none;object-fit:cover;border-radius:50%;background:#fff}
+.vl{display:inline-flex;align-items:center;justify-content:center;gap:.26em}
+.mf-tr:has(.vl),.dx-ic:has(.vl),.av-ic:has(.vl),.fo-ic:has(.vl),.rv-ic:has(.vl){position:relative;overflow:visible}
+.mf-tr>.vl,.av-ic>.vl,.fo-ic>.vl,.rv-ic>.vl,.dx-ic .vl{display:contents}
+.mf-tr .aer,.dx-ic .aer,.av-ic .aer,.fo-ic .aer,.rv-ic .aer{position:absolute;right:-7px;bottom:-6px;width:21px;height:21px;box-shadow:0 0 0 2px #fff}
+.dx-ic .aer{right:-8px;bottom:-7px;width:24px;height:24px}.dx-ic.ok:has(.aer)::after{bottom:auto;top:-7px}.av-ic .aer{width:25px;height:25px}
+.mf-tr:has(.vl){margin-right:11px}.fo-ic:has(.vl){margin-right:7px}
+.bv-m:has(.vl){gap:3px}.bv-m i .vl{gap:6px}.bv-m i .aer{width:25px;height:25px;margin:-2px 0;box-shadow:0 0 0 1px rgba(20,30,60,.12)}
+.ca-bt i .vl{gap:4px}.ca-bt i .aer{width:19px;height:19px;margin:-1px 0}@media (min-width:1101px){.ca-bt.nit:not(.llarg) i .vl{gap:2px}.ca-bt.nit:not(.llarg) i .vl svg,.ca-bt.nit:not(.llarg) i .aer{width:15px;height:15px}}
+.ca-f em i .vl{gap:2px}.ca-f em i .aer{width:13px;height:13px}
+.rl-t:has(.vl){flex-basis:62px}.rl-t.ps:has(.vl),.rl-t.ns:has(.vl){flex-basis:78px}.rl-t i:has(.vl){width:auto;padding:0 5px;border-radius:99px}.rl-t i .vl{gap:3px}.rl-t i .aer{width:18px;height:18px;box-shadow:0 0 0 1px rgba(20,30,60,.12)}
 label.f:has(>.aer-c){position:relative}label.f:has(>.aer-c) input{padding-right:46px}
 .aer-c{position:absolute;right:9px;bottom:9px;width:32px;height:32px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px rgba(20,30,60,.12);pointer-events:none}.aer-c .aer{width:100%;height:100%}
-@media (max-width:1100px){.ca-bt i>.aer{width:15px;height:15px;margin:0;box-shadow:none}}
-@media (max-width:767px){.ca-bt:not(.llarg) i>.aer{width:13px;height:13px;margin:0}}
-@media (max-width:700px){.ca-bt:not(.llarg) i>.aer{width:calc(var(--t)*1.3);height:calc(var(--t)*1.3)}.ca-bt.llarg i>.aer{width:15px;height:15px;margin:-1px 0}}
+@media (max-width:1100px){.ca-bt i .vl{gap:2px}.ca-bt i .aer{width:15px;height:15px;margin:0}}
+@media (min-width:701px) and (max-width:1100px){.ca-bt:not(.llarg):has(.vl){grid-template:"o o a a" auto "p p r r" auto ". i d ." auto/1fr auto auto 1fr}.ca-bt:not(.llarg):has(.vl) i{justify-self:end;margin-right:2px}.ca-bt:not(.llarg):has(.vl) small{justify-self:start}.ca-bt:not(.llarg):has(.vl) i:has(+b+u+small:empty),.ca-bt:not(.llarg):has(.vl) i:has(svg+svg){grid-column:1/-1;justify-self:center;margin:0}}
+@media (max-width:767px){.ca-bt:not(.llarg) i .aer{width:13px;height:13px}}
+@media (max-width:700px){.ca-bt i .vl{gap:1px}.ca-bt:not(.llarg) i .vl svg{width:var(--t);height:var(--t)}.ca-bt:not(.llarg) i .aer{width:calc(var(--t)*1.12);height:calc(var(--t)*1.12)}.ca-bt:not(.llarg) i:has(.vl)~small{word-spacing:-.2em}.ca-bt.llarg i .vl{gap:2px}.ca-bt.llarg i .aer{width:14px;height:14px}}
+@media (max-width:374px){.ca-bt.llarg i .vl{gap:1px}.ca-bt.llarg i .vl svg{width:11px;height:11px}.ca-bt.llarg i .aer{width:11px;height:11px}.ca-bt.llarg:has(.vl) b{font-size:11px;letter-spacing:-.03em}.ca-bt:not(.llarg) i .vl{gap:0}.ca-bt:not(.llarg) i .vl svg{width:calc(var(--t)*.92);height:calc(var(--t)*.92)}.ca-bt:not(.llarg) i .aer{width:var(--t);height:var(--t)}.ca-bt:not(.llarg) i:has(.vl)~small{font-size:calc(var(--t)*.88)}}
+
+/* ---------- solapaments: dos trajectes alhora o dos llits la mateixa nit ---------- */
+.pin.sol,.rv-peu .pin.anar.sol{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:7px 12px 7px 9px;border-radius:999px;background:#FDEBEE;color:#A92340;font-size:14px;font-weight:600;line-height:1.25;white-space:normal;text-align:left;text-decoration:none}
+.pin.sol .gl{width:17px;height:17px}.pin.anar.sol:hover,.rv-peu .pin.anar.sol:hover{background:#FAD9DF;color:#8E1B34;text-decoration:none}.rv-peu .pin.anar.sol::after{inset:-5px}
+.cdr li>.pin.sol{margin:0 14px 12px 58px}
+.ca-x{display:grid;place-items:center;width:16px;height:16px;margin-left:1px;border-radius:50%;background:var(--rose);color:#fff;font:800 11.5px/1 var(--body);font-style:normal;box-shadow:0 0 0 2px #fff}
+.fsol{margin-top:6px}.fsol.fdur.mal{color:#A92340}.fsol.fdur.mal svg{fill:var(--rose)}.fsol b{color:inherit}
+.so{padding-top:4px!important}.so-q{display:flex;align-items:center;gap:9px;margin:4px 0 16px;color:#A92340;font-size:16px}.so-q .gl{width:22px;height:22px;flex:none}
+.so-d{display:flex;margin:0 0 6px}.so-d b{flex:1;text-align:center;font:600 13px/1.3 var(--body);color:var(--muted)}.so-d b.xc{color:#A92340;font-weight:800}
+.so-l{position:relative;display:grid;gap:7px;margin:0 0 18px;padding:9px 0;border-radius:12px;background:#F2F5F3;overflow:hidden}.so-l i{position:relative;height:18px;border-radius:6px;background:var(--mc,#0E8C7A)}.so-l i.c-A{--mc:#0E8C7A}.so-l .so-x{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,#F9C6D0 0 5px,#FDEBEE 5px 10px)}
+.so ul{list-style:none;margin:0;padding:0}.so li{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #EEF2EF}.so li:first-child{border-top:0;padding-top:0}.so li>span{flex:1;min-width:0}.so li b{display:block;font:700 16px/1.25 var(--display)}.so li small{color:var(--muted);font-size:14px}.so li .rv-ic{width:40px;height:40px;border-radius:12px;font-style:normal}.so li .btn{flex:none;min-height:42px;padding:0 16px}
+.so-n{margin:10px 0 2px;font-size:14px;line-height:1.45;color:var(--muted)}
+@media (max-width:700px){.ca-x{width:14px;height:14px;font-size:10.5px}}
 </style>
 </head>
 <body>
@@ -2404,11 +2422,11 @@ label.f:has(>.aer-c){position:relative}label.f:has(>.aer-c) input{padding-right:
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798231735"></script>
-<script src="js/icones.js?v=1798231735"></script>
-<script src="js/monedes.js?v=1798231735"></script>
-<script src="js/portada.js?v=1798231735"></script>
-<script src="js/servidor.js?v=1798231735"></script>
+<script src="js/comu.js?v=1798233723"></script>
+<script src="js/icones.js?v=1798233723"></script>
+<script src="js/monedes.js?v=1798233723"></script>
+<script src="js/portada.js?v=1798233723"></script>
+<script src="js/servidor.js?v=1798233723"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -2867,26 +2885,27 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/passos.js?v=1798231735"></script>
-<script src="js/app-viatge.js?v=1798231735"></script>
-<script src="js/extres.js?v=1798231735"></script>
-<script src="js/llocs.js?v=1798231735"></script>
-<script src="js/diners.js?v=1798231735"></script>
-<script src="js/fotos.js?v=1798231735"></script>
-<script src="js/itinerari.js?v=1798231735"></script>
-<script src="js/idees.js?v=1798231735"></script>
-<script src="js/calendari.js?v=1798231735"></script>
-<script src="js/formes.js?v=1798231735"></script>
-<script src="js/preus.js?v=1798231735"></script>
-<script src="js/fer.js?v=1798231735"></script>
-<script src="js/escales.js?v=1798231735"></script>
-<script src="js/fusos.js?v=1798231735"></script>
-<script src="js/paisos.js?v=1798231735"></script>
-<script src="js/aerolinies.js?v=1798231735"></script>
-<script src="js/omplir.js?v=1798231735"></script>
-<script src="js/avui.js?v=1798231735"></script>
-<script src="js/galeria.js?v=1798231735"></script>
-<script src="js/camins.js?v=1798231735"></script>
-<script src="js/mapa.js?v=1798231735"></script>
+<script src="js/passos.js?v=1798233723"></script>
+<script src="js/app-viatge.js?v=1798233723"></script>
+<script src="js/extres.js?v=1798233723"></script>
+<script src="js/llocs.js?v=1798233723"></script>
+<script src="js/diners.js?v=1798233723"></script>
+<script src="js/fotos.js?v=1798233723"></script>
+<script src="js/itinerari.js?v=1798233723"></script>
+<script src="js/idees.js?v=1798233723"></script>
+<script src="js/calendari.js?v=1798233723"></script>
+<script src="js/formes.js?v=1798233723"></script>
+<script src="js/preus.js?v=1798233723"></script>
+<script src="js/fer.js?v=1798233723"></script>
+<script src="js/escales.js?v=1798233723"></script>
+<script src="js/fusos.js?v=1798233723"></script>
+<script src="js/paisos.js?v=1798233723"></script>
+<script src="js/aerolinies.js?v=1798233723"></script>
+<script src="js/solapa.js?v=1798233723"></script>
+<script src="js/omplir.js?v=1798233723"></script>
+<script src="js/avui.js?v=1798233723"></script>
+<script src="js/galeria.js?v=1798233723"></script>
+<script src="js/camins.js?v=1798233723"></script>
+<script src="js/mapa.js?v=1798233723"></script>
 </body>
 </html>

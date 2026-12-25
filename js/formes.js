@@ -6,7 +6,7 @@ var FORMA_IC = [[/^Configuració/, '⚙️', '#5E6B7E'], [/nota$/i, '📝', '#C9
 var TIPUS_COL = { T: '#E58E1A', A: '#0E8C7A' };
 /* al formulari d'un vol, el logo de la companyia surt a la capçalera i al costat del nom tan bon punt se sap quina és */
 function codiForma(tipus){ return modeDe(tipus) === 'avio' && $('#f_num') ? codiAer(val('f_companyia'), val('f_num')) : ''; }
-function icForma(tipus){ return logoAer(codiForma(tipus)) || icTrans(tipus); }
+function icForma(tipus){ return modeDe(tipus) === 'avio' ? volAmbLogo(codiForma(tipus)) : icTrans(tipus); }
 function logoCamp(){ var e = $('#f_companyia'), w = e && e.closest('label'), c = w && $('#f_tipus') ? codiForma($('#f_tipus').value) : '', i = w && w.querySelector('.aer-c'); if (!w || (w.dataset.aer || '') === c) return; w.dataset.aer = c; if (i) i.remove(); if (c && logoAer(c)) { i = document.createElement('i'); i.className = 'aer-c'; i.setAttribute('aria-hidden', 'true'); i.innerHTML = logoAer(c); w.appendChild(i); } capForma($('#modal .sheet')); }
 ['input', 'change'].forEach(function(t){ $('#modal').addEventListener(t, function(e){ if (/^f_(companyia|num|tipus)$/.test(e.target.id || '')) setTimeout(logoCamp, 0); }); });
 function capForma(sh){ var h = sh.querySelector(':scope > header'), t = h && h.querySelector('h2'); if (!t || sh.classList.contains('idees')) return; var tx = t.textContent.replace(/i$/, '').trim(), ic = '', c = '', s;

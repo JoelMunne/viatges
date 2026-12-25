@@ -158,11 +158,11 @@ function treuPla(o){ return potEditar() ? '<button class="chipbtn" data-treupla=
 function filaHotel(o, p, avui){
   var e = dn(o.entrada), s = dn(o.sortida), sencer = p && e === p.de && s === p.a, nom = o.nom || 'Allotjament';
   if (o.pla) return filaIti({ id: cardId('A', o.id), cl: 'k-A c-A pla', n: e, ic: ico('bedtime'), tit: o.nom || 'Allotjament per reservar', avui: false, sub: punts([sencer || e == null ? '' : rangCurt(e, s) + ' · ' + nitsT(s - e), o.nota ? estrella(o.nota) : '', o.est ? (o.url ? diners(o.est) : aprox(o.est)) + ' per persona i nit' : '', o.preu ? diners(o.preu) + ' en total' + (o.plataforma ? ' a ' + esc(o.plataforma) : '') : ''], true),
-    peu: peuPla('A', o, cercaLlit(o.ciutat, e, s, o.id, o.pais)), fets: fet('Habitacions', o.hab) + ((o.fer || []).length ? fet('Què s’hi pot fer', o.fer.join(', ')) : ''), arx: '',
+    peu: avisSol('A', o) + peuPla('A', o, cercaLlit(o.ciutat, e, s, o.id, o.pais)), fets: fet('Habitacions', o.hab) + ((o.fer || []).length ? fet('Què s’hi pot fer', o.fer.join(', ')) : ''), arx: '',
     acc: jaReservat('A', o) + (o.nom ? '<a class="chipbtn" target="_blank" rel="noopener" href="' + mapaUrl(o.adreca || o.nom) + '">Google Maps</a>' : '') + (o.url ? '<button class="chipbtn" ' + cercaLlit(o.ciutat, e, s, o.id, o.pais) + '>Buscar-ne un altre</button>' : '') + treuPla(o) });
   return filaIti({ id: cardId('A', o.id), cl: 'k-A c-A', n: e, ic: icE(aIcon(o.tipus)), tit: nom, avui: avui === e,
     sub: punts([sencer || e == null || s == null ? '' : nitsT(s - e) + ', fins al ' + curtDia(s), !p ? o.ciutat : '']),
-    peu: avisPagament('allotjaments', o),
+    peu: avisSol('A', o) + avisPagament('allotjaments', o),
     fets: (o.adreca ? '<span>' + llocIti(o.adreca) + '</span>' : '') + fet('Reservat a', o.plataforma) + fet('Inclou', inclou(o)) + fet('Núm. reserva', locs(o)) + fet('PIN', (o.reserves || []).map(function(r){ return r.pin; }).filter(Boolean).join(' · ')) + telefon(o.telefon) + fet('Habitacions', habit(o)) + cancelIti(o), arx: arxIti(o), acc: editaIti('A', o, nom) }); }
 function inclou(o){ var L = [o.esmorzar ? 'esmorzar' : '', teRentadora(o) ? 'rentadora' : o.rentadora === 'A prop' ? 'rentadora a prop' : ''].filter(Boolean).join(' i '); return L && L[0].toUpperCase() + L.slice(1); }
 /* una activitat reservada, o una despesa d'«Activitats i entrades» */
@@ -185,10 +185,10 @@ function filaTram(l, avui){
   var o = l.t, mes = l.d1 - l.d0, md = modeDe(o.tipus);
   var cap = bitlletTram(l, punts([nomTram(l), [o.companyia, l.num].filter(Boolean).join(' '), mes > 0 ? 'nit a bord' : ''].concat(o.pla ? [o.est ? (o.url ? diners(o.est) : aprox(o.est)) + ' per persona' + (o.url && o.plataforma ? ' a ' + o.plataforma : '') : ''] : []).map(function(x){ return x ? esc(x) : ''; }), true));
   if (o.pla) return filaIti({ id: cardId('T', o.id), cl: 'k-T pla m-' + md, n: l.d0, cap: cap, avui: false,
-    peu: peuPla('T', l.t, cercaCami(l.o, l.de, l.d0, l.t.id)), fets: l.t.preu ? fet('Entre tots', diners(l.t.preu)) : '', arx: '', acc: jaReservat('T', l.t) + (l.t.url ? '<button class="chipbtn" ' + cercaCami(l.o, l.de, l.d0, l.t.id) + '>Buscar-ne un altre</button>' : '') + treuPla(l.t) });
+    peu: avisSol('T', l.t, l.torn) + peuPla('T', l.t, cercaCami(l.o, l.de, l.d0, l.t.id)), fets: l.t.preu ? fet('Entre tots', diners(l.t.preu)) : '', arx: '', acc: jaReservat('T', l.t) + (l.t.url ? '<button class="chipbtn" ' + cercaCami(l.o, l.de, l.d0, l.t.id) + '>Buscar-ne un altre</button>' : '') + treuPla(l.t) });
   // en obrir-lo, només el que no surt ja al bitllet (la companyia, el número i les hores hi són)
   return filaIti({ id: cardId('T', o.id, l.torn), cl: 'k-T m-' + md, n: l.d0, cap: cap, avui: avui === l.d0,
-    peu: l.torn ? '' : avisPagament('transports', o),
+    peu: avisSol('T', o, l.torn) + (l.torn ? '' : avisPagament('transports', o)),
     fets: (mes > 0 && !l.h1 ? fet('Arriba', fdC(l.d1)) : '') + fetsEscales(l) + fet('Localitzador', locs(o)) + fet('Reservat a', o.plataforma) + fet('Equipatge', o.equipatge) + cancelIti(o), arx: arxIti(o), acc: parella({ k: 'T', o: o, l: l }) + editaIti('T', o, (l.o || '') + ' → ' + (l.de || '')) }); }
 
 /* ---------- un lloc: el que s'hi pot fer, tot junt ----------
