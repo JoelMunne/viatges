@@ -255,6 +255,15 @@ label.opc>span{flex:1;min-width:0}
 .wiz .cos::-webkit-scrollbar-thumb:hover,#emojipop::-webkit-scrollbar-thumb:hover{background-color:#9FADA5}
 }
 @supports not selector(::-webkit-scrollbar){.wiz .cos,#emojipop{scrollbar-width:thin;scrollbar-color:#C6D0CA transparent}}
+/* els camps, els botons i els passos, com als formularis del viatge */
+label.f{color:#46546A}
+label.f input:not([type=checkbox]),label.f select{height:52px;border-color:transparent;border-radius:14px;background-color:#F2F5F3;font-size:17px;font-weight:600}
+label.f input::placeholder,.sub-nou input::placeholder,.tags input::placeholder{color:#8C98A5;font-weight:500;opacity:1}
+.sub-nou input,.sub-nou select,.embtn{border-color:transparent;border-radius:14px;background-color:#F2F5F3;font-weight:600}
+.tags{border-color:transparent;border-radius:16px;background:#F2F5F3}.tags input{background:none}.tag{background:#fff;box-shadow:0 1px 3px rgba(15,24,42,.1)}
+label.f input:focus,label.f select:focus,.sub-nou input:focus,.sub-nou select:focus,.tags:focus-within{border-color:var(--jade);background-color:#fff;outline:0;box-shadow:0 0 0 4px rgba(14,140,122,.12)}
+.btn{border-radius:999px;min-height:48px;padding:11px 22px}.sub-nou .btn{border-radius:14px}
+.pasos li[aria-current=step]{background:var(--jade)}
 </style>
 </head>
 <body>
@@ -373,7 +382,7 @@ label.opc>span{flex:1;min-width:0}
   </div>
 </div>
 
-<script src="js/comu.js?v=1798218051"></script><script src="js/icones.js?v=1798218051"></script><script src="js/portada.js?v=1798218051"></script>
-<script src="js/app-inici.js?v=1798218051"></script>
+<script src="js/comu.js?v=1798219974"></script><script src="js/icones.js?v=1798219974"></script><script src="js/portada.js?v=1798219974"></script>
+<script src="js/app-inici.js?v=1798219974"></script>
 </body>
 </html>

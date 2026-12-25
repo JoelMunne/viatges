@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798218051';   // la posa build.py
+var VW_VERSIO = '1798219974';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -400,7 +400,7 @@ function ferExcel(XL){
   // ---------- 1. Resum
   var ws = full('Resum', '#1B2640'), suma = function(L, f){ return L.reduce(function(a, x){ return a + f(x); }, 0); };
   titol(ws, c.nom || 'Viatge', [dates, nM + ' persones: ' + M.join(', '), 'Fet el ' + fdL(dn(SV.avui())) + ' · només per consultar'].filter(Boolean).join('   ·   '));
-  var cats = CATS_RES.concat(subsG()).map(function(x){ return { c: x, v: catVal(x) }; }).filter(function(x){ return x.v > 0; }).sort(function(a, b){ return b.v - a.v; });
+  var cats = catsTot().map(function(x){ return { c: x, v: catVal(x) }; }).filter(function(x){ return x.v > 0; }).sort(function(a, b){ return b.v - a.v; });
   var r = taula(ws, 4, [{ t: 'En què se’n van els diners', a: 30 }, { t: 'Import', n: 1, f: FMT, a: 18 }, { t: 'Per persona', n: 1, f: FMT, a: 18 }, { t: '% del total', n: 1, f: '0.0%', a: 22 }],
     cats.map(function(x){ return [{ v: x.c.p || x.c.n, fill: x.c.c, color: '#FFFFFF', bold: true }, x.v, x.v / nM, total ? x.v / total : 0]; }).concat([tot(['TOTAL', total, total / nM, total ? 1 : 0])]), { filtre: false });
   var verd = function(v){ return Math.abs(v) < .005 ? { v: 0 } : { v: v, color: v > 0 ? '#1F7A4A' : '#B23246', bold: true }; };
@@ -563,7 +563,7 @@ function seccioTipus(sheet, clau, despres){
   VW.botoEmoji($s('[data-em]'), clau === 'tipusA' ? '🏠' : clau === 'tipusT' ? '🧭' : '🏷️');
   var pinta = function(){ var u = C.usos(D);
     $s('[data-l]').innerHTML = C.llista().map(function(c){
-      return '<span class="pchip">' + icE(c.ic) + '<span>' + esc(c.n) + '</span>' + (u[c.k] ? ' <small class="hint" title="Es fa servir">(' + u[c.k] + ')</small>' : ' <button type="button" class="xs" data-treu="' + esc(c.k) + '" aria-label="Treure ' + esc(c.n) + '">✕</button>') + '</span>'; }).join(''); };
+      return '<span class="pchip' + (clau === 'tipusT' ? ' m-' + modeDe(c.n) : '') + '"' + (clau === 'subtipus' ? ' style="--mc:' + ((subsG().filter(function(x){ return x.sub === c.k; })[0] || {}).c || '#5E6B7E') + '"' : '') + '>' + icE(c.ic) + '<span>' + esc(c.n) + '</span>' + (u[c.k] ? ' <small class="hint" title="Es fa servir">(' + u[c.k] + ')</small>' : ' <button type="button" class="xs" data-treu="' + esc(c.k) + '" aria-label="Treure ' + esc(c.n) + '">✕</button>') + '</span>'; }).join(''); };
   var desa = function(L){ $s('[data-err]').textContent = ''; SENSE_PREVIS++;
     return call('webTipusLlista', clau, L).then(function(d){ D = d; VER = JSON.stringify(d); pinta(); pintar(); toast('Tipus desats'); return true; })
       .catch(function(e){ $s('[data-err]').textContent = e.message; return false; }).then(function(r){ SENSE_PREVIS--; return r; }); };
