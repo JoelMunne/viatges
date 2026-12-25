@@ -184,10 +184,11 @@ function filaTram(l, avui){
   var cap = '<span class="bv"><span class="bv-r">' + lloc(l.h0, l.o) + '<span class="bv-m"><i aria-hidden="true">' + icTrans(o.tipus) + '</i>' + (entre ? '<small>' + esc(entre) + '</small>' : '') + '</span>' + lloc(l.h1, l.de, mes) + '</span><span class="bv-s">' +
     punts([nom, [o.companyia, l.num].filter(Boolean).join(' '), mes > 0 ? 'nit a bord' : ''].concat(o.pla ? [o.est ? (o.url ? diners(o.est) : aprox(o.est)) + ' per persona' + (o.url && o.plataforma ? ' a ' + o.plataforma : '') : ''] : []).map(function(x){ return x ? esc(x) : ''; }), true) + '</span></span>';
   if (o.pla) return filaIti({ id: cardId('T', o.id), cl: 'k-T pla m-' + md, n: l.d0, cap: cap, avui: false,
-    peu: peuPla('T', l.t, cercaCami(l.o, l.de, l.d0, l.t.id)), fets: l.t.preu ? fet('Entre tots', diners(l.t.preu)) + fet('Dura', l.t.dur) : '', arx: '', acc: jaReservat('T', l.t) + (l.t.url ? '<button class="chipbtn" ' + cercaCami(l.o, l.de, l.d0, l.t.id) + '>Buscar-ne un altre</button>' : '') + treuPla(l.t) });
+    peu: peuPla('T', l.t, cercaCami(l.o, l.de, l.d0, l.t.id)), fets: l.t.preu ? fet('Entre tots', diners(l.t.preu)) + fet('Dura', md === 'avio' ? l.t.dur : '') : '', arx: '', acc: jaReservat('T', l.t) + (l.t.url ? '<button class="chipbtn" ' + cercaCami(l.o, l.de, l.d0, l.t.id) + '>Buscar-ne un altre</button>' : '') + treuPla(l.t) });
+  // en obrir-lo, només el que no surt ja al bitllet (la companyia, el número i les hores hi són)
   return filaIti({ id: cardId('T', o.id, l.torn), cl: 'k-T m-' + md, n: l.d0, cap: cap, avui: avui === l.d0,
     peu: l.torn ? '' : avisPagament('transports', o),
-    fets: fet(md === 'avio' ? 'Vol' : 'Companyia', [o.companyia, l.num].filter(Boolean).join(' ')) + (mes > 0 ? fet('Arriba', fdC(l.d1) + (l.h1 ? ', ' + l.h1 : '')) : '') + fetsEscales(l) + fet('Localitzador', locs(o)) + fet('Reservat a', o.plataforma) + fet('Equipatge', o.equipatge) + cancelIti(o), arx: arxIti(o), acc: parella({ k: 'T', o: o, l: l }) + editaIti('T', o, (l.o || '') + ' → ' + (l.de || '')) }); }
+    fets: (mes > 0 && !l.h1 ? fet('Arriba', fdC(l.d1)) : '') + fetsEscales(l) + fet('Localitzador', locs(o)) + fet('Reservat a', o.plataforma) + fet('Equipatge', o.equipatge) + cancelIti(o), arx: arxIti(o), acc: parella({ k: 'T', o: o, l: l }) + editaIti('T', o, (l.o || '') + ' → ' + (l.de || '')) }); }
 
 /* ---------- un lloc: el que s'hi pot fer, tot junt ----------
    Surt tocant la foto (o el nom) d'una parada. Així a la llista no cal repetir els mateixos botons a cada lloc */
