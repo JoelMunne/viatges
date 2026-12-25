@@ -4,7 +4,7 @@
    - El tren va per la via (BRouter, també amb OpenStreetMap). Si no respon, la busca «precisio.js».
    - De l'allotjament al port o a l'estació, a punts.
    El que ja s'ha trobat es guarda en aquest dispositiu: el proper cop surt de seguida. */
-var CAMINS = (function(){ try { localStorage.removeItem('vw-camins'); return JSON.parse(localStorage.getItem('vw-camins2') || '{}'); } catch (e) { return {}; } })(), CAMINS_FETS = {}, CAMINS_EN = {}, CAMI_COPS = {}, CAMI_DIA = Math.floor(Date.now() / 864e5);
+var CAMINS = (function(){ try { ['vw-camins', 'vw-camins2'].forEach(function(k){ localStorage.removeItem(k); }); return JSON.parse(localStorage.getItem('vw-camins3') || '{}'); } catch (e) { return {}; } })(), CAMINS_FETS = {}, CAMINS_EN = {}, CAMI_COPS = {}, CAMI_DIA = Math.floor(Date.now() / 864e5);
 /* quines peces hi ha (24 per fila, 12 files): m = una imatge, t = tot terra, a = res. A «m», blanc és terra; a «v», blanc és via */
 var CAMI_PECES = { m: 'aaammmmmmmmmmmmmmmmmammammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmammmmmmmmmmmmmaaammmmmmmmmmmmmmmmmmmaammaammmmaammmtmmmmmmmmmmmmaammmmmammmmmmmmmmmmmmmmmaammmmmammmmmmammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmaaaaammmaamammaamammmmmaaaaaammmmmamammmaaaaammaammmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm',
   v: 'aaaaaaaaaaaaaaaaaaaaaaaaammmmaaaaaaammmmmmaaammmaammmmmmmaammmmmmmmmmmaaaaammmmmaaammmmmmmmmmmaaaaaammmmaammammmmmmmmaaaaaaaammmmammmmmammmmmaaaaaaaaammmmaammmaaammmaaaaaaaaaammmaammmmaaammmmaaaaaaaammaaaammaaaammmmmaaaaaaamaaaaaaaaaaaaaaamaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' };
@@ -49,7 +49,7 @@ function lloFins(L, x){ var S = llargs(L), i = 1; while (i < L.length && S[i] < 
 function guardaCami(k, P, prov){ var tot = P.reduce(function(a, p){ return a + camiKm(p.lin); }, 0), t = Math.max(.005, Math.min(.06, tot / 40000)); P = P.filter(function(p){ return p.lin.length > 1; }).map(function(p){ return { m: p.m, lin: camiPrim(p.lin, t) }; });
   CAMINS[k] = { s: P.map(function(p){ return [p.m, camiText(p.lin)]; }), d: CAMI_DIA }; if (prov) CAMINS[k].p = 1;
   var K = Object.keys(CAMINS); if (K.length > 80) K.sort(function(a, b){ return (CAMINS[a].d || 0) - (CAMINS[b].d || 0); }).slice(0, K.length - 80).forEach(function(x){ if (x !== k) delete CAMINS[x]; });
-  try { localStorage.setItem('vw-camins2', JSON.stringify(CAMINS)); } catch (e) { } return obreCami(k, P, prov); }
+  try { localStorage.setItem('vw-camins3', JSON.stringify(CAMINS)); } catch (e) { } return obreCami(k, P, prov); }
 /* busca per on passa i avisa cada cop que en sap alguna cosa més: primer un camí aproximat i després el bo */
 function buscaCami(md, A, B, avisa){ var k = clauCami(md, A, B), c = camiSabut(md, A, B); if (c && !c.prov) return; if (CAMINS_EN[k]) { CAMINS_EN[k].push(avisa); return; } if ((CAMI_COPS[k] = (CAMI_COPS[k] || 0) + 1) > 4) return;   // si no hi ha manera, no s'hi insisteix
   CAMINS_EN[k] = [avisa];

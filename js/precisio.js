@@ -80,20 +80,22 @@ function preus(t, mena, kmc){ var V = t.V, q = t.q, C = new Uint8Array(q), R = [
   return { C: C, D: D, min: .77 }; }
 
 /* ---- trobar-hi el camí ---- */
-/* quina xarxa d'aigua (o de vies) és la bona: la que passa a prop dels dos extrems. Un estany al costat de l'hotel no ho és */
-function xarxa(t, C, a, b){ var q = t.q, X = new Int32Array(q), Q = new Int32Array(q), R = [], mil = null, id = 0, i, j, pa = 1e18, pb = 1e18; for (i = 0; i < q; i++) { if (!C[i] || X[i]) continue; id++; var p = 0, z = 0, da = 1e18, db = 1e18; Q[z++] = i; X[i] = id;
-    while (p < z) { var c = Q[p++], x = t.X(c) + .5, y = t.Y(c) + .5, d = (x - a[0]) * (x - a[0]) + (y - a[1]) * (y - a[1]); if (d < da) da = d; d = (x - b[0]) * (x - b[0]) + (y - b[1]) * (y - b[1]); if (d < db) db = d; t.veines(c, R); for (j = 0; j < 8; j++) { var o = R[j]; if (o >= 0 && C[o] && !X[o]) { X[o] = id; Q[z++] = o; } } }
-    if (z < 10) continue; da = Math.sqrt(da); db = Math.sqrt(db); if (z > 60) { pa = Math.min(pa, da); pb = Math.min(pb, db); } if (!mil || da + db < mil.da + mil.db - .001 * Math.min(1, z / 1e4)) mil = { id: id, da: da, db: db, n: z }; }
-  return mil && { X: X, id: mil.id, da: mil.da, db: mil.db, sobra: mil.da + mil.db - pa - pb }; }   // sobra: quant més lluny queda que el tros d'aigua (o de via) més proper a cada extrem
+/* quina xarxa d'aigua (o de vies) és la bona: la que passa a prop dels dos extrems. Un estany al costat de l'hotel no ho és.
+   I un vaixell no surt d'una riera: un riu que al mapa només és una ratlla compta com si fos «estret» caselles més lluny, i així es va a buscar el mar, un llac o un riu ample. Només si no n'hi ha cap a prop s'hi surt */
+function xarxa(t, C, a, b, estret){ var q = t.q, V = t.V, X = new Int32Array(q), Q = new Int32Array(q), R = [], mil = null, id = 0, i, j, pa = 1e18, pb = 1e18; for (i = 0; i < q; i++) { if (!C[i] || X[i]) continue; id++; var p = 0, z = 0, da = 1e18, db = 1e18, ra = 1e18, rb = 1e18; Q[z++] = i; X[i] = id;
+    while (p < z) { var c = Q[p++], x = t.X(c) + .5, y = t.Y(c) + .5, bo = V[c] & (AIGUA | FERRI), d = (x - a[0]) * (x - a[0]) + (y - a[1]) * (y - a[1]); if (d < ra) ra = d; if (bo && d < da) da = d; d = (x - b[0]) * (x - b[0]) + (y - b[1]) * (y - b[1]); if (d < rb) rb = d; if (bo && d < db) db = d; t.veines(c, R); for (j = 0; j < 8; j++) { var o = R[j]; if (o >= 0 && C[o] && !X[o]) { X[o] = id; Q[z++] = o; } } }
+    if (z < 10) continue; da = Math.sqrt(da); db = Math.sqrt(db); ra = Math.sqrt(ra); rb = Math.sqrt(rb); var na = ra + estret[0] < da || !estret[0], nb = rb + estret[1] < db || !estret[1], ea = na ? ra + estret[0] : da, eb = nb ? rb + estret[1] : db;
+    if (z > 60) { pa = Math.min(pa, ea); pb = Math.min(pb, eb); } if (!mil || ea + eb < mil.ea + mil.eb - .001 * Math.min(1, z / 1e4)) mil = { id: id, da: na ? ra : da, db: nb ? rb : db, ea: ea, eb: eb, na: na, nb: nb, n: z }; }
+  return mil && { X: X, id: mil.id, da: mil.da, db: mil.db, na: mil.na, nb: mil.nb, ea: mil.ea, eb: mil.eb, sobra: mil.ea + mil.eb - pa - pb }; }   // sobra: quant més lluny queda que el tros d'aigua (o de via) més proper a cada extrem
 /* camí mínim (A*) des de qualsevol punt d'embarcament raonable fins a qualsevol port raonable. Fins a l'aigua s'hi va per terra: compta, però no es dibuixa igual */
 function busca(t, P, x, a, b, kmc, mena, lliure){ var C = P.C, q = t.q, W = mena === 'tren' ? 5 : 3, min = P.min, g = new Float32Array(q).fill(1e9), de = new Int8Array(q).fill(-1), fet = new Uint8Array(q), Q = [], p = 0, R = [], i, j, u = .5 / kmc;
   var dist = function(c, o){ return Math.hypot(t.X(c) + .5 - o[0], t.Y(c) + .5 - o[1]); }, h = function(c){ return dist(c, b) * min; }, posa = function(c, f){ var k = Math.max(p, Math.floor(f * 3)); (Q[k] || (Q[k] = [])).push(c); };
   // fins on es pot anar a buscar el port: una mica més lluny que l'aigua més propera, i bastant més si és d'on surt un ferri
   var r = function(d0, si){ return si ? [Math.max(d0 * 1.4, d0 + 1.2 / kmc), d0 * 2.2 + 5 / kmc] : [d0 + .8, 0]; }, ra = r(x.da, lliure[0]), rb = r(x.db, lliure[1]);
-  for (i = 0; i < q; i++) { if (x.X[i] !== x.id) continue; var d = dist(i, a); if (d <= ra[0] || (t.V[i] & FERRI && d <= ra[1])) { g[i] = d * W; posa(i, g[i] + h(i)); } }
+  var bo = function(c){ return t.V[c] & (AIGUA | FERRI); }; for (i = 0; i < q; i++) { if (x.X[i] !== x.id || !(x.na || bo(i))) continue; var d = dist(i, a); if (d <= ra[0] || (t.V[i] & FERRI && d <= ra[1])) { g[i] = d * W; posa(i, g[i] + h(i)); } }
   var mil = 1e18, fi = -1;
   for (;;) { while (p < Q.length && !(Q[p] && Q[p].length)) { Q[p] = null; p++; } if (p >= Q.length || p / 3 > mil) break; var c = Q[p].pop(); if (fet[c]) continue; fet[c] = 1;
-    var db = dist(c, b); if (db <= rb[0] || (t.V[c] & FERRI && db <= rb[1])) { var tot = g[c] + db * W; if (tot < mil) { mil = tot; fi = c; } }
+    var db = dist(c, b); if ((x.nb || bo(c)) && (db <= rb[0] || (t.V[c] & FERRI && db <= rb[1]))) { var tot = g[c] + db * W; if (tot < mil) { mil = tot; fi = c; } }
     t.veines(c, R); for (j = 0; j < 8; j++) { var o = R[j]; if (o < 0 || !C[o] || fet[o]) continue; var ng = g[c] + LG[j] * (C[c] + C[o]) / 80; if (ng < g[o]) { g[o] = ng; de[o] = j; posa(o, ng + h(o)); } } }
   if (fi < 0) return null; var L = [], c2 = fi; while (de[c2] >= 0) { L.push(c2); c2 = t.cel(t.X(c2) - DX[de[c2]] + .5, t.Y(c2) - DY[de[c2]] + .5); } L.push(c2); L.reverse(); return L; }
 
@@ -136,7 +138,7 @@ function intent(mena, A, B, L, mg, ample){ var niv = null, T = null, i, lliure =
   var falla = 0; return Promise.all(T.map(function(p){ return peca(niv[0], p[0], p[1], VOL[mena]).catch(function(e){ falla++; return {}; }); })).then(function(D){ if (falla > T.length * .2) { var er = new Error('Falten peces'); er.xarxa = 1; throw er; }
     var t = new Terreny(niv[0], niv[1], T), kmc = 40075 * Math.cos((A[1] + B[1]) / 2 * RAD) / t.N;
     D.forEach(function(d, s){ (d.water || []).forEach(function(f){ if (f.t === 3) t.poligon(s, f.g, f.e); }); (d.waterway || []).forEach(function(f){ if (f.t === 2) t.linies(s, f.g, f.e, RIU); }); (d.transportation || []).forEach(function(f){ if (f.t === 2) t.linies(s, f.g, f.e, mena === 'tren' ? (f.p.service ? VIA2 : VIA) : FERRI); }); });
-    GUARDADES = {}; var a = aXY(A, t.N), b = aXY(B, t.N), P = preus(t, mena, kmc), x = xarxa(t, P.C, a, b); if (!x || x.sobra * kmc > 1.2) { t.ponts(); var P2 = preus(t, mena, kmc), x2 = xarxa(t, P2.C, a, b); if (x2 && (!x || x2.da + x2.db < x.da + x.db - 1 / kmc)) { P = P2; x = x2; } } if (!x || (x.da + x.db) * kmc > Math.max(6, .7 * kmLL(A, B))) return null;
+    GUARDADES = {}; var a = aXY(A, t.N), b = aXY(B, t.N), P = preus(t, mena, kmc), E = [0, 1].map(function(k){ return mena === 'tren' || !lliure[k] ? 0 : 25 / kmc; }), x = xarxa(t, P.C, a, b, E); if (!x || x.sobra * kmc > 1.2) { t.ponts(); var P2 = preus(t, mena, kmc), x2 = xarxa(t, P2.C, a, b, E); if (x2 && (!x || x2.ea + x2.eb < x.ea + x.eb - 1 / kmc)) { P = P2; x = x2; } } if (!x || (x.da + x.db) * kmc > Math.max(6, .7 * kmLL(A, B))) return null;
     var c = busca(t, P, x, a, b, kmc, mena, lliure); if (!c || c.length < 3) return null;
     var lin = polit(t, P, c, mena, kmc).map(function(p){ return aLL(p[0], p[1], t.N); }); return { lin: lin, sobra: x.sobra * kmc, a: kmLL(A, lin[0]), b: kmLL(lin[lin.length - 1], B), z: niv[0], n: niv[1], peces: T.length, kmc: kmc }; }); }
 if (typeof module !== 'undefined') module.exports = { camiFi: camiFi, llegeix: llegeix, NIVELLS: NIVELLS };
