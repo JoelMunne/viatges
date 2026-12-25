@@ -40,13 +40,13 @@ function bitlletCal(L, cl){ var a = L[0], z = L[L.length - 1], av = modeDe(a.t.t
   L.forEach(function(l){ var x = icTrans(l.t.tipus); if (I.indexOf(x) < 0 && I.length < 2) I.push(x); });
   return '<span class="ca-bt m-' + modeDe(a.t.tipus) + ' ' + cl + (mes > 0 ? ' nit' : '') + (L.some(function(l){ return l.t.pla; }) ? ' pla' : '') + '"><b>' + esc(c0) + '</b><i>' + I.join('') + '</i><b>' + esc(c1) + '</b>' + (a.h0 || z.h1 || du ? '<u>' + esc(a.h0 || '') + '</u><small>' + esc(du) + '</small><u>' + esc(z.h1 || '') + (mes > 0 && z.h1 ? '<sup>+' + mes + '</sup>' : '') + '</u>' : '') + '</span>'; }
 /* una setmana. A dalt, on es dorm: cada parada, una franja de mig dia a mig dia. A sota, com es va d'un lloc a l'altre: cada trajecte, un bitllet el dia que toca; si passa la nit, de color de nit i d'un dia a l'altre. I a sota de tot, els plans.
-   El de sota (IT) va per files, i així els bitllets d'un mateix dia no es trepitgen: vegeu «files» i «encaixa» */
-function setmanaCal(w, r, Q, avui){ var cel = '', tira = '', IT = [], pos = function(L, R){ return 'left:' + ((L - w) / 7 * 100).toFixed(3) + '%;width:' + ((R - L) / 7 * 100).toFixed(3) + '%'; };
+   El de sota va per files (fila[k] és la primera de lliure cada dia), i així els bitllets d'un mateix dia no es trepitgen */
+function setmanaCal(w, r, Q, avui){ var cel = '', tira = '', baix = '', fila = [0, 0, 0, 0, 0, 0, 0], pos = function(L, R){ return 'left:' + ((L - w) / 7 * 100).toFixed(3) + '%;width:' + ((R - L) / 7 * 100).toFixed(3) + '%'; };
   Q.F.forEach(function(f){ var L = Math.max(w, f.a + .5), R = Math.min(w + 7, f.b + .5), am = R - L; if (am < .02) return; var tall = (L > f.a + .5 ? ' te' : '') + (R < f.b + .5 ? ' td' : ''), seu = w === onNom(f);
     // el nom surt al tros més ample; si la parada passa a una altra setmana i hi cap, allà també (sense les nits)
     var nom = seu || am >= 1.4, petit = am < 1.4, curt = petit ? ' curt' : am < 1.7 ? ' just' : '';
     tira += '<span class="ca-b' + (f.pl ? ' pla' : '') + tall + curt + '" style="' + pos(L, R) + ';--c:' + fosc(color(f.c)) + '"><i data-fotoc="' + esc(f.c) + '"></i>' + (nom ? '<b>' + esc(nomCurt(f.c)) + '</b>' + (petit || !seu ? '' : '<small>' + nitsT(f.n) + '</small>') : '') + (seu && am >= .9 ? '<em class="ca-w' + (petit ? ' xic' : am < 2.4 ? ' mig' : '') + '" data-cw="' + f.i + '"></em>' : '') + '</span>'; });
-  var posa = function(a, b, h, cl, m){ IT.push({ a: a, b: b, h: h, cl: cl || '', m: m || (b > a ? 'nit' : '') }); }, solt = function(L){ return '<span class="ca-sl">' + bitlletCal(L, '') + '</span>'; }, av = function(l){ return modeDe(l.t.tipus) === 'avio'; };
+  var posa = function(a, b, h, cl){ var f = 0, k; for (k = a; k <= b; k++) f = Math.max(f, fila[k]); for (k = a; k <= b; k++) fila[k] = f + 1; baix += '<span class="ca-f' + (f ? '' : ' f0') + (cl || '') + '" style="grid-column:' + (a + 1) + '/span ' + (b - a + 1) + ';grid-row:' + (f + 2) + '">' + h + '</span>'; }, av = function(l){ return modeDe(l.t.tipus) === 'avio'; };
   /* els plans de cada dia, i els trajectes d'anar i arribar el mateix dia: cada vol, el seu bitllet, i els que es fan seguits per terra o per mar, un de sol. El que es fa després d'un vol (el bus des de l'aeroport) queda a sota, en petit */
   var PL = [], GG = []; for (var k = 0; k < 7; k++) (function(n){ var ac = Q.A[n] || [], G = [], volat = false;
     PL.push(!ac.length ? '' : '<span class="ca-am">' + icE(ac.length === 1 ? ac[0].ic || ac[0].i : ac.filter(function(a){ return !a.ic; }).length ? '🎟️' : ac[0].ic) + (ac.length > 1 ? '<b>' + ac.length + '</b>' : '') + '</span>' + ac.slice(0, ac.length > 3 ? 2 : 3).map(function(a){ return '<span class="ca-a' + (a.ic ? ' fer' : '') + '"><i>' + icE(a.ic || a.i) + '</i><u>' + esc((a.hora ? a.hora + ' ' : '') + a.nom) + '</u></span>'; }).join('') + (ac.length > 3 ? '<small>i ' + (ac.length - 2) + ' més</small>' : ''));
@@ -56,27 +56,12 @@ function setmanaCal(w, r, Q, avui){ var cel = '', tira = '', IT = [], pos = func
   // un trajecte llarg que ve de la setmana d'abans
   Q.T.forEach(function(l){ if (l.d0 >= w || l.d1 < w || l.d1 <= l.d0) return; var b = Math.min(6, l.d1 - w); posa(0, b, b > 0 ? bitlletCal([l], 'llarg te') + plansSota(0, b) : '<em class="ar">' + (l.h1 ? esc(l.h1) : icTrans(l.t.tipus)) + '</em>', b > 0 ? '' : ' hora'); });
   for (k = 0; k < 7; k++) { var n = w + k, q = dd(n), dins = n >= r[0] && n <= r[1], ob = n === CAL_DIA, mes = q.getUTCDate() === 1 || n === r[0], G = GG[k], N = Q.T.filter(function(l){ return l.d0 === n && l.d1 > n; }), sota = PL[k] && G.length && !N.length;
-    G.forEach(function(g, i){ posa(k, k, solt(g.L) + g.des.map(function(l){ return '<em class="ds"><i>' + icTrans(l.t.tipus) + '</i>' + esc(l.h0 || '') + '</em>'; }).join('') + (sota && i === G.length - 1 ? PL[k] : ''), '', 'dia'); }); if (sota) PL[k] = '';
-    N.forEach(function(l){ var b = Math.min(6, l.d1 - w), h = b > k ? bitlletCal([l], 'llarg' + (l.d1 - w > 6 ? ' td' : '')) : solt([l]); if (G.length && PL[k]) GG[k] = G = []; posa(k, b, h + (b > k ? plansSota(k, b) : ''), '', b > k ? 'nit' : 'dia'); });
+    G.forEach(function(g, i){ posa(k, k, bitlletCal(g.L, '') + g.des.map(function(l){ return '<em class="ds"><i>' + icTrans(l.t.tipus) + '</i>' + esc(l.h0 || '') + '</em>'; }).join('') + (sota && i === G.length - 1 ? PL[k] : '')); }); if (sota) PL[k] = '';
+    N.forEach(function(l){ var b = Math.min(6, l.d1 - w), h = bitlletCal([l], b > k ? 'llarg' + (l.d1 - w > 6 ? ' td' : '') : ''); if (G.length && PL[k]) GG[k] = G = []; posa(k, b, h + (b > k ? plansSota(k, b) : '')); });
     if ((Q.P[n] || []).length) posa(k, k, '<i class="ca-h">' + ICO_CASA + '</i>');
-    if (PL[k]) posa(k, k, PL[k], ' pl', (Q.A[n] || []).length > 1 ? 'plans' : 'pla');
+    if (PL[k]) posa(k, k, PL[k], ' pl');
     cel += '<' + (dins ? 'button type="button" data-cdia="' + n + '" aria-expanded="' + ob + '" aria-label="' + esc(titolDia(n, Q)) + '"' : 'div aria-hidden="true"') + ' style="grid-column:' + (k + 1) + '" class="ca-d' + (dins ? '' : ' fora') + (n === avui ? ' avui' : '') + (ob ? ' ob' : '') + '"><b class="ca-n"><span>' + q.getUTCDate() + '</span>' + (mes ? '<small>' + MO[q.getUTCMonth()] + '</small>' : '') + '</b></' + (dins ? 'button' : 'div') + '>'; }
-  var nf = files(IT), ng = encaixa(IT);
-  return '<div class="ca-s' + (tira ? '' : ' senseb') + '" data-cs="' + w + '" style="--f:' + nf + ';--g:' + ng + '">' + cel + '<div class="ca-t" aria-hidden="true">' + tira + '</div>' +
-    IT.map(function(x){ return '<span aria-hidden="true" class="ca-f' + (x.f ? '' : ' f0') + (x.g ? '' : ' g0') + x.cl + '" style="grid-column:' + (x.a + 1) + '/span ' + (x.b - x.a + 1) + ';--rf:' + (x.f + 2) + ';--rg:' + (x.g + 2) + (x.m === 'dia' || x.m === 'pla' || x.m === 'plans' ? ';--x:' + (x.m === 'dia' ? x.p - x.a : x.p - x.v).toFixed(3) : '') + '">' + x.h + '</span>'; }).join('') + '</div>'; }
-/* a l'ordinador i a la tauleta: cada cosa, a la primera fila lliure dels seus dies */
-function files(IT){ var L = [0, 0, 0, 0, 0, 0, 0], k; IT.forEach(function(x){ x.f = Math.max.apply(null, L.slice(x.a, x.b + 1)); for (k = x.a; k <= x.b; k++) L[k] = x.f + 1; }); return Math.max(1, Math.max.apply(null, L)); }
-/* al mòbil, una columna és més estreta que un bitllet: el d'un trajecte de dia surt una mica pels costats (fa AMPLE columnes), centrat en el seu dia, i així queda tan baix com el d'un vol de nit.
-   Si topa amb el del costat, se separen (p, on comença cadascun) sense deixar mai de tapar el seu dia, i el dibuix d'un pla també s'aparta una mica; si així tampoc no hi caben, a la fila de sota */
-var AMPLE = 1.72;
-function encaixa(IT){ var L = [0, 0, 0, 0, 0, 0, 0], F = [];
-  IT.forEach(function(x){ var n = x.b - x.a + 1, dia = x.m === 'dia', pl = x.m === 'pla' ? .4 : x.m === 'plans' ? .56 : 0, w = x.w = dia ? AMPLE : x.m === 'nit' ? n : pl || .62, c = x.a + (n - w) / 2, k, R;
-    x.lo = dia ? Math.min(6.95 - w, Math.max(.05, x.a + 1 - w)) : pl ? x.a + .03 : c; x.hi = Math.max(x.lo, dia ? Math.min(x.a, 6.95 - w) : pl ? x.a + .97 - w : c); x.v = Math.max(x.lo, Math.min(x.hi, c));
-    var hiCap = function(R){ var e = 0; return R.length < 2 || R.every(function(y){ var p = Math.max(y.lo, e); e = p + y.w; return p < y.hi + .001; }); };
-    for (x.g = Math.max.apply(null, L.slice(x.a, x.b + 1)); R = (F[x.g] || []).concat([x]).sort(function(y, z){ return y.a - z.a; }), !hiCap(R); ) x.g++;
-    F[x.g] = R; for (k = x.a; k <= x.b; k++) L[k] = x.g + 1; });
-  F.forEach(function(R){ var e = 0, i; R.forEach(function(y){ y.p = Math.min(y.hi, Math.max(y.v, e)); e = y.p + y.w; }); for (e = 7, i = R.length - 1; i >= 0; i--) { R[i].p = Math.max(R[i].lo, Math.min(R[i].p, e - R[i].w)); e = R[i].p; } });
-  return Math.max(1, F.length); }
+  return '<div class="ca-s' + (tira ? '' : ' senseb') + '" data-cs="' + w + '" style="--f:' + Math.max(1, Math.max.apply(null, fila)) + '">' + cel + '<div class="ca-t" aria-hidden="true">' + tira + '</div>' + baix.replace(/<span class="ca-f/g, '<span aria-hidden="true" class="ca-f') + '</div>'; }
 /* la setmana on la franja és més ampla: allà s'hi escriu el nom */
 function onNom(f){ if (f.on == null) { var L = f.a + .5, R = f.b + .5, m = 0; for (var s = f.a - (wd(f.a) + 6) % 7; s < R; s += 7) { var am = Math.min(R, s + 7) - Math.max(L, s); if (am > m + .01) { m = am; f.on = s; } } } return f.on; }
 /* els noms que no hi caben es fan una mica més petits i, si encara no, en dues línies */
