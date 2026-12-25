@@ -423,8 +423,7 @@ function dibuixarMapa(){
         return F.reduce(function(c, n){ return c.then(function(){ return viu() ? geocodifica(n) : null; }); }, Promise.resolve()).then(function(){ if (F.length && viu()) { refer(); ordena(); } }); })
       .then(function(){ if (!viu()) return; noRepetir(); if (fora) { enquadra(cegues ? 1 : 700); ordena(); } posaHotels(); setTimeout(cercaFotos, 2500); }); };
     /* les fotos de cada parada, d'una en una i sense pressa: així ja hi són quan es toca */
-    var cercaFotos = function(){ if (!viu() || (navigator.connection && navigator.connection.saveData)) return; Object.keys(llocs).map(function(k){ return llocs[k]; }).filter(function(L){ return calGal(L.c, [L.ll[1], L.ll[0]]); }).sort(function(a, b){ return a.G[0].i - b.G[0].i; })
-      .reduce(function(cad, L){ return cad.then(function(){ if (!viu()) return; return new Promise(function(ok){ setTimeout(ok, 350); }).then(function(){ return viu() && buscaGal(L.c, [L.ll[1], L.ll[0]]); }).then(posaCercles, function(){}); }); }, Promise.resolve()); };
+    var cercaFotos = function(){ galCerca(Object.keys(llocs).map(function(k){ return llocs[k]; }).sort(function(a, b){ return a.G[0].i - b.G[0].i; }).map(function(L){ return { c: L.c, P: [L.ll[1], L.ll[0]] }; }), viu); };
     ara.neteja = function(){ atura(); clearTimeout(tFit); clearTimeout(tEnd); clearTimeout(tZum); sents.forEach(function(x){ m.off(x[0], x[1]); }); Object.keys(llocs).forEach(function(k){ llocs[k].mk.remove(); }); Object.keys(grups).forEach(function(k){ grups[k].mk.remove(); });
       treuVols(); m.getCanvas().style.cursor = ''; Object.keys(escM).forEach(function(k){ escM[k].mk.remove(); }); hotels.forEach(function(h){ h.remove(); }); if (nau) nau.remove(); m.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); };
     ara.obre = function(i){ if (P[i]) tria(clau(P[i]), i, true); };

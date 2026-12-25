@@ -118,10 +118,19 @@ function visor(c, n){ var m = $('#modal'), abans = document.activeElement; if (!
 /* baixa les primeres d'un lloc abans d'arribar-hi */
 function galPrepara(c){ galDe(c).slice(0, 2).forEach(function(f){ var x = new Image(); x.src = f.u; }); }
 
-/* ---------- als punts del mapa ----------
-   Cada dos segons i mig, un dels punts que es veuen passa a una altra foto del seu lloc. No si hi ha res obert, si es fa la ruta ni si s'ha demanat estalviar dades */
-var GAL_GIR = 0; if (!GAL_QUIET && !(navigator.connection && navigator.connection.saveData)) setInterval(function(){
-  var el = TAB === 'mapa' && !document.hidden && !OBERT && $('#mapa'); if (!el || /viatjant|vola|amb-fitxa/.test(el.className)) return;
-  var L = $$('.mp-f[data-fotoc]', el).filter(function(x){ return x.closest('.mp').style.visibility !== 'hidden' && x.querySelector('img.hi') && galDe(x.dataset.fotoc).length > 1; }); if (!L.length) return;
-  var x = L[GAL_GIR++ % L.length], F = galDe(x.dataset.fotoc), n = ((x.dataset.gi == null ? -1 : +x.dataset.gi) + 1) % F.length, im = new Image(); if (F[n].p === (fotoDe(x.dataset.fotoc) || {}).p && x.dataset.gi == null) n = (n + 1) % F.length;
-  im.alt = ''; im.className = 'gir'; im.onload = function(){ if (!x.isConnected) return; x.dataset.gi = n; x.appendChild(im); void im.offsetWidth; im.classList.add('hi'); setTimeout(function(){ $$('img', x).forEach(function(y){ if (y !== im) y.remove(); }); }, 1100); }; im.src = fotoPetita(F[n]); }, 2500);
+/* ---------- fotos que van canviant ----------
+   Als punts del mapa i a les franges del calendari: de tant en tant, un dels llocs que es veuen passa a una altra de les seves fotos, amb una fosa (cada lloc, més o menys cada deu segons).
+   No si hi ha res obert, si es fa la ruta ni si s'ha demanat estalviar dades o menys animacions */
+var GAL_VA = {}, GAL_GIR = 0, GAL_POQUES = GAL_QUIET || !!(navigator.connection && navigator.connection.saveData);
+/* la foto que li toca ara a un lloc: la mateixa al mapa i al calendari */
+function fotoAra(c){ var n = GAL_VA[clauFoto(c)], F = n == null ? null : galDe(c); return F && F[n] || fotoDe(c); }
+function galLlocs(){ var el = $('#mapa'); if (document.hidden || OBERT || (TAB === 'mapa' ? !el || /viatjant|vola|amb-fitxa/.test(el.className) : TAB !== 'cal')) return {};
+  var M = {}, alt = window.innerHeight - (petita() ? 60 : 0); $$(TAB === 'mapa' ? '#mapa .mp-f[data-fotoc]' : '.ca-b i[data-fotoc]').forEach(function(x){ var k = clauFoto(x.dataset.fotoc), r; if (galDe(k).length < 2 || !x.querySelector('img.hi')) return;
+    if (TAB === 'mapa') { if (x.closest('.mp').style.visibility === 'hidden') return; } else { r = x.getBoundingClientRect(); if (r.bottom < 0 || r.top > alt) return; } (M[k] = M[k] || []).push(x); }); return M; }
+function galGira(){ var M = galLlocs(), K = Object.keys(M), n = K.length; setTimeout(galGira, n ? Math.max(1500, 10000 / n) : 2500); if (!n) return;
+  var k = K[GAL_GIR++ % n], F = galDe(k), v = GAL_VA[k], j = v == null ? F[0].p === (fotoDe(k) || {}).p ? 1 : 0 : (v + 1) % F.length, u = TAB === 'mapa' ? fotoPetita(F[j]) : F[j].u, pre = new Image();
+  pre.onload = function(){ GAL_VA[k] = j; M[k].forEach(function(x){ if (!x.isConnected) return; var im = document.createElement('img'); im.alt = ''; im.className = 'gir'; im.src = u; x.appendChild(im); void im.offsetWidth; im.classList.add('hi');
+    setTimeout(function(){ $$('img', x).forEach(function(y){ if (y !== im) y.remove(); }); }, 1300); }); }; pre.src = u; }
+if (!GAL_POQUES) setTimeout(galGira, 2500);
+/* les que falten, d'una en una i sense pressa. L = [{ c: lloc, P: on és }] */
+function galCerca(L, segueix){ if (navigator.connection && navigator.connection.saveData) return Promise.resolve(); return L.filter(function(x){ return x.P && calGal(x.c, x.P); }).reduce(function(cad, x){ return cad.then(function(){ return new Promise(function(ok){ setTimeout(ok, 350); }); }).then(function(){ return segueix() && calGal(x.c, x.P) && buscaGal(x.c, x.P); }).then(posaCercles, function(){}); }, Promise.resolve()); }
