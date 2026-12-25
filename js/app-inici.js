@@ -22,13 +22,13 @@
     return '<i></i><i></i>' + (nom ? '<b class="tv-n">' + esc(nom) + '</b>' : '') + '<span class="tv-d">' + (n > 0 ? '<b>' + curt(i) + (i === f ? '' : ' – ' + curt(f)) + '</b><small>' + dd(f).getUTCFullYear() + ', ' + n + (n === 1 ? ' dia' : ' dies') + '</small>' : '<b>Sense dates</b>') + '</span>' +
       (c ? '<span class="tv-c"><b>' + c.n + '</b>' + (c.t ? '<small>' + c.t + '</small>' : '') + '</span>' : ''); }
 
-  var GRAD_HERO = 'linear-gradient(180deg,rgba(13,20,38,.42) 0%,rgba(13,20,38,.30) 35%,rgba(13,20,38,.74) 100%)';
+  var GRAD_HERO = 'linear-gradient(180deg,rgba(13,20,38,.34) 0%,rgba(13,20,38,.08) 34%,rgba(13,20,38,.6) 66%,rgba(13,20,38,.9) 100%)';
   var GRAD_PC = 'linear-gradient(0deg,rgba(13,20,38,.78) 0%,rgba(13,20,38,.2) 60%,rgba(13,20,38,.04) 85%)';
 
   /* ---------- capçalera: una foto diferent cada vegada ---------- */
-  var fh = VW.fotoAtzar();
-  VW.fons($('#bg'), fh, GRAD_HERO, window.innerWidth > 1400 ? 2400 : window.innerWidth > 900 ? 1920 : 1200);
-  $('#credit').innerHTML = 'Foto: ' + esc(VW.foto(fh).nom) + ' · <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>';
+  function fotoHero(){ if ($('#credit').innerHTML) return; var fh = VW.fotoAtzar();
+    VW.fons($('#bg'), fh, GRAD_HERO, window.innerWidth > 1400 ? 2400 : window.innerWidth > 900 ? 1920 : 1200);
+    $('#credit').innerHTML = 'Foto: ' + esc(VW.foto(fh).nom) + ' · <a href="https://www.pexels.com" target="_blank" rel="noopener">Pexels</a>'; }
 
   /* ---------- els teus viatges ---------- */
   /* el segell d'un viatge que ja s'ha fet: «FET», amb el mes i l'any */
@@ -39,7 +39,7 @@
   function endreca(L){ var a = avui(), v = function(r){ var i = dn(r.inici), f = dn(r.final); return i == null ? [1, 0] : (f == null ? i : f) < a ? [2, -i] : [0, i]; };
     return L.slice().sort(function(x, y){ var p = v(x), q = v(y); return p[0] - q[0] || p[1] - q[1]; }); }
   function pintarViatges(){ var recs = endreca(VW.viatgesRecordats()), resta = recs.slice(1);
-    $('#trips').innerHTML = recs.length ? targeta(recs[0], true) : ''; $('#s_trips').hidden = !recs.length; $('#main').classList.toggle('sense', !recs.length); $('#hero').classList.toggle('buida', !recs.length); $('#lema').hidden = !!recs.length;
+    $('#trips').innerHTML = recs.length ? targeta(recs[0], true) : ''; $('#s_trips').hidden = !recs.length; $('#main').classList.toggle('sense', !recs.length); $('#hero').classList.toggle('buida', !recs.length); $('#lema').hidden = !!recs.length; document.documentElement.classList.toggle('amb', !!recs.length); $('#h1').textContent = recs.length > 1 ? 'Els teus viatges' : recs.length ? 'El teu viatge' : 'Organitzador de viatges'; if (!recs.length) fotoHero();
     var m = $('#mes'); if (m) m.remove(); if (resta.length) $('.accs').insertAdjacentHTML('beforebegin', '<section id="mes"><h2 class="mes-h">Més viatges</h2><div class="trips">' + resta.map(function(r){ return targeta(r); }).join('') + '</div></section>');
     recs.forEach(function(r){ var el = $('.tv[data-id="' + r.id + '"] .tv-f'); if (r.port) VW.portada.fons(el, r.port, GRAD_PC); else VW.portada.auto(r.nom, [], r.inici).then(function(c){ VW.portada.fons(el, c, GRAD_PC); }, function(){ VW.portada.fons(el, { id: 'cala' }, GRAD_PC); }); });
     return recs;

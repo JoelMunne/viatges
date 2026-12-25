@@ -2673,6 +2673,10 @@ body.tancat #main{view-transition-name:requadre}
 .ca-b::before{content:'';position:absolute;z-index:1;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);pointer-events:none}
 .ca-dw{font-size:13.5px}
 .cdr.amb-foto header{border-bottom:0}
+/* el dia obert: la data, el nom i a sota quin dia és i el temps, tot en dues files; amb foto, a baix de tot, com les parades de l'itinerari */
+.cdr header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 14px;align-items:center}
+.cdr-d{grid-row:1/3;align-self:center}.cdr-n{display:contents;text-shadow:0 1px 10px rgba(13,20,38,.6)}.cdr-n>b{position:relative;z-index:1;grid-area:1/2;align-self:end;letter-spacing:-.015em}.cdr-n>span{position:relative;z-index:1;grid-area:2/2/3/4;align-self:start;margin-top:0}.cdr header>.cdr-b{grid-area:1/3;align-self:start}
+.cdr.amb-foto header{min-height:136px;align-content:end;padding:14px 14px 13px}.cdr.amb-foto header>.cdr-b{position:absolute!important;z-index:1;grid-area:auto;top:11px;right:11px}.cdr.amb-foto .cdr-n>b{grid-area:1/2/2/4}
 
 /* ---------- l'itinerari ---------- */
 .amb-foto>header{min-height:150px;border-bottom:0;padding:14px 16px 14px}
@@ -2691,6 +2695,9 @@ body.tancat #main{view-transition-name:requadre}
 .mg-play{background:var(--vidre);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:inset 0 0 0 .8px rgba(255,255,255,.18),0 10px 24px -8px rgba(15,24,42,.55)}
 .mfit{border-radius:22px}.mfit>.mf-gf{border-bottom:0;border-radius:22px 22px 0 0}
 .mapa-gran{border-radius:22px;box-shadow:var(--ombra)}
+/* què es veu a la foto: una etiqueta de vidre, que es llegeix sobre qualsevol foto */
+.gf-t,.mfit.viu .gf-t{right:auto;max-width:calc(100% - 68px);gap:0;border-radius:99px;background:rgba(18,26,46,.4);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:inset 0 0 0 .8px rgba(255,255,255,.2)}
+.gf-t .rv-cred{width:27px;height:27px;background:none}.gf-t b{margin:0;padding:0 12px 1px 0;line-height:26px;text-shadow:none}.gf-t .rv-cred[hidden]+b{padding-left:12px}.gf-t b:empty,.gf-t:not(:has(.rv-cred:not([hidden]),b:not(:empty))){display:none}
 
 /* ---------- finestres ---------- */
 .scrim{background:rgba(17,25,45,.5)}
@@ -2769,11 +2776,11 @@ try { var _id = decodeURIComponent(location.hash.slice(1)).toLowerCase(), _s = (
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798241786"></script>
-<script src="js/icones.js?v=1798241786"></script>
-<script src="js/monedes.js?v=1798241786"></script>
-<script src="js/portada.js?v=1798241786"></script>
-<script src="js/servidor.js?v=1798241786"></script>
+<script src="js/comu.js?v=1798242312"></script>
+<script src="js/icones.js?v=1798242312"></script>
+<script src="js/monedes.js?v=1798242312"></script>
+<script src="js/portada.js?v=1798242312"></script>
+<script src="js/servidor.js?v=1798242312"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -3232,29 +3239,29 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/passos.js?v=1798241786"></script>
-<script src="js/app-viatge.js?v=1798241786"></script>
-<script src="js/extres.js?v=1798241786"></script>
-<script src="js/llocs.js?v=1798241786"></script>
-<script src="js/diners.js?v=1798241786"></script>
-<script src="js/fotos.js?v=1798241786"></script>
-<script src="js/itinerari.js?v=1798241786"></script>
-<script src="js/idees.js?v=1798241786"></script>
-<script src="js/calendari.js?v=1798241786"></script>
-<script src="js/formes.js?v=1798241786"></script>
-<script src="js/preus.js?v=1798241786"></script>
-<script src="js/fer.js?v=1798241786"></script>
-<script src="js/escales.js?v=1798241786"></script>
-<script src="js/fusos.js?v=1798241786"></script>
-<script src="js/paisos.js?v=1798241786"></script>
-<script src="js/aerolinies.js?v=1798241786"></script>
-<script src="js/solapa.js?v=1798241786"></script>
-<script src="js/resum.js?v=1798241786"></script>
-<script src="js/omplir.js?v=1798241786"></script>
-<script src="js/avui.js?v=1798241786"></script>
-<script src="js/galeria.js?v=1798241786"></script>
-<script src="js/camins.js?v=1798241786"></script>
-<script src="js/mapa.js?v=1798241786"></script>
-<script src="js/pell.js?v=1798241786"></script>
+<script src="js/passos.js?v=1798242312"></script>
+<script src="js/app-viatge.js?v=1798242312"></script>
+<script src="js/extres.js?v=1798242312"></script>
+<script src="js/llocs.js?v=1798242312"></script>
+<script src="js/diners.js?v=1798242312"></script>
+<script src="js/fotos.js?v=1798242312"></script>
+<script src="js/itinerari.js?v=1798242312"></script>
+<script src="js/idees.js?v=1798242312"></script>
+<script src="js/calendari.js?v=1798242312"></script>
+<script src="js/formes.js?v=1798242312"></script>
+<script src="js/preus.js?v=1798242312"></script>
+<script src="js/fer.js?v=1798242312"></script>
+<script src="js/escales.js?v=1798242312"></script>
+<script src="js/fusos.js?v=1798242312"></script>
+<script src="js/paisos.js?v=1798242312"></script>
+<script src="js/aerolinies.js?v=1798242312"></script>
+<script src="js/solapa.js?v=1798242312"></script>
+<script src="js/resum.js?v=1798242312"></script>
+<script src="js/omplir.js?v=1798242312"></script>
+<script src="js/avui.js?v=1798242312"></script>
+<script src="js/galeria.js?v=1798242312"></script>
+<script src="js/camins.js?v=1798242312"></script>
+<script src="js/mapa.js?v=1798242312"></script>
+<script src="js/pell.js?v=1798242312"></script>
 </body>
 </html>

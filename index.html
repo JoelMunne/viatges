@@ -58,11 +58,24 @@ button{cursor:pointer}
 .hero{position:relative;overflow:hidden;background:var(--ink);color:#fff}
 .bg{position:absolute;inset:0;background:var(--ink) center/cover no-repeat;transform-origin:60% 40%;animation:kb 18s cubic-bezier(.3,0,.5,1) both}@keyframes kb{to{transform:scale(1.08)}}
 .hero-in{position:relative;width:min(1040px,100% - 2 * max(4vw,18px));margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + clamp(56px,8vw,92px)) 0 clamp(24px,3.4vw,38px)}
-.hero h1{font:800 clamp(38px,6.4vw,68px)/.98 var(--display);letter-spacing:-.036em;margin:0;text-shadow:0 2px 18px rgba(9,18,36,.45)}
+.hero h1{font:800 clamp(42px,7.4vw,92px)/.95 var(--display);text-wrap:balance;letter-spacing:-.036em;margin:0;text-shadow:0 2px 18px rgba(9,18,36,.45)}
 .hero p{margin:10px 0 0;max-width:48ch;font-size:clamp(16px,1.5vw,18px);line-height:1.45;text-wrap:balance;color:rgba(255,255,255,.88);text-shadow:0 1px 10px rgba(9,18,36,.6)}
-.hero.buida .hero-in{padding-top:calc(env(safe-area-inset-top,0px) + clamp(170px,36vh,400px))}
 .credit{position:absolute;right:max(2vw,14px);top:calc(env(safe-area-inset-top,0px) + 10px);font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 6px rgba(0,0,0,.5)}
 .credit a{color:inherit}
+/* sense cap viatge: la foto a tota la pantalla i, a baix, les dues opcions (com la pantalla d'entrada d'un viatge) */
+html:not(.amb){background:#131C34}
+html:not(.amb) body{display:flex;flex-direction:column;justify-content:flex-end;min-height:100vh;min-height:100svh;background:none}
+html:not(.amb) .hero{position:static;overflow:visible;background:none}
+html:not(.amb) .bg{position:fixed;z-index:-1;bottom:auto;height:100vh;height:100lvh}
+html:not(.amb) .hero-in{padding:calc(env(safe-area-inset-top,0px) + 72px) 6px clamp(20px,2.6vw,30px)}
+html:not(.amb) main{padding:0 0 calc(env(safe-area-inset-bottom,0px) + clamp(14px,6vh,72px))}
+/* amb viatges: la foto és la del viatge, i a dalt només hi va el títol */
+.logo{display:none}
+.amb .hero{background:none;color:var(--ink);overflow:visible}.amb .bg,.amb .credit,.amb #lema{display:none}
+.amb .hero-in{display:flex;align-items:center;gap:15px;padding:calc(env(safe-area-inset-top,0px) + clamp(24px,4.6vw,52px)) 0 0}
+.amb .hero h1{font-size:clamp(34px,4.8vw,54px);line-height:1.05;text-shadow:none}
+.amb .logo{display:block;flex:none;width:clamp(46px,5vw,58px);height:auto;filter:drop-shadow(0 8px 12px rgba(27,38,64,.24))}
+.amb main{padding-top:clamp(18px,2.6vw,30px)}
 
 /* ---------- cos ---------- */
 main{width:min(1040px,100% - 2 * max(4vw,14px));margin:0 auto;padding:26px 0 calc(env(safe-area-inset-bottom,0px) + 56px)}
@@ -91,7 +104,7 @@ a.tv{transition:transform .18s ease,box-shadow .18s ease}
 .tv.mort{opacity:.62}.tv.mort .tv-c{display:none}
 .trips{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
 .trips .gran{grid-column:1/-1}
-.gran .tv-f{min-height:clamp(210px,30vw,300px);padding:22px 24px}
+.gran .tv-f{min-height:clamp(230px,33vw,360px);padding:22px 24px}
 .gran .tv-f h3{font-size:clamp(28px,4.4vw,44px);line-height:1.03;letter-spacing:-.025em;max-width:16ch}
 .gran .tv-b{padding:18px 24px 19px}.gran .tv-b b{font-size:20px}.gran .tv-c b{font-size:44px}.gran.ara .tv-c b{font-size:32px}
 @media (min-width:800px){
@@ -236,7 +249,7 @@ label.opc small{color:var(--muted);font-size:13.5px;line-height:1.4}
   .tv:not(.gran):not(.prova) .tv-b>i:nth-of-type(1){left:-9px;top:-9px}.tv:not(.gran):not(.prova) .tv-b>i:nth-of-type(2){left:-9px;right:auto;top:auto;bottom:-9px}
   .tv:not(.gran):not(.prova) .tv-c{text-align:left}.tv:not(.gran):not(.prova) .tv-c b{font-size:15px;display:inline}.tv:not(.gran):not(.prova) .tv-c small{display:inline;margin-left:5px}
   .tv:not(.gran):not(.prova) .tv-d b{font-size:14.5px;font-weight:500;font-family:var(--body);color:rgba(255,255,255,.86);display:inline}.tv:not(.gran):not(.prova) .tv-d small{display:inline;margin-left:5px}
-  .gran .tv-f{min-height:236px;padding:18px 20px}.gran .tv-b{padding:16px 20px 17px}
+  .gran .tv-f{min-height:min(46vh,340px);padding:20px}.gran .tv-f h3{font-size:clamp(31px,9.2vw,40px);line-height:1}.gran .tv-b{padding:16px 20px 17px}
   .accs{gap:10px}
   .scrim{padding:0;align-items:flex-end}
   .wiz{border-radius:22px 22px 0 0;max-height:94vh;max-height:94dvh;width:100%}
@@ -283,18 +296,19 @@ label.f input:focus,label.f select:focus,.sub-nou input:focus,.sub-nou select:fo
 </style>
 </head>
 <body>
+<script>/* qui ja té viatges desats els veu de seguida, sense la portada */ try { if (Object.keys(JSON.parse(localStorage.getItem('vw-sessions') || '{}') || {}).length) document.documentElement.className = 'amb'; } catch (e) { }</script>
 <header class="hero" id="hero">
   <div class="bg" id="bg" aria-hidden="true"></div>
   <div class="hero-in">
-    <h1>Organitzador de viatges</h1>
+    <img class="logo" src="img/icona.svg" width="48" height="48" alt="">
+    <h1 id="h1">Organitzador de viatges</h1>
     <p id="lema">El mapa, el calendari, l’itinerari i els comptes de cada viatge, en un sol lloc.</p>
   </div>
   <span class="credit" id="credit"></span>
 </header>
 
 <main id="main">
-  <section aria-labelledby="h_trips" id="s_trips">
-    <h2 class="sr" id="h_trips">Els teus viatges</h2>
+  <section aria-labelledby="h1" id="s_trips">
     <div class="trips" id="trips"></div>
   </section>
   <div class="accs">
@@ -396,7 +410,7 @@ label.f input:focus,label.f select:focus,.sub-nou input:focus,.sub-nou select:fo
   </div>
 </div>
 
-<script src="js/comu.js?v=1798241786"></script><script src="js/icones.js?v=1798241786"></script><script src="js/monedes.js?v=1798229396"></script><script src="js/portada.js?v=1798241786"></script>
-<script src="js/app-inici.js?v=1798241786"></script>
+<script src="js/comu.js?v=1798242312"></script><script src="js/icones.js?v=1798242312"></script><script src="js/monedes.js?v=1798229396"></script><script src="js/portada.js?v=1798242312"></script>
+<script src="js/app-inici.js?v=1798242312"></script>
 </body>
 </html>
