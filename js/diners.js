@@ -385,17 +385,16 @@ function filaFet(d){ return '<li class="qd">' + cara(d.de, 'fet') + '<span class
 function avisPagament(k, o){ var fp = faltaPag(k, o); if (fp) return potEditar() ? '<button class="pin falta anar" data-posapag="' + k + '|' + esc(o.id) + '">' + (fp === 'Falta dir qui ho paga' ? 'Dir qui ho paga' : fp === 'Falta posar el preu' ? 'Posar el preu' : 'Posar el pagament') + ' →</button>' : ''; if (alFinal(k, o)) return ''; var nom = {}; partsDe(k, o).forEach(function(p){ if (!p.fet && p.q > .004) nom[p.de] = 1; }); var f = Object.keys(nom).length;
   return f ? '<button class="pin falta anar" data-anarres="' + KIND[k] + '|' + esc(idNet(o.id)) + '">' + (f === 1 ? 'Falta 1' : 'Falten ' + f) + ' per pagar →</button>' : ''; }
 
-/* =================== PESTANYA «RESUM» =================== */
-var QUI_R = '';
+/* =================== PESTANYA «RESUM»: ELS DINERS =================== (l'altra vista, «El viatge», és a js/resum.js) */
+var QUI_R = '', CPS_OB = false;
 var ICO_XLS = '<span class="xls-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7M8.5 15.5h7M12 12.5v6"/></svg><svg class="xls-fl" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5v6M3.5 6.2 6 8.7l2.5-2.5"/></svg></span>';
 /* un apartat: el títol fora i el contingut a la caixa blanca */
 function apartat(t, cos, dreta, cl){ return '<section class="tg obert ap' + (cl ? ' ' + cl : '') + '"><div class="ap-cap"><h3>' + t + '</h3>' + (dreta || '') + '</div><div class="tg-cos">' + cos + '</div></section>'; }
 /* sense cap reserva ni cap despesa, l'Excel sortiria buit */
 function hiHaExcel(){ return !!despesesDia().length || KS_RES.some(function(k){ return llista(k).some(function(o){ return !o.pla; }); }); }
 function pintarDin(){
-  var M = membres(), nM = M.length || 1, total = totalViatge();
-  var h = '<div class="col"><div class="bar bar-xl"><h2>Resum econòmic</h2>' + (hiHaExcel() ? '<button class="chipbtn xlsbtn" data-xlsx="1" title="Descarregar el resum en un Excel">' + ICO_XLS + '<span><span class="lt">Descarregar </span>Excel</span></button>' : '') + '</div>';
-  if (!hiHaDespeses()) return h + '<div class="empty">Encara no hi ha cap despesa. Quan afegiu allotjaments, transports, menjars, taxis… aquí veureu el resum.</div></div>';
+  var M = membres(), nM = M.length || 1, total = totalViatge(), h = '';
+  if (!hiHaDespeses()) return '<div class="empty">Encara no hi ha cap despesa. Quan afegiu allotjaments, transports, menjars, taxis… aquí veureu en què se’n van els diners.</div>';
   // el cost real de cada persona (cadascú pot anar a reserves diferents i compartir despeses diferents) o la mitjana del grup
   var CP = costPersones(), qui = QUI_R && M.indexOf(QUI_R) >= 0 ? QUI_R : '';
   var ara = catsTot().map(function(c){ return { c: c, v: qui ? CP[qui].cats[c.k || c.sub] || 0 : catVal(c) / nM }; }).filter(function(x){ return x.v > 0.004; }).sort(function(a, b){ return b.v - a.v; });
@@ -407,10 +406,10 @@ function pintarDin(){
       : '<small>Total del viatge</small><b>' + eur(total) + '</b><small>' + plural(nM, 'persona', 'persones') + '</small>') + '</div></div>';
   if (ara.length) h += apartat('En què se’n va', '<div class="rs-d">' + donut(ara.map(function(x){ return { k: x.c.k || x.c.sub, n: x.c.n, c: x.c.c, v: x.v }; }), meu, qui ? 'en total' : 'per persona') + '</div><ul class="rs-l">' + ara.map(function(x){
     return '<li data-tp="' + esc(x.c.k || x.c.sub) + '" style="--c:' + x.c.c + '"><span class="tg-ic" aria-hidden="true">' + icE(x.c.ic) + '</span><span class="rs-n"><b>' + esc(x.c.n) + '</b><small>' + pcM(x.v) + '</small></span><span class="rs-q"><b>' + eur(x.v) + '</b>' + (qui ? '' : '<small>' + eur(x.v * nM) + ' en total</small>') + '</span></li>'; }).join('') + '</ul>', '', 'rs-tp');
-  h += grafDies() + panellPersones();
+  h += grafDies();
   var LL = costPerLloc();
   if (LL.length) h += apartat('Cost per nit i persona a cada lloc', barres(LL.map(function(L){ return { n: L.c, s: plural(L.nits, 'nit', 'nits'), v: L.a, c: color(L.c) }; })));
-  return h + grafActivitats() + '</div>'; }
+  return h + grafActivitats() + panellPersones(); }
 /* una fila per cosa: què és, la barra i l'import */
 function barres(L, max){ var mx = L.reduce(function(a, x){ return Math.max(a, x.v); }, 0) || 1;
   return '<ul class="br">' + (max ? L.slice(0, max) : L).map(function(x){ return '<li><i class="br-c" style="background:' + (x.c || '#A9B4BF') + '"></i><span class="br-n"><b>' + esc(x.n) + '</b><small>' + esc(x.s) + '</small></span><span class="br-t" aria-hidden="true"><i style="width:' + Math.max(1.5, x.v / mx * 100).toFixed(1) + '%"></i></span><b class="br-q">' + eur(x.v) + '</b></li>'; }).join('') + '</ul>'; }
@@ -421,6 +420,8 @@ function grafActivitats(){ var fila = function(nom, s, n, v){ return { n: nom ||
 /* un sol compte per persona, amb tot: el que li costa, el que ha pagat i el que falta. Tocant-lo es veu a qui ha de pagar */
 function panellPersones(){
   var X = deutes(), R = comptesPersona(X), M = membres(), mx = M.reduce(function(a, m){ return Math.max(a, Math.abs(R[m].saldo)); }, 0) || 1;
+  var cap = '<button type="button" class="ap-bt" data-cpsob="1" aria-expanded="' + CPS_OB + '"><span class="cares-m" aria-hidden="true">' + M.slice(0, 5).map(function(m){ return cara(m); }).join('') + (M.length > 5 ? '<i class="cara mes">+' + (M.length - 5) + '</i>' : '') + '</span>' + CHEV + '</button>';
+  if (!CPS_OB) return '<section class="tg ap cps tanc"><div class="ap-cap"><h3>Comptes de cada persona</h3>' + cap + '</div></section>';
   return apartat('Comptes de cada persona', '<div class="cps-h" aria-hidden="true"><span></span><span>Persona</span><span>Li costa</span><span>Ha pagat</span><span></span><span>Saldo</span></div><ul>' + M.map(function(m){
     var r = R[m], v = Math.round(r.saldo * 100) / 100, pos = v >= RES_ES, neg = v <= -RES_ES, ob = !!CP_OB[m];
     var seus = function(L, t){ return L.filter(function(d){ return d.de === m || d.a === m; }).sort(function(a, b){ return (b.de === m) - (a.de === m); }).map(function(d){
@@ -430,7 +431,7 @@ function panellPersones(){
       '<span class="cp-b" aria-hidden="true"><i class="' + (pos ? 'p' : 'n') + '" style="width:' + Math.min(50, Math.abs(v) / mx * 50) + '%"></i></span>' +
       '<span class="cp-s ' + (pos ? 'pos' : neg ? 'neg' : 'zero') + '">' + (pos ? '<small>Li han de tornar</small><b>' + eur(v) + '</b>' : neg ? '<small>Ha de pagar</small><b>' + eur(-v) + '</b>' : '<b>Al dia</b>') + '</span>' + CHEV + '</button>' +
       (ob ? det ? '<ul class="cp-d">' + det + '</ul>' : '<p class="qd-ok">✓ Ni deu res ni li deuen res.</p>' : '') + '</li>'; }).join('') + '</ul>' +
-    (X.ara.length + X.fi.length ? '<button class="linkbtn tg-mes" data-anartab="desp" data-vmset="deutes">Marcar pagaments a Despeses</button>' : ''), '', 'cps'); }
+    (X.ara.length + X.fi.length ? '<button class="linkbtn tg-mes" data-anartab="desp" data-vmset="deutes">Marcar pagaments a Despeses</button>' : ''), cap, 'cps'); }
 /* el que costa cada dia, per tipus · qui = una persona: la seva part; sense: la mitjana per persona. El que es paga abans o després del viatge té la seva columna,
    i així la suma de totes és el cost per persona de dalt */
 function despesaDies(qui){

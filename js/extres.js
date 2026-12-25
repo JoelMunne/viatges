@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798233723';   // la posa build.py
+var VW_VERSIO = '1798237075';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -307,7 +307,13 @@ var AJUDES = {
   'Despeses': 'Tot el que costa el viatge. Toca una despesa per veure qui ha pagat, marcar un pagament o editar-la.<br><br>Sempre hi ha algú que avança els diners. La resta li torna la seva part de dues maneres:<br><b>Ara</b>: cadascú li paga i ho marca (i, si vol, hi penja el comprovant). És el normal en hotels i vols.<br><b>Al final del viatge</b>: queda apuntat i es passen comptes al final. És el normal en menjars, taxis i compres.<br><br>Cada cercle és una persona: <b>taronja</b> si ha de pagar ara, <b>blau</b> si ho farà al final i <b>verd</b> si ja ha pagat o és qui ha avançat els diners.<br><br>A <b>Qui deu a qui</b> hi ha tot el que falta per pagar.<br><br>Un vol, un tren o un bus entre ciutats s’afegeix com a reserva, i així surt al calendari i al mapa. Un taxi o un tuk-tuk per la ciutat, com a «Taxis i desplaçaments».',
   'Per pagar ara': 'Les parts que cadascú encara ha de tornar a qui va avançar els diners. Toca la persona quan hagi fet el bizum o la transferència. Si voleu, hi podeu penjar el comprovant. Si una persona en deu més d’una a la mateixa, es paguen totes juntes.',
   'Al final del viatge': 'Les despeses apuntades per passar comptes al final (menjars, taxis, compres…). En lloc de tornar-les una per una, la web calcula els mínims pagaments perquè tothom quedi en paus. Canvia sol cada cop que s’apunta una despesa. Toca la persona quan ho hagi pagat.',
-  'Resum econòmic': 'Quant costa el viatge per persona i en què se’n van els diners. «p.p.» vol dir per persona. Amb «Descarregar Excel» tens un full de càlcul amb tot el detall per mirar-lo o enviar-lo.',
+  'Resum': '<b>El viatge</b>: els països, el que encara falta, què heu de fer abans de marxar i quan, i el que cal saber de cada lloc.<br><br><b>Els diners</b>: quant costa a cadascú i en què se’n va.<br><br>Surt sol del que hi ha apuntat al viatge. Amb <b>Excel</b> us en baixeu tot el detall.',
+  'Què falta': 'El que encara no està reservat, el que se solapa i el que queda per pagar. Toca una fila per arreglar-ho.<br><br>El cercle diu quina part de les nits i dels trajectes ja està reservada.',
+  'Abans de marxar': 'Què ha de fer cadascú i quan, segons els països on aneu, i les dates de les vostres reserves.<br><br>Toca el cercle quan ho hagis fet. Les marques es guarden només en aquest dispositiu: cadascú té les seves.',
+  'Durant el viatge': 'El que encara us queda per fer. Toca el cercle quan ho hagis fet: la marca es guarda només en aquest dispositiu.',
+  'Cada país': 'Toca una casella per veure’n el detall.<br><br>Els visats surten de Passport Index; la salut, del CDC i del Ministeri d’Exteriors; els endolls i les emergències, de la Viquipèdia. Revisat el desembre del 2026.<br><br><b>Les normes canvien</b>: abans de marxar, mireu sempre la web oficial.',
+  'El temps que hi farà': 'La temperatura de nit i de dia, i quants dies de cada 10 hi plou, en aquelles mateixes dates (mitjana dels últims 5 anys). Ho dona <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.',
+  'La maleta': 'El que us farà falta segons el temps que hi farà, els endolls i els països on aneu. Marca el que ja hi tens: es guarda només en aquest dispositiu.',
   'En què se’n va': 'Quina part dels diners va a cada cosa. Passa per sobre d’un tipus (o toca’l) per veure’n el percentatge al formatge.',
   'Despesa per dia i persona': 'El que costa cada dia, de mitjana, a cada persona. L’allotjament es reparteix entre les nits i els transports compten el dia que surten (amb «Sense transports» els amagues, perquè els vols fan pujar molt la barra). Toca un dia per veure’n el detall.',
   'Comptes de cada persona': '<b>Li costa</b>: la seva part de totes les despeses. <b>Ha pagat</b>: els diners que ha posat (també les reserves que paga ell), descomptant els que ja li han tornat. <b>Saldo</b>: el que encara ha de pagar o el que li han de tornar. Toca una persona per veure a qui.',

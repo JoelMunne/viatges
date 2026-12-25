@@ -28,9 +28,11 @@ function baixaPaisos(){ if (PAIS_VA) return; var q = Object.keys(PAIS_FALTA).fil
   var r = GEOQ.then(function(){ return fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=3&accept-language=ca&lat=' + p[0] + '&lon=' + p[1]).then(function(x){ return x.json(); }); }).then(function(j){ var cc = String((j.address || {}).country_code || '').toUpperCase(); PAIS_XY[q] = cc || '-'; try { localStorage.setItem('vw-pais', JSON.stringify(PAIS_XY)); } catch (e) { }
       if (cc && D && TAB === 'din' && !OBERT) pintar(); }, function(){ });
   GEOQ = r.then(function(){ return new Promise(function(ok){ setTimeout(ok, 1100); }); }); r.then(function(){ PAIS_VA = false; baixaPaisos(); }); }
-/* els països del viatge, en l'ordre que es trepitgen: { cc, llocs, nits, de, a, dies: [[de, a]…] }. Si encara no hi ha cap parada, els que digui el nom del viatge («Japó 2027») */
-function paisosViatge(){ var V = {}, R = []; paradesRuta().forEach(function(p){ var cc = paisDe(p.c), x; if (!cc) return; x = V[cc]; if (!x) R.push(x = V[cc] = { cc: cc, llocs: [], nits: 0, de: p.e, a: p.s, dies: [] });
-    if (x.llocs.indexOf(p.c) < 0) x.llocs.push(p.c); x.nits += p.nits; if (p.e != null) x.dies.push([p.e, p.s == null ? p.e : p.s]); if (p.e != null && (x.de == null || p.e < x.de)) x.de = p.e; if (p.s != null && (x.a == null || p.s > x.a)) x.a = p.s; });
+/* els països del viatge, en l'ordre que es trepitgen: { cc, llocs, nits, de, a, dies: [[de, a]… un per cada entrada al país] }. Si encara no hi ha cap parada, els que digui el nom del viatge («Japó 2027») */
+function paisosViatge(){ var V = {}, R = [], abans = ''; paradesRuta().forEach(function(p){ var cc = paisDe(p.c), x, u; if (!cc) return; x = V[cc]; if (!x) R.push(x = V[cc] = { cc: cc, llocs: [], nits: 0, de: p.e, a: p.s, dies: [] });
+    if (x.llocs.indexOf(p.c) < 0) x.llocs.push(p.c); x.nits += p.nits; u = x.dies[x.dies.length - 1];
+    if (p.e != null) { if (abans === cc && u) { u[0] = Math.min(u[0], p.e); u[1] = Math.max(u[1], p.s == null ? p.e : p.s); } else x.dies.push([p.e, p.s == null ? p.e : p.s]); } abans = cc;   // dies: un tros per cada cop que s'hi entra
+    if (p.e != null && (x.de == null || p.e < x.de)) x.de = p.e; if (p.s != null && (x.a == null || p.s > x.a)) x.a = p.s; });
   if (!R.length) { var W = String(((D || {}).config || {}).nom || '').split(/[\s,;:·\-–—&+()/]+/).filter(Boolean), fet = {}; W.forEach(function(w, i){ for (var n = 3; n > 0; n--) { var cc = i + n <= W.length && ccNom(W.slice(i, i + n).join(' ').replace(/^(d|l)[’']/i, '')); if (cc && !fet[cc]) { fet[cc] = 1; R.push({ cc: cc, llocs: [], nits: 0, de: null, a: null, dies: [] }); return; } } }); }
   return R; }
 /* les monedes que tenen més sentit, per ordre: la del viatge, les dels països on s'és ara, la resta de països i les que ja s'han fet servir */
