@@ -19,7 +19,7 @@ var SV = {
   partics: function(S, r){ var e = r.estats || {}; return (S.config.membres || []).filter(function(m){ return e[m] && e[m] !== 'no'; }); },
   total: function(o){ return (o.reserves || []).reduce(function(a, r){ return a + (parseFloat(r.preu) || 0); }, 0); },
   diferencia: function(S, o){
-    if ((o.reserves || []).length < 2 || !opcS(S, 'mitjana')) return null; var u = {};
+    if ((o.reserves || []).length < 2 || !(typeof o.igual === 'boolean' ? o.igual : opcS(S, 'mitjana'))) return null; var u = {};
     o.reserves.forEach(function(r){ SV.partics(S, r).forEach(function(m){ u[m] = 1; }); });
     var n = Object.keys(u).length; if (!n) return null; var q = SV.total(o) / n, mes = null, menys = null;
     o.reserves.forEach(function(r){ var x = q * SV.partics(S, r).length - (parseFloat(r.preu) || 0); if (x > .005 && (!mes || x > mes.x)) mes = { r: r, x: x }; if (x < -.005 && (!menys || x < menys.x)) menys = { r: r, x: x }; });
@@ -88,7 +88,7 @@ var SERV = {
           if (jaP.length && !admin) throw new Error(diu(jaP) + rv.pagador + '. Només el propietari del viatge pot treure aquesta reserva.');
           fora = fora.concat(SV.arxiusItem({ reserves: [rv] })); });
         if (vell) { nou.saldada = vell.saldada; nou.difComp = vell.difComp; }
-        if (nou.reserves.length < 2) { if (nou.difComp) fora.push(nou.difComp.id); delete nou.difComp; delete nou.saldada; }
+        if (nou.reserves.length < 2) { if (nou.difComp) fora.push(nou.difComp.id); delete nou.difComp; delete nou.saldada; delete nou.igual; }
         if (vell) L[L.indexOf(vell)] = nou; else L.push(nou);
         SV.colorsNous(S); idFinal = id;
       }).then(function(){ VIATGE.esborrar(fora); return { id: idFinal, dades: SV.copia(VIATGE.estat) }; })

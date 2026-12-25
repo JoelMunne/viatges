@@ -533,6 +533,8 @@ function canvisWeb(){ if (CANVIS_WEB) return CANVIS_WEB;
     .catch(function(e){ CANVIS_WEB = null; throw e; }); return CANVIS_WEB; }
 /* g = despesa que s'edita · liq = { de, a, q } per apuntar diners tornats · sub0 = tipus triat al menú («tornar» = diners tornats) */
 /* pla = un pla de l'itinerari que ja s'ha pagat: en desar la despesa, el pla es treu */
+/* quin dia es proposa en apuntar una despesa: durant el viatge, avui; abans, el primer dia del viatge, i després, l'últim. Una compra o una assegurança sí que es paguen abans: avui */
+function diaDefecte(cat){ var r = rang(), n = dn(SV.avui()); return !r || n >= r[0] && n <= r[1] || /^(compres|altres)$/.test(cat) ? SV.avui() : ds(n < r[0] ? r[0] : r[1]); }
 function formDespesa(g, liq, sub0, pla0){
   var M = membres(), base = monedaBase(), C = (D.config && D.config.canvis) || {};
   var tipus = g ? g.tipus : (liq || sub0 === 'tornar' ? 'liquidacio' : 'despesa'), liqM = tipus === 'liquidacio';
@@ -548,7 +550,7 @@ function formDespesa(g, liq, sub0, pla0){
   var tiquet = '<section class="fo-tk"><div>' + F('g_q', 'Import', { t: 'number', v: g ? ambCentims(g.quant) : (liq ? Math.round(liq.q * 100) / 100 : ''), ph: '0,00' }) +
     '<label class="f"><span>Moneda</span><select id="g_mon">' + MONEDES_G.concat(MONEDES_G.indexOf(mon) < 0 ? [mon] : []).map(function(m){ return '<option' + (m === mon ? ' selected' : '') + '>' + m + '</option>'; }).join('') + '</select></label></div>' +
     '<label class="f" id="g_cv"><span id="g_cvl"></span><span class="cv-in"><input id="g_canvi" type="number" step="any" min="0" inputmode="decimal"><b id="g_eq"></b></span></label></section>';
-  var data = F('g_data', 'Data', { t: 'date', v: g ? g.data : SV.avui() }), arxSec = function(t, txt){ return '<section class="s-arx"><h3>' + t + ' <small class="opc">opcional</small></h3><div class="files" id="g_arx"></div>' +
+  var dia0 = liqM ? SV.avui() : diaDefecte(cat0), data = F('g_data', 'Data', { t: 'date', v: g ? g.data : dia0 }), arxSec = function(t, txt){ return '<section class="s-arx"><h3>' + t + ' <small class="opc">opcional</small></h3><div class="files" id="g_arx"></div>' +
     '<label class="drop mini"><span class="gran">' + CLIP + '</span><span>' + txt + '</span><input type="file" id="g_file" accept="image/*,application/pdf,.pdf" multiple></label></section>'; };
   /* per passos: què s'ha pagat i quant · qui ho ha pagat i entre qui es reparteix · quin dia i quan paga la resta */
   var cos = liqM ? tiquet + '<section><div class="fg">' + quiSel + '</div><h3>A qui</h3>' + repart + '</section><section><div class="fg">' + data + '</div></section>' + arxSec('Comprovant', 'Afegir una captura del bizum o de la transferència') :
@@ -599,8 +601,12 @@ function formDespesa(g, liq, sub0, pla0){
       $('#g_pp').innerHTML = sm > 0 ? '<span>Total</span><b>' + esc(String(sm).replace('.', ',')) + ' ' + esc(mon2) + '</b><small>' + (mon2 !== base && cv ? '≈ ' + esc(eur(sm / cv)) + ' · ' : '') + plural(np, 'persona', 'persones') + '</small>' : 'Escriu quant li toca a cadascú i el total se suma sol.';
       textosQuan($('#g_pag').value, 0); return; }
     qi.readOnly = false; qi.classList.remove('gq-auto'); if (ql) ql.textContent = 'Import';
-    $('#g_pp').className = 'hint';
-    $('#g_pp').textContent = !liqM && q && cv && st.entre.length ? eur(e / st.entre.length) + ' per persona' + (st.entre.length === M.length ? ' (tothom)' : ' (' + plural(st.entre.length, 'persona', 'persones') + ')') : '';
+    var pi = $('#g_ppi'), ne = st.entre.length;   // a parts iguals: el que toca a cadascú també es pot escriure, i el total surt sol
+    if (!liqM && !pi) { $('#g_pp').className = 'g-pp'; $('#g_pp').innerHTML = '<label><span class="pp-in"><input id="g_ppi" type="number" step="any" min="0" inputmode="decimal" placeholder="0" aria-label="Import per persona"><i></i></span><b>per persona</b></label><small></small>'; pi = $('#g_ppi');
+      pi.oninput = function(){ var v = parseFloat(pi.value); st.perCap = v > 0 ? v : null; $('#g_q').value = v > 0 && st.entre.length ? Math.round(v * st.entre.length * 100) / 100 : ''; eq(); }; }
+    if (pi) { if (st.perCap != null && document.activeElement !== qi) { q = ne ? Math.round(st.perCap * ne * 100) / 100 : 0; qi.value = q ? ambCentims(q) : ''; e = cv ? q / cv : 0; $('#g_eq').textContent = mon2 !== base && q && cv ? '≈ ' + eur(e) : ''; }
+      pi.disabled = !ne; pi.nextSibling.textContent = mon2 === base ? opc('moneda') : mon2; posaPP(pi, st.perCap != null ? st.perCap : ne ? q / ne : 0); $('#g_pp small').textContent = (mon2 !== base && q && cv && ne ? '≈ ' + eur(e / ne) + ' · ' : '') + (ne ? ne === M.length ? 'tothom' : plural(ne, 'persona', 'persones') : 'Marca qui hi participa'); }
+    else $('#g_pp').textContent = '';
     textosQuan($('#g_pag').value, st.entre.length ? e / st.entre.length : 0); };
   var posaCanvi = function(){ var mon2 = $('#g_mon').value; $('#g_cvl').textContent = 'Canvi: quants ' + mon2 + ' fan 1 ' + base; if (mon2 === base) { eq(); return; }
     var guard = g && g.moneda === mon2 ? g.canvi : C[mon2];
@@ -614,14 +620,14 @@ function formDespesa(g, liq, sub0, pla0){
       if (jaP.indexOf(m) >= 0) { toast(m + ' ja ha pagat la seva part: per treure’l, el propietari ha de desfer abans el pagament.'); return; }
       if (liqM) { st.entre = [m]; st.triat = true; } else if (st.entre.indexOf(m) >= 0) st.entre = st.entre.filter(function(x){ return x !== m; }); else st.entre.push(m); chips(); return; }
     if (e.target.closest('[data-gtot]')) { st.entre = st.entre.length === M.length ? jaP.slice() : M.slice(); chips(); return; }
-    var md = e.target.closest('[data-gmode]'); if (md) { st.mode = md.dataset.gmode; chips(); var pi = $('[data-gpart]'); if (st.mode === 'imports' && pi && !pi.value) pi.focus(); return; }
+    var md = e.target.closest('[data-gmode]'); if (md) { st.mode = md.dataset.gmode; st.perCap = null; chips(); var pi = $('[data-gpart]'); if (st.mode === 'imports' && pi && !pi.value) pi.focus(); return; }
     var t = e.target.closest('[data-gtreu]'); if (t) { treure.push(t.dataset.gtreu); arx(); return; }
     var u = e.target.closest('[data-gnou]'); if (u) { nous.splice(+u.dataset.gnou, 1); arx(); } });
   var esPla = function(){ var h = $('#g_hora'); if (!h) return; var si = $('#g_cat').value === 'entrades'; h.closest('label').hidden = $('#g_plan').hidden = !si; h.closest('.fg').classList.toggle('amb-hora', si); };   // una activitat té hora i surt a l'itinerari
-  if ($('#g_cat')) $('#g_cat').onchange = function(){ $('#g_conc').placeholder = ph(); esPla(); };
+  if ($('#g_cat')) $('#g_cat').onchange = function(){ $('#g_conc').placeholder = ph(); esPla(); if (!g && val('g_data') === dia0) $('#g_data').value = dia0 = diaDefecte(this.value); };   // si el dia encara és el que s'ha proposat, segueix el tipus
   esPla();
   $('#g_file').onchange = function(){ Array.prototype.forEach.call(this.files || [], function(f){ if (f.size > 15 * 1024 * 1024) { $('#err').textContent = f.name + ' és massa gran (màxim 15 MB).'; return; } nous.push(f); }); this.value = ''; arx(); };
-  $('#g_mon').onchange = function(){ posaCanvi(); parts(); }; $('#g_q').oninput = function(){ st.autoQ = false; eq(); }; $('#g_canvi').oninput = eq; $('#g_pag').onchange = chips;
+  $('#g_mon').onchange = function(){ posaCanvi(); parts(); }; $('#g_q').oninput = function(){ st.autoQ = false; st.perCap = null; eq(); }; $('#g_canvi').oninput = eq; $('#g_pag').onchange = chips;
   $('#g_parts').addEventListener('input', function(e){ var x = e.target.closest('[data-gpart]'); if (x) { st.parts[x.dataset.gpart] = x.value; eq(); } });
   if (g && g.moneda !== base) $('#g_canvi').value = g.canvi;
   if (pla0 && !g) { $('#g_conc').value = pla0.nom || ''; if (pla0.data) $('#g_data').value = pla0.data; if ($('#g_hora')) $('#g_hora').value = pla0.hora || ''; if (pla0.est > 0) { $('#g_mon').value = base; $('#g_q').value = ambCentims(Math.round(pla0.est * st.entre.length * 100) / 100); } }

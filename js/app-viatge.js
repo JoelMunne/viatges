@@ -116,12 +116,26 @@ function pestInicial(o){ o = o || {}; var T = ['cal', 'iti', 'mapa', 'desp', 'di
 function opc(k){ var o = (D && D.config && D.config.opcions) || {}; return k in o ? o[k] : OPC_DEF[k]; }
 function potEditar(){ return CREADOR || !opc('nomesCreador'); }
 
-/* ---------- compartir ---------- */
+/* ---------- compartir ----------
+   Al mòbil i a la tauleta s'obre el menú de compartir del mateix aparell (WhatsApp, Instagram, AirDrop, copiar…). A l'ordinador, un de propi */
 function compartir(){
-  var u = enllac(), fet = function(){ toast('Enllaç copiat. Per obrir-lo cal la contrasenya del viatge.'); };
-  if (navigator.share && window.innerWidth < 1025) { navigator.share({ title: (D.config || {}).nom || 'Viatge', url: u }).catch(function(){}); return; }
-  if (navigator.clipboard) navigator.clipboard.writeText(u).then(fet, function(){ mostrarEnllac(u); }); else mostrarEnllac(u);
-}
+  var u = enllac(), nom = (D.config || {}).nom || 'Viatge', propi = function(){ menuCompartir(u, nom); };
+  if (navigator.share && (window.innerWidth < 1025 || matchMedia('(pointer:coarse)').matches)) { navigator.share({ title: nom, text: nom, url: u }).catch(function(e){ if (e && e.name !== 'AbortError') propi(); }); return; }
+  propi(); }
+function menuCompartir(u, nom){ var ja = $('#mcomp'); if (ja) { ja._tanca(); return; } var bt = $('#share'), t = encodeURIComponent(nom + ' ' + u), mob = window.innerWidth < 1025;
+  var L = [['w', 'chat', 'WhatsApp', (mob ? 'https://wa.me/?text=' : 'https://web.whatsapp.com/send?text=') + t], ['t', 'send', 'Telegram', 'https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(nom)],
+    ['c', 'mail', 'Correu', 'mailto:?subject=' + encodeURIComponent(nom) + '&body=' + encodeURIComponent('Aquí hi ha tot el viatge: ' + u + '\n\nLa contrasenya te la passo a part.')]];
+  var m = document.createElement('div'); m.id = 'mcomp'; m.className = 'mcomp'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Compartir el viatge');
+  m.innerHTML = '<b class="mc-t">Compartir el viatge</b><div class="mc-l">' + L.map(function(x){ return '<a class="mc-' + x[0] + '" href="' + esc(x[3]) + '"' + (x[0] === 'c' ? '' : ' target="_blank" rel="noopener noreferrer"') + '><i>' + ico(x[1]) + '</i>' + x[2] + '</a>'; }).join('') +
+    (navigator.share ? '<button type="button" class="mc-m"><i>' + ico('more_horiz') + '</i>Més</button>' : '') + '</div><div class="mc-u"><span>' + esc(u.replace(/^https?:\/\//, '')) + '</span><button type="button" class="btn pri mc-k">' + ico('content_copy') + '<span>Copiar</span></button></div><small>Per obrir-lo cal la contrasenya del viatge.</small>';
+  document.body.appendChild(m); var r = bt.getBoundingClientRect(); m.style.top = Math.round(r.bottom + 10) + 'px'; m.style.right = Math.max(12, Math.min(Math.round(innerWidth - r.right), innerWidth - m.offsetWidth - 12)) + 'px'; bt.setAttribute('aria-expanded', 'true');
+  var fora = function(e){ if (!m.contains(e.target) && !bt.contains(e.target)) tanca(); }, tecla = function(e){ if (e.key === 'Escape') { e.stopPropagation(); tanca(); bt.focus(); } };
+  var tanca = m._tanca = function(){ m.remove(); bt.setAttribute('aria-expanded', 'false'); document.removeEventListener('pointerdown', fora, true); document.removeEventListener('keydown', tecla, true); window.removeEventListener('resize', tanca); };
+  document.addEventListener('pointerdown', fora, true); document.addEventListener('keydown', tecla, true); window.addEventListener('resize', tanca);
+  m.querySelector('.mc-l').addEventListener('click', function(e){ if (e.target.closest('a')) setTimeout(tanca, 60); });
+  if (m.querySelector('.mc-m')) m.querySelector('.mc-m').onclick = function(){ tanca(); navigator.share({ title: nom, text: nom, url: u }).catch(function(){}); };
+  m.querySelector('.mc-k').onclick = function(){ var b = this, fet = function(){ b.classList.add('fet'); b.querySelector('span').textContent = 'Copiat'; setTimeout(function(){ if (m.isConnected) tanca(); }, 1100); }, no = function(){ tanca(); mostrarEnllac(u); }; if (navigator.clipboard) navigator.clipboard.writeText(u).then(fet, no); else no(); };
+  m.querySelector('a').focus({ preventScroll: true }); }
 function mostrarEnllac(u){ confirmar('Enllaç del viatge: ' + u, 'D’acord', function(){}); var b = $$('.sheet.conf .btn.sec').pop(); if (b) b.remove(); }   // només es mostra: no hi ha res a cancel·lar
 
 /* ---------- mode creador: desfer pagaments ---------- */
@@ -210,7 +224,6 @@ function configuracio(){
   var O = CFG.opc, chk = function(k, t, d){ return '<label class="opc"><input type="checkbox" data-opc="' + k + '"' + (O[k] ? ' checked' : '') + '><span><b>' + t + '</b><small>' + d + '</small></span></label>'; };
   h += '<section><h3>Opcions del viatge</h3>' +
     chk('calComprovant', 'Cal el comprovant per marcar un pagament', 'La captura del bizum, de la transferència o la factura. Si no ho actives, adjuntar-lo és opcional.') +
-    chk('mitjana', 'Un transport en dues reserves costa igual a tothom', 'Si una part del grup treu els bitllets a un altre preu, la web calcula la diferència que s’han de tornar. Si ho treus, cadascú paga el preu de la seva reserva.') +
     chk('nomesCreador', 'Només el propietari afegeix, edita i elimina reserves', 'La resta del grup només pot mirar i marcar els seus pagaments.') +
     '<div class="fg" style="margin-top:8px">' + F('c_moneda', 'Moneda', { sel: MONEDES.map(function(m){ return m.n; }), v: (MONEDES.filter(function(m){ return m.s === O.moneda; })[0] || MONEDES[0]).n }) +
     F('c_pest', 'Pestanya en obrir el viatge', { sel: ['Calendari', 'Mapa', 'Itinerari', 'Despeses', 'Resum'], v: { cal: 'Calendari', iti: 'Itinerari', mapa: 'Mapa', desp: 'Despeses', din: 'Resum' }[pestInicial(O)] }) + '</div></section>';
