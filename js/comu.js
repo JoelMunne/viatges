@@ -199,7 +199,7 @@ var VW = (function(){
   function triaEmoji(btn, cb){
     var vell = document.getElementById('emojipop'); if (vell) { var era = vell._btn === btn; vell.remove(); if (era) return; }
     var pop = document.createElement('div'); pop.id = 'emojipop'; pop._btn = btn; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Tria una icona');
-    pop.innerHTML = EMOJIS.map(function(e){ return '<button type="button" data-em="' + e + '" aria-label="' + e + '">' + e + '</button>'; }).join('');
+    var ja = {}; pop.innerHTML = EMOJIS.filter(function(e){ var k = icoDe(e) || e; if (ja[k]) return false; ja[k] = 1; return true; }).map(function(e){ return '<button type="button" data-em="' + e + '" aria-label="' + e + '">' + icE(e) + '</button>'; }).join('');
     document.body.appendChild(pop);
     var r = btn.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
     var x = Math.max(8, Math.min(r.left, vw - w - 8)), y = r.bottom + 6; if (y + h > vh - 8) y = Math.max(8, r.top - h - 6);
@@ -212,8 +212,8 @@ var VW = (function(){
     var p0 = pop.querySelector('button'); if (p0) p0.focus();
   }
   /* un botó amb l'emoji triat: guarda el valor a data-v */
-  function botoEmoji(btn, def){ btn.dataset.v = btn.dataset.v || def || '🏷️'; btn.textContent = btn.dataset.v;
-    btn.onclick = function(){ triaEmoji(btn, function(e){ btn.dataset.v = e; btn.textContent = e; }); }; }
+  function botoEmoji(btn, def){ btn.dataset.v = btn.dataset.v || def || '🏷️'; btn.innerHTML = icE(btn.dataset.v);
+    btn.onclick = function(){ triaEmoji(btn, function(e){ btn.dataset.v = e; btn.innerHTML = icE(e); }); }; }
   return { SUBS_DEF: SUBS_DEF, TIPUS_T_DEF: TIPUS_T_DEF, TIPUS_A_DEF: TIPUS_A_DEF, EMOJIS: EMOJIS, triaEmoji: triaEmoji, botoEmoji: botoEmoji, post: post, obrir: obrir, obrirSessio: obrirSessio, crear: crear, recordar: recordar, retocar: retocar, temporal: temporal, oblidar: oblidar, FOTOS: FOTOS, foto: foto, fotoUrl: fotoUrl, fotoAtzar: fotoAtzar, fons: fons, sessio: sessio, viatgesRecordats: viatgesRecordats,
     infoPublica: infoPublica, info: info, restablir: restablir, resumCodi: resumCodi, botoGoogle: botoGoogle, tokenGoogle: tokenGoogle, correuToken: correuToken, sortirGoogle: sortirGoogle, slug: slug, esc: esc, b64: b64, deB64: deB64, ID: /^[a-z0-9][a-z0-9-]{2,39}$/,
     PLATAFORMES: ['Booking', 'Airbnb', 'Trip.com', 'Agoda', 'Hostelworld', 'Expedia', 'Skyscanner', 'Kiwi.com', 'Gotogate', '12Go', 'Klook', 'GetYourGuide', 'Directe'] };

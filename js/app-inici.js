@@ -97,13 +97,14 @@
   function obrirW(){ tancarO(); $('#wiz').hidden = false; document.body.style.overflow = 'hidden'; mostrar(W.pas); }
   function tancarW(){ $('#wiz').hidden = true; document.body.style.overflow = ''; }
   $('#nou').onclick = obrirW;
+  $$('[data-ic]').forEach(function(e){ e.innerHTML = ico(e.dataset.ic); });
   $('#w_x').onclick = tancarW;
   $('#wiz').addEventListener('click', function(e){ if (e.target.id === 'wiz') tancarW(); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('#wiz').hidden) tancarW(); });
 
   var DESPRES = { 2: 'La foto surt sola, segons el nom i els llocs on aneu. Després ho podràs canviar tot menys l’enllaç.', 3: 'Després podràs afegir, canviar o treure persones.', 4: 'Ho podràs canviar després a Configuració.', 5: 'Ho podràs canviar després a Configuració.' };
-  var ICONES = ['👑', '🧭', '👥', '💶', '🏷️', '🔑'], COLORS = ['#E58E1A', '#0E8C7A', '#0B5E73', '#2E8B57', '#8A4FD6', '#E58E1A'];
-  function mostrar(n){ W.pas = n; $('#w_err').textContent = ''; $('#w_ic').textContent = ICONES[n - 1]; $('#w_ic').style.setProperty('--c', COLORS[n - 1]); $('#w_pas').textContent = 'Pas ' + n + ' de ' + NP; $('#w_desp').textContent = DESPRES[n] || ''; $('#w_desp').hidden = !DESPRES[n];
+  var ICONES = ['travel_explore', 'calendar_month', 'groups', 'payments', 'sell', 'key'], COLORS = ['#E58E1A', '#0E8C7A', '#0B5E73', '#2E8B57', '#8A4FD6', '#E58E1A'];
+  function mostrar(n){ W.pas = n; $('#w_err').textContent = ''; $('#w_ic').innerHTML = ico(ICONES[n - 1]); $('#w_ic').style.setProperty('--c', COLORS[n - 1]); $('#w_pas').textContent = 'Pas ' + n + ' de ' + NP; $('#w_desp').textContent = DESPRES[n] || ''; $('#w_desp').hidden = !DESPRES[n];
     $$('.step').forEach(function(s){ s.hidden = +s.dataset.step !== n; });
     $$('#pasos li').forEach(function(li, i){ li.classList.toggle('fet', i + 1 < n); if (i + 1 === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
     $('#w_ant').hidden = n === 1; $('#w_seg').textContent = n === NP ? 'Crear el viatge' : 'Continuar'; $('#w_cos').scrollTop = 0;
@@ -162,7 +163,7 @@
     ta: VW.TIPUS_A_DEF.map(function(x){ return { n: x.n, ic: x.ic, on: true }; }) };
   W.subs = TL.subs;
   $$('[data-tl]').forEach(function(bl){ var k = bl.dataset.tl, L = TL[k], cx = bl.querySelector('.subs'), em = bl.querySelector('.embtn'), inp = bl.querySelector('input'), sel = bl.querySelector('select'), add = bl.querySelector('.btn');
-    var pinta = function(){ cx.innerHTML = L.map(function(x, i){ return '<button type="button" data-si="' + i + '" aria-pressed="' + x.on + '">' + esc(x.ic) + ' ' + esc(x.n) + '</button>'; }).join(''); };
+    var pinta = function(){ cx.innerHTML = L.map(function(x, i){ return '<button type="button" data-si="' + i + '" aria-pressed="' + x.on + '">' + icE(x.ic) + esc(x.n) + '</button>'; }).join(''); };
     VW.botoEmoji(em, k === 'ta' ? '🏠' : k === 'tt' ? '🧭' : '🏷️'); pinta();
     cx.addEventListener('click', function(e){ var b = e.target.closest('[data-si]'); if (!b) return; var x = L[+b.dataset.si]; x.on = !x.on; pinta(); });
     add.onclick = function(){ var n = inp.value.trim(); if (!n) { inp.focus(); return; }
@@ -174,7 +175,7 @@
   /* pas 5: resum */
   function opcions(){ var o = {}; $$('[data-opc]').forEach(function(i){ o[i.dataset.opc] = i.checked; }); o.moneda = $('#c_mon').value; o.pestanya = 'mapa'; return o; }
   function resum(){ var x = $('#resum'); x.innerHTML = '<div class="tv prova"><span class="tv-f"><b>' + esc($('#c_nom').value.trim()) + '</b></span><span class="tv-b">' + talo($('#c_ini').value, $('#c_fi').value) + '</span></div>' +
-      '<div class="cares" role="img" aria-label="' + esc(W.pers.join(', ')) + '">' + W.pers.map(function(p){ return cara(p); }).join('') + '</div><p class="enl"><span aria-hidden="true">🔗</span><span>' + esc(BASE_TXT) + '<b>' + esc($('#c_id').value) + '</b></span></p>';
+      '<div class="cares" role="img" aria-label="' + esc(W.pers.join(', ')) + '">' + W.pers.map(function(p){ return cara(p); }).join('') + '</div><p class="enl"><span aria-hidden="true">' + ico('link') + '</span><span>' + esc(BASE_TXT) + '<b>' + esc($('#c_id').value) + '</b></span></p>';
     VW.portada.fons(x.querySelector('.tv-f'), W.port, GRAD_PC); }
 
   /* validació de cada pas abans de continuar */

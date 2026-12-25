@@ -68,14 +68,15 @@ Terreny.prototype = {
 Terreny.prototype.ponts = function(){ var V = this.V, F = [], R = [], i, j, k; for (i = 0; i < this.q; i++) if (V[i]) F.push(i); for (k = 0; k < 2; k++) { var G = []; for (i = 0; i < F.length; i++) { this.veines(F[i], R); for (j = 0; j < 8; j++) if (R[j] >= 0 && !V[R[j]]) { V[R[j]] = PONT; G.push(R[j]); } } F = G; } };
 var DX = [1, -1, 0, 0, 1, 1, -1, -1], DY = [0, 0, 1, -1, 1, -1, 1, -1], LG = [1, 1, 1, 1, Math.SQRT2, Math.SQRT2, Math.SQRT2, Math.SQRT2];
 
-/* el preu de passar per cada casella (×40; 0 = no s'hi pot passar): pel mig del riu i per les rutes de ferri, barat; arran de costa, car */
+/* el preu de passar per cada casella (×40; 0 = no s'hi pot passar): pel mig del riu i per les rutes de ferri, barat; arran de costa, car.
+   Un riu tan estret que al mapa només és una línia surt més car que anar-hi per terra: per allà no hi passa cap ferri */
 function preus(t, mena, kmc){ var V = t.V, q = t.q, C = new Uint8Array(q), R = [], i, j, K = Math.max(5, Math.min(26, Math.round(.65 / kmc)));
   if (mena === 'tren') { for (i = 0; i < q; i++) if (V[i]) C[i] = V[i] & VIA ? 40 : V[i] & VIA2 ? 90 : 250; return { C: C, min: 1 }; }
   // la distància a la costa, fins a K caselles
   var D = new Uint8Array(q), F = [], G = [], k; for (i = 0; i < q; i++) if (V[i] & AIGUA) { t.veines(i, R); for (j = 0; j < 8; j++) if (R[j] >= 0 && !(V[R[j]] & AIGUA)) { D[i] = 1; F.push(i); break; } }
   for (k = 2; k <= K; k++) { G = []; for (i = 0; i < F.length; i++) { t.veines(F[i], R); for (j = 0; j < 8; j++) { var o = R[j]; if (o >= 0 && V[o] & AIGUA && !D[o]) { D[o] = k; G.push(o); } } } F = G; }
   for (i = 0; i < q; i++) { if (!V[i]) continue; if (V[i] & RIU && V[i] & AIGUA && !D[i]) V[i] &= ~RIU;   // enmig d'un llac o del mar, la línia que hi passa no vol dir res
-    if (V[i] === PONT) C[i] = 250; else if (V[i] & FERRI) C[i] = 33; else if (V[i] & RIU) C[i] = V[i] & AIGUA ? 31 : 48; else { var u = D[i] ? 1 - (D[i] - 1) / K : 0; C[i] = Math.round(40 * (1 + 1.7 * u * u)); } }
+    if (V[i] === PONT) C[i] = 250; else if (V[i] & FERRI) C[i] = 33; else if (V[i] & RIU) C[i] = V[i] & AIGUA ? 31 : 132; else { var u = D[i] ? 1 - (D[i] - 1) / K : 0; C[i] = Math.round(40 * (1 + 1.7 * u * u)); } }
   return { C: C, D: D, min: .77 }; }
 
 /* ---- trobar-hi el camí ---- */
@@ -98,7 +99,7 @@ function busca(t, P, x, a, b, kmc, mena, lliure){ var C = P.C, q = t.q, W = mena
 
 /* ---- de la cadena de caselles a una línia neta ----
    Per una línia de debò (el mig d'un riu, una ruta de ferri, una via) se segueix exactament. Per l'aigua oberta, recte fins on es pot i arrodonint els girs */
-function polit(t, P, L, mena){ var C = P.C, R = [], i = 0, n = L.length; if (mena === 'tren') return allisa(L.map(function(c){ return t.punt(c); }), 6);
+function polit(t, P, L, mena, kmc){ var C = P.C, R = [], i = 0, n = L.length; if (mena === 'tren') return allisa(L.map(function(c){ return t.punt(c); }), 6);
   var recte = function(a, b, max){ var dx = b[0] - a[0], dy = b[1] - a[1], u = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)))), s = 0; for (var k = 0; k <= u; k++) { var c = t.cel(a[0] + dx * k / u, a[1] + dy * k / u); if (c < 0 || !C[c]) return false; s += C[c]; } return s / (u + 1) / 40 * Math.hypot(dx, dy) <= max; };
   var ex = function(c){ return (t.V[c] & 30) > 0; }; while (i < n) { var lin = ex(L[i]), j = i; while (j + 1 < n && ex(L[j + 1]) === lin) j++;
     if (lin) { R = R.concat(allisa(L.slice(i, j + 1).map(function(c){ return t.punt(c); }), 3)); i = j + 1; continue; }
@@ -107,7 +108,11 @@ function polit(t, P, L, mena){ var C = P.C, R = [], i = 0, n = L.length; if (men
     var m = Q.length, viu = new Uint8Array(m), pila = [[0, m - 1]]; viu[0] = viu[m - 1] = 1;
     while (pila.length) { var s = pila.pop(), a = s[0], b = s[1]; if (b - a < 2 || recte(Q[a], Q[b], (S[b] - S[a]) * 1.015 + .5)) continue; var dx = Q[b][0] - Q[a][0], dy = Q[b][1] - Q[a][1], mil = -1, mg = (a + b) >> 1; for (k = a + 1; k < b; k++) { var d = Math.abs((Q[k][0] - Q[a][0]) * dy - (Q[k][1] - Q[a][1]) * dx); if (d > mil) { mil = d; mg = k; } } viu[mg] = 1; pila.push([a, mg], [mg, b]); }
     var O = Q.filter(function(x, i){ return viu[i]; }); if (i) O.shift(); if (j + 1 < n) O.pop(); R = R.concat(O); i = j + 1; }
-  return arrodoneix(t, C, aprima(R, .3)); }
+  return arrodoneix(t, C, aprima(sensDents(t, R, 3 / kmc), .3)); }
+/* una dent: girar cap a un costat i tornar-ne quan es podia seguir recte per l'aigua (passa en canviar d'una línia de ferri a una altra). mx: fins a quina llargada es mira, en caselles */
+function sensDents(t, L, mx){ L = L.slice(); var aigua = function(a, b){ var dx = b[0] - a[0], dy = b[1] - a[1], u = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)))); for (var k = 0; k <= u; k++) { var c = t.cel(a[0] + dx * k / u, a[1] + dy * k / u); if (c < 0 || !(t.V[c] & AIGUA)) return false; } return true; };
+  for (var i = 0; i < L.length - 2; i++) { var s = 0, mil = 0; for (var j = i + 1; j < L.length; j++) { s += Math.hypot(L[j][0] - L[j - 1][0], L[j][1] - L[j - 1][1]); if (s > mx) break; if (j > i + 1 && s > Math.hypot(L[j][0] - L[i][0], L[j][1] - L[i][1]) * 1.07 + .6 && aigua(L[i], L[j])) mil = j; } if (mil) L.splice(i + 1, mil - i - 1); }
+  return L; }
 /* treu els punts que s'aparten menys de tol caselles de la línia */
 function aprima(L, tol){ var viu = new Uint8Array(L.length), P = [[0, L.length - 1]]; viu[0] = viu[L.length - 1] = 1; while (P.length) { var s = P.pop(), a = L[s[0]], b = L[s[1]], dx = b[0] - a[0], dy = b[1] - a[1], q = dx * dx + dy * dy, mil = 0, m = 0; for (var i = s[0] + 1; i < s[1]; i++) { var u = q ? Math.max(0, Math.min(1, ((L[i][0] - a[0]) * dx + (L[i][1] - a[1]) * dy) / q)) : 0, d = Math.hypot(L[i][0] - a[0] - u * dx, L[i][1] - a[1] - u * dy); if (d > mil) { mil = d; m = i; } } if (mil > tol) { viu[m] = 1; P.push([s[0], m], [m, s[1]]); } } return L.filter(function(p, i){ return viu[i]; }); }
 /* treu el tremolor de canviar de via (o de casella) sense moure la línia de lloc: uns quants metres com a molt */
@@ -133,5 +138,5 @@ function intent(mena, A, B, L, mg, ample){ var niv = null, T = null, i, lliure =
     D.forEach(function(d, s){ (d.water || []).forEach(function(f){ if (f.t === 3) t.poligon(s, f.g, f.e); }); (d.waterway || []).forEach(function(f){ if (f.t === 2) t.linies(s, f.g, f.e, RIU); }); (d.transportation || []).forEach(function(f){ if (f.t === 2) t.linies(s, f.g, f.e, mena === 'tren' ? (f.p.service ? VIA2 : VIA) : FERRI); }); });
     GUARDADES = {}; var a = aXY(A, t.N), b = aXY(B, t.N), P = preus(t, mena, kmc), x = xarxa(t, P.C, a, b); if (!x || x.sobra * kmc > 1.2) { t.ponts(); var P2 = preus(t, mena, kmc), x2 = xarxa(t, P2.C, a, b); if (x2 && (!x || x2.da + x2.db < x.da + x.db - 1 / kmc)) { P = P2; x = x2; } } if (!x || (x.da + x.db) * kmc > Math.max(6, .7 * kmLL(A, B))) return null;
     var c = busca(t, P, x, a, b, kmc, mena, lliure); if (!c || c.length < 3) return null;
-    var lin = polit(t, P, c, mena).map(function(p){ return aLL(p[0], p[1], t.N); }); return { lin: lin, sobra: x.sobra * kmc, a: kmLL(A, lin[0]), b: kmLL(lin[lin.length - 1], B), z: niv[0], n: niv[1], peces: T.length, kmc: kmc }; }); }
+    var lin = polit(t, P, c, mena, kmc).map(function(p){ return aLL(p[0], p[1], t.N); }); return { lin: lin, sobra: x.sobra * kmc, a: kmLL(A, lin[0]), b: kmLL(lin[lin.length - 1], B), z: niv[0], n: niv[1], peces: T.length, kmc: kmc }; }); }
 if (typeof module !== 'undefined') module.exports = { camiFi: camiFi, llegeix: llegeix, NIVELLS: NIVELLS };
