@@ -12,7 +12,8 @@ function piCarrega(){ if (PI_M) return Promise.resolve(); if (PI_Q) return PI_Q;
   PI_Q = Promise.all(['js/dades-paisos.js', 'js/icones-paisos.js'].map(posaScript)).then(function(){ var M = {}, g = function(x){ return x === '-' ? '' : x; }; PI_T.split('|').forEach(function(l){ var p = l.split(' '); M[p[0]] = { e: g(p[1]), v: +g(p[2]) || 0, em: g(p[3]), c: g(p[4]), u: g(p[5]), t: g(p[6]) }; }); PI_M = M; }, function(e){ PI_Q = null; throw e; }); return PI_Q; }
 function piHi(L, cc){ return (' ' + L + ' ').indexOf(' ' + cc + ' ') >= 0; }
 /* d'on se surt: el que és de casa no s'explica */
-function paisCasa(){ var T = trams(), c = T.length ? paisDe(T[0].o, T[0].ll0) : ''; return c || 'ES'; }
+function surtDe(){ var P = paradesRuta(); return P.noCasa ? null : P.T[0]; }   // el trajecte amb què se surt de casa
+function paisCasa(){ var l = surtDe(), c = l ? paisDe(l.o, l.ll0) : ''; return c || 'ES'; }
 /* «el Vietnam», «Singapur», «els Estats Units»: amb a i de */
 var PI_ART = { el: 'BR CM CA TD CG CD JP LB MA NP PK PY PE GB SN SD SS VN YE VA KW MZ', la: 'CN CI DO CF', els: 'US NL AE', les: 'PH MV SC BS SB MH KM CV BM', 'l’': 'AF AR SA EC IN IR IQ UY AZ' }, PI_AR2 = null;
 function artPais(cc){ if (!PI_AR2) { PI_AR2 = {}; Object.keys(PI_ART).forEach(function(a){ PI_ART[a].split(' ').forEach(function(c){ PI_AR2[c] = a; }); }); PI_AR2.CV = ''; PI_AR2.AZ = 'l’'; } return PI_AR2[cc] || ''; }
@@ -53,7 +54,7 @@ function solDia(la, lo, n, z){ var r = Math.PI / 180, j = Math.round(n + 2440588
   var w = Math.acos(c) / r / 360, h = function(J){ return new Intl.DateTimeFormat('ca-ES', { timeZone: z, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).format(new Date((J - 2440587.5) * 864e5)); }; try { return [h(t - w), h(t + w)]; } catch (e) { return null; } }
 function horaA(z){ try { return new Intl.DateTimeFormat('ca-ES', { timeZone: z, hour: 'numeric', minute: '2-digit', hourCycle: 'h23' }).format(new Date()); } catch (e) { return ''; } }
 /* quantes hores hi ha de diferència amb casa, els dies que s'hi és */
-function difHora(P){ var z0 = 'Europe/Madrid', T = trams(), z1 = ''; if (T.length) z0 = fusDe(T[0].o, T[0].ll0) || z0; P.llocs.some(function(c){ return z1 = fusDe(c); }); if (!z1) return null; var n = P.de == null ? dn(SV.avui()) : P.de; try { return { z: z1, z0: z0, m: desfas(z1, n, 720) - desfas(z0, n, 720) }; } catch (e) { return null; } }
+function difHora(P){ var z0 = 'Europe/Madrid', l = surtDe(), z1 = ''; if (l) z0 = fusDe(l.o, l.ll0) || z0; P.llocs.some(function(c){ return z1 = fusDe(c); }); if (!z1) return null; var n = P.de == null ? dn(SV.avui()) : P.de; try { return { z: z1, z0: z0, m: desfas(z1, n, 720) - desfas(z0, n, 720) }; } catch (e) { return null; } }
 function difT(m){ if (!m) return 'La mateixa'; var a = Math.abs(m), h = Math.floor(a / 60), x = a % 60; return (m > 0 ? '+' : '−') + h + ' h' + (x ? ' ' + x : ''); }
 
 /* ---------- el viatge en xifres ---------- */
@@ -123,13 +124,6 @@ function tasques(P, N){ var r = rang(), av = dn(SV.avui()), L = [], casa = paisC
   if (!marxat) { var t0 = (N.T || [])[0]; posa({ n: d0, ic: 'flight_takeoff', t: 'Marxeu!', s: t0 && t0.d0 === d0 ? nomTipus(t0.t.tipus) + (t0.h0 ? ' a les ' + t0.h0 : '') + ' des ' + deN(nomCurt(t0.o)) : '', fi: 1, at: 'data-anartab="iti"', v: 1 }); }
   L.forEach(function(x, i){ x.i0 = i; }); return L.sort(function(a, b){ return (a.n == null ? -1 : a.n) - (b.n == null ? -1 : b.n) || (a.n2 || a.n || 0) - (b.n2 || b.n || 0) || (a.fi ? -1 : 0) - (b.fi ? -1 : 0) || a.i0 - b.i0; }); }
 function quanTasca(x, av){ if (x.n == null) return '<b>Ara</b>'; if (x.n <= av && !x.fi && !x.v) return '<b>Ara</b>' + (x.n2 ? '<small>fins ' + curtDia(x.n2) + '</small>' : ''); return (x.fins ? '<small>abans</small>' : x.n2 && x.n2 !== x.n ? '<small>des del</small>' : '') + '<b>' + dd(x.n).getUTCDate() + '</b><small>' + MO[dd(x.n).getUTCMonth()] + '</small>'; }
-/* la fila, sense obrir: el primer que toca fer */
-function minus(t){ return /^\S[a-zà-ÿ]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t; }
-function resumTasques(L, av){ var Q = L.filter(function(x){ return !(x.id && FETS[x.id]) && !x.fi; }), g = Q.filter(function(x){ return x.g; })[0], A = Q.filter(function(x){ return x.n == null || x.n <= av; }), x = Q[0], nom = function(y){ return y.c || minus(y.t); }; if (!x) return 'Ho teniu tot fet';
-  if (g) return '<em>' + esc(g.t) + ':</em> ' + esc(minus(g.s)); if (A.length) return 'Ara, ' + esc(A.length > 2 ? A.slice(0, 2).map(nom).join(', ') + '…' : iY(A.map(nom)));
-  return (x.fins ? 'Abans del ' : x.n2 && x.n2 !== x.n ? 'Des del ' : 'El ') + curtDia(x.n) + ', ' + esc(nom(x)); }
-function plecTasques(P, N){ var L = tasques(P, N), av = dn(SV.avui()); if (!L.length) return ''; var M = L.filter(function(x){ return x.id; });
-  return plec('ag', { c: '#0E8C7A', ic: 'checklist', t: av > (rang() || [0])[0] ? 'Durant el viatge' : 'Abans de marxar', s: resumTasques(L, av), d: aro(M.filter(function(x){ return FETS[x.id]; }).length, M.length), cos: function(){ return llistaTasques(tasques(P, N), av); } }); }
 function llistaTasques(L, av){ var ult = '';
   return '<ol class="ag">' + L.map(function(x){ var ok = x.id && FETS[x.id];
     var q = quanTasca(x, av), rep = q === ult; ult = q;   // el mateix dia que l'anterior: no es repeteix
@@ -190,8 +184,6 @@ var FITXA = {
 function llistaConsells(L){ return '<ul class="rp-cs">' + L.map(function(x){ return '<li>' + ico(ICO_D[x[0]] ? x[0] : 'lightbulb') + '<span><b>' + esc(x[1]) + '</b> ' + esc(x[2]) + '</span></li>'; }).join('') + '</ul>'; }
 function paisosFora(P){ var casa = paisCasa(); return P.filter(function(p){ return p.cc !== casa; }); }
 function paisAra(F){ var n = dn(SV.avui()); return F.filter(function(x){ return x.dies.some(function(d){ return n >= d[0] && n <= d[1]; }); })[0]; }
-function plecPaisos(P){ var F = paisosFora(P), a = paisAra(F); if (!F.length) return '';
-  return plec('pa', { c: '#2B62B5', ic: 'public', t: F.length > 1 ? 'Cada país' : esc(nomPais(F[0].cc)), a: 'Cada país', s: a && F.length > 1 ? 'Ara sou ' + esc(aPais(a.cc)) : 'Visat, vacunes, moneda…', d: '<span class="pl-f">' + F.slice(0, F.length > 4 ? 3 : 4).map(function(x){ return bandera(x.cc); }).join('') + (F.length > 4 ? '<i>+' + (F.length - 3) + '</i>' : '') + '</span>', cos: function(){ return cosPaisos(P); } }); }
 function cosPaisos(P){ var F = paisosFora(P), p = F.filter(function(x){ return x.cc === RP_CC; })[0] || paisAra(F) || F[0]; if (!p) return ''; RP_CC = p.cc;
   var L = fitxesPais(p); if (!L.some(function(x){ return x[0] === RP_F; })) RP_F = L[0][0]; var a = L.filter(function(x){ return x[0] === RP_F; })[0];
   return '<div id="rp">' + (F.length > 1 ? '<div class="rp-fl" role="tablist" aria-label="Països">' + F.map(function(x){ return '<button type="button" role="tab" aria-selected="' + (x === p) + '" data-rpcc="' + x.cc + '">' + bandera(x.cc) + '<span>' + esc(nomPais(x.cc)) + '</span></button>'; }).join('') + '</div>' : '') +
@@ -207,35 +199,9 @@ function maleta(P, W){ var L = [], casa = paisCasa(), F = P.filter(function(p){ 
   L.push(['farmaciola', 'medical_services', 'Farmaciola', F.some(function(p){ return p.cc === 'SG' || p.cc === 'JP' || p.cc === 'AE'; }) ? 'Medicines amb la recepta' : 'I les vostres medicines']); if (F.some(function(p){ return !piHi(PI_AIG, p.cc); })) L.push(['ampolla', 'water_bottle', 'Ampolla d’aigua', 'Per no comprar-ne tantes']); L.push(['bateria', 'bolt', 'Bateria externa', 'Sempre a la maleta de mà']);
   return L; }
 function dadesTemps(N){ return llocsTemps(N).map(function(p){ var k = clauTemps(p); return TEMPS[k] ? { c: p.c, x: TEMPS[k].x, i: TEMPS[k].i, p: TEMPS[k].p } : null; }).filter(Boolean); }
-function plecTemps(W){ if (!W.length) return ''; var x = Math.max.apply(null, W.map(function(w){ return w.x; })), i = Math.min.apply(null, W.map(function(w){ return w.i; })), m = W.reduce(function(a, w){ return w.p > a.p ? w : a; }), f = fraccio(m.p)[0];
-  return plec('tw', { c: '#D07A10', ic: 'sunny', t: 'El temps', a: 'El temps que hi farà', s: f < 1 ? 'Gairebé no hi plou' : W.length > 1 ? 'On més plou, ' + esc(nomCurt(m.c)) : 'Hi plou ' + f + ' de cada 10 dies', d: '<span class="pl-w"><i style="--a:' + colorT(x) + ';--b:' + colorT(i) + '"></i><b>' + x + '°</b><em>' + i + '°</em></span>', cos: function(){ return llistaTemps(W); } }); }
-function llistaTemps(W){ var h = ''; { var a = Math.floor((Math.min.apply(null, W.map(function(w){ return w.i; })) - 2) / 5) * 5, b = Math.ceil((Math.max.apply(null, W.map(function(w){ return w.x; })) + 1) / 5) * 5, am = Math.max(10, b - a); h = '<ul class="tw" style="--n:' + W.length + '">' + W.map(function(w){ var f = fraccio(w.p), e = (w.i - a) / am * 100, q = (w.x - w.i) / am * 100;
-      return '<li><b>' + esc(nomCurt(w.c)) + '</b><span class="tw-b" aria-hidden="true"><i style="left:' + e.toFixed(1) + '%;width:' + Math.max(6, q).toFixed(1) + '%;--a:' + colorT(w.i) + ';--b:' + colorT(w.x) + '"></i></span><span class="tw-g"><em>' + w.i + '°</em><b>' + w.x + '°</b></span><span class="tw-p" title="' + esc(f[0] ? 'Hi plou ' + f[1].toLowerCase() : 'Gairebé mai hi plou') + '">' + gota(f[0] > 0) + f[0] + '/10</span></li>'; }).join('') + '</ul>'; } return h; }
-function plecMaleta(P, W){ if (!P.length || dn(SV.avui()) > (rang() || [0, 1e9])[1]) return ''; var M = maleta(P, W), Q = M.filter(function(x){ return !FETS['m-' + x[0]]; });
-  return plec('ml', { c: '#8A4FD6', ic: 'luggage', t: 'La maleta', s: Q.length ? esc(Q.slice(0, 2).map(function(x, i){ return i ? minus(x[2]) : x[2]; }).join(', ')) + (Q.length > 2 ? '…' : '') : 'La teniu feta', d: aro(M.length - Q.length, M.length), cos: function(){ return llistaMaleta(maleta(P, W)); } }); }
 function llistaMaleta(M){ return '<ul class="ml">' + M.map(function(x){ var ok = !!FETS['m-' + x[0]]; return '<li><button type="button" role="checkbox" aria-checked="' + ok + '" data-fetx="m-' + x[0] + '"><i aria-hidden="true">' + ico(ok ? 'check' : x[1]) + '</i><span><b>' + esc(x[2]) + '</b><small>' + esc(x[3]) + '</small></span></button></li>'; }).join('') + '</ul>'; }
 /* un color per a cada temperatura: del blau del fred al vermell de la calor */
 function colorT(t){ var C = [[-5, '#4C7BD9'], [8, '#3FA7C9'], [16, '#3DB39A'], [22, '#E3B23C'], [28, '#EC8A2B'], [34, '#DB4B3C']]; for (var i = C.length - 1; i >= 0; i--) if (t >= C[i][0]) return C[i][1]; return C[0][1]; }
-
-/* ---------- els desplegables ----------
-   A dalt de tot, el principal. La resta va plegada: cada fila ja en diu l'essencial i, en tocar-la, s'obre allà mateix. Per dins només es pinta el que és obert */
-var PL = {}, PL_F = {};
-function plec(k, o){ var ob = !!PL[k], aj = AJUDES[o.a || o.t]; PL_F[k] = o.cos;
-  return '<section class="pl' + (ob ? ' ob' : '') + '" data-pl="' + k + '" style="--c:' + o.c + '"><h3><button type="button" class="pl-b" id="plb_' + k + '" data-plec="' + k + '" aria-expanded="' + ob + '" aria-controls="plc_' + k + '"><i class="pl-i" aria-hidden="true">' + ico(o.ic) + '</i><span class="pl-t"><b>' + o.t + '</b>' + (o.s ? '<small>' + o.s + '</small>' : '') + '</span>' +
-    (o.d ? '<span class="pl-d" aria-hidden="true">' + o.d + '</span>' : '') + CHEV + '</button>' + (aj ? infoBtn(aj) : '') + '</h3><div class="pl-c" id="plc_' + k + '" role="region" aria-labelledby="plb_' + k + '"><div>' + (ob ? o.cos() : '') + '</div></div></section>'; }
-function plecs(L){ L = L.filter(Boolean); return L.length ? '<div class="pls">' + L.join('') + '</div>' : ''; }
-/* el que queda per fer, dins d'un cercle que es va omplint */
-function aro(f, n){ return n ? '<span class="pl-a"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.500"/><circle class="q" cx="18" cy="18" r="15.500" pathLength="100" stroke-dasharray="' + Math.round(f / n * 100) + ' 100"' + (f ? '' : ' style="opacity:0"') + '/></svg>' + (f === n ? ico('check') : '<b>' + (n - f) + '</b>') + '</span>' : ''; }
-/* on comença la pantalla lliure: a l'ordinador, sota les pestanyes */
-function sostre(){ return petita() ? 0 : Math.max(0, Math.round($('.tabs').getBoundingClientRect().height)); }
-/* s'obre (o es tanca) sense tornar a pintar res més. En obrir-se, la pàgina puja el que cal perquè es vegi; en tancar-se des de baix, la fila no es mou d'on és */
-function obrePlec(k, si, amunt){ var s = $('.pl[data-pl="' + k + '"]'); if (!s) { if (si) PL[k] = 1; else delete PL[k]; return; }
-  var b = s.querySelector('.pl-b'), c = s.querySelector('.pl-c>div'), sos = sostre(), y = s.getBoundingClientRect().top, era = s.classList.contains('ob'); tancaInfo();
-  if (!si) { if (!era) return; delete PL[k]; if (y < sos) window.scrollBy({ top: y - sos - 10, behavior: 'instant' }); s.classList.remove('ob'); b.setAttribute('aria-expanded', 'false'); setTimeout(function(){ if (!PL[k] && c.isConnected) c.innerHTML = ''; }, 420); return; }
-  if (!era) { PL[k] = 1; c.innerHTML = PL_F[k](); void c.offsetHeight; s.classList.add('ob'); b.setAttribute('aria-expanded', 'true'); if (k === 'pa') vidaFitxa(); }
-  var baix = window.innerHeight - (petita() ? peuBarra() + 12 : 24), d = y - sos - 10; if (!amunt) d = Math.min(d, y + b.offsetHeight + c.scrollHeight - baix); if (amunt || d > 0) llisca(d); }
-function llisca(d){ if (Math.abs(d) < 2) return; if (QUIET) { window.scrollBy(0, d); return; } var y0 = window.scrollY, t0 = performance.now(), viu = true, para = function(){ viu = false; }; ['wheel', 'touchstart', 'keydown'].forEach(function(t){ window.addEventListener(t, para, { once: true, passive: true }); });
-  requestAnimationFrame(function pas(t){ if (!viu) return; var x = Math.max(0, Math.min(1, (t - t0) / 400)); window.scrollTo({ top: y0 + d * (1 - Math.pow(1 - x, 3)), behavior: 'instant' }); if (x < 1) requestAnimationFrame(pas); }); }
 
 /* ---------- la pestanya ---------- */
 var pintarDiners = pintarDin;
@@ -244,23 +210,25 @@ pintarDin = function(){ var xls = hiHaExcel() ? '<button class="chipbtn xlsbtn" 
   return h + '<div id="rs_p">' + (RSV === 'diners' ? pintarDiners() : pintarViatge()) + '</div></div>'; };
 function pintarViatge(){ var N = rutaIti(), P = paisosViatge(), h = fullPassaport(N, P);
   if (!h && !N.length) return '<div class="empty">Encara no hi ha res. Quan poseu el primer vol o allotjament, aquí sortirà el que cal saber de cada país: visats, vacunes, moneda, endolls…</div>';
-  h += targetaFalta(N); if (!P.length) return h; if (!PI_M) { piCarrega().then(refaResum, function(){ var e = $('#rs_p .rp-es'); if (e) e.innerHTML = '<div class="empty">No s’ha pogut baixar la informació dels països. Comprova la connexió.</div>'; }); return h + '<div class="rp-es" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'; }
+  h += targetaFalta(N); if (!P.length) return h; if (!PI_M) { piCarrega().then(refaResum, function(){ var e = $('#rs_p .rp-es'); if (e) e.innerHTML = '<div class="empty">No s’ha pogut baixar la informació dels països. Comprova la connexió.</div>'; }); return h + '<div class="tjs rp-es" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'; }
   if (passaport() !== 'ES' && !window.VISATS) posaScript('js/visats.js').then(refaResum, function(){ });
-  var W = dadesTemps(N); return h + plecs([plecTasques(P, N), plecPaisos(P), plecTemps(W), plecMaleta(P, W)]); }
+  return h + taulell([[tjTasques(P, N), tjPaisos(P)], [tjTemps(N), tjMaleta(P, dadesTemps(N))]]); }
 /* només es torna a pintar el que hi ha sota el títol, sense moure la pàgina */
-function refaResum(){ if (TAB !== 'din' || !D || !$('#rs_p')) return; var y = window.scrollY; $('#rs_p').innerHTML = RSV === 'diners' ? pintarDiners() : pintarViatge(); if (window.scrollY !== y) window.scrollTo(0, y); despresResum(); }
-function despresResum(){ if (TAB !== 'din' || !D) return; ajudesTitols($('#main')); if (RSV !== 'viatge') return; vidaFitxa();
-  var P = llocsTemps(rutaIti()).filter(function(p){ return clauTemps(p) && !TEMPS[clauTemps(p)]; }), nou = false; if (P.length) Promise.all(P.map(function(p){ return solFer(p).then(function(x){ if (x) nou = true; }, function(){ }); })).then(function(){ if (nou && TAB === 'din' && RSV === 'viatge' && !OBERT) refaResum(); }); }
+function refaResum(){ if (TAB !== 'din' || !D || !$('#rs_p')) return; var y = window.scrollY; $('#rs_p').innerHTML = RSV === 'diners' ? pintarDiners() : pintarViatge(); if (window.scrollY !== y) window.scrollTo(0, y); despresResum(); refaFitxaTj(); }
+function despresResum(){ if (TAB !== 'din' || !D) return; ajudesTitols($('#main')); if (RSV !== 'viatge') return; vidaFitxa(); vidaPais();
+  /* el temps arriba quan arriba: només es tornen a pintar el temps i la maleta (el que hi va depèn de la calor, la pluja…) */
+  var P = llocsTemps(rutaIti()).filter(function(p){ return clauTemps(p) && !TEMPS[clauTemps(p)]; }), era = TW_FET, fi = function(){ TW_FET = true; refaTj('tw'); refaTj('ml'); }; if (!P.length) { TW_FET = true; if (!era && $('.tj-w .es')) refaTj('tw'); return; }
+  TW_FET = false; Promise.all(P.map(function(p){ return solFer(p).catch(function(){ }); })).then(fi, fi); }
 /* el que es posa a la fitxa quan ja es veu: el canvi d'avui, l'hora, la veu i, si no n'hi ha d'escrits, els consells */
 var RP_REL = 0, VEUS = null;
-function vidaFitxa(){ clearInterval(RP_REL); var d = $('#rp_d'); if (!d) return;
-  if (d.querySelector('[data-hz]')) RP_REL = setInterval(function(){ if (!d.isConnected) { clearInterval(RP_REL); return; } $$('[data-hz]', d).forEach(function(e){ var t = horaA(e.dataset.hz); if (e.textContent !== t) e.textContent = t; }); }, 5000);
-  var c = d.querySelector('[data-cv]'), q = d.querySelector('[data-eq]'), base = monedaBase(); canvisWeb().then(function(R){ CANVIS_R = { b: base, R: R }; var tc = $('[data-rpf="diners"] b'), mc = MDA.pais(RP_CC)[0]; if (tc && mc !== base && canviT(mc)) tc.textContent = canviT(mc);
+function vidaFitxa(){ clearInterval(RP_REL); var d = $('#rp_d'), base = monedaBase(), canvi = function(){ $$('[data-rpgo$="|diners"] b').forEach(function(e){ var m = MDA.pais(e.parentNode.dataset.rpgo.slice(0, 2))[0]; if (m !== base && canviT(m)) e.textContent = junt(canviT(m)); }); var tc = $('[data-rpf="diners"] b'), mc = MDA.pais(RP_CC)[0]; if (tc && mc !== base && canviT(mc)) tc.textContent = canviT(mc); };
+  if ($('[data-hz]')) RP_REL = setInterval(function(){ var H = $$('[data-hz]'); if (!H.length) { clearInterval(RP_REL); return; } H.forEach(function(e){ var t = horaA(e.dataset.hz); if (e.textContent !== t) e.textContent = t; }); }, 5000);
+  if (!d && !$('[data-rpgo$="|diners"]')) return; var c = d && d.querySelector('[data-cv]'), q = d && d.querySelector('[data-eq]'); canvisWeb().then(function(R){ CANVIS_R = { b: base, R: R }; canvi();
       if (q && q.isConnected) { var x = q.dataset.eq.split('|'), k = R[x[1]]; if (k && x[1] !== base) q.textContent = ' (uns ' + eur(Math.round(x[0] / k)) + ')'; }
       if (c && c.isConnected) { var m = c.dataset.cv, r = R[m], o = MDA.L[m]; if (!r) throw 0; var e10 = Math.pow(10, Math.max(0, Math.round(Math.log(r * 1.6) / Math.LN10))), f = numC;
         c.innerHTML = '<p class="rp-cv"><b>1 ' + MDA.simbol(base) + ' = ' + f(r) + ' ' + esc(MDA.simbol(m)) + '</b><small>' + esc(o.n.charAt(0).toUpperCase() + o.n.slice(1)) + ', canvi d’avui</small></p><table><tbody>' + [[1, 5], [5, 10], [10, 20], [50, 50]].map(function(x){ return '<tr><td>' + f(x[0] * e10) + ' ' + esc(MDA.simbol(m)) + '</td><td>' + eur(x[0] * e10 / r) + '</td><td>' + x[1] + ' ' + MDA.simbol(base) + '</td><td>' + f(Math.round(x[1] * r * (r < 20 ? 10 : 1)) / (r < 20 ? 10 : 1)) + ' ' + esc(MDA.simbol(m)) + '</td></tr>'; }).join('') + '</tbody></table>'; }
     }).catch(function(){ var s = c && c.querySelector('small'); if (s) s.textContent = 'Ara no es pot mirar el canvi'; });
-  if (d.querySelector('[data-diu]')) mostraVeus(d); var i = d.querySelector('[data-iac]'); if (i) consellsIA(i, i.dataset.iac); }
+  if (!d) return; if (d.querySelector('[data-diu]')) mostraVeus(d); var i = d.querySelector('[data-iac]'); if (i) consellsIA(i, i.dataset.iac); }
 /* llegir una frase en veu alta, amb la veu que ja porta el dispositiu (si no en té d'aquella llengua, el botó no surt) */
 function veuDe(l){ if (!window.speechSynthesis) return null; var V = speechSynthesis.getVoices(), n = l.toLowerCase().replace('_', '-'), b = n.split('-')[0]; return V.filter(function(v){ return v.lang.toLowerCase().replace('_', '-') === n; })[0] || V.filter(function(v){ return v.lang.toLowerCase().split(/[-_]/)[0] === b; })[0] || null; }
 function mostraVeus(d){ if (!window.speechSynthesis) return; var fa = function(){ $$('[data-diu]', d).forEach(function(b){ if (veuDe(b.dataset.diu.split('|')[0])) b.hidden = false; }); }; fa(); [300, 1200].forEach(function(t){ setTimeout(function(){ if (d.isConnected) fa(); }, t); }); if (!VEUS) { VEUS = 1; try { speechSynthesis.addEventListener('voiceschanged', function(){ var x = $('#rp_d'); if (x) $$('[data-diu]', x).forEach(function(b){ if (veuDe(b.dataset.diu.split('|')[0])) b.hidden = false; }); }); } catch (e) { } } }
@@ -271,16 +239,17 @@ function consellsIA(e, cc){ var k = 'vw-consells-' + cc, posa = function(L){ if 
     function(t){ var i = t.indexOf('{'), j = t.lastIndexOf('}'), o; if (i < 0) return null; try { o = JSON.parse(t.slice(i, j + 1)); } catch (x) { return null; } var L = (o.consells || []).slice(0, 6).map(function(c){ return [ICN[pla(c.tema || '')] || 'lightbulb', iaText(c.titol, 40), iaText(c.text, 170)]; }).filter(function(c){ return c[1] && c[2]; }); return L.length >= 3 ? L : null; })
     .then(function(L){ try { localStorage.setItem(k, JSON.stringify(L)); } catch (x) { } posa(L); }, function(){ if (e.isConnected) e.innerHTML = rpFila('info', 'Ara la IA no contesta. Torna-ho a provar d’aquí a una estona.'); }); }
 
-function triaPais(cc, f, va){ RP_CC = cc; if (f) RP_F = f; var s = $('#rp'), P = paisosViatge(); if (!PI_M) return; if (s) { s.outerHTML = cosPaisos(P); vidaFitxa(); } var t = $('#rp .rp-fl [aria-selected="true"]'), w = t && t.parentNode; if (w && w.scrollWidth > w.clientWidth) w.scrollLeft = t.offsetLeft - (w.clientWidth - t.offsetWidth) / 2; if (va) obrePlec('pa', true, true); }
-document.addEventListener('click', function(e){ if (TAB !== 'din' || !D || !e.target.closest) return; var b = e.target.closest('[data-rsv],[data-rpcc],[data-rpf],[data-rpgo],[data-fetx],[data-plec],[data-diu]'); if (!b || e.target.closest('.ibtn')) return; var d = b.dataset;
+/* un país (i, si es diu, una de les seves fitxes): a la finestra, que s'obre si encara no ho és */
+function triaPais(cc, f, va){ RP_CC = cc; if (f) RP_F = f; if (TJ_OB === 'pa') refaFitxaTj(); else if (va) obreTj('pa'); }
+document.addEventListener('click', function(e){ if (TAB !== 'din' || !D || !e.target.closest || Date.now() - TP.sw < 400) return; var b = e.target.closest('[data-rsv],[data-rpcc],[data-rpf],[data-rpgo],[data-fetx],[data-diu]'); if (!b || e.target.closest('.ibtn')) return; var d = b.dataset;
   if (d.rsv) { if (RSV !== d.rsv) { RSV = d.rsv; pintar(); window.scrollTo(0, 0); } }
   else if (d.rpcc) triaPais(d.rpcc, '', !!d.rpva); else if (d.rpgo) { var g = d.rpgo.split('|'); triaPais(g[0], g[1], true); }
-  else if (d.rpf) { triaPais(RP_CC, d.rpf); var x = $('#rp_d'), q = x.getBoundingClientRect(), baix = window.innerHeight - (petita() ? peuBarra() + 12 : 24); if (q.bottom > baix) window.scrollBy({ top: Math.min(q.bottom - baix, q.top - 150), behavior: 'smooth' }); var y = $('[data-rpf="' + d.rpf + '"]'); if (y) y.focus({ preventScroll: true }); }
-  else if (d.fetx) { if (FETS[d.fetx]) delete FETS[d.fetx]; else FETS[d.fetx] = 1; memo('fets', JSON.stringify(FETS)); refaResum(); var z = document.querySelector('[data-fetx="' + d.fetx + '"]'); if (z) { z.focus({ preventScroll: true }); if (FETS[d.fetx]) z.classList.add('pop'); } }
-  else if (d.plec) obrePlec(d.plec, b.getAttribute('aria-expanded') !== 'true');
+  else if (d.rpf) { triaPais(RP_CC, d.rpf); var s = b.closest('.sheet') || $('.sheet.tjf'); if (s && petita()) s.scrollTo({ top: 0, behavior: QUIET ? 'auto' : 'smooth' }); var y = $('[data-rpf="' + d.rpf + '"]'); if (y) y.focus({ preventScroll: true }); }
+  else if (d.fetx && b.closest('.tj')) marcaTj(b);
+  else if (d.fetx) { if (FETS[d.fetx]) delete FETS[d.fetx]; else FETS[d.fetx] = 1; memo('fets', JSON.stringify(FETS)); refaFitxaTj(); var z = document.querySelector('#tj_f [data-fetx="' + d.fetx + '"]'); if (z) { z.focus({ preventScroll: true }); if (FETS[d.fetx]) z.classList.add('pop'); } }
   else if (d.diu) { var p = d.diu.split('|'), v = veuDe(p[0]); if (!v) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(p[1].split(' / ')[0]); u.voice = v; u.lang = v.lang; u.rate = .85; speechSynthesis.speak(u); } });
 document.addEventListener('keydown', function(e){ if ((e.key === 'Enter' || e.key === ' ') && TAB === 'din' && e.target.classList && e.target.classList.contains('ag-t')) { e.preventDefault(); e.target.click(); } });
 document.addEventListener('change', function(e){ if (e.target.id !== 'rp_pass') return; RP_PASS = e.target.value === 'ES' ? '' : e.target.value; try { if (RP_PASS) localStorage.setItem('vw-passaport', RP_PASS); else localStorage.removeItem('vw-passaport'); } catch (x) { } refaResum(); });
-var pintarAbansRes = pintar; pintar = function(){ pintarAbansRes.apply(this, arguments); if (TAB === 'din' && D) despresResum(); else clearInterval(RP_REL); };
+var pintarAbansRes = pintar; pintar = function(){ pintarAbansRes.apply(this, arguments); if (TAB === 'din' && D) despresResum(); else { clearInterval(RP_REL); TP.para = false; } };
 /* les dades dels països es baixen quan la resta ja és a lloc: així, en obrir la pestanya, ja hi són */
 window.addEventListener('load', function(){ setTimeout(function(){ if (!(navigator.connection || {}).saveData) piCarrega().catch(function(){ }); }, 9000); });

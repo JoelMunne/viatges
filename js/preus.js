@@ -18,7 +18,9 @@ function truca(url, eina, args){ var ctl = window.AbortController ? new AbortCon
 function recorda(k, f){ var x = PR_MEM[k]; if (x && Date.now() - x.t < 18e5) return x.p; var p = f(); PR_MEM[k] = { t: Date.now(), p: p }; p.catch(function(){ delete PR_MEM[k]; }); return p; }
 function urlBona(u, re){ try { var x = new URL(u); return x.protocol === 'https:' && re.test(x.hostname) ? x.href : ''; } catch (e) { return ''; } }
 function persones(){ return membres().length || 1; }
-function nomCurt(c){ var L = nomsFoto(c); return L[L.length - 1] || String(c || ''); }   // «Bali Island» i «Ninh Binh province» són «Bali» i «Ninh Binh»
+/* «Bali Island» i «Ninh Binh province» són «Bali» i «Ninh Binh». Però «Cape Town», «Long Island» o «Ciudad Real» es diuen així, sencers */
+var NOM_SENCER = /^((cape|george|road|bridge|spanish|simon'?s) town|(kansas|salt lake|oklahoma|atlantic|jersey|iowa|carson|dodge|mexico|panama|kuwait|guatemala|belize|vatican|quezon|québec|quebec) city|(long|easter|rhode|coney|christmas|norfolk|staten|canary|cook|faroe|cayman|falkland|marshall|solomon|virgin|whitsunday|magnetic|fraser|kangaroo|phillip|south|north) islands?|(ciudad|ciutat) (?!de )\S.*|(isla|isle|illa) (mujeres|fuerte|canela|de pascua|de pasqua|de la juventud|of \w+))$/i;
+function nomCurt(c){ var b = String(c || '').split(/[,(\/]/)[0].trim(); if (NOM_SENCER.test(b)) return b; var L = nomsFoto(c); return L[L.length - 1] || String(c || ''); }
 function puntDe(c){ var l = onEs(c); return l ? [l.lat, l.lon] : null; }
 function preuDe(x){ return parseFloat(String(x == null ? '' : x).replace(/[^\d.,]/g, '').replace(/[.,](?=\d{3}(\D|$))/g, '').replace(',', '.')) || 0; }
 function dur(m){ m = Math.round(m); return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : ''); }

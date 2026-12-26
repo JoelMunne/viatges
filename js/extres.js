@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798299211';   // la posa build.py
+var VW_VERSIO = '1798301665';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -149,10 +149,10 @@ function paradesRuta(){
   ev.forEach(function(e){ var c = neta(e.c); if (!c) return;
     var u = P[P.length - 1]; if (u && u.c.toLowerCase() === c.toLowerCase()) { if (e.n != null) u.n2 = e.n; } else P.push(u = { c: c, n1: e.n, n2: e.n, h1: e.h });
     e.p = u; });
-  // la ciutat d'on se surt i on s'acaba tornant no són parades
-  var casa = T.length ? neta(T[0].o).toLowerCase() : '';
-  if (P.length && P[0].c.toLowerCase() === casa) ini = P.shift();
-  if (P.length && P[P.length - 1].c.toLowerCase() === casa) fi = P.pop();
+  // la ciutat d'on se surt i on s'acaba tornant no són parades. Ara bé, si abans del primer trajecte ja hi teniu nits reservades, no és casa: és la primera parada (una de sola, si després s'hi torna, pot ser la d'abans del vol)
+  var casa = T.length ? neta(T[0].o).toLowerCase() : '', es = function(p){ return !!p && p.c.toLowerCase() === casa; }, p0 = P[0];
+  var dorm = !es(p0) ? 0 : ev.reduce(function(s, e){ return s + (e.a && e.p === p0 ? Math.max(0, dn(e.a.sortida) - dn(e.a.entrada)) || 0 : 0); }, 0), noCasa = dorm >= (P.length > 1 && es(P[P.length - 1]) ? 2 : 1);
+  if (!noCasa) { if (es(p0)) ini = P.shift(); if (es(P[P.length - 1])) fi = P.pop(); }
   // a quina parada correspon cada sortida, arribada i entrada a l'allotjament (−1 = abans de la primera, P.length = la tornada a casa)
   ev.forEach(function(e){ e.i = !e.p ? null : e.p === ini ? -1 : e.p === fi ? P.length : P.indexOf(e.p); });
   var R = P.map(function(p, i){
@@ -162,7 +162,7 @@ function paradesRuta(){
     var nits = H.reduce(function(a, h){ return a + Math.max(0, dn(h.sortida) - dn(h.entrada)); }, 0);
     var dies = rangCurt(e, s);
     return { c: p.c, i: i, e: e, s: s, nits: nits, dies: dies, estada: nits ? nits + (nits === 1 ? ' nit' : ' nits') : 'En trànsit', H: H, n1: p.n1, n2: p.n2, h1: p.h1 }; });
-  R.T = T; R.ev = ev; R.ini = ini; R.fi = fi; return R;
+  R.T = T; R.ev = ev; R.ini = ini; R.fi = fi; R.noCasa = noCasa; return R;
 }
 function curtDia(n){ var d = dd(n); return d.getUTCDate() + ' ' + MO[d.getUTCMonth()]; }
 function rangCurt(a, b){ if (a == null) return ''; if (b == null || a === b) return curtDia(a); return dd(a).getUTCMonth() === dd(b).getUTCMonth() ? dd(a).getUTCDate() + ' – ' + curtDia(b) : curtDia(a) + ' – ' + curtDia(b); }
@@ -330,7 +330,7 @@ var AJUDES = {
   'A qui': 'Apunta els diners que una persona torna a una altra. Els comptes es tornen a calcular sols.'
 };
 function ajudesTitols(arrel){
-  $$('h2, h3', arrel).forEach(function(h){ if (h.querySelector('.ibtn') || h.closest('#informe')) return;
+  $$('h2, h3', arrel).forEach(function(h){ if (h.querySelector('.ibtn') || h.closest('#informe,.tj')) return;
     var n = Array.prototype.filter.call(h.childNodes, function(x){ return x.textContent.trim(); })[0]; if (!n) return;
     var t = n.textContent.replace(/[^\wÀ-ÿ’' ·-]/g, '').replace(/\s+/g, ' ').trim();
     var k = AJUDES[t] ? t : null; if (!k) return;

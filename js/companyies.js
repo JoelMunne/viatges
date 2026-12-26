@@ -87,8 +87,9 @@ function ciaBotiga(nom, cc, d){ var n = CIES.net(nom), k = CIES.nucli(n), q = fu
     L.forEach(function(r, i){ var t = CIES.net(r.trackName), at = CIES.nucli(t), as = CIES.nucli(CIES.net(r.sellerName)), w = dominiDe(r.sellerUrl), g = (r.genres || []).join(' '), p = -i * .7;
       if (d && w && (w === d || w.slice(-d.length - 1) === '.' + d || d.slice(-w.length - 1) === '.' + w)) p += 100; if (k && (t === n || at === k)) p += 45; else if ((' ' + t + ' ').indexOf(' ' + n + ' ') >= 0) p += 34; else if (k.length > 4 && at.indexOf(k) >= 0) p += 24;
       if (k && as === k) p += 30; else if (k.length > 4 && as.indexOf(k) >= 0) p += 20; if (w && CIES.sembla(w, nom)) p += 25; if (/Travel|Navigation/.test(g)) p += 14; else if (/Games|Music|Food|Entertainment|Sports|Medical|Photo|Book/.test(g)) p -= 40; if (/driver|conductor|chofer|partner|staff|employee|agent|crew|captain/.test(t)) p -= 14;
+      if (d && w && p < 100) return;   // la web és una altra: es diuen semblant, i prou
       if (!M || p > M.p) M = { p: p, u: r.artworkUrl512 || r.artworkUrl100 }; });
-    return M && M.u && M.p >= (d ? 70 : 60) ? provaImg(M.u.replace(/\/\d+x\d+bb\.\w+$/, '/128x128bb.jpg')).then(logoBo) : null; }); }
+    return M && M.u && M.p >= (d ? 65 : 60) ? provaImg(M.u.replace(/\/\d+x\d+bb\.\w+$/, '/128x128bb.jpg')).then(logoBo) : null; }); }
 /* Wikidata: la web, el logo i les pàgines de la Viquipèdia d'una companyia que es digui així i sigui de transports */
 function ciaWiki(nom){ var api = 'https://www.wikidata.org/w/api.php?format=json&origin=*&action=', n = CIES.net(nom), k = CIES.nucli(n);
   var mira = function(I){ if (!I.length) return null; return jsonDe(api + 'wbgetentities&props=claims%7Csitelinks%7Cdescriptions&languages=en&ids=' + I.join('%7C')).then(function(g){ var r = null; I.some(function(id){ var x = (g.entities || {})[id] || {}, c = x.claims || {}, v = function(p){ var q = (c[p] || []).filter(function(y){ return y.rank !== 'deprecated'; }); q = q.filter(function(y){ return y.rank === 'preferred'; })[0] || q[q.length - 1]; return q && q.mainsnak && q.mainsnak.datavalue ? q.mainsnak.datavalue.value : ''; };
