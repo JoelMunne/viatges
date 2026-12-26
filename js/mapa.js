@@ -83,7 +83,7 @@ function llargs(L){ if (L.S) return L.S; var S = [0], i; for (i = 1; i < L.lengt
 function enCami(L, s){ var S = llargs(L), a = 0, b = L.length - 1; s = Math.max(0, Math.min(1, s)); while (b - a > 1) { var c = (a + b) >> 1; if (S[c] <= s) a = c; else b = c; } var f = S[b] > S[a] ? (s - S[a]) / (S[b] - S[a]) : 0; return [L[a][0] + (L[b][0] - L[a][0]) * f, L[a][1] + (L[b][1] - L[a][1]) * f]; }
 
 /* el que fa canviar el mapa: els trajectes, els allotjaments, on és cada lloc, els colors i les dates. Els pagaments, els documents i les notes, no */
-var MAPA_CLAU = '', NO_MAPA = { reserves: 1, arxius: 1, mes: 1, logo: 1, notes: 1, nota: 1, pagament: 1, telefon: 1, equipatge: 1, preu: 1, url: 1, est: 1, hab: 1, habitacions: 1 };
+var MAPA_CLAU = '', NO_MAPA = { reserves: 1, arxius: 1, mes: 1, logo: 1, portada: 1, notes: 1, nota: 1, pagament: 1, telefon: 1, equipatge: 1, preu: 1, url: 1, est: 1, hab: 1, habitacions: 1 };
 function clauMapa(){ var c = D.config || {}; return JSON.stringify([D.transports || [], D.allotjaments || [], D.llocs, c.colors, c.inici, c.final, c.nom, (llista('activitats')).map(function(x){ return [x.ciutat, x.data, x.nom, x.lat]; }), potEditar()], function(k, v){ return NO_MAPA[k] ? undefined : v; }); }
 /* El mapa es fa un sol cop i es guarda (MON): si canvia alguna cosa només s'hi tornen a posar els punts.
    Cada cop que s'hi entra (en obrir la web o des d'una altra pestanya) es torna a fer l'entrada: del món a la ruta (MAPA_ENTRA) */

@@ -33,7 +33,7 @@ var SV = {
   /* tots els arxius xifrats que penjen d'una reserva */
   arxiusItem: function(o){ var f = (o.arxius || []).map(function(a){ return a.id; });
     (o.reserves || []).forEach(function(r){ if (r.pagada) f.push(r.pagada.id); Object.keys(r.comprovants || {}).forEach(function(m){ (r.comprovants[m] || []).forEach(function(c){ f.push(c.id); }); }); });
-    if (o.difComp) f.push(o.difComp.id); return f.filter(Boolean); },
+    if (o.difComp) f.push(o.difComp.id); if (o.portada) f.push(o.portada.id); return f.filter(Boolean); },
   nouId: function(S, k){ var p = SV.pref[k]; S.seq = S.seq || {}; var mx = Math.max.apply(null, [S.seq[p] || 0].concat((S[k] || []).map(function(x){ return parseInt(String(x.id).slice(1), 10) || 0; })));
     S.seq[p] = mx + 1; return p + (mx + 1); },
   /* ---- colors: cada ciutat nova rep el color més diferent de tots els que s'han fet servir mai ---- */

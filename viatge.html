@@ -2358,6 +2358,17 @@ label.f:has(+.cia-s){grid-column:1/-1}
 .fr-s{margin:4px 0 0;font:500 15px/1.3 var(--body);letter-spacing:0;color:var(--muted)}
 .resv .foot .btn{flex:1 1 auto}
 @media (max-width:640px){.fr{padding:16px 16px 8px}}
+/* la foto de cada reserva: a dalt, i fosa amb el blau fosc on hi va el títol, que així no tapa l'avió ni el vaixell */
+.sheet.foto.cob>header{min-height:236px;padding-top:0}.sheet.foto.cob>header::after{background:linear-gradient(180deg,rgba(27,38,64,.16),rgba(27,38,64,0) 26%,rgba(27,38,64,.12) 48%,rgba(27,38,64,.86) 78%,#1B2640 88%);z-index:0;pointer-events:none}
+.sheet.foto.cob>header>.cob-f{position:absolute;inset:0 0 28px;z-index:0;overflow:hidden;background:linear-gradient(150deg,#33466F,#1B2640 80%)}
+.cob-i{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 46%;opacity:0;transition:opacity .45s}.cob-i.hi{opacity:1}
+.cob-mm{position:absolute!important;inset:0;animation:cobm .5s both}@keyframes cobm{from{opacity:0}}
+.cob-pin{position:absolute;left:50%;top:35%;width:40px;height:40px;margin:-46px 0 0 -20px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:grid;place-items:center;background:#1B2640;color:#fff;font-size:20px;box-shadow:0 0 0 3px #fff,0 8px 18px rgba(15,24,42,.4);pointer-events:none}.cob-pin svg{transform:rotate(45deg)}
+.cob-ll{position:absolute;inset:0}
+.sheet.foto.cob>header>.cob-cr{position:absolute;inset:auto 14px 16px auto;top:auto;width:24px;height:24px}.sheet.foto.cob>header h2,.sheet.foto.cob .ll-s{pointer-events:none}
+.sheet.foto.cob>header>.cob-e{position:absolute;top:14px;left:14px;display:flex;gap:8px}.cob-e label,.cob-e button{position:relative;display:grid;place-items:center;width:38px;height:38px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(18,26,46,.42);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);color:#fff;box-shadow:inset 0 0 0 .8px rgba(255,255,255,.2);cursor:pointer}
+.cob-e input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}.cob-e button svg{width:19px;height:19px}.cob-e label:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}
+@media (hover:hover){.cob-e label:hover,.cob-e button:hover{background:rgba(18,26,46,.7)}}@media (prefers-reduced-motion:reduce){.cob-i{transition:none}.cob-mm{animation:none}}
 
 /* =================== RESUM ===================
    Dues vistes: «El viatge» i «Els diners». La del viatge s'obre amb un full de passaport: un segell per a cada país, cadascun amb la seva forma i la seva tinta */
@@ -2925,11 +2936,11 @@ try { var _id = decodeURIComponent(location.hash.slice(1)).toLowerCase(), _s = (
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798320891"></script>
-<script src="js/icones.js?v=1798320891"></script>
-<script src="js/monedes.js?v=1798320891"></script>
-<script src="js/portada.js?v=1798320891"></script>
-<script src="js/servidor.js?v=1798320891"></script>
+<script src="js/comu.js?v=1798321482"></script>
+<script src="js/icones.js?v=1798321482"></script>
+<script src="js/monedes.js?v=1798321482"></script>
+<script src="js/portada.js?v=1798321482"></script>
+<script src="js/servidor.js?v=1798321482"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -3390,36 +3401,37 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/passos.js?v=1798320891"></script>
-<script src="js/app-viatge.js?v=1798320891"></script>
-<script src="js/extres.js?v=1798320891"></script>
-<script src="js/llocs.js?v=1798320891"></script>
-<script src="js/diners.js?v=1798320891"></script>
-<script src="js/fotos.js?v=1798320891"></script>
-<script src="js/itinerari.js?v=1798320891"></script>
-<script src="js/idees.js?v=1798320891"></script>
-<script src="js/calendari.js?v=1798320891"></script>
-<script src="js/formes.js?v=1798320891"></script>
-<script src="js/preus.js?v=1798320891"></script>
-<script src="js/fer.js?v=1798320891"></script>
-<script src="js/escales.js?v=1798320891"></script>
-<script src="js/detalls.js?v=1798320891"></script>
-<script src="js/lloguer.js?v=1798320891"></script>
-<script src="js/fusos.js?v=1798320891"></script>
-<script src="js/paisos.js?v=1798320891"></script>
-<script src="js/aerolinies.js?v=1798320891"></script>
-<script src="js/companyies.js?v=1798320891"></script>
-<script src="js/solapa.js?v=1798320891"></script>
-<script src="js/fitxa.js?v=1798320891"></script>
-<script src="js/resum.js?v=1798320891"></script>
-<script src="js/globus.js?v=1798320891"></script>
-<script src="js/pais.js?v=1798320891"></script>
-<script src="js/targetes.js?v=1798320891"></script>
-<script src="js/omplir.js?v=1798320891"></script>
-<script src="js/avui.js?v=1798320891"></script>
-<script src="js/galeria.js?v=1798320891"></script>
-<script src="js/camins.js?v=1798320891"></script>
-<script src="js/mapa.js?v=1798320891"></script>
-<script src="js/pell.js?v=1798320891"></script>
+<script src="js/passos.js?v=1798321482"></script>
+<script src="js/app-viatge.js?v=1798321482"></script>
+<script src="js/extres.js?v=1798321482"></script>
+<script src="js/llocs.js?v=1798321482"></script>
+<script src="js/diners.js?v=1798321482"></script>
+<script src="js/fotos.js?v=1798321482"></script>
+<script src="js/itinerari.js?v=1798321482"></script>
+<script src="js/idees.js?v=1798321482"></script>
+<script src="js/calendari.js?v=1798321482"></script>
+<script src="js/formes.js?v=1798321482"></script>
+<script src="js/preus.js?v=1798321482"></script>
+<script src="js/fer.js?v=1798321482"></script>
+<script src="js/escales.js?v=1798321482"></script>
+<script src="js/detalls.js?v=1798321482"></script>
+<script src="js/lloguer.js?v=1798321482"></script>
+<script src="js/fusos.js?v=1798321482"></script>
+<script src="js/paisos.js?v=1798321482"></script>
+<script src="js/aerolinies.js?v=1798321482"></script>
+<script src="js/companyies.js?v=1798321482"></script>
+<script src="js/solapa.js?v=1798321482"></script>
+<script src="js/fitxa.js?v=1798321482"></script>
+<script src="js/cobertes.js?v=1798321482"></script>
+<script src="js/resum.js?v=1798321482"></script>
+<script src="js/globus.js?v=1798321482"></script>
+<script src="js/pais.js?v=1798321482"></script>
+<script src="js/targetes.js?v=1798321482"></script>
+<script src="js/omplir.js?v=1798321482"></script>
+<script src="js/avui.js?v=1798321482"></script>
+<script src="js/galeria.js?v=1798321482"></script>
+<script src="js/camins.js?v=1798321482"></script>
+<script src="js/mapa.js?v=1798321482"></script>
+<script src="js/pell.js?v=1798321482"></script>
 </body>
 </html>
