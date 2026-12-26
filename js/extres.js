@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798316676';   // la posa build.py
+var VW_VERSIO = '1798317946';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -314,7 +314,7 @@ var AJUDES = {
   'Cada país': 'Toca una casella per veure’n el detall.<br><br>Els visats surten de Passport Index; la salut, del CDC i del Ministeri d’Exteriors; els endolls i les emergències, de la Viquipèdia. Revisat el desembre del 2026.<br><br><b>Les normes canvien</b>: abans de marxar, mireu sempre la web oficial.',
   'El temps que hi farà': 'La temperatura de nit i de dia, i quants dies de cada 10 hi plou, en aquelles mateixes dates (mitjana dels últims 5 anys). Ho dona <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.',
   'La maleta': 'El que us farà falta segons el temps que hi farà, els endolls i els països on aneu. Marca el que ja hi tens: es guarda només en aquest dispositiu.',
-  'En què se’n va': 'Quina part dels diners va a cada cosa. Passa per sobre d’un tipus (o toca’l) per veure’n el percentatge al formatge.',
+  'En què se’n va': 'El que costa el viatge a cada persona, de mitjana, i en què se’n va. Toca una cara per veure el cost real d’aquella persona, i un tipus de despesa per veure’l al cercle.',
   'Despesa per dia i persona': 'El que costa cada dia, de mitjana, a cada persona. L’allotjament es reparteix entre les nits i els transports compten el dia que surten (amb «Sense transports» els amagues, perquè els vols fan pujar molt la barra). Toca un dia per veure’n el detall.',
   'Comptes de cada persona': '<b>Li costa</b>: la seva part de totes les despeses. <b>Ha pagat</b>: els diners que ha posat (també les reserves que paga ell), descomptant els que ja li han tornat. <b>Saldo</b>: el que encara ha de pagar o el que li han de tornar. Toca una persona per veure a qui.',
   'Cost per nit i persona a cada lloc': 'El preu de l’allotjament dividit entre les nits i les persones que hi dormen. Va bé per veure quins llocs han sortit més cars.',
