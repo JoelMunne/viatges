@@ -2632,9 +2632,7 @@ body.tancat #main{position:relative;z-index:1;display:flex;flex-direction:column
 .obrint .top,.obrint .tabs{pointer-events:none}.obrint .fab{display:none}.obrint .meta{min-height:1.45em}#nom:empty::before{content:'\00a0'}
 @media (max-width:1024px){.count:empty{display:block;visibility:hidden}.count:empty::before{content:'\00a0'}}
 .obrint #main{padding-bottom:0}
-.loading{gap:14px;align-content:center;font-size:15px}
-.loading::before{content:'';width:46px;height:46px;border-radius:50%;background:conic-gradient(from 0deg,rgba(14,140,122,0),var(--jade));-webkit-mask:radial-gradient(circle,transparent 18.5px,#000 19.5px);mask:radial-gradient(circle,transparent 18.5px,#000 19.5px);animation:volta 1s linear infinite}
-@keyframes volta{to{transform:rotate(1turn)}}
+.loading{gap:18px;align-content:center;min-height:62vh;font:700 20px/1.3 var(--display);color:var(--ink);animation:svE .3s ease .22s backwards}.tancat .loading{visibility:hidden}
 /* de la pantalla d'entrada (o de la targeta de l'inici) al viatge: la foto és sempre la mateixa peça */
 .top{view-transition-name:foto}
 @view-transition{navigation:auto}
@@ -2647,7 +2645,7 @@ body.tancat #main{position:relative;z-index:1;display:flex;flex-direction:column
 @keyframes se-nva{to{opacity:0}}
 body.tancat #main{view-transition-name:requadre}
 ::view-transition-old(requadre){animation:se-nva-c .24s ease both}@keyframes se-nva-c{to{opacity:0;transform:translateY(26px)}}
-@media (prefers-reduced-motion:reduce){.clau .ctit,.clau-c,.clau-c.no{animation:none}.loading::before{animation-duration:3s}}
+@media (prefers-reduced-motion:reduce){.clau .ctit,.clau-c,.clau-c.no{animation:none}}
 
 /* ---------- en canviar de pestanya ---------- */
 @keyframes entra{from{opacity:0;transform:translateY(9px)}}
@@ -2787,16 +2785,16 @@ body.tancat #main{view-transition-name:requadre}
 </nav>
 <script>/* abans de pintar res: si aquest dispositiu ja recorda el viatge, el nom surt de seguida a la capçalera; si no, la pantalla d'entrada */
 try { var _id = decodeURIComponent(location.hash.slice(1)).toLowerCase(), _s = (JSON.parse(localStorage.getItem('vw-sessions') || '{}') || {})[_id]; if (_s) document.getElementById('nom').textContent = _s.nom || ''; else if (!sessionStorage.getItem('vw-tmp-' + _id)) document.body.className = 'tancat'; } catch (e) { }</script>
-<main id="main"><div class="loading">Carregant el viatge…</div></main>
+<main id="main"><div class="loading"><span class="sv" aria-hidden="true"><svg class="sv-r" viewBox="0 0 96 96"><circle cx="48" cy="48" r="38"/><path d="M32 49.5 43.5 61 65 38"/></svg><svg class="sv-a" viewBox="0 0 96 96"><path transform="translate(36.4 -1.6) scale(.97) rotate(90 12 12)" d="M12 1.6c-1 0-1.7 1.2-1.7 2.8v5.1L2 14.6v2.2l8.3-2.6v5.1l-2.4 1.8v1.7l4.1-1.2 4.1 1.2v-1.7l-2.4-1.8v-5.1l8.3 2.6v-2.2l-8.3-5.1V4.4c0-1.6-.7-2.8-1.7-2.8z"/></svg></span><b>Obrint el viatge…</b></div></main>
 <div class="fab-bg hide" id="fabbg"></div>
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798244003"></script>
-<script src="js/icones.js?v=1798244003"></script>
-<script src="js/monedes.js?v=1798244003"></script>
-<script src="js/portada.js?v=1798244003"></script>
-<script src="js/servidor.js?v=1798244003"></script>
+<script src="js/comu.js?v=1798244460"></script>
+<script src="js/icones.js?v=1798244460"></script>
+<script src="js/monedes.js?v=1798244460"></script>
+<script src="js/portada.js?v=1798244460"></script>
+<script src="js/servidor.js?v=1798244460"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -3255,29 +3253,29 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/passos.js?v=1798244003"></script>
-<script src="js/app-viatge.js?v=1798244003"></script>
-<script src="js/extres.js?v=1798244003"></script>
-<script src="js/llocs.js?v=1798244003"></script>
-<script src="js/diners.js?v=1798244003"></script>
-<script src="js/fotos.js?v=1798244003"></script>
-<script src="js/itinerari.js?v=1798244003"></script>
-<script src="js/idees.js?v=1798244003"></script>
-<script src="js/calendari.js?v=1798244003"></script>
-<script src="js/formes.js?v=1798244003"></script>
-<script src="js/preus.js?v=1798244003"></script>
-<script src="js/fer.js?v=1798244003"></script>
-<script src="js/escales.js?v=1798244003"></script>
-<script src="js/fusos.js?v=1798244003"></script>
-<script src="js/paisos.js?v=1798244003"></script>
-<script src="js/aerolinies.js?v=1798244003"></script>
-<script src="js/solapa.js?v=1798244003"></script>
-<script src="js/resum.js?v=1798244003"></script>
-<script src="js/omplir.js?v=1798244003"></script>
-<script src="js/avui.js?v=1798244003"></script>
-<script src="js/galeria.js?v=1798244003"></script>
-<script src="js/camins.js?v=1798244003"></script>
-<script src="js/mapa.js?v=1798244003"></script>
-<script src="js/pell.js?v=1798244003"></script>
+<script src="js/passos.js?v=1798244460"></script>
+<script src="js/app-viatge.js?v=1798244460"></script>
+<script src="js/extres.js?v=1798244460"></script>
+<script src="js/llocs.js?v=1798244460"></script>
+<script src="js/diners.js?v=1798244460"></script>
+<script src="js/fotos.js?v=1798244460"></script>
+<script src="js/itinerari.js?v=1798244460"></script>
+<script src="js/idees.js?v=1798244460"></script>
+<script src="js/calendari.js?v=1798244460"></script>
+<script src="js/formes.js?v=1798244460"></script>
+<script src="js/preus.js?v=1798244460"></script>
+<script src="js/fer.js?v=1798244460"></script>
+<script src="js/escales.js?v=1798244460"></script>
+<script src="js/fusos.js?v=1798244460"></script>
+<script src="js/paisos.js?v=1798244460"></script>
+<script src="js/aerolinies.js?v=1798244460"></script>
+<script src="js/solapa.js?v=1798244460"></script>
+<script src="js/resum.js?v=1798244460"></script>
+<script src="js/omplir.js?v=1798244460"></script>
+<script src="js/avui.js?v=1798244460"></script>
+<script src="js/galeria.js?v=1798244460"></script>
+<script src="js/camins.js?v=1798244460"></script>
+<script src="js/mapa.js?v=1798244460"></script>
+<script src="js/pell.js?v=1798244460"></script>
 </body>
 </html>
