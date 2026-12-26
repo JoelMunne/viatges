@@ -2287,14 +2287,16 @@ details.cfgg.perill .cg-ic{color:var(--rose)}
 .mcomp small{display:block;margin:11px 2px 0;font-size:12.5px;color:var(--muted)}
 @media (prefers-reduced-motion:reduce){.mcomp{animation:none}}
 
-/* ---------- els vols: l'avió i el logo de la companyia ----------
-   Als bitllets, l'un al costat de l'altre; a les caixes d'una icona, l'avió i el logo en un racó */
+/* ---------- el transport i el logo de la companyia ----------
+   Als bitllets, l'un al costat de l'altre. A les caixes d'una icona, el logo gran i, en un racó, el transport en petit */
 .aer{display:block;width:1.15em;height:1.15em;flex:none;object-fit:cover;border-radius:50%;background:#fff}
 .vl{display:inline-flex;align-items:center;justify-content:center;gap:.26em}
-.mf-tr:has(.vl),.dx-ic:has(.vl),.av-ic:has(.vl),.fo-ic:has(.vl),.rv-ic:has(.vl){position:relative;overflow:visible}
-.mf-tr>.vl,.av-ic>.vl,.fo-ic>.vl,.rv-ic>.vl,.dx-ic .vl{display:contents}
-.mf-tr .aer,.dx-ic .aer,.av-ic .aer,.fo-ic .aer,.rv-ic .aer{position:absolute;right:-7px;bottom:-6px;width:21px;height:21px;box-shadow:0 0 0 2px #fff}
-.dx-ic .aer{right:-8px;bottom:-7px;width:24px;height:24px}.dx-ic.ok:has(.aer)::after{bottom:auto;top:-7px}.av-ic .aer{width:25px;height:25px}
+:is(.mf-tr,.dx-ic,.av-ic,.fo-ic,.rv-ic):has(.vl){position:relative;overflow:visible;background:#fff}
+:is(.mf-tr,.dx-ic,.av-ic,.fo-ic,.rv-ic) .vl{display:contents}
+:is(.mf-tr,.dx-ic,.av-ic,.fo-ic,.rv-ic) .aer{position:absolute;inset:0;width:100%;height:100%;border-radius:var(--br,50%);box-shadow:0 0 0 1px rgba(20,30,60,.14)}
+.dx-ic{--br:12px}.av-ic{--br:14px}.rv-ic{--br:10px}.mf-tr:has(.cia),.fo-ic:has(.cia){--br:27%}
+:is(.mf-tr,.dx-ic,.av-ic,.fo-ic,.rv-ic) .vl>:first-child{position:absolute;z-index:1;right:-7px;bottom:-6px;width:20px;height:20px;padding:3.5px;border-radius:50%;background:var(--mc,var(--t,#27457F));color:#fff;box-shadow:0 0 0 2px #fff;font-size:12px;line-height:13px}
+.dx-ic .vl>:first-child{width:21px;height:21px}.av-ic .vl>:first-child{width:22px;height:22px}.rv-ic .vl>:first-child{right:-6px;bottom:-5px;width:18px;height:18px;padding:3px}.dx-ic.ok:has(.vl)::after{bottom:auto;top:-7px}
 .mf-tr:has(.vl){margin-right:11px}.fo-ic:has(.vl){margin-right:7px}
 .bv-m:has(.vl){gap:3px}.bv-m i .vl{gap:6px}.bv-m i .aer{width:25px;height:25px;margin:-2px 0;box-shadow:0 0 0 1px rgba(20,30,60,.12)}
 .ca-bt i .vl{gap:4px}.ca-bt i .aer{width:19px;height:19px;margin:-1px 0}@media (min-width:1101px){.ca-bt.nit:not(.llarg) i .vl{gap:2px}.ca-bt.nit:not(.llarg) i .vl svg,.ca-bt.nit:not(.llarg) i .aer{width:15px;height:15px}}
@@ -2311,8 +2313,7 @@ label.f:has(>.aer-c){position:relative}label.f:has(>.aer-c) input{padding-right:
 /* trens, busos, vaixells i cotxes: la icona de la companyia, com la d'una app. Si el logo és ample (sol passar amb el que es retalla del bitllet), una placa; on no hi cap sencera, se'n veu el començament, que és on sol haver-hi el símbol */
 .aer.cia{border-radius:27%;object-fit:contain;outline:1px solid rgba(20,30,60,.1);outline-offset:-1px}
 .aer.ample{width:auto;border-radius:6px}
-.mf-tr .aer.ample,.av-ic .aer.ample,.fo-ic .aer.ample,.rv-ic .aer.ample,.dx-ic .aer.ample{right:auto;left:50%;bottom:-9px;width:auto;height:18px;max-width:54px;transform:translateX(-50%)}
-.mf-tr .aer.ample,.fo-ic .aer.ample{max-width:47px}.rv-ic .aer.ample{height:16px;max-width:41px}
+:is(.mf-tr,.dx-ic,.av-ic,.fo-ic,.rv-ic) .aer.ample{width:100%;max-width:none;padding:2px;object-fit:contain;border-radius:var(--br,27%)}
 .bv-m i .aer.ample{width:auto;height:23px;max-width:66px;margin:0}
 .ca-bt i .aer.ample{width:auto;height:18px;max-width:46px}
 .ca-f em i .aer.ample,.rl-t i .aer.ample{object-fit:cover;object-position:0 50%}.ca-f em i .aer.ample{width:13px;height:13px;border-radius:3.5px}.rl-t i .aer.ample{width:18px;height:18px;border-radius:5px}
@@ -2894,11 +2895,11 @@ try { var _id = decodeURIComponent(location.hash.slice(1)).toLowerCase(), _s = (
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798313253"></script>
-<script src="js/icones.js?v=1798313253"></script>
-<script src="js/monedes.js?v=1798313253"></script>
-<script src="js/portada.js?v=1798313253"></script>
-<script src="js/servidor.js?v=1798313253"></script>
+<script src="js/comu.js?v=1798313510"></script>
+<script src="js/icones.js?v=1798313510"></script>
+<script src="js/monedes.js?v=1798313510"></script>
+<script src="js/portada.js?v=1798313510"></script>
+<script src="js/servidor.js?v=1798313510"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -3357,32 +3358,32 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/passos.js?v=1798313253"></script>
-<script src="js/app-viatge.js?v=1798313253"></script>
-<script src="js/extres.js?v=1798313253"></script>
-<script src="js/llocs.js?v=1798313253"></script>
-<script src="js/diners.js?v=1798313253"></script>
-<script src="js/fotos.js?v=1798313253"></script>
-<script src="js/itinerari.js?v=1798313253"></script>
-<script src="js/idees.js?v=1798313253"></script>
-<script src="js/calendari.js?v=1798313253"></script>
-<script src="js/formes.js?v=1798313253"></script>
-<script src="js/preus.js?v=1798313253"></script>
-<script src="js/fer.js?v=1798313253"></script>
-<script src="js/escales.js?v=1798313253"></script>
-<script src="js/fusos.js?v=1798313253"></script>
-<script src="js/paisos.js?v=1798313253"></script>
-<script src="js/aerolinies.js?v=1798313253"></script>
-<script src="js/companyies.js?v=1798313253"></script>
-<script src="js/solapa.js?v=1798313253"></script>
-<script src="js/fitxa.js?v=1798313253"></script>
-<script src="js/resum.js?v=1798313253"></script>
-<script src="js/targetes.js?v=1798313253"></script>
-<script src="js/omplir.js?v=1798313253"></script>
-<script src="js/avui.js?v=1798313253"></script>
-<script src="js/galeria.js?v=1798313253"></script>
-<script src="js/camins.js?v=1798313253"></script>
-<script src="js/mapa.js?v=1798313253"></script>
-<script src="js/pell.js?v=1798313253"></script>
+<script src="js/passos.js?v=1798313510"></script>
+<script src="js/app-viatge.js?v=1798313510"></script>
+<script src="js/extres.js?v=1798313510"></script>
+<script src="js/llocs.js?v=1798313510"></script>
+<script src="js/diners.js?v=1798313510"></script>
+<script src="js/fotos.js?v=1798313510"></script>
+<script src="js/itinerari.js?v=1798313510"></script>
+<script src="js/idees.js?v=1798313510"></script>
+<script src="js/calendari.js?v=1798313510"></script>
+<script src="js/formes.js?v=1798313510"></script>
+<script src="js/preus.js?v=1798313510"></script>
+<script src="js/fer.js?v=1798313510"></script>
+<script src="js/escales.js?v=1798313510"></script>
+<script src="js/fusos.js?v=1798313510"></script>
+<script src="js/paisos.js?v=1798313510"></script>
+<script src="js/aerolinies.js?v=1798313510"></script>
+<script src="js/companyies.js?v=1798313510"></script>
+<script src="js/solapa.js?v=1798313510"></script>
+<script src="js/fitxa.js?v=1798313510"></script>
+<script src="js/resum.js?v=1798313510"></script>
+<script src="js/targetes.js?v=1798313510"></script>
+<script src="js/omplir.js?v=1798313510"></script>
+<script src="js/avui.js?v=1798313510"></script>
+<script src="js/galeria.js?v=1798313510"></script>
+<script src="js/camins.js?v=1798313510"></script>
+<script src="js/mapa.js?v=1798313510"></script>
+<script src="js/pell.js?v=1798313510"></script>
 </body>
 </html>
