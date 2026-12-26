@@ -165,7 +165,6 @@ var SERV = {
       if (nc.portada != null) { if (/^q\d{1,20}$/.test(nc.portada) || VW.FOTOS.some(function(f){ return f.id === nc.portada; })) c.portada = nc.portada; else delete c.portada; delete c.foto; }   // sense triar-ne cap, la foto surt sola
       if (nc.opcions) { var op = {}; ['calComprovant', 'dataPag', 'mitjana', 'nomesCreador'].forEach(function(k){ if (k in nc.opcions) op[k] = !!nc.opcions[k]; });
         if (nc.opcions.moneda && MDA.codi(nc.opcions.moneda) !== monedaBase(S)) { if (nc.canvi > 0) SV.canviaMoneda(S, monedaBase(S), MDA.codi(nc.opcions.moneda), nc.canvi); op.moneda = MDA.codi(nc.opcions.moneda); }
-        ['pestanya', 'pest'].forEach(function(k){ if (['cal', 'iti', 'mapa', 'desp', 'din'].indexOf(nc.opcions[k]) >= 0) op[k] = nc.opcions[k]; });
         c.opcions = Object.assign(c.opcions || {}, op); }
       if (nc.plataformes) c.plataformes = nc.plataformes.map(function(x){ return String(x).trim(); }).filter(Boolean);
       if (nc.colors) { c.colors = Object.assign(c.colors || {}, nc.colors); c.colorsUsats = c.colorsUsats || [];

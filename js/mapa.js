@@ -462,5 +462,5 @@ function dibuixarMapa(){
 /* tocar «Mapa» quan ja s'hi és torna a ensenyar tota la ruta */
 document.addEventListener('click', function(e){ if (TAB !== 'mapa' || !e.target.closest || !e.target.closest('.tabs [data-tab="mapa"]')) return; var t = $('.mg-tot'); if (t && !t.hidden) t.click(); }, true);
 
-/* la web s'obre pel mapa: la llibreria i l'estil es comencen a baixar de seguida, mentre s'obre el viatge */
-if (!(navigator.connection && navigator.connection.saveData)) { carregarMapLibre().catch(function(){}); estilMapa().catch(function(){}); }
+/* si la web s'obre pel mapa, la llibreria i l'estil es comencen a baixar de seguida, mentre s'obre el viatge; si no, al cap d'una estona, perquè en anar-hi ja hi sigui */
+if (!(navigator.connection && navigator.connection.saveData)) setTimeout(function(){ carregarMapLibre().catch(function(){}); estilMapa().catch(function(){}); }, pestInicial() === 'mapa' && !/[?&]deutes\b/.test(location.search) ? 0 : 5000);

@@ -2352,15 +2352,19 @@ label.f:has(+.cia-s){grid-column:1/-1}
 .vf>nav i{min-width:58px;font:650 15px/1 var(--body);font-style:normal;text-align:center;font-variant-numeric:tabular-nums}.vf>nav button{width:44px;height:40px;padding:0 0 3px;border:0;border-radius:999px;background:none;color:#fff;font-size:26px;line-height:1;cursor:pointer}.vf>nav button:disabled{opacity:.3}
 .vf:has(>nav) .vf-z{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .vf :focus-visible{outline:2px solid #fff;outline-offset:2px}.vf-c:focus-visible{outline:0}@media (hover:hover){.vf-b:hover,.vf>nav button:not(:disabled):hover{background:rgba(255,255,255,.24)}}@media (prefers-reduced-motion:reduce){.vf{animation:none}.vf-m.espera i{animation-duration:2.4s}}
-/* els arxius, a dalt i en petit: n'hi pot haver un per persona */
-.fr-ax{display:flex;flex-wrap:wrap;align-items:center;gap:7px}.fr-ax [hidden]{display:none}
-.fr-ax em{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;margin-right:3px;font-style:normal;font-size:15px;color:var(--muted)}
-.fr-ax>button,.fr-ax>a{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:0;max-width:calc(50% - 4px);height:40px;padding:0 13px 0 10px;border:0;border-radius:12px;background:#E4F2EE;color:#0B5B4F;font:650 14.5px/1.2 var(--body);text-decoration:none;cursor:pointer;transition:background .15s,transform .12s}.fr-ax>*:active:not(em){transform:scale(.97)}
-.fr-ax .gl{flex:none;font-size:19px;color:var(--jade)}.fr-ax span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fr-ax.molts{gap:6px}.fr-ax.molts>:not(em){height:36px;padding:0 12px;border-radius:11px}.fr-ax.molts>:not(em) .gl{display:none}
-.fr-ax.una>:not(em){flex:1 1 auto}.fr-ax>.mes{padding:0 14px;background:#EEF2F0;color:var(--ink);font-variant-numeric:tabular-nums}
-.fr-ax.sol>*{flex:1;max-width:none;height:46px;justify-content:flex-start;gap:10px;padding:0 14px 0 12px;font-size:15.5px}.fr-ax.sol .gl{font-size:21px}.fr-ax.sol .chv{flex:none;width:15px;height:15px;margin-left:auto;transform:rotate(-90deg)}
-@media (hover:hover){.fr-ax>*:hover:not(em){background:#D5EAE4}.fr-ax>.mes:hover{background:#E1E8E4}}
+/* els arxius: una sola fila, per molts que n'hi hagi */
+.fr-ax{--vx:22px;display:flex;align-items:center;gap:8px}.fr-ax [hidden]{display:none}
+.fr-ax em{flex:none;margin-right:2px;font-style:normal;font-size:15px;color:var(--muted)}
+.fr-ax>button,.fr-ax>a{flex:0 0 auto;display:flex;align-items:center;gap:9px;max-width:215px;height:46px;padding:0 14px 0 8px;border:0;border-radius:14px;background:#E4F2EE;color:#0B5B4F;font:650 14.5px/1.2 var(--body);text-decoration:none;text-align:left;cursor:pointer;transition:background .15s,transform .12s}.fr-ax>*:active:not(em){transform:scale(.975)}
+.fr-ax i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:#fff;color:var(--jade);font-size:18px;box-shadow:0 1px 2px rgba(11,91,79,.14)}.fr-ax span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fr-ax.una>:not(em),.fr-ax.sol>*{flex:1 1 0;max-width:none}.fr-ax.sol>*{font-size:15.5px}.fr-ax.sol .chv{flex:none;width:15px;height:15px;margin-left:auto;transform:rotate(-90deg)}
+.fr-ax.mes{margin:0 calc(-1*var(--vx));padding:2px var(--vx);overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-mask:linear-gradient(90deg,#000 calc(100% - 30px),transparent);mask:linear-gradient(90deg,#000 calc(100% - 30px),transparent)}.fr-ax.mes::-webkit-scrollbar{display:none}
+.fr-ax.mes>*{gap:8px;padding:0 11px 0 8px}.fr-ax.mes i{width:27px;height:27px;border-radius:8px;font-size:16.5px}
+.fr-ax.mes span{max-width:86px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;font-size:14px;line-height:1.17;overflow-wrap:break-word}
+.fr-ax.mes.fi{-webkit-mask:none;mask:none}
+@media (max-width:640px){.fr-ax{--vx:16px}}@media (max-width:1024px){.fr-ax.mes em{display:none}}
+@media (min-width:1025px){.fr-ax.mes{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));margin:0;padding:0;overflow:visible;-webkit-mask:none;mask:none}.fr-ax.mes>*,.fr-ax.mes span{max-width:none}.fr-ax.mes em{grid-column:1/-1}}
+@media (hover:hover){.fr-ax>*:hover:not(em){background:#D5EAE4}}
 /* on és: un tros de mapa amb el punt */
 .fr-on{display:flex;align-items:center;gap:12px;min-width:0;min-height:44px;margin:-2px 0;color:var(--ink);text-decoration:none;font-size:15.5px;line-height:1.35}
 .fr-on i{flex:none;width:40px;height:40px;border-radius:11px;overflow:hidden;box-shadow:0 0 0 1px rgba(27,38,64,.08),0 1px 3px rgba(27,38,64,.12)}.fr-on i svg{display:block;width:100%;height:100%}
@@ -2952,11 +2956,11 @@ try { var _id = decodeURIComponent(location.hash.slice(1)).toLowerCase(), _s = (
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798324300"></script>
-<script src="js/icones.js?v=1798324300"></script>
-<script src="js/monedes.js?v=1798324300"></script>
-<script src="js/portada.js?v=1798324300"></script>
-<script src="js/servidor.js?v=1798324300"></script>
+<script src="js/comu.js?v=1798325034"></script>
+<script src="js/icones.js?v=1798325034"></script>
+<script src="js/monedes.js?v=1798325034"></script>
+<script src="js/portada.js?v=1798325034"></script>
+<script src="js/servidor.js?v=1798325034"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -3394,38 +3398,38 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/passos.js?v=1798324300"></script>
-<script src="js/app-viatge.js?v=1798324300"></script>
-<script src="js/extres.js?v=1798324300"></script>
-<script src="js/llocs.js?v=1798324300"></script>
-<script src="js/diners.js?v=1798324300"></script>
-<script src="js/fotos.js?v=1798324300"></script>
-<script src="js/itinerari.js?v=1798324300"></script>
-<script src="js/idees.js?v=1798324300"></script>
-<script src="js/calendari.js?v=1798324300"></script>
-<script src="js/formes.js?v=1798324300"></script>
-<script src="js/preus.js?v=1798324300"></script>
-<script src="js/fer.js?v=1798324300"></script>
-<script src="js/escales.js?v=1798324300"></script>
-<script src="js/detalls.js?v=1798324300"></script>
-<script src="js/lloguer.js?v=1798324300"></script>
-<script src="js/fusos.js?v=1798324300"></script>
-<script src="js/paisos.js?v=1798324300"></script>
-<script src="js/aerolinies.js?v=1798324300"></script>
-<script src="js/companyies.js?v=1798324300"></script>
-<script src="js/solapa.js?v=1798324300"></script>
-<script src="js/fitxa.js?v=1798324300"></script>
-<script src="js/fitxers.js?v=1798324300"></script>
-<script src="js/cobertes.js?v=1798324300"></script>
-<script src="js/resum.js?v=1798324300"></script>
-<script src="js/globus.js?v=1798324300"></script>
-<script src="js/pais.js?v=1798324300"></script>
-<script src="js/targetes.js?v=1798324300"></script>
-<script src="js/omplir.js?v=1798324300"></script>
-<script src="js/avui.js?v=1798324300"></script>
-<script src="js/galeria.js?v=1798324300"></script>
-<script src="js/camins.js?v=1798324300"></script>
-<script src="js/mapa.js?v=1798324300"></script>
-<script src="js/pell.js?v=1798324300"></script>
+<script src="js/passos.js?v=1798325034"></script>
+<script src="js/app-viatge.js?v=1798325034"></script>
+<script src="js/extres.js?v=1798325034"></script>
+<script src="js/llocs.js?v=1798325034"></script>
+<script src="js/diners.js?v=1798325034"></script>
+<script src="js/fotos.js?v=1798325034"></script>
+<script src="js/itinerari.js?v=1798325034"></script>
+<script src="js/idees.js?v=1798325034"></script>
+<script src="js/calendari.js?v=1798325034"></script>
+<script src="js/formes.js?v=1798325034"></script>
+<script src="js/preus.js?v=1798325034"></script>
+<script src="js/fer.js?v=1798325034"></script>
+<script src="js/escales.js?v=1798325034"></script>
+<script src="js/detalls.js?v=1798325034"></script>
+<script src="js/lloguer.js?v=1798325034"></script>
+<script src="js/fusos.js?v=1798325034"></script>
+<script src="js/paisos.js?v=1798325034"></script>
+<script src="js/aerolinies.js?v=1798325034"></script>
+<script src="js/companyies.js?v=1798325034"></script>
+<script src="js/solapa.js?v=1798325034"></script>
+<script src="js/fitxa.js?v=1798325034"></script>
+<script src="js/fitxers.js?v=1798325034"></script>
+<script src="js/cobertes.js?v=1798325034"></script>
+<script src="js/resum.js?v=1798325034"></script>
+<script src="js/globus.js?v=1798325034"></script>
+<script src="js/pais.js?v=1798325034"></script>
+<script src="js/targetes.js?v=1798325034"></script>
+<script src="js/omplir.js?v=1798325034"></script>
+<script src="js/avui.js?v=1798325034"></script>
+<script src="js/galeria.js?v=1798325034"></script>
+<script src="js/camins.js?v=1798325034"></script>
+<script src="js/mapa.js?v=1798325034"></script>
+<script src="js/pell.js?v=1798325034"></script>
 </body>
 </html>

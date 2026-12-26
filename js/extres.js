@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798324300';   // la posa build.py
+var VW_VERSIO = '1798325034';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -586,9 +586,6 @@ function seccionsTipus(sheet){
   if (!CREADOR || sheet.querySelector('#sec_subtipus')) return;
   var secs = $$('section', sheet), ref = secs.filter(function(x){ var h = x.querySelector('h3'); return h && /^Plataformes/.test(h.textContent); })[0] || secs[secs.length - 1]; if (!ref) return;
   seccioTipus(sheet, 'subtipus', ref); seccioTipus(sheet, 'tipusT', sheet.querySelector('#sec_subtipus')); seccioTipus(sheet, 'tipusA', sheet.querySelector('#sec_tipusT'));
-  /* la pestanya en obrir el viatge no és una opció de pagaments: va amb el calendari */
-  var pest = $('#c_pest'), w = pest && pest.closest('label, .f');
-  if (w) { var s2 = document.createElement('section'); s2.innerHTML = '<h3>Pestanya en obrir el viatge</h3><div class="fg"></div>'; s2.querySelector('.fg').appendChild(w); w.classList.add('full'); var sp = w.querySelector(':scope > span'); if (sp) sp.hidden = true; ref.parentNode.insertBefore(s2, ref); }
 }
 /* la configuració, ordenada en grups desplegables (es recorda quins tens oberts) */
 var CFG_GRUPS = [
@@ -599,7 +596,7 @@ var CFG_GRUPS = [
   { k: 'tt', c: '#3B6FD1', ic: '✈️', t: 'Tipus de transport', d: 'Vol, bus, tren, vaixell…', s: ['Tipus de transport'] },
   { k: 'ta', c: '#0E8C7A', ic: '🏨', t: 'Tipus d’allotjament', d: 'Hotel, hostal, apartament…', s: ['Tipus d’allotjament'] },
   { k: 'plat', c: '#C8364F', ic: '🔖', t: 'Plataformes de reserva', d: 'Booking, Airbnb, 12Go…', s: ['Plataformes'] },
-  { k: 'cal', c: '#8A4FD6', ic: '🎨', t: 'Calendari i pantalla', d: 'Colors i per on s’obre la web', s: ['Pestanya en obrir', 'Colors'] },
+  { k: 'cal', c: '#8A4FD6', ic: '🎨', t: 'Colors dels llocs', d: 'Els del calendari, el mapa i els gràfics', s: ['Colors'] },
   { k: 'acces', c: '#C9A227', ic: '🔒', t: 'Accés i seguretat', d: 'Contrasenya, mode propietari i aquest dispositiu', s: ['Contrasenya', 'Propietari', 'Aquest dispositiu'] },
   { k: 'perill', ic: '⚠️', t: 'Eliminar el viatge', d: 'Esborrar-lo per a tothom', s: ['Eliminar'], perill: 1 }];
 var CFG_OBERTS = {};
