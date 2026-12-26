@@ -142,7 +142,7 @@ function dibuixarMapa(){
     var punts0 = function(){ var Q = LL.filter(Boolean); if (Q.length && casa && casa.ll) Q = Q.concat([casa.ll]); return Q.concat(Object.keys(escM).map(function(k){ return escM[k].ll; })); };
     /* les escales d'un vol: per on passa la línia, quants quilòmetres fa i on en va la icona (al mig del tros més llarg) */
     var escM = {}, llEscala = function(n, A, B){ var l = llocDe(n), g = geo(n), x = l ? [l.lat, l.lon] : g && g.length ? triaLloc(g, [(A[1] + B[1]) / 2, (A[0] + B[0]) / 2], 14000) : null; return x ? [x[1], x[0]] : null; };
-    var cami = function(l, A, B){ var md = l ? modeDe(l.t.tipus) : 'avio'; if (md !== 'avio') { var c = camiSabut(md, A, B), L0 = c ? c.lin : camiCorba(A, B); return { lin: L0, cos: c && c.cos, T: c ? [L0] : [], P: c && c.P, PL: c && c.PL, km: c ? c.km : kms(A, B), E: [], falta: !c || !!c.prov }; }
+    var cami = function(l, A, B){ var md = l ? modeDe(l.t.tipus) : 'avio'; if (md !== 'avio') { var c = camiSabut(md, A, B), L0 = c ? c.lin : camiCorba(A, B); return { lin: L0, cos: c && c.cos, T: c ? [L0] : [], P: c && c.P, PL: c && c.PL, km: c ? c.km : kms(A, B), E: [], falta: !c || !!c.prov, sense: c && c.sense }; }
       var E = l ? escalesDe(l).map(function(e){ return { e: e, l: l, ll: llEscala(e.c, A, B) }; }).filter(function(x){ return x.ll; }) : [], P2 = [A].concat(E.map(function(x){ return x.ll; }), [B]), D2 = P2.slice(1).map(function(p, i){ return kms(P2[i], p); }), tot = D2.reduce(function(a, x){ return a + x; }, 0), lin = [], T = [];
       D2.forEach(function(d, i){ var s = arcVol(P2[i], P2[i + 1], E.length ? Math.max(14, Math.round(120 * d / Math.max(1, tot))) : 64, punts0()), u = lin[lin.length - 1], g = u ? Math.round((u[0] - s[0][0]) / 360) * 360 : 0; s = s.map(function(p){ return [p[0] + g, p[1]]; }); T.push(s); lin = lin.concat(u ? s.slice(1) : s); });
       return { lin: lin, T: T, km: tot, E: E }; };
@@ -291,7 +291,7 @@ function dibuixarMapa(){
     /* la fitxa d'un trajecte. Si no es veu sencer, el mapa s'allunya fins que hi cap */
     var fitxaTram = function(c){ var l = c.l, av = c.md === 'avio', E = textEscales(l), nom = /^A|^T/.test(c.nom || '') ? c.nom : l.torn ? 'Tornada' : nomTipus(l.t.tipus); sel = null;
       obre('tram', '<header class="mf-cap"><i class="mf-tr ' + (av ? 'vol' : 'veh m-' + c.md) + '" style="--t:' + (c.col || TINTA) + '" aria-hidden="true">' + icTram(l, av ? ICO_VOL : '') + '</i><b>' + esc(nom + (l.d0 != null ? ', ' + fdC(l.d0) : '')) + '</b><button data-mf="x" aria-label="Tancar">✕</button></header>' +
-        '<div class="mf-bv' + (av ? '' : ' m-' + c.md) + '" style="' + (av ? '--mc:' + c.col : '') + '">' + bitlletTram(l) + '</div><div class="mf-tf"><small>' + punts([E ? E.charAt(0).toUpperCase() + E.slice(1) : av && directe(l) ? 'Vol directe' : '', [l.t.companyia, l.num].filter(Boolean).join(' '), (av || c.P && !c.prov) && c.km >= 1 ? kmC(c.km) : '', l.t.pla ? 'per reservar' : '']) + '</small><button class="chipbtn" data-anar="' + cardId('T', l.t.id, l.torn) + '">Itinerari →</button></div>', '');
+        '<div class="mf-bv' + (av ? '' : ' m-' + c.md) + '" style="' + (av ? '--mc:' + c.col : '') + '">' + bitlletTram(l) + '</div><div class="mf-tf"><small>' + punts([E ? E.charAt(0).toUpperCase() + E.slice(1) : av && directe(l) ? 'Vol directe' : '', [l.t.companyia, l.num].filter(Boolean).join(' '), (av || c.P && !c.prov && !c.sense) && c.km >= 1 ? kmC(c.km) : '', l.t.pla ? 'per reservar' : '']) + (c.sense ? '<em class="mf-fa">Aquí no hi ha via de tren. Pot ser un bus?</em>' : '') + '</small><button class="chipbtn" data-anar="' + cardId('T', l.t.id, l.torn) + '">Itinerari →</button></div>', '');
       caixa.style.setProperty('--c', c.col || COL_MODE[c.md] || TINTA); destaca(c.n);
       // si no es veu sencer (o es veu massa petit), el mapa s'hi posa
       var alt = caixa.offsetHeight + 24 + peuBarra(), W = cos.clientWidth, H = cos.clientHeight, x = petita() ? c.km > 4000 ? 66 : 56 : 84, dalt = petita() ? 94 : 56, Q = c.lin.map(function(p){ return tapat(p) ? null : m.project(p); }), be = Q.every(function(q){ return q && q.x > 26 && q.x < W - 26 && q.y > dalt - 14 && q.y < H - (petita() || q.x < 420 ? alt : 14); });
@@ -316,7 +316,7 @@ function dibuixarMapa(){
       var Q = llocsRuta(), dd = 0; camins = []; treuVols();
       var E1 = {}, nm = 0, cerc = [];
       Q.slice(1).forEach(function(B, n){ var A = Q[n], l = tramEntre(A.r, B.r), d = kms(A.ll, B.ll), cm = cami(l, A.ll, B.ll); if (!l) { dd += cm.km; return; }   // sense transport apuntat: no es dibuixa cap línia
-        var md = modeDe(l.t.tipus), c = { n: n, l: l, md: md, lin: cm.lin, cos: cm.cos, km: cm.km, P: cm.P, prov: cm.falta }; camins.push(c); if (md === 'avio') { c.col = A.casa === 1 ? VOL_ANADA : B.casa === 2 ? VOL_TORNADA : VOL_MIG[nm++] || TINTA; c.nom = A.casa === 1 ? 'Anada' : B.casa === 2 ? 'Tornada' : l.d0 != null ? curtDia(l.d0) : ''; }
+        var md = modeDe(l.t.tipus), c = { n: n, l: l, md: md, lin: cm.lin, cos: cm.cos, km: cm.km, P: cm.P, prov: cm.falta, sense: cm.sense }; camins.push(c); if (md === 'avio') { c.col = A.casa === 1 ? VOL_ANADA : B.casa === 2 ? VOL_TORNADA : VOL_MIG[nm++] || TINTA; c.nom = A.casa === 1 ? 'Anada' : B.casa === 2 ? 'Tornada' : l.d0 != null ? curtDia(l.d0) : ''; }
         cm.E.forEach(function(x){ x.col = c.col; var k = pla(x.e.c); if (llocs[x.e.c.toLowerCase()]) return; (E1[k] = E1[k] || { c: x.e.c, ll: x.ll, L: [] }).L.push(x); });
         if (md === 'avio') { if (d >= 10) posaAvions(c, cm.T); return; }
         if (c.P && d >= 3) posaVehicle(c); if (cm.falta) { c.k = clauCami(md, A.ll, B.ll); cerc.push([md, A.ll, B.ll, c.k]); } });
@@ -327,7 +327,7 @@ function dibuixarMapa(){
       cerc.forEach(function(x){ buscaCami(x[0], x[1], x[2], function(r){ if (viu()) camins.forEach(function(c){ if (c.k === x[3]) arriba(c, r); }); }); });
       };
     var compta = function(){ var tot = refer.km = camins.reduce(function(a, c){ return a + c.km; }, refer.dd), st = $('#mg_st'); if (st) st.innerHTML = '<b>' + plural(P.length, 'parada', 'parades') + '</b>' + (refer.n > 1 && LL.filter(Boolean).length === P.length ? '<span>≈ ' + kmT(tot) + '</span>' : ''); };
-    var arriba = function(c, r){ c.P = r.P; c.lin = r.lin; c.cos = r.cos; c.km = r.km; c.prov = !!r.prov; var t = c.T && c.T[0]; if (t) { t.lin = r.cos; t.f = null; } else if (r.km >= 3) posaVehicle(c);
+    var arriba = function(c, r){ c.P = r.P; c.lin = r.lin; c.cos = r.cos; c.km = r.km; c.prov = !!r.prov; c.sense = r.sense; var t = c.T && c.T[0]; if (t) { t.lin = r.cos; t.f = null; } else if (r.km >= 3) posaVehicle(c);
       dibuixa(); compta(); if (V) return; if (!ara.mogut && !ara.volant && visible() && r.lin.some(function(p){ var q = m.project(p); return q.x < 4 || q.y < 4 || q.x > cos.clientWidth - 4 || q.y > cos.clientHeight - 4; })) enquadra(700); endreca(); };
     /* un punt petit a cada escala. Tocant-lo surt de quin vol és i quanta estona hi sou */
     var posaEscales = function(E1){ Object.keys(escM).forEach(function(k){ escM[k].mk.remove(); }); escM = {};

@@ -1,7 +1,7 @@
 /* Per on passa cada trajecte que no és en avió.
    - El vaixell va per l'aigua (mar, rius i llacs). Primer surt un camí aproximat, amb el mapa de costes de «geo/», i de seguida el bo: «precisio.js» el busca al mapa de debò, pel mig del riu o per la ruta del ferri.
    - El bus, el cotxe i la moto van per la carretera (OSRM, amb dades d'OpenStreetMap). Si pel mig hi ha un ferri, aquell tros es dibuixa com un vaixell.
-   - El tren va per la via (BRouter, també amb OpenStreetMap). Si no respon, la busca «precisio.js».
+   - El tren va per la via (BRouter, també amb OpenStreetMap). Si no respon, la busca «precisio.js». I si no n'hi ha cap (n: 1), una corba: el trajecte ha de sortir igualment.
    - De l'allotjament al port o a l'estació, a punts.
    El que ja s'ha trobat es guarda en aquest dispositiu: el proper cop surt de seguida. */
 var CAMINS = (function(){ try { ['vw-camins', 'vw-camins2'].forEach(function(k){ localStorage.removeItem(k); }); return JSON.parse(localStorage.getItem('vw-camins3') || '{}'); } catch (e) { return {}; } })(), CAMINS_FETS = {}, CAMINS_EN = {}, CAMI_COPS = {}, CAMI_DIA = Math.floor(Date.now() / 864e5);
@@ -39,25 +39,25 @@ function camiCorba(A, B){ var k = Math.cos((A[1] + B[1]) / 2 * Math.PI / 180) ||
 function clauCami(md, A, B){ return md.charAt(0) + [A[0], A[1], B[0], B[1]].map(function(x){ return x.toFixed(4); }).join(','); }
 /* P: els trossos, cadascun amb el seu mitjà (carretera, tren, vaixell, o «peu» si és per terra fins al port) · PL i lin: el mateix amb menys punts (a trossos i tot seguit), per calcular-hi coses · cos: el trajecte sense l'anada al port o a l'estació · prov: encara se'n busca un de millor */
 function camiSabut(md, A, B){ var k = clauCami(md, A, B), c = CAMINS_FETS[k]; if (c) return c; var x = CAMINS[k]; if (!x || !x.s) return null;
-  try { return obreCami(k, x.s.map(function(s){ return { m: s[0], lin: camiLlegeix(s[1]) }; }), x.p); } catch (e) { delete CAMINS[k]; return null; } }
-function obreCami(k, P, prov){ var suma = function(P){ return P.reduce(function(a, p){ return a + camiKm(p.lin); }, 0); }, d = suma(P), Q = P.map(function(p){ return { m: p.m, lin: camiPrim(p.lin, d / 1300) }; }), cos = Q.filter(function(p){ return p.m !== 'peu'; }); if (!cos.length) cos = Q;
-  return CAMINS_FETS[k] = { P: P, PL: Q, lin: camiJunt(Q), cos: camiJunt(cos), km: suma(P.filter(function(p){ return p.m !== 'peu' || cos === Q; })), prov: prov }; }
+  try { return obreCami(k, x.s.map(function(s){ return { m: s[0], lin: camiLlegeix(s[1]) }; }), x.p || x.n && CAMI_DIA - x.d > 30, x.n); } catch (e) { delete CAMINS[k]; return null; } }
+function obreCami(k, P, prov, sense){ var suma = function(P){ return P.reduce(function(a, p){ return a + camiKm(p.lin); }, 0); }, d = suma(P), Q = P.map(function(p){ return { m: p.m, lin: camiPrim(p.lin, d / 1300) }; }), cos = Q.filter(function(p){ return p.m !== 'peu'; }); if (!cos.length) cos = Q;
+  return CAMINS_FETS[k] = { P: P, PL: Q, lin: camiJunt(Q), cos: camiJunt(cos), km: suma(P.filter(function(p){ return p.m !== 'peu' || cos === Q; })), prov: prov, sense: !!sense }; }
 function camiJunt(P){ return P.reduce(function(a, p){ return a.concat(a.length ? p.lin.slice(1) : p.lin); }, []); }
 /* els trossos fins a la fracció x del camí (per anar-lo dibuixant mentre es veu la ruta) */
 function camiFins(P, x){ var D = P.map(function(p){ return p.km || (p.km = camiKm(p.lin)); }), q = x * D.reduce(function(a, d){ return a + d; }, 0), R = []; P.some(function(p, i){ if (q >= D[i]) { R.push(p); q -= D[i]; return false; } if (q > 0) R.push({ m: p.m, lin: lloFins(p.lin, q / D[i]) }); return true; }); return R; }
 function lloFins(L, x){ var S = llargs(L), i = 1; while (i < L.length && S[i] < x) i++; return L.slice(0, i).concat([enCami(L, x)]); }
-function guardaCami(k, P, prov){ var tot = P.reduce(function(a, p){ return a + camiKm(p.lin); }, 0), t = Math.max(.005, Math.min(.06, tot / 40000)); P = P.filter(function(p){ return p.lin.length > 1; }).map(function(p){ return { m: p.m, lin: camiPrim(p.lin, t) }; });
-  CAMINS[k] = { s: P.map(function(p){ return [p.m, camiText(p.lin)]; }), d: CAMI_DIA }; if (prov) CAMINS[k].p = 1;
+function guardaCami(k, P, prov, sense){ var tot = P.reduce(function(a, p){ return a + camiKm(p.lin); }, 0), t = Math.max(.005, Math.min(.06, tot / 40000)); P = P.filter(function(p){ return p.lin.length > 1; }).map(function(p){ return { m: p.m, lin: camiPrim(p.lin, t) }; });
+  CAMINS[k] = { s: P.map(function(p){ return [p.m, camiText(p.lin)]; }), d: CAMI_DIA }; if (prov) CAMINS[k].p = 1; if (sense) CAMINS[k].n = 1;
   var K = Object.keys(CAMINS); if (K.length > 80) K.sort(function(a, b){ return (CAMINS[a].d || 0) - (CAMINS[b].d || 0); }).slice(0, K.length - 80).forEach(function(x){ if (x !== k) delete CAMINS[x]; });
-  try { localStorage.setItem('vw-camins3', JSON.stringify(CAMINS)); } catch (e) { } return obreCami(k, P, prov); }
+  try { localStorage.setItem('vw-camins3', JSON.stringify(CAMINS)); } catch (e) { } return obreCami(k, P, prov, sense); }
 /* busca per on passa i avisa cada cop que en sap alguna cosa més: primer un camí aproximat i després el bo */
 function buscaCami(md, A, B, avisa){ var k = clauCami(md, A, B), c = camiSabut(md, A, B); if (c && !c.prov) return; if (CAMINS_EN[k]) { CAMINS_EN[k].push(avisa); return; } if ((CAMI_COPS[k] = (CAMI_COPS[k] || 0) + 1) > 4) return;   // si no hi ha manera, no s'hi insisteix
   CAMINS_EN[k] = [avisa];
-  var diu = function(c){ if (c) CAMINS_EN[k].forEach(function(f){ try { f(c); } catch (e) { if (window.console) console.error(e); } }); }, fi = function(){ delete CAMINS_EN[k]; }, corba = function(){ if (!CAMINS_FETS[k]) diu(obreCami(k, [{ m: md, lin: camiCorba(A, B) }], 1)); };
+  var diu = function(c){ if (c) CAMINS_EN[k].forEach(function(f){ try { f(c); } catch (e) { if (window.console) console.error(e); } }); }, fi = function(){ clearTimeout(espera); delete CAMINS_EN[k]; }, corba = function(){ if (!CAMINS_FETS[k]) diu(obreCami(k, [{ m: md, lin: camiCorba(A, B) }], 1)); }, espera = setTimeout(corba, 5000), cap = false;   // si triga, mentrestant surt una corba
   var aprox = function(P){ if (P && !(CAMINS_FETS[k] && !CAMINS_FETS[k].prov)) diu(guardaCami(k, P, 1)); return P; }, bo = function(P){ if (!P) return; if (md === 'carretera' || !P.some(function(p){ return p.m === 'peu' && camiKm(p.lin) >= .8; })) { diu(guardaCami(k, P)); return; } aprox(P); return camiCarrers(P).then(function(P){ diu(guardaCami(k, P)); }); };
-  var via = md === 'tren' ? camiVia(A, B).then(aprox).catch(function(){}) : null;
+  var via = md === 'tren' ? camiVia(A, B).then(function(P){ if (P) aprox(P); else corba(); return P; }).catch(function(){}) : null;
   (md === 'vaixell' ? camiAigua(A, B).then(function(r){ aprox(r.P); return camiVaixell(A, B, r).then(function(P){ return bo(P || r.P); }); }) :
-    md === 'tren' ? camiTren(A, B).catch(function(){}).then(function(P){ return P || via.then(function(V){ return camiVies(A, B, V); }); }).then(bo) :
+    md === 'tren' ? camiTren(A, B).catch(function(e){ cap = !!(e && e.cap); }).then(function(P){ return P || via.then(function(V){ return camiVies(A, B, V); }); }).then(function(P){ if (P || !cap) return bo(P); diu(guardaCami(k, [{ m: md, lin: camiCorba(A, B) }], 0, 1)); }) :
     camiCarretera(A, B).then(bo)).catch(function(){}).then(function(){ corba(); fi(); }, fi); }
 
 /* ---- el camí bo, amb les peces del mapa de debò: en un fil a part i d'un en un ---- */
@@ -84,7 +84,7 @@ function camiVies(A, B, V){ var L = V ? camiJunt(V) : kmP(A, B) < 150 ? [A, B] :
 /* ---- per la carretera i per la via: serveis gratuïts i sense registre, d'un en un i sense presses ---- */
 var CAMI_CUA = {};
 function camiDemana(host, url, ms, text){ var q = CAMI_CUA[host] = (CAMI_CUA[host] || Promise.resolve()).then(function(){ var c = window.AbortController ? new AbortController() : null, t = c && setTimeout(function(){ c.abort(); }, ms), net = function(){ clearTimeout(t); };
-    return fetch(url, c ? { signal: c.signal } : {}).then(function(r){ if (!r.ok) throw new Error(r.status); return text ? r.text() : r.json(); }).then(function(x){ net(); return x; }, function(e){ net(); throw e; }); });
+    return fetch(url, c ? { signal: c.signal } : {}).then(function(r){ if (!r.ok) return r.text().then(function(x){ var e = new Error(r.status); e.diu = x; throw e; }); return text ? r.text() : r.json(); }).then(function(x){ net(); return x; }, function(e){ net(); throw e; }); });
   CAMI_CUA[host] = q.catch(function(){}).then(function(){ return new Promise(function(f){ setTimeout(f, 1050); }); }); return q; }   // com a molt, una petició per segon
 var CAMI_OSRM = ['https://routing.openstreetmap.de/routed-car/route/v1/driving/', 'https://router.project-osrm.org/route/v1/driving/'], camiTorn = 0;
 function camiOsrm(A, B, mes){ var q = [A, B].map(function(p){ return p[0].toFixed(5) + ',' + p[1].toFixed(5); }).join(';') + '?geometries=polyline&overview=' + mes, n = camiTorn++, demana = function(i){ return camiDemana(CAMI_OSRM[i % 2], CAMI_OSRM[i % 2] + q, 9000); };
@@ -99,9 +99,10 @@ function camiCarretera(A, B){ return camiOsrm(A, B, 'full').then(function(r){ if
 function camiCarrers(P){ return Promise.all(P.map(function(p){ if (p.m !== 'peu') return p; var a = p.lin[0], b = p.lin[p.lin.length - 1], d = kmP(a, b); if (d < .8 || d > 150) return p;
     return camiOsrm(a, b, 'full').then(function(r){ var L = r ? camiLlegeix(r.geometry, 1e5) : []; return L.length > 1 && kmP(a, L[0]) < .7 && kmP(L[L.length - 1], b) < Math.max(.8, d * .3) && r.distance / 1000 < 1.5 + 3 * d ? { m: 'peu', lin: [a].concat(L, [b]) } : p; }, function(){ return p; }); })); }
 function kmP(a, b){ return km([a[1], a[0]], [b[1], b[0]]); }
-function camiTren(A, B){ var u = 'https://brouter.de/brouter?lonlats=' + [A, B].map(function(p){ return p[0].toFixed(5) + ',' + p[1].toFixed(5); }).join('%7C') + '&profile=rail&alternativeidx=0&format=kml', cop = 0;
-  var va = function(){ return camiDemana('brouter', u, 20000, true).then(function(t){ var x = /<LineString>[\s\S]*?<coordinates>([\s\S]*?)<\/coordinates>/.exec(t); if (!x) throw new Error('res'); return x[1].trim().split(/\s+/).map(function(p){ p = p.split(','); return [+p[0], +p[1]]; }); }).catch(function(e){ if (++cop > 2) throw e; return new Promise(function(f){ setTimeout(f, 1500 * cop); }).then(va); }); };   // quan va carregat, diu que no: es torna a provar
-  return va().then(function(L){ if (L.length < 2 || kmP(A, L[0]) > 40 || kmP(B, L[L.length - 1]) > 40 || camiKm(L) > 60 + 5 * kmP(A, B)) return null;
+/* cap = no és que el servei falli: és que per aquí no hi ha cap via */
+function camiTren(A, B){ var u = 'https://brouter.de/brouter?lonlats=' + [A, B].map(function(p){ return p[0].toFixed(5) + ',' + p[1].toFixed(5); }).join('%7C') + '&profile=rail&alternativeidx=0&format=kml', cop = 0, capVia = function(){ var e = new Error('Sense via'); e.cap = 1; throw e; };
+  var va = function(){ return camiDemana('brouter', u, 20000, true).then(function(t){ var x = /<LineString>[\s\S]*?<coordinates>([\s\S]*?)<\/coordinates>/.exec(t); if (!x) throw new Error('res'); return x[1].trim().split(/\s+/).map(function(p){ p = p.split(','); return [+p[0], +p[1]]; }); }).catch(function(e){ if (/not mapped|no track|island/i.test(e.diu || '')) capVia(); if (++cop > 2) throw e; return new Promise(function(f){ setTimeout(f, 1500 * cop); }).then(va); }); };   // quan va carregat, diu que no: es torna a provar
+  return va().then(function(L){ if (L.length < 2 || kmP(A, L[0]) > 40 || kmP(B, L[L.length - 1]) > 40 || camiKm(L) > 60 + 5 * kmP(A, B)) capVia();
     return camiExtrems('tren', A, B, L); }); }
 
 /* ---- per l'aigua (i, si no hi ha res millor, per les vies de «geo/») ---- */
