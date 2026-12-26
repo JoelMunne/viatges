@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798267672';   // la posa build.py
+var VW_VERSIO = '1798269935';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -324,7 +324,7 @@ var AJUDES = {
   'Com anar-hi': 'Preus reals d’ara mateix: els vols, de Kiwi.com, i els busos, trens i ferris, de 12Go. Els vols es miren com a molt per a 9 persones, que és el màxim que deixen.<br><br>«Recomanats» té en compte el preu, les hores, les escales i no haver de matinar gaire. Toca’n un per obrir la web on es compra. En tornar, pots apuntar que ja el teniu o desar-lo a l’itinerari com a «per reservar».',
   'Notes i documents': 'Informació útil per a tothom: l’assegurança, telèfons, adreces, enllaços… Hi pots adjuntar PDF o fotos. Tot es desa xifrat amb la contrasenya del viatge.',
   'Quan paga la resta': '<b>Ara</b>: cadascú torna la seva part a qui ho ha pagat i ho marca. Si vol, hi pot penjar el comprovant. Va bé per a hotels i vols.<br><b>Al final del viatge</b>: ningú paga res encara; es descompta quan passeu comptes. Va bé per a menjars, taxis i compres.<br><br>Ho pots canviar sempre que vulguis: els pagaments ja fets no es perden.',
-  'Arxius': 'Bitllets, confirmacions, factures… en PDF o foto. Es desen xifrats i tothom del viatge els pot obrir.',
+  'Arxius': 'Bitllets, confirmacions, factures… en PDF o foto. Es desen xifrats i tothom del viatge els pot obrir.<br><br>D’un bitllet, si a internet no hi és, també se n’aprofita el logo de la companyia. Es retalla aquí, al teu dispositiu.',
   'Tornada': 'Si el bitllet inclou la tornada, posa-la aquí i sortirà també al calendari, a l’itinerari i al mapa.',
   'Entre qui es reparteix': 'Toca els noms per treure o posar gent. Amb «A parts iguals» l’import es divideix igual entre els marcats; amb «Imports concrets» poses quant li toca a cadascú (per exemple, si cadascú ha menjat una cosa diferent).',
   'A qui': 'Apunta els diners que una persona torna a una altra. Els comptes es tornen a calcular sols.'

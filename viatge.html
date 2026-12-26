@@ -2356,6 +2356,21 @@ label.f:has(>.aer-c){position:relative}label.f:has(>.aer-c) input{padding-right:
 @media (max-width:700px){.ca-bt i .vl{gap:1px}.ca-bt:not(.llarg) i .vl svg{width:var(--t);height:var(--t)}.ca-bt:not(.llarg) i .aer{width:calc(var(--t)*1.12);height:calc(var(--t)*1.12)}.ca-bt:not(.llarg) i:has(.vl)~small{word-spacing:-.2em}.ca-bt.llarg i .vl{gap:2px}.ca-bt.llarg i .aer{width:14px;height:14px}}
 @media (max-width:374px){.ca-bt.llarg i .vl{gap:1px}.ca-bt.llarg i .vl svg{width:11px;height:11px}.ca-bt.llarg i .aer{width:11px;height:11px}.ca-bt.llarg:has(.vl) b{font-size:11px;letter-spacing:-.03em}.ca-bt:not(.llarg) i .vl{gap:0}.ca-bt:not(.llarg) i .vl svg{width:calc(var(--t)*.92);height:calc(var(--t)*.92)}.ca-bt:not(.llarg) i .aer{width:var(--t);height:var(--t)}.ca-bt:not(.llarg) i:has(.vl)~small{font-size:calc(var(--t)*.88)}}
 
+/* trens, busos, vaixells i cotxes: la icona de la web de la companyia, com la d'una app. Si el logo és ample (sol passar amb el que es retalla del bitllet), una placa; on no hi cap, no es posa */
+.aer.cia{border-radius:27%;object-fit:contain;outline:1px solid rgba(20,30,60,.1);outline-offset:-1px}
+.aer.ample{width:auto;border-radius:6px}
+.mf-tr .aer.ample,.av-ic .aer.ample,.fo-ic .aer.ample,.rv-ic .aer.ample,.dx-ic .aer.ample{right:auto;left:50%;bottom:-9px;width:auto;height:18px;max-width:54px;transform:translateX(-50%)}
+.mf-tr .aer.ample,.fo-ic .aer.ample{max-width:47px}.rv-ic .aer.ample{height:16px;max-width:41px}
+.bv-m i .aer.ample{width:auto;height:23px;max-width:66px;margin:0}
+.ca-bt i .aer.ample{width:auto;height:18px;max-width:46px}
+.ca-f em i .aer.ample,.rl-t i .aer.ample,.ca-bt:not(.llarg) i .aer.ample{display:none}.rl-t:has(.aer.ample){flex-basis:auto}.rl-t i:has(.aer.ample){padding:0}
+.aer-c:has(.cia){border-radius:9px}.aer-c.ample{width:auto;max-width:96px}.aer-c.ample .aer{width:auto;max-width:100%}
+label.f:has(>.aer-c.ample) input{padding-right:112px}
+.aer-c.doc{overflow:visible}.aer-c.doc .aer{border-radius:9px}
+.aer-c button{position:absolute;right:-9px;top:-11px;display:grid;place-items:center;width:20px;height:20px;padding:0;border:0;border-radius:50%;background:var(--ink);color:#fff;font:700 10px/1 var(--body);box-shadow:0 0 0 2px #fff;pointer-events:auto;cursor:pointer}.aer-c button::after{content:"";position:absolute;inset:-9px}
+@media (max-width:1100px){.ca-bt i .aer.ample{display:none}}
+@media (max-width:640px){.aer-c.ample{height:26px;bottom:12px;max-width:70px}label.f:has(>.aer-c.ample) input{padding-right:84px}}
+
 /* ---------- solapaments: dos trajectes alhora o dos llits la mateixa nit ---------- */
 .pin.sol,.rv-peu .pin.anar.sol{display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:7px 12px 7px 9px;border-radius:999px;background:#FDEBEE;color:#A92340;font-size:14px;font-weight:600;line-height:1.25;white-space:normal;text-align:left;text-decoration:none}
 .pin.sol .gl{width:17px;height:17px}.pin.anar.sol:hover,.rv-peu .pin.anar.sol:hover{background:#FAD9DF;color:#8E1B34;text-decoration:none}.rv-peu .pin.anar.sol::after{inset:-5px}
@@ -2833,11 +2848,11 @@ try { var _id = decodeURIComponent(location.hash.slice(1)).toLowerCase(), _s = (
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798267672"></script>
-<script src="js/icones.js?v=1798267672"></script>
-<script src="js/monedes.js?v=1798267672"></script>
-<script src="js/portada.js?v=1798267672"></script>
-<script src="js/servidor.js?v=1798267672"></script>
+<script src="js/comu.js?v=1798269935"></script>
+<script src="js/icones.js?v=1798269935"></script>
+<script src="js/monedes.js?v=1798269935"></script>
+<script src="js/portada.js?v=1798269935"></script>
+<script src="js/servidor.js?v=1798269935"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -3152,7 +3167,7 @@ function formulari(k, o){
   $('#xf').onclick = $('#cancel').onclick = tancar;
   $('#scrim').addEventListener('click', function(e){ if (e.target.id === 'scrim') demanaTancar(); });
   if ($('#addres')) $('#addres').onclick = function(){ llegirReserves(); if (FRM.o.reserves.length >= 2) return; var est = {}; M.forEach(function(m){ est[m] = 'no'; }); FRM.o.reserves.push({ oi: -1, pagador: '', preu: '', estats: est }); pintarReserves(); };
-  $('#f_files').onchange = function(){ Array.prototype.forEach.call(this.files || [], function(f){ if (f.size > 15 * 1024 * 1024) { $('#err').textContent = f.name + ' és massa gran (màxim 15 MB).'; return; } FRM.nous.push(f); }); this.value = ''; pintarFitxers(); };
+  $('#f_files').onchange = function(){ Array.prototype.forEach.call(this.files || [], function(f){ if (f.size > 15 * 1024 * 1024) { $('#err').textContent = f.name + ' és massa gran (màxim 15 MB).'; return; } FRM.nous.push(f); miraBitllet(f); }); this.value = ''; pintarFitxers(); };
   $('#save').onclick = function(){ desar(); };
   if (!nou) $('#del').onclick = eliminar;
   if (k === 'transports') {
@@ -3228,7 +3243,7 @@ function pintarFitxers(){
   $('#files').innerHTML = (FRM.o.arxius || []).filter(function(f){ return FRM.treure.indexOf(f.url) < 0; }).map(function(f){ return '<span class="chipbtn">' + ico('description') + '<span>' + esc(f.nom) + '</span>' + ' <button type="button" class="xs" data-trf="' + esc(f.url) + '" aria-label="Treure ' + esc(f.nom) + '">✕</button></span>'; }).join('') +
     FRM.nous.map(function(f, i){ return '<span class="chipbtn nou">' + ico('description') + '<span>' + esc(f.name) + '</span>' + ' <button type="button" class="xs" data-trn="' + i + '" aria-label="Treure ' + esc(f.name) + '">✕</button></span>'; }).join('');
   $$('[data-trf]').forEach(function(b){ b.onclick = function(){ FRM.treure.push(b.dataset.trf); pintarFitxers(); }; });
-  $$('[data-trn]').forEach(function(b){ b.onclick = function(){ FRM.nous.splice(+b.dataset.trn, 1); pintarFitxers(); }; });
+  $$('[data-trn]').forEach(function(b){ b.onclick = function(){ treuBitllet(FRM.nous.splice(+b.dataset.trn, 1)[0]); pintarFitxers(); }; });
 }
 function tancar(){ $('#modal').innerHTML = ''; OBERT = false; FRM = null; }
 /* tocant fora o amb Esc: si s'hi ha escrit alguna cosa, abans es pregunta. La creu i «Cancel·lar» tanquen i prou */
@@ -3281,7 +3296,7 @@ function desar(tard){
   var fitxers = FRM.nous.slice(), facts = o.reserves.map(function(r){ var f = r.jaPagada && !r.pagada ? r.fact : null; delete r.fact; return f || null; });
   var b = $('#save'); b.disabled = true; b.textContent = fitxers.length || facts.some(Boolean) ? 'Pujant arxius…' : 'Desant…';
   guardant(true);
-  Promise.all([Promise.all(fitxers.map(reduirImatge)), Promise.all(facts.map(function(f){ return f ? reduirImatge(f) : null; }))]).then(function(x){ o.fitxersNous = x[0]; o.factures = x[1]; return call('webDesar', k, o); })
+  Promise.all([Promise.all(fitxers.map(reduirImatge)), Promise.all(facts.map(function(f){ return f ? reduirImatge(f) : null; })), Promise.race([FRM.logoVa, new Promise(function(ok){ setTimeout(ok, FRM.logoVa ? 5000 : 0); })])]).then(function(x){ o.fitxersNous = x[0]; o.factures = x[1]; return call('webDesar', k, k === 'transports' ? logoFinal(o) : o); })
     .then(function(res){ D = res.dades; VER = JSON.stringify(D); guardant(false); tancar(); pintar(); toast(faltaPag(k, o) ? 'Desat. El pagament, quan vulguis' : 'Desat'); })
     .catch(function(e){ treuPantalla(false); pastillaDesant(false); facts.forEach(function(f, i){ if (f && o.reserves[i]) o.reserves[i].fact = f; }); if ($('#err')) $('#err').textContent = 'No s’ha pogut desar: ' + e.message; b.disabled = false; b.textContent = 'Tornar-hi'; });
 }
@@ -3296,29 +3311,30 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/passos.js?v=1798267672"></script>
-<script src="js/app-viatge.js?v=1798267672"></script>
-<script src="js/extres.js?v=1798267672"></script>
-<script src="js/llocs.js?v=1798267672"></script>
-<script src="js/diners.js?v=1798267672"></script>
-<script src="js/fotos.js?v=1798267672"></script>
-<script src="js/itinerari.js?v=1798267672"></script>
-<script src="js/idees.js?v=1798267672"></script>
-<script src="js/calendari.js?v=1798267672"></script>
-<script src="js/formes.js?v=1798267672"></script>
-<script src="js/preus.js?v=1798267672"></script>
-<script src="js/fer.js?v=1798267672"></script>
-<script src="js/escales.js?v=1798267672"></script>
-<script src="js/fusos.js?v=1798267672"></script>
-<script src="js/paisos.js?v=1798267672"></script>
-<script src="js/aerolinies.js?v=1798267672"></script>
-<script src="js/solapa.js?v=1798267672"></script>
-<script src="js/resum.js?v=1798267672"></script>
-<script src="js/omplir.js?v=1798267672"></script>
-<script src="js/avui.js?v=1798267672"></script>
-<script src="js/galeria.js?v=1798267672"></script>
-<script src="js/camins.js?v=1798267672"></script>
-<script src="js/mapa.js?v=1798267672"></script>
-<script src="js/pell.js?v=1798267672"></script>
+<script src="js/passos.js?v=1798269935"></script>
+<script src="js/app-viatge.js?v=1798269935"></script>
+<script src="js/extres.js?v=1798269935"></script>
+<script src="js/llocs.js?v=1798269935"></script>
+<script src="js/diners.js?v=1798269935"></script>
+<script src="js/fotos.js?v=1798269935"></script>
+<script src="js/itinerari.js?v=1798269935"></script>
+<script src="js/idees.js?v=1798269935"></script>
+<script src="js/calendari.js?v=1798269935"></script>
+<script src="js/formes.js?v=1798269935"></script>
+<script src="js/preus.js?v=1798269935"></script>
+<script src="js/fer.js?v=1798269935"></script>
+<script src="js/escales.js?v=1798269935"></script>
+<script src="js/fusos.js?v=1798269935"></script>
+<script src="js/paisos.js?v=1798269935"></script>
+<script src="js/aerolinies.js?v=1798269935"></script>
+<script src="js/companyies.js?v=1798269935"></script>
+<script src="js/solapa.js?v=1798269935"></script>
+<script src="js/resum.js?v=1798269935"></script>
+<script src="js/omplir.js?v=1798269935"></script>
+<script src="js/avui.js?v=1798269935"></script>
+<script src="js/galeria.js?v=1798269935"></script>
+<script src="js/camins.js?v=1798269935"></script>
+<script src="js/mapa.js?v=1798269935"></script>
+<script src="js/pell.js?v=1798269935"></script>
 </body>
 </html>
