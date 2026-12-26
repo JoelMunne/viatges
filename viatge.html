@@ -2677,6 +2677,7 @@ body.tancat #main{view-transition-name:requadre}
 .cdr header{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 14px;align-items:center}
 .cdr-d{grid-row:1/3;align-self:center}.cdr-n{display:contents;text-shadow:0 1px 10px rgba(13,20,38,.6)}.cdr-n>b{position:relative;z-index:1;grid-area:1/2;align-self:end;letter-spacing:-.015em}.cdr-n>span{position:relative;z-index:1;grid-area:2/2/3/4;align-self:start;margin-top:0}.cdr header>.cdr-b{grid-area:1/3;align-self:start}
 .cdr.amb-foto header{min-height:136px;align-content:end;padding:14px 14px 13px}.cdr.amb-foto header>.cdr-b{position:absolute!important;z-index:1;grid-area:auto;top:11px;right:11px}.cdr.amb-foto .cdr-n>b{grid-area:1/2/2/4}
+@media (max-width:374px){.cdr.amb-foto header{min-height:160px}}
 
 /* ---------- l'itinerari ---------- */
 .amb-foto>header{min-height:150px;border-bottom:0;padding:14px 16px 14px}
@@ -2703,6 +2704,13 @@ body.tancat #main{view-transition-name:requadre}
 .scrim{background:rgba(17,25,45,.5)}
 .sheet{border-radius:26px 26px 0 0}
 .sheet header h2{letter-spacing:-.022em}
+/* la finestra d'un lloc: la seva foto a dalt, amb el nom, les dates i el temps a sobre */
+.sheet.foto>header{flex-wrap:wrap;align-content:flex-end;gap:5px 12px;min-height:178px;padding:16px 20px 15px;border-bottom:0;border-radius:26px 26px 0 0;background:#1B2640;color:#fff;overflow:hidden}
+.sheet.foto>header::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,20,38,.3),rgba(13,20,38,.02) 34%,rgba(13,20,38,.2) 52%,rgba(13,20,38,.82))}
+.sheet.foto>header>*:not(.rv-foto){position:relative;z-index:1}.sheet.foto>header h2{flex:1 1 100%;font-size:29px;text-shadow:0 1px 14px rgba(9,18,36,.55)}
+.sheet.foto>header>.x{position:absolute;top:14px;right:14px;background:rgba(18,26,46,.42);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);color:#fff;box-shadow:inset 0 0 0 .8px rgba(255,255,255,.2)}
+.sheet.foto .ll-s{margin:0;color:#fff;font-weight:600;text-shadow:0 1px 8px rgba(13,20,38,.6)}.sheet.foto .ll-s .rv-tm,.sheet.foto .ll-s .rv-tm:hover{background:rgba(18,26,46,.4)!important;color:#fff;text-shadow:none}
+.sheet.foto .ll-m{padding-top:6px}.sheet.foto .mn button:first-child{border-top:0}
 @media (min-width:1025px){.sheet{border-radius:26px;box-shadow:0 30px 80px -20px rgba(9,16,34,.55)}}
 
 /* ---------- encara no hi ha res ---------- */
@@ -2737,6 +2745,14 @@ body.tancat #main{view-transition-name:requadre}
 @media (min-width:700px){.amb-foto>header{min-height:172px}.amb-foto h3{font-size:28px}.rv>.rv-f>.rv-top>.rv-cap{--bp:20px}}
 @media (min-width:1025px){
   .bar h2,.bar-d>h2{font-weight:800;font-size:33px;line-height:1.1;letter-spacing:-.032em}.tg-t b,.dm-t{font-size:20px}
+}
+/* un monitor gran: la capçalera, el mapa, el calendari i les columnes aprofiten l'amplada */
+@media (min-width:1900px){
+  main{max-width:1840px}.top,.tabs{width:calc(min(1840px,100%) - 80px)}.fab,.fab-menu:not(.dalt){right:calc((100vw - 1760px)/2 + 6px)}
+  .top{height:clamp(170px,23vh,260px)}.top h1{font-size:56px}.meta{font-size:17.5px}.top-row{padding:0 34px 28px}
+  .tabs button{height:50px;padding:0 21px;font-size:16.5px}
+  .col{max-width:980px}.col-cal{max-width:1400px}.ca{--bh:108px;--n:46px}.ca-n{font-size:19.5px}.ca-b b{font-size:23px}.ca-b.curt b{font-size:18px}.ca-b small{font-size:15.5px}.ca-w{font-size:18px}
+  .amb-foto>header{min-height:206px}.amb-foto h3{font-size:33px}
 }
 @media (prefers-reduced-motion:reduce){.top-f img,.entra *,.entra>*{animation:none!important}.tabs-l::before{transition:none}.entra .rs-d svg{-webkit-mask:none;mask:none}}
 @media (prefers-reduced-transparency:reduce){:root{--vidre:#1B2640}.mg-cap,.mg-tot{background:#fff}}
@@ -2776,11 +2792,11 @@ try { var _id = decodeURIComponent(location.hash.slice(1)).toLowerCase(), _s = (
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798242312"></script>
-<script src="js/icones.js?v=1798242312"></script>
-<script src="js/monedes.js?v=1798242312"></script>
-<script src="js/portada.js?v=1798242312"></script>
-<script src="js/servidor.js?v=1798242312"></script>
+<script src="js/comu.js?v=1798244003"></script>
+<script src="js/icones.js?v=1798244003"></script>
+<script src="js/monedes.js?v=1798244003"></script>
+<script src="js/portada.js?v=1798244003"></script>
+<script src="js/servidor.js?v=1798244003"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -3239,29 +3255,29 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/passos.js?v=1798242312"></script>
-<script src="js/app-viatge.js?v=1798242312"></script>
-<script src="js/extres.js?v=1798242312"></script>
-<script src="js/llocs.js?v=1798242312"></script>
-<script src="js/diners.js?v=1798242312"></script>
-<script src="js/fotos.js?v=1798242312"></script>
-<script src="js/itinerari.js?v=1798242312"></script>
-<script src="js/idees.js?v=1798242312"></script>
-<script src="js/calendari.js?v=1798242312"></script>
-<script src="js/formes.js?v=1798242312"></script>
-<script src="js/preus.js?v=1798242312"></script>
-<script src="js/fer.js?v=1798242312"></script>
-<script src="js/escales.js?v=1798242312"></script>
-<script src="js/fusos.js?v=1798242312"></script>
-<script src="js/paisos.js?v=1798242312"></script>
-<script src="js/aerolinies.js?v=1798242312"></script>
-<script src="js/solapa.js?v=1798242312"></script>
-<script src="js/resum.js?v=1798242312"></script>
-<script src="js/omplir.js?v=1798242312"></script>
-<script src="js/avui.js?v=1798242312"></script>
-<script src="js/galeria.js?v=1798242312"></script>
-<script src="js/camins.js?v=1798242312"></script>
-<script src="js/mapa.js?v=1798242312"></script>
-<script src="js/pell.js?v=1798242312"></script>
+<script src="js/passos.js?v=1798244003"></script>
+<script src="js/app-viatge.js?v=1798244003"></script>
+<script src="js/extres.js?v=1798244003"></script>
+<script src="js/llocs.js?v=1798244003"></script>
+<script src="js/diners.js?v=1798244003"></script>
+<script src="js/fotos.js?v=1798244003"></script>
+<script src="js/itinerari.js?v=1798244003"></script>
+<script src="js/idees.js?v=1798244003"></script>
+<script src="js/calendari.js?v=1798244003"></script>
+<script src="js/formes.js?v=1798244003"></script>
+<script src="js/preus.js?v=1798244003"></script>
+<script src="js/fer.js?v=1798244003"></script>
+<script src="js/escales.js?v=1798244003"></script>
+<script src="js/fusos.js?v=1798244003"></script>
+<script src="js/paisos.js?v=1798244003"></script>
+<script src="js/aerolinies.js?v=1798244003"></script>
+<script src="js/solapa.js?v=1798244003"></script>
+<script src="js/resum.js?v=1798244003"></script>
+<script src="js/omplir.js?v=1798244003"></script>
+<script src="js/avui.js?v=1798244003"></script>
+<script src="js/galeria.js?v=1798244003"></script>
+<script src="js/camins.js?v=1798244003"></script>
+<script src="js/mapa.js?v=1798244003"></script>
+<script src="js/pell.js?v=1798244003"></script>
 </body>
 </html>

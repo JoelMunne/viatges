@@ -197,7 +197,9 @@ function obreLloc(i){ var x = rutaIti().filter(function(y){ return y.t === 'para
   var f = function(at, ic, t, s, cl){ return '<button ' + at + '><i class="' + (cl || '') + '" aria-hidden="true">' + ic + '</i><span><b>' + t + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</span>' + CHEV + '</button>'; };
   obrirFull(x.c, '<section class="ll-m"><p class="ll-s">' + punts([rangCurt(x.de, x.a), x.nits ? nitsT(x.nits) : 'de pas']) + (w ? '<em class="rv-tm" tabindex="0" role="button" data-cw="' + x.i + '">' + xipTemps(w) + '</em>' : '') + '</p><div class="mn">' +
     f('data-fer="' + esc(x.c) + '"', ICO_IA, 'Què fer a ' + esc(nomCurt(x.c)), 'Plans proposats per una IA', 'ia') + (b ? f(cercaLlit(x.c, b.de, b.a), ICO_LUPA, 'Buscar allotjament', nitsT(quantesNits(x.B)) + ' sense on dormir') : '') +
-    f('data-paramapa="' + x.i + '"', ICO_PIN, 'Veure-ho al mapa') + '</div>' + (ft ? '<p class="ll-c">' + credFoto(ft) + '</p>' : '') + '</section>', ''); $('.sheet').classList.add('menu'); }
+    f('data-paramapa="' + x.i + '"', ICO_PIN, 'Veure-ho al mapa') + '</div>' + (ft ? '<p class="ll-c">' + credFoto(ft) + '</p>' : '') + '</section>', ''); $('.sheet').classList.add('menu'); capFoto(x.c, $('.ll-s')); }
+/* la foto del lloc, de capçalera de la finestra, amb les dates i el temps a sota del nom */
+function capFoto(c, sota){ var ft = fotoDe(c), sh = $('.sheet'), h = sh && sh.querySelector('header'); if (!ft || !h) return; sh.classList.add('foto'); h.insertAdjacentHTML('afterbegin', fotoHtml(ft, true).replace(' loading="lazy"', '')); if (sota) h.appendChild(sota); }
 
 /* ---------- obrir, anar-hi i lligar-ho amb el mapa ---------- */
 function obreIti(id, si){ var el = document.getElementById(id), b = el && el.querySelector('.rv-cap[data-rv]'); if (!b) return el; ITD_OB[id] = si; el.classList.toggle('obert', si); b.setAttribute('aria-expanded', si); return el; }
