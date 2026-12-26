@@ -139,7 +139,6 @@ function botoIdees(id){ return '<button class="chipbtn ia" data-idees="' + id + 
 function filaIti(f){ var cap = f.cap || '<span class="rv-ic" aria-hidden="true">' + f.ic + '</span><span class="rv-t"><b>' + esc(f.tit) + '</b>' + (f.sub ? '<small>' + f.sub + '</small>' : '') + '</span>';
   return '<article class="rv-f ' + f.cl + (f.peu ? ' amb-peu' : '') + '" id="' + f.id + '">' + diaIti(f.n) + '<div class="rv-top"><button type="button" class="rv-cap" data-cres="' + f.id.replace(/-f$/, '') + '" aria-haspopup="dialog">' + cap + (f.arx ? '<span class="rv-clip" title="Té arxius">' + CLIP + '</span>' : '') + CHEV + '</button>' + (f.peu ? '<div class="rv-peu">' + f.peu + '</div>' : '') + '</div></article>'; }
 function arxIti(o){ return (o.arxius || []).map(function(f){ return f.id ? '<button class="chipbtn" data-fitxer="' + esc(f.id) + '">' + ico('description') + '<span>' + esc(f.nom) + '</span></button>' : '<a class="chipbtn" target="_blank" rel="noopener" href="' + esc(f.url) + '">' + ico('description') + '<span>' + esc(f.nom) + '</span></a>'; }).join(''); }
-function llocIti(q){ return q ? '<a class="rv-ll" target="_blank" rel="noopener" title="Obrir-ho a Google Maps" href="' + mapaUrl(q) + '">' + ICO_PIN + ' <span>' + esc(q) + '</span></a>' : ''; }
 function editaIti(k, o, nom){ return potEditar() ? '<button class="chipbtn" data-obre="' + k + ':' + esc(o.id) + '" aria-label="Editar ' + esc(nom) + '">Editar</button>' : ''; }
 function cancelIti(o){ return fet('Cancel·lació', o.cancelFins ? 'gratis fins ' + fdC(dn(o.cancelFins)) : '') + fet('Notes', o.notes); }
 
@@ -160,7 +159,7 @@ function filaHotel(o, p, avui){
   return filaIti({ id: cardId('A', o.id), cl: 'k-A c-A', n: e, ic: icE(aIcon(o.tipus)), tit: nom, avui: avui === e,
     sub: punts([sencer || e == null || s == null ? '' : nitsT(s - e) + ', fins al ' + curtDia(s), !p ? o.ciutat : '']),
     peu: avisSol('A', o) + avisPagament('allotjaments', o),
-    fets: (o.adreca ? '<span>' + llocIti(o.adreca) + '</span>' : '') + fet('Reservat a', o.plataforma) + fet('Inclou', inclou(o)) + fet('Núm. reserva', locs(o)) + fet('PIN', (o.reserves || []).map(function(r){ return r.pin; }).filter(Boolean).join(' · ')) + telefon(o.telefon) + fet('Habitacions', habit(o)) + cancelIti(o), arx: arxIti(o), acc: editaIti('A', o, nom) }); }
+    fets: fet('Reservat a', o.plataforma) + fet('Inclou', inclou(o)) + fet('Núm. reserva', locs(o)) + fet('PIN', (o.reserves || []).map(function(r){ return r.pin; }).filter(Boolean).join(' · ')) + telefon(o.telefon) + fet('Habitacions', habit(o)) + cancelIti(o), arx: arxIti(o), acc: editaIti('A', o, nom) }); }
 function inclou(o){ var L = [o.esmorzar ? 'esmorzar' : '', teRentadora(o) ? 'rentadora' : o.rentadora === 'A prop' ? 'rentadora a prop' : ''].filter(Boolean).join(' i '); return L && L[0].toUpperCase() + L.slice(1); }
 /* una activitat reservada, o una despesa d'«Activitats i entrades» */
 function filaPla(o, c, avui){
@@ -170,7 +169,7 @@ function filaPla(o, c, avui){
   return filaIti({ id: cardId(g ? 'G' : 'X', o.id), cl: 'k-X c-X', n: d, ic: icE(icActiv(nom)), tit: nom, avui: false,
     sub: punts([o.hora, g ? '' : o.tipus, o.ciutat && o.ciutat.trim().toLowerCase() !== String(c || '').toLowerCase() ? o.ciutat : '']),
     peu: g ? avisDespesa(g) : avisPagament('activitats', o),
-    fets: g ? '' : (o.puntTrobada ? '<span>' + llocIti(o.puntTrobada) + '</span>' : '') + fet('Núm. reserva', locs(o)) + fet('Reservat a', o.plataforma) + telefon(o.telefon) + cancelIti(o), arx: arxIti(g || o),
+    fets: g ? '' : fet('Núm. reserva', locs(o)) + fet('Reservat a', o.plataforma) + telefon(o.telefon) + cancelIti(o), arx: arxIti(g || o),
     acc: g ? '<button class="chipbtn" data-desp="' + esc(g.id) + '" aria-label="Editar ' + esc(nom) + '">Editar</button>' : editaIti('X', o, nom) }); }
 function avisDespesa(g){ if (alFinal('despeses', g)) return ''; var f = partsDe('despeses', g).filter(function(p){ return !p.fet && p.q > .004; }).length;
   return f ? '<button class="pin falta anar" data-andesp="' + esc(g.id) + '">' + (f === 1 ? 'Falta 1' : 'Falten ' + f) + ' per pagar →</button>' : ''; }
@@ -196,7 +195,7 @@ function obreLloc(i){ var x = rutaIti().filter(function(y){ return y.t === 'para
   var f = function(at, ic, t, s, cl){ return '<button ' + at + '><i class="' + (cl || '') + '" aria-hidden="true">' + ic + '</i><span><b>' + t + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</span>' + CHEV + '</button>'; };
   obrirFull(x.c, '<section class="ll-m"><p class="ll-s">' + punts([rangCurt(x.de, x.a), x.nits ? nitsT(x.nits) : 'de pas']) + (w ? '<em class="rv-tm" tabindex="0" role="button" data-cw="' + x.i + '">' + xipTemps(w) + '</em>' : '') + '</p><div class="mn">' +
     f('data-fer="' + esc(x.c) + '"', ICO_IA, 'Què fer a ' + esc(nomCurt(x.c)), 'Plans proposats per una IA', 'ia') + (b ? f(cercaLlit(x.c, b.de, b.a), ICO_LUPA, 'Buscar allotjament', nitsT(quantesNits(x.B)) + ' sense on dormir') : '') +
-    f('data-paramapa="' + x.i + '"', ICO_PIN, 'Veure-ho al mapa') + '</div>' + (ft ? '<p class="ll-c">' + credFoto(ft) + '</p>' : '') + '</section>', ''); $('.sheet').classList.add('menu'); capFoto(x.c, $('.ll-s')); }
+    f('data-paramapa="' + x.i + '"', ICO_ONES, 'Veure-ho al mapa', '', 'im') + '</div>' + (ft ? '<p class="ll-c">' + credFoto(ft) + '</p>' : '') + '</section>', ''); $('.sheet').classList.add('menu'); capFoto(x.c, $('.ll-s')); }
 /* la foto del lloc, de capçalera de la finestra, amb les dates i el temps a sota del nom */
 function capFoto(c, sota){ var ft = fotoDe(c), sh = $('.sheet'), h = sh && sh.querySelector('header'); if (!ft || !h) return; sh.classList.add('foto'); h.insertAdjacentHTML('afterbegin', fotoHtml(ft, true).replace(' loading="lazy"', '')); if (sota) h.appendChild(sota); }
 

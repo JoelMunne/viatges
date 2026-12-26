@@ -647,7 +647,7 @@ function repinta(){ var y = window.scrollY; pintar(); window.scrollTo(0, y); }
 /* a l'ordinador, «Qui deu a qui» acompanya la llista en baixar. Si és més alt que la finestra, primer baixa amb la pàgina i s'enganxa quan ja se n'ha vist el final: així no cal una segona barra de desplaçament */
 function enganxa(){ var q = $('.dm-q'); if (q) q.style.top = Math.min($('#tabs').offsetHeight + 18, window.innerHeight - q.offsetHeight - 92) + 'px'; }   // per sota de la barra de pestanyes
 var pintarAbansDesp = pintar;
-pintar = function(){ pintarAbansDesp.apply(this, arguments); if (TAB === 'desp' && D) enganxa(); if (TAB !== FAB_TAB) { FAB_TAB = TAB; document.body.classList.remove('fab-fora'); } document.body.classList.toggle('fab-mig', TAB === 'desp'); miraFab(); };
+pintar = function(){ pintarAbansDesp.apply(this, arguments); if (TAB === 'desp' && D) enganxa(); if (TAB !== FAB_TAB) { FAB_TAB = TAB; document.body.classList.remove('fab-fora'); } miraFab(); };
 window.addEventListener('resize', enganxa);
 document.addEventListener('click', function(e){
   var t = e.target.closest('[data-vm],[data-ordre],[data-tg],[data-tgmes],[data-dx],[data-marcar],[data-qd],[data-qdfets],[data-cpm],[data-pagres],[data-posapag],[data-sensepag],[data-rec],[data-dfx],[data-desp],[data-anartab],[data-anarres]');
@@ -685,7 +685,7 @@ document.addEventListener('keydown', function(e){ if (e.target.id !== 'df_q') re
 
 /* =================== EL BOTÓ VERD S'APARTA ===================
    En baixar per una llista s'amaga, perquè no tapi res, i torna a sortir en pujar o en arribar al final.
-   A les despeses, al mòbil es posa al mig, perquè els imports són a la dreta. A l'ordinador n'hi ha un a dalt, al costat de «Qui deu a qui»: mentre es vegi, el de sota no cal */
+   És al mateix lloc a totes les pestanyes. A les despeses, a l'ordinador, n'hi ha un a dalt, al costat de «Qui deu a qui»: mentre es vegi, el de sota no cal */
 var FAB_Y = 0, FAB_TAB = '', FAB_MOU = 0;
 ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach(function(t){ document.addEventListener(t, function(e){ if (t !== 'pointerdown' || e.target === document.documentElement) FAB_MOU = Date.now(); }, { passive: true, capture: true }); });   // només s'amaga si és la persona qui baixa, no si la pàgina es mou sola després de desar
 function fabDalt(){ var b = TAB === 'desp' && $('.dm-af'), r = b && b.getClientRects()[0]; return !!r && r.bottom > 10 && r.top < window.innerHeight; }
