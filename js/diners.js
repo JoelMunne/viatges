@@ -386,7 +386,7 @@ function avisPagament(k, o){ var fp = faltaPag(k, o); if (fp) return potEditar()
   return f ? '<button class="pin falta anar" data-anarres="' + KIND[k] + '|' + esc(idNet(o.id)) + '">' + (f === 1 ? 'Falta 1' : 'Falten ' + f) + ' per pagar →</button>' : ''; }
 
 /* =================== PESTANYA «RESUM»: ELS DINERS =================== (l'altra vista, «El viatge», és a js/resum.js) */
-var QUI_R = '', CPS_OB = false;
+var QUI_R = '';
 var ICO_XLS = '<span class="xls-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.5 12.5h7M8.5 15.5h7M12 12.5v6"/></svg><svg class="xls-fl" viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2.5v6M3.5 6.2 6 8.7l2.5-2.5"/></svg></span>';
 /* un apartat: el títol fora i el contingut a la caixa blanca */
 function apartat(t, cos, dreta, cl){ return '<section class="tg obert ap' + (cl ? ' ' + cl : '') + '"><div class="ap-cap"><h3>' + t + '</h3>' + (dreta || '') + '</div><div class="tg-cos">' + cos + '</div></section>'; }
@@ -406,23 +406,26 @@ function pintarDin(){
       : '<small>Total del viatge</small><b>' + eurG(total) + '</b><small>' + plural(nM, 'persona', 'persones') + '</small>') + '</div></div>';
   if (ara.length) h += apartat('En què se’n va', '<div class="rs-d">' + donut(ara.map(function(x){ return { k: x.c.k || x.c.sub, n: x.c.n, c: x.c.c, v: x.v }; }), meu, qui ? 'en total' : 'per persona') + '</div><ul class="rs-l">' + ara.map(function(x){
     return '<li data-tp="' + esc(x.c.k || x.c.sub) + '" style="--c:' + x.c.c + '"><span class="tg-ic" aria-hidden="true">' + icE(x.c.ic) + '</span><span class="rs-n"><b>' + esc(x.c.n) + '</b><small>' + pcM(x.v) + '</small></span><span class="rs-q"><b>' + eur(x.v) + '</b>' + (qui ? '' : '<small>' + eur(x.v * nM) + ' en total</small>') + '</span></li>'; }).join('') + '</ul>', '', 'rs-tp');
-  h += grafDies();
-  var LL = costPerLloc();
-  if (LL.length) h += apartat('Cost per nit i persona a cada lloc', barres(LL.map(function(L){ return { n: L.c, s: plural(L.nits, 'nit', 'nits'), v: L.a, c: color(L.c) }; })));
-  return h + grafActivitats() + panellPersones(); }
+  return h + plecs([plecDies(qui), plecNits(), plecActivitats(), plecPersones()]); }
+/* el que hi ha plegat: què costa cada dia, cada nit i cada activitat, i els comptes de cadascú */
+function preuP(v){ return '<span class="pl-q"><b>' + eur(v) + '</b><small>per persona</small></span>'; }
+function plecDies(qui){ var L = despesaDies(qui); if (!L.length) return ''; var tot = function(d){ return d.tot - (DTRANS ? 0 : d.v.transports || 0); }, m = L.reduce(function(a, d){ return tot(d) > tot(a) ? d : a; }), mx = tot(m) || 1;
+  return plec('di', { c: '#2B62B5', ic: 'calendar_month', t: 'Despesa per dia' + (qui ? ' ' + esc(deN(qui)) : ''), a: 'Despesa per dia i persona', s: tot(m) > .5 ? 'El més car, ' + (m.lab ? m.lab === 'Abans' ? 'abans de marxar' : 'en tornar' : curtDia(m.n)) + ': ' + eur(Math.round(tot(m))).replace(/,00(?=\D|$)/, '') : '', d: L.length > 2 ? '<span class="pl-g">' + L.map(function(d){ return '<i style="height:' + Math.max(8, Math.sqrt(tot(d) / mx) * 100).toFixed(0) + '%"></i>'; }).join('') + '</span>' : '', cos: function(){ return grafDies(); } }); }
+function plecNits(){ var L = costPerLloc(), n = L.reduce(function(a, x){ return a + x.nits; }, 0), m; if (!n) return ''; m = L.reduce(function(a, x){ return x.a > a.a ? x : a; });
+  return plec('ni', { c: '#0E8C7A', ic: 'bedtime', t: 'Cost per nit', a: 'Cost per nit i persona a cada lloc', s: L.length > 1 ? 'El lloc més car, ' + esc(nomCurt(m.c)) : 'A ' + esc(nomCurt(m.c)), d: preuP(L.reduce(function(a, x){ return a + x.a * x.nits; }, 0) / n), cos: function(){ return barres(L.map(function(x){ return { n: x.c, s: plural(x.nits, 'nit', 'nits'), v: x.a, c: color(x.c) }; })); } }); }
+function plecActivitats(){ var L = llistaActivitats(); if (!L.length) return ''; return plec('ac', { c: '#8A4FD6', ic: 'confirmation_number', t: 'Activitats', a: 'Import de les activitats', s: L.length === 1 ? esc(L[0].n) : L.length + ' en total', d: preuP(L.reduce(function(a, x){ return a + x.v; }, 0)), cos: function(){ return barres(L); } }); }
+function plecPersones(){ var M = membres(), R = comptesPersona(), deu = M.filter(function(m){ return R[m].saldo <= -RES_ES; }).length, cobra = M.filter(function(m){ return R[m].saldo >= RES_ES; }).length; if (M.length < 2) return '';
+  return plec('cp', { c: '#D07A10', ic: 'groups', t: 'Comptes de cada persona', s: deu ? deu + (deu === 1 ? ' ha' : ' han') + ' de pagar i ' + cobra + (cobra === 1 ? ' ha' : ' han') + ' de cobrar' : 'Tothom està al dia', d: '<span class="cares-m">' + M.slice(0, 4).map(function(m){ return cara(m); }).join('') + (M.length > 4 ? '<i class="cara mes">+' + (M.length - 4) + '</i>' : '') + '</span>', cos: function(){ return comptesHtml(); } }); }
 /* una fila per cosa: què és, la barra i l'import */
 function barres(L, max){ var mx = L.reduce(function(a, x){ return Math.max(a, x.v); }, 0) || 1;
   return '<ul class="br">' + (max ? L.slice(0, max) : L).map(function(x){ return '<li><i class="br-c" style="background:' + (x.c || '#A9B4BF') + '"></i><span class="br-n"><b>' + esc(x.n) + '</b><small>' + esc(x.s) + '</small></span><span class="br-t" aria-hidden="true"><i style="width:' + Math.max(1.5, x.v / mx * 100).toFixed(1) + '%"></i></span><b class="br-q">' + eur(x.v) + '</b></li>'; }).join('') + '</ul>'; }
 /* preu per persona de cada activitat (reservada o pagada allà mateix), de la més cara a la més barata */
-function grafActivitats(){ var fila = function(nom, s, n, v){ return { n: nom || 'Activitat', s: [s, n != null ? fdC(n) : ''].filter(Boolean).join(', '), v: v, c: '#8A4FD6' }; };
-  var L = llista('activitats').map(function(o){ return fila(o.nom, o.ciutat, dn(o.data), perPers(o)); }).concat(despesesDia().filter(function(g){ return subDe(g).sub === 'entrades'; }).map(function(g){ return fila(g.concepte, '', dn(g.data), (+g.eur || 0) / ((g.entre || []).length || 1)); })).filter(function(x){ return x.v > 0; }).sort(function(a, b){ return b.v - a.v; }), tots = TG_TOT.actR || L.length <= 8;
-  return L.length ? apartat('Import de les activitats', barres(L, tots ? 0 : 6) + (tots ? '' : '<button class="linkbtn tg-mes" data-tgmes="actR">Veure’n ' + (L.length - 6) + ' més</button>')) : ''; }
+function llistaActivitats(){ var fila = function(nom, s, n, v){ return { n: nom || 'Activitat', s: [s, n != null ? fdC(n) : ''].filter(Boolean).join(', '), v: v, c: '#8A4FD6' }; };
+  return llista('activitats').map(function(o){ return fila(o.nom, o.ciutat, dn(o.data), perPers(o)); }).concat(despesesDia().filter(function(g){ return subDe(g).sub === 'entrades'; }).map(function(g){ return fila(g.concepte, '', dn(g.data), (+g.eur || 0) / ((g.entre || []).length || 1)); })).filter(function(x){ return x.v > 0; }).sort(function(a, b){ return b.v - a.v; }); }
 /* un sol compte per persona, amb tot: el que li costa, el que ha pagat i el que falta. Tocant-lo es veu a qui ha de pagar */
-function panellPersones(){
+function comptesHtml(){
   var X = deutes(), R = comptesPersona(X), M = membres(), mx = M.reduce(function(a, m){ return Math.max(a, Math.abs(R[m].saldo)); }, 0) || 1;
-  var cap = '<button type="button" class="ap-bt" data-cpsob="1" aria-expanded="' + CPS_OB + '"><span class="cares-m" aria-hidden="true">' + M.slice(0, 5).map(function(m){ return cara(m); }).join('') + (M.length > 5 ? '<i class="cara mes">+' + (M.length - 5) + '</i>' : '') + '</span>' + CHEV + '</button>';
-  if (!CPS_OB) return '<section class="tg ap cps tanc"><div class="ap-cap"><h3>Comptes de cada persona</h3>' + cap + '</div></section>';
-  return apartat('Comptes de cada persona', '<div class="cps-h" aria-hidden="true"><span></span><span>Persona</span><span>Li costa</span><span>Ha pagat</span><span></span><span>Saldo</span></div><ul>' + M.map(function(m){
+  return '<div class="cps"><div class="cps-h" aria-hidden="true"><span></span><span>Persona</span><span>Li costa</span><span>Ha pagat</span><span></span><span>Saldo</span></div><ul>' + M.map(function(m){
     var r = R[m], v = Math.round(r.saldo * 100) / 100, pos = v >= RES_ES, neg = v <= -RES_ES, ob = !!CP_OB[m];
     var seus = function(L, t){ return L.filter(function(d){ return d.de === m || d.a === m; }).sort(function(a, b){ return (b.de === m) - (a.de === m); }).map(function(d){
       return '<li>' + cara(d.de === m ? d.a : d.de, d.de === m ? 'paga' : 'fi') + '<span>' + (d.de === m ? 'Paga a <b>' + esc(d.a) + '</b>' : '<b>' + esc(d.de) + '</b> li paga') + '<small>' + (d.L ? perQue(d.L) : t) + '</small></span><b>' + eur(d.q) + '</b></li>'; }).join(''); };
@@ -431,7 +434,7 @@ function panellPersones(){
       '<span class="cp-b" aria-hidden="true"><i class="' + (pos ? 'p' : 'n') + '" style="width:' + Math.min(50, Math.abs(v) / mx * 50) + '%"></i></span>' +
       '<span class="cp-s ' + (pos ? 'pos' : neg ? 'neg' : 'zero') + '">' + (pos ? '<small>Li han de tornar</small><b>' + eur(v) + '</b>' : neg ? '<small>Ha de pagar</small><b>' + eur(-v) + '</b>' : '<b>Al dia</b>') + '</span>' + CHEV + '</button>' +
       (ob ? det ? '<ul class="cp-d">' + det + '</ul>' : '<p class="qd-ok">✓ Ni deu res ni li deuen res.</p>' : '') + '</li>'; }).join('') + '</ul>' +
-    (X.ara.length + X.fi.length ? '<button class="linkbtn tg-mes" data-anartab="desp" data-vmset="deutes">Marcar pagaments a Despeses</button>' : ''), cap, 'cps'); }
+    (X.ara.length + X.fi.length ? '<button class="linkbtn tg-mes" data-anartab="desp" data-vmset="deutes">Marcar pagaments a Despeses</button>' : '') + '</div>'; }
 /* el que costa cada dia, per tipus · qui = una persona: la seva part; sense: la mitjana per persona. El que es paga abans o després del viatge té la seva columna,
    i així la suma de totes és el cost per persona de dalt */
 function despesaDies(qui){
@@ -459,8 +462,7 @@ function grafDies(){
       '<span class="cw"><span class="cl" style="height:' + (t / mx * 100).toFixed(2) + '%">' + hi.slice().reverse().map(function(c){ return '<i style="flex-grow:' + d.v[c.k || c.sub].toFixed(3) + ';background:' + c.c + '"></i>'; }).join('') + '</span>' +
       (t >= .005 ? '<span class="pic" style="bottom:calc(' + (t / mx * 100).toFixed(2) + '% + 4px)">' + (t >= 10 ? Math.round(t).toLocaleString('ca-ES') : eur(t).replace(/\s?\S+$/, '')) + '</span>' : '') + '</span>' +
       '<span class="dl">' + (d.lab ? '<small class="fv">' + d.lab + '</small>' : '<b>' + dt.getUTCDate() + '</b><small>' + (dt.getUTCDate() === 1 || d.n === r0 ? MO[dt.getUTCMonth()] : WD[dt.getUTCDay()]) + '</small>') + '</span></button>'; });
-  return apartat(qui ? 'Despesa per dia ' + esc(deN(qui)) : 'Despesa per dia i persona', h + '</div></div><div class="chart-legend">' + T.map(function(c){ return '<span><i style="background:' + c.c + '"></i>' + esc(c.n) + '</span>'; }).join('') + '</div>',
-    reals('transports').length ? '<div class="seg segp" role="group" aria-label="Transports al gràfic"><button data-dtrans="1" aria-pressed="' + DTRANS + '">Amb transports</button><button data-dtrans="0" aria-pressed="' + !DTRANS + '">Sense</button></div>' : '', 'rs-di'); }
+  return '<div class="rs-di"><div class="tg-cos">' + (reals('transports').length ? '<div class="seg segp" role="group" aria-label="Transports al gràfic"><button data-dtrans="1" aria-pressed="' + DTRANS + '">Amb transports</button><button data-dtrans="0" aria-pressed="' + !DTRANS + '">Sense</button></div>' : '') + h + '</div></div><div class="chart-legend">' + T.map(function(c){ return '<span><i style="background:' + c.c + '"></i>' + esc(c.n) + '</span>'; }).join('') + '</div></div></div>'; }
 /* en passar per un dia (o tocar-lo), el detall al costat de la columna */
 function fitxaDia(el){ var w = $('.rs-di .tg-cos'), t = w && w.querySelector('.di-f'), x = el && DIES_G[+el.dataset.di]; $$('.dia.sel').forEach(function(d){ d.classList.remove('sel'); });
   if (!w || !x || !(x.t > .004)) { if (t) t.remove(); return; }
