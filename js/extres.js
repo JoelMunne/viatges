@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798314195';   // la posa build.py
+var VW_VERSIO = '1798315942';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -308,7 +308,7 @@ var AJUDES = {
   'Per pagar ara': 'Les parts que cadascú encara ha de tornar a qui va avançar els diners. Toca la persona quan hagi fet el bizum o la transferència. Si voleu, hi podeu penjar el comprovant. Si una persona en deu més d’una a la mateixa, es paguen totes juntes.',
   'Al final del viatge': 'Les despeses apuntades per passar comptes al final (menjars, taxis, compres…). En lloc de tornar-les una per una, la web calcula els mínims pagaments perquè tothom quedi en paus. Canvia sol cada cop que s’apunta una despesa. Toca la persona quan ho hagi pagat.',
   'Resum': '<b>El viatge</b>: els països, el que encara falta, què heu de fer abans de marxar i quan, i el que cal saber de cada lloc.<br><br><b>Els diners</b>: quant costa a cadascú i en què se’n va.<br><br>A dalt hi ha el més important; toca una fila per veure’n el detall. Surt sol del que hi ha apuntat al viatge i, amb <b>Excel</b>, us ho baixeu tot.',
-  'Què falta': 'El que encara no està reservat, el que se solapa i el que queda per pagar. Toca una fila per arreglar-ho.<br><br>El cercle diu quina part de les nits i dels trajectes ja està reservada.',
+  'Què falta': 'El que encara no està reservat, el que se solapa i el que queda per pagar. Toca una fila per arreglar-ho.<br><br>Els anells diuen quina part de les nits i dels trajectes ja està reservada, i quina part dels diners ja us heu passat.',
   'Abans de marxar': 'Què ha de fer cadascú i quan, segons els països on aneu, i les dates de les vostres reserves.<br><br>Toca el cercle quan ho hagis fet. Les marques es guarden només en aquest dispositiu: cadascú té les seves.',
   'Durant el viatge': 'El que encara us queda per fer. Toca el cercle quan ho hagis fet: la marca es guarda només en aquest dispositiu.',
   'Cada país': 'Toca una casella per veure’n el detall.<br><br>Els visats surten de Passport Index; la salut, del CDC i del Ministeri d’Exteriors; els endolls i les emergències, de la Viquipèdia. Revisat el desembre del 2026.<br><br><b>Les normes canvien</b>: abans de marxar, mireu sempre la web oficial.',

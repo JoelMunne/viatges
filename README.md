@@ -10,6 +10,7 @@ Web per organitzar un viatge en grup: calendari, itinerari, reserves, pagaments 
 - `js/icones.js`: les icones són [Material Symbols](https://fonts.google.com/icons), de Google (llicència Apache 2.0).
 - Logos de les companyies: els de les aerolínies els serveixen webs públiques de vols, i d'allà en surten també els colors de l'avió de cada vol al mapa (`js/aerolinies.js`). Els de trens, busos, vaixells i cotxes de tot el món són la icona de la web o de l'app de cada companyia, o el seu logo a Wikimedia Commons o a la Viquipèdia, i si la companyia no és a la llista, la icona de la web que es diu com ella (`js/companyies.js`); si no n'hi ha cap, el que surt al bitllet o a la captura que té adjuntada la reserva, retallat dins del navegador (`js/logodoc.js`). Són marques de cada companyia i no es guarden en aquest repositori.
 - Noms de les xarxes de transport del món (`js/companyies-mon.js`): [name-suggestion-index](https://github.com/osmlab/name-suggestion-index) d'OpenStreetMap, llicència BSD-3-Clause.
+- El globus petit del Resum (`js/globus.js`) és un dibuix propi; els punts de terra surten de Natural Earth (domini públic).
 - Fusos horaris per coordenades: [tz-lookup](https://github.com/photostructure/tz-lookup) (domini públic, CC0)
 
 La foto de `img/enllac.jpg` (la que surt en enviar l'enllaç) és [Rice Terrace in Ubud](https://commons.wikimedia.org/wiki/File:Rice_Terrace_in_Ubud.jpg), de Rarioj, de domini públic; la ruta dibuixada a sobre i la icona són pròpies.
