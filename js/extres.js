@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798325034';   // la posa build.py
+var VW_VERSIO = '1798325625';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -633,3 +633,6 @@ new MutationObserver(function(){ var sh = document.querySelector('#modal .sheet[
   ['gesturestart', 'gesturechange', 'gestureend'].forEach(function(t){ document.addEventListener(t, function(e){ if (!lliure(e)) e.preventDefault(); }, { passive: false }); });
   document.addEventListener('touchmove', function(e){ if (e.touches.length > 1 && !lliure(e)) e.preventDefault(); }, { passive: false });
 })();
+
+/* amb un enllaç preparat, tornar a posar una reserva que s'ha esborrat */
+if (/[?&]recupera=[\w,-]+/.test(location.search)) (function(){ var s = document.createElement('script'); s.src = 'js/recuperar.js?v=' + VW_VERSIO; document.head.appendChild(s); })();
