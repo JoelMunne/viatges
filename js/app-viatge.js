@@ -146,7 +146,7 @@ function mostrarEnllac(u){ confirmar('Enllaç del viatge: ' + u, 'D’acord', fu
 /* ---------- mode creador: desfer pagaments ---------- */
 function menuDesfer(t){
   var p = t.dataset.desfer.split('|'), comp = t.dataset.comp, nom = t.dataset.nom || 'Comprovant';
-  var qui = p[3] === '*' ? 'el pagament de la reserva' : p[3] === '~' ? 'la diferència entre reserves' : 'el pagament ' + deN(p[3]);
+  var qui = p[2] && p[2][0] === 'c' ? 'aquest moviment de diners' : p[3] === '*' ? 'el pagament de la reserva' : p[3] === '~' ? 'la diferència entre reserves' : 'el pagament ' + deN(p[3]);
   var d = document.createElement('div'); d.className = 'scrim'; d.style.zIndex = 70;
   d.innerHTML = '<div class="sheet conf" role="dialog" aria-modal="true"><p>' + esc(qui.charAt(0).toUpperCase() + qui.slice(1)) + '</p><p class="hint" style="margin:8px 22px 0">Com a propietari del viatge, el pots desfer: tornarà a quedar pendent.</p>' +
     '<div class="foot"><span class="sp"></span>' + (comp ? '<button class="btn sec" data-a="v">Comprovant</button>' : '') + '<button class="btn del" data-a="d">Desfer-lo</button></div></div>';
@@ -155,7 +155,7 @@ function menuDesfer(t){
     if (a.dataset.a === 'v') veureFitxer(comp, nom);
     else confirmar('Segur que vols desfer ' + qui + '? El comprovant s’esborrarà i tornarà a quedar pendent.', 'Desfer', function(){
       var y = window.scrollY; guardant(true);
-      call('webDesfer', { k: p[0], id: p[1], ri: +p[2], qui: p[3] }).then(function(dd){ D = dd; VER = JSON.stringify(dd); guardant(false); pintar(); window.scrollTo(0, y); toast('Pagament desfet'); })
+      call('webDesfer', { k: p[0], id: p[1], ri: +p[2], qui: p[3], mov: p[2][0] === 'c' ? p[2].split('~').pop() : '' }).then(function(dd){ D = dd; VER = JSON.stringify(dd); guardant(false); pintar(); window.scrollTo(0, y); toast('Pagament desfet'); })
         .catch(function(e){ treuPantalla(false); pastillaDesant(false); toast(e.message); }); }); });
 }
 
@@ -173,16 +173,21 @@ function tancarSessio(){ var rec = !!VW.sessio(ID);
 
 /* ---------- configuració ---------- */
 var CFG = null;   // canvis de persones mentre la finestra és oberta
+/* amb algun pagament ja marcat, només el propietari pot eliminar (o cancel·lar) una reserva o una despesa. Si qui ho toca no ho és, se li demana que hi entri; després, continua on era */
+function demanaProp(k, o, que, seguent){ var P = !CREADOR && SV.pagats(k, o); if (!P) return false;
+  demanarCreador(seguent, { tit: que, txt: (P.length === 1 ? esc(P[0]) + ' ja ha pagat' : 'Ja han pagat ' + P.length + ' persones') + (que === 'Eliminar' ? ', i si s’elimina es perden els pagaments.' : ', i cancel·lar-la canvia el que deu cadascú.') }); return true; }
+function botoElimina(id, k, o){ var P = !CREADOR && SV.pagats(k, o); return '<button class="btn del' + (P ? ' amb-clau" title="Només el propietari: ja hi ha pagaments fets' : '') + '" id="' + id + '">' + (P ? ICO_CADENAT : ICO_PAPERERA) + 'Eliminar</button>'; }
+var ICO_CADENAT = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3"/></svg>';
 /* la configuració només s'obre amb el compte de Google del propietari del viatge */
-function demanarCreador(seguent){
+function demanarCreador(seguent, motiu){
   OBERT = true;
-  $('#modal').innerHTML = '<div class="scrim" id="scrim"><div class="sheet mini" role="dialog" aria-modal="true" aria-label="Configuració del viatge"><header><h2>Configuració</h2><button class="x" id="xf" aria-label="Tancar">✕</button></header>' +
-    '<section><div class="dev"><span class="dev-i">' + ICO_PROP + '</span><div class="dev-t"><b>Ets el propietari del viatge?</b><small>Per canviar el nom, les dates, la gent, la foto o les opcions, entra amb el compte de Google amb què es va crear.</small>' +
+  $('#modal').innerHTML = '<div class="scrim" id="scrim"><div class="sheet mini" role="dialog" aria-modal="true" aria-label="' + (motiu ? esc(motiu.tit) : 'Configuració del viatge') + '"><header><h2>' + (motiu ? esc(motiu.tit) : 'Configuració') + '</h2><button class="x" id="xf" aria-label="Tancar">✕</button></header>' +
+    '<section><div class="dev"><span class="dev-i">' + ICO_PROP + '</span><div class="dev-t"><b>' + (motiu ? 'Només ho pot fer el propietari' : 'Ets el propietari del viatge?') + '</b><small>' + (motiu ? motiu.txt + ' Si ets tu, entra amb el compte de Google amb què es va crear el viatge.' : 'Per canviar el nom, les dates, la gent, la foto o les opcions, entra amb el compte de Google amb què es va crear.') + '</small>' +
     '<div class="gbtn" id="gbtn"><span class="hint">Carregant Google…</span></div><div class="err" id="err" role="alert"></div></div></div></section>' +
-    '<section>' + blocDispositiu() + '</section></div></div>';
+    (motiu ? '' : '<section>' + blocDispositiu() + '</section>') + '</div></div>';
   $('#xf').onclick = tancar;
   $('#scrim').addEventListener('click', function(e){ if (e.target.id === 'scrim') demanaTancar(); });
-  $('#c_oblida').onclick = tancarSessio;
+  if ($('#c_oblida')) $('#c_oblida').onclick = tancarSessio;
   var boto = function(){ VW.botoGoogle($('#gbtn'), function(token, correu){
       $('#err').textContent = ''; $('#gbtn').innerHTML = '<span class="hint">Comprovant ' + esc(correu) + '…</span>';
       VW.post('creador', { id: ID, auth: VIATGE.auth, google: token }).then(function(){
@@ -235,7 +240,7 @@ function configuracio(){
       F('c_pass', 'Contrasenya nova', { t: 'password', ph: 'Sense canvis' }) + F('c_pass2', 'Repeteix-la', { t: 'password' }) + '</div>' +
       '<p class="hint">Si es perd, el propietari en pot posar una de nova des de «He perdut la contrasenya», entrant amb el seu compte de Google.</p></section>';
   h += '<section><h3>Propietari</h3><div class="dev"><span class="dev-i">' + ICO_PROP + '</span><div class="dev-t"><b>Has entrat com a ' + esc(VW.correuToken(VW.tokenGoogle()) || '—') + '</b>' +
-      '<small>Mentre tinguis aquesta pestanya oberta pots canviar la configuració i desfer pagaments tocant un ✓ verd. Si en surts, el viatge continua obert però com a membre del grup.</small></div>' +
+      '<small>Mentre tinguis aquesta pestanya oberta pots canviar la configuració, desfer pagaments tocant un ✓ verd i eliminar reserves on ja ha pagat algú. Si en surts, el viatge continua obert però com a membre del grup.</small></div>' +
       '<button class="btn sec" type="button" id="c_sortir">Sortir del mode propietari</button></div>';
   h += '</section><section><h3>Aquest dispositiu</h3>' + blocDispositiu() + '</section>';
   h += '<section><h3>Eliminar el viatge</h3><div class="dev"><span class="dev-i del">' + ICO_PAPERERA + '</span><div class="dev-t"><b>Esborrar-lo per a tothom</b>' +

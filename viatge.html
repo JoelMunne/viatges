@@ -2920,6 +2920,32 @@ body.tancat #main{view-transition-name:requadre}
 }
 @media (prefers-reduced-motion:reduce){.top-f img,.entra *,.entra>*{animation:none!important}.tabs-l::before{transition:none}.entra .rs-d svg{-webkit-mask:none;mask:none}}
 @media (prefers-reduced-transparency:reduce){:root{--vidre:#1B2640}.mg-cap,.mg-tot{background:#fff}}
+
+/* =================== CANCEL·LAR UNA RESERVA =================== */
+/* a la finestra de la reserva */
+.fr-cn{width:100%;padding:0;border:0;background:none;font-family:inherit;text-align:left;cursor:pointer}.fr-cn i{display:grid;place-items:center;background:#FBE9EB;color:var(--rose);box-shadow:none}.fr-cn i svg{width:21px;height:21px}
+.fr-cn small{display:block;font-size:13.5px;font-weight:500;line-height:1.35;color:var(--muted)}.fr-cn .chv{flex:none;width:15px;height:15px;margin-right:4px;transform:rotate(-90deg);color:#7B8899}
+/* la finestra per cancel·lar */
+.sheet.canc section{padding-top:0;padding-bottom:16px}.sheet.canc h3{margin:0 0 9px;font:700 16.5px/1.3 var(--display)}.sheet.canc h3 small{margin-left:4px;font:500 14px/1.3 var(--body);color:var(--muted)}
+.cn-t b{display:block;font:700 21px/1.2 var(--display);letter-spacing:-.01em}.cn-t small{display:block;margin-top:2px;font-size:15px;color:var(--muted)}
+.sheet.canc .cn-av{display:flex;gap:12px;margin:0 22px 18px;padding:14px 15px;border-radius:16px;background:#FFF5E3}.cn-av>i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#fff;color:#A15C00}.cn-av>i svg{width:17px;height:17px}.cn-av>div{min-width:0}
+.cn-av p{margin:0;font-size:15.5px;line-height:1.35;color:#6B3D00}.cn-av p b{font-weight:650}.cn-av p b b{font-weight:800}.cn-av small{display:block;margin-top:3px;font-size:13.5px;line-height:1.4;color:#7A5A2B}
+.cn-n{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.cn-n button{display:inline-flex;align-items:center;gap:8px;min-width:0;min-height:38px;padding:0 12px;border:0;border-radius:11px;background:#fff;color:var(--ink);font:650 14.5px/1.2 var(--body);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;text-align:left}.cn-n svg{flex:none;color:#8A97A6}.cn-n button.fet svg{color:var(--jade)}
+.seg.cn-s{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;width:100%;padding:4px;border-radius:15px}.cn-s button{min-height:42px;padding:4px 8px;border-radius:12px;font-size:15px;line-height:1.2}.cn-s button[aria-pressed=true]{font-weight:700}
+.cn-v{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:12px;font-size:15.5px;font-weight:600}.cn-v[hidden]{display:none}.cn-in{display:flex;align-items:center;gap:6px;width:150px;height:48px;padding:0 14px;border:1.500px solid var(--line);border-radius:13px;background:#fff}.cn-in:focus-within{border-color:var(--jade)}
+.cn-in input{flex:1;min-width:0;width:100%;padding:0;border:0;outline:0;background:none;font:700 19px/1 var(--display);text-align:right;color:var(--ink);font-variant-numeric:tabular-nums}.cn-in i{font-style:normal;font-weight:600;color:var(--muted)}
+.cn-r:empty{display:none}.cn-r h3{padding-top:15px;border-top:1px solid #EAEEEA}.cn-g{margin-bottom:13px}.cn-g p{margin:0 0 7px;font-size:15.5px}.cn-g .cares{margin:0}.cn-g .pers{cursor:default}.cn-ok{margin:0;font-size:15.5px;line-height:1.4;color:#1F7A4A;font-weight:600}.cn-h{margin:10px 0 0;font-size:14px;color:var(--muted)}
+/* cancel·lar o eliminar */
+.sheet.cn-o{padding-top:20px}.cn-o>p{margin-bottom:10px!important;font:700 20px/1.25 var(--display)}
+.cn-o>button{display:flex;align-items:center;gap:13px;width:calc(100% - 44px);min-height:68px;margin:0 22px;padding:10px 0;border:0;border-top:1px solid #EDF1EE;background:none;color:inherit;font:inherit;text-align:left}.cn-o>button i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;background:var(--jade-l);color:#0A6F60}.cn-o>button.ko i{background:#FBE9EB;color:var(--rose)}
+.cn-o>button span{flex:1;min-width:0}.cn-o>button b{display:block;font-size:16px;font-weight:650}.cn-o>button small{display:block;margin-top:1px;font-size:13.5px;line-height:1.35;color:var(--muted)}.cn-o .chv{flex:none;transform:rotate(-90deg);color:#8A97A6}
+/* a despeses, a baix de tot */
+.tg.canc .tg-ic{color:#5E6B7E}.tg.canc .tg-ic svg{width:19px;height:19px}.dx.canc .dx-dt,.dx.canc .dx-ic{filter:grayscale(1);opacity:.62}.dx.canc .dx-t>b{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.500px;text-decoration-color:#A9B4BF}.dx.canc .dx-q b{color:var(--muted)}
+
+.chipbtn.ko{color:var(--rose)}
+.iti-canc{margin:18px 0 0;text-align:center}.iti-canc .linkbtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;color:var(--muted);font-weight:600;font-size:15px}.iti-canc .chv{transform:rotate(-90deg)}
+.btn.del.amb-clau{background:#F1F3F2;color:var(--muted)}
+@media (min-width:1025px){.sheet.canc{width:min(560px,100%)}}
 </style>
 </head>
 <body class="obrint">
@@ -2956,11 +2982,11 @@ try { var _id = decodeURIComponent(location.hash.slice(1)).toLowerCase(), _s = (
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798325625"></script>
-<script src="js/icones.js?v=1798325625"></script>
-<script src="js/monedes.js?v=1798325625"></script>
-<script src="js/portada.js?v=1798325625"></script>
-<script src="js/servidor.js?v=1798325625"></script>
+<script src="js/comu.js?v=1798327059"></script>
+<script src="js/icones.js?v=1798327059"></script>
+<script src="js/monedes.js?v=1798327059"></script>
+<script src="js/portada.js?v=1798327059"></script>
+<script src="js/servidor.js?v=1798327059"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -2986,7 +3012,8 @@ function tIcon(t){ var s = String(t || '').toLowerCase();
   return /vol|avi/.test(s) ? '✈️' : /minibus|transfer|furgo/.test(s) ? '🚐' : /bus/.test(s) ? '🚌' : /tren/.test(s) ? '🚆' : /vaixell|ferri|ferry|barca|llanxa/.test(s) ? '⛴️' : /taxi|grab/.test(s) ? '🚕' : /cotxe/.test(s) ? '🚗' : /moto/.test(s) ? '🛵' : '🧭'; }
 
 var KIND = { transports: 'T', allotjaments: 'A', activitats: 'X' }, KIND_INV = { T: 'transports', A: 'allotjaments', X: 'activitats' };
-function llista(k){ return (D && D[k]) || []; }
+/* les reserves cancel·lades no surten enlloc: només als comptes, amb el que hagi costat cancel·lar-les (js/cancellar.js) */
+function llista(k){ var L = (D && D[k]) || []; return L.some(function(o){ return o.cancellada; }) ? L.filter(function(o){ return !o.cancellada; }) : L; }
 function membres(){ return (D.config && D.config.membres) || []; }
 function color(c){ var cs = (D.config && D.config.colors) || {}; var k = Object.keys(cs).filter(function(x){ return x.toLowerCase() === String(c || '').toLowerCase(); })[0]; return k ? cs[k] : (c ? '#A9B4BF' : ''); }
 
@@ -3248,7 +3275,7 @@ function formulari(k, o){
   }
   P.push(pas('Pagament', 'Quant costa i qui ho paga?', '<section class="fo-tk" id="res_tk"></section><p class="pas-n" id="pag_nota"></p><section id="sec_res" class="s-pag"><div id="reserves"></div>' + (k === 'transports' ? '<button class="chipbtn nou" type="button" id="addres">＋ Una part del grup ho ha pagat per separat</button>' : '') + '</section>' +
     '<section class="s-pag s-quan"><h3>Quan paga la resta?</h3>' + quanHtml(alFinal(k, o), 'res') + '</section>'));
-  h += P.join('') + '<div class="err" id="err" role="alert"></div><div class="foot">' + (nou ? '' : '<button class="btn del" id="del">' + ICO_PAPERERA + 'Eliminar</button>') + '<span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button><button class="btn pri" id="save">' + (nou ? 'Afegir' : 'Desar') + '</button></div></div></div>';
+  h += P.join('') + '<div class="err" id="err" role="alert"></div><div class="foot">' + (nou ? '' : botoElimina('del', k, o)) + '<span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button><button class="btn pri" id="save">' + (nou ? 'Afegir' : 'Desar') + '</button></div></div></div>';
   $('#modal').innerHTML = h;
   pintarReserves(); pintarFitxers();
   $('#xf').onclick = $('#cancel').onclick = tancar;
@@ -3387,7 +3414,9 @@ function desar(tard){
     .then(function(res){ D = res.dades; VER = JSON.stringify(D); guardant(false); tancar(); pintar(); toast(faltaPag(k, o) ? 'Desat. El pagament, quan vulguis' : 'Desat'); })
     .catch(function(e){ treuPantalla(false); pastillaDesant(false); facts.forEach(function(f, i){ if (f && o.reserves[i]) o.reserves[i].fact = f; }); if ($('#err')) $('#err').textContent = 'No s’ha pogut desar: ' + e.message; b.disabled = false; b.textContent = 'Tornar-hi'; });
 }
-function eliminar(){
+function eliminar(){ var k0 = FRM.k, id0 = FRM.o.id;
+  if (demanaProp(k0, trobaD(k0, id0) || FRM.o, 'Eliminar', function(){ var x = trobaD(k0, id0); if (x) formulari(k0, x); })) return;
+  if (!FRM.o.pla && (FRM.o.reserves || []).some(function(r){ return num(r.preu) > 0 || r.localitzador; })) { cancelarOEliminar(FRM.k, FRM.o, eliminarJa); return; }
   confirmar('Segur que vols eliminar-ho? S’esborrarà per a tothom i no es pot desfer.', 'Eliminar', eliminarJa);
 }
 function eliminarJa(){
@@ -3398,38 +3427,39 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/passos.js?v=1798325625"></script>
-<script src="js/app-viatge.js?v=1798325625"></script>
-<script src="js/extres.js?v=1798325625"></script>
-<script src="js/llocs.js?v=1798325625"></script>
-<script src="js/diners.js?v=1798325625"></script>
-<script src="js/fotos.js?v=1798325625"></script>
-<script src="js/itinerari.js?v=1798325625"></script>
-<script src="js/idees.js?v=1798325625"></script>
-<script src="js/calendari.js?v=1798325625"></script>
-<script src="js/formes.js?v=1798325625"></script>
-<script src="js/preus.js?v=1798325625"></script>
-<script src="js/fer.js?v=1798325625"></script>
-<script src="js/escales.js?v=1798325625"></script>
-<script src="js/detalls.js?v=1798325625"></script>
-<script src="js/lloguer.js?v=1798325625"></script>
-<script src="js/fusos.js?v=1798325625"></script>
-<script src="js/paisos.js?v=1798325625"></script>
-<script src="js/aerolinies.js?v=1798325625"></script>
-<script src="js/companyies.js?v=1798325625"></script>
-<script src="js/solapa.js?v=1798325625"></script>
-<script src="js/fitxa.js?v=1798325625"></script>
-<script src="js/fitxers.js?v=1798325625"></script>
-<script src="js/cobertes.js?v=1798325625"></script>
-<script src="js/resum.js?v=1798325625"></script>
-<script src="js/globus.js?v=1798325625"></script>
-<script src="js/pais.js?v=1798325625"></script>
-<script src="js/targetes.js?v=1798325625"></script>
-<script src="js/omplir.js?v=1798325625"></script>
-<script src="js/avui.js?v=1798325625"></script>
-<script src="js/galeria.js?v=1798325625"></script>
-<script src="js/camins.js?v=1798325625"></script>
-<script src="js/mapa.js?v=1798325625"></script>
-<script src="js/pell.js?v=1798325625"></script>
+<script src="js/passos.js?v=1798327059"></script>
+<script src="js/app-viatge.js?v=1798327059"></script>
+<script src="js/extres.js?v=1798327059"></script>
+<script src="js/llocs.js?v=1798327059"></script>
+<script src="js/diners.js?v=1798327059"></script>
+<script src="js/fotos.js?v=1798327059"></script>
+<script src="js/itinerari.js?v=1798327059"></script>
+<script src="js/idees.js?v=1798327059"></script>
+<script src="js/calendari.js?v=1798327059"></script>
+<script src="js/formes.js?v=1798327059"></script>
+<script src="js/preus.js?v=1798327059"></script>
+<script src="js/fer.js?v=1798327059"></script>
+<script src="js/escales.js?v=1798327059"></script>
+<script src="js/detalls.js?v=1798327059"></script>
+<script src="js/lloguer.js?v=1798327059"></script>
+<script src="js/fusos.js?v=1798327059"></script>
+<script src="js/paisos.js?v=1798327059"></script>
+<script src="js/aerolinies.js?v=1798327059"></script>
+<script src="js/companyies.js?v=1798327059"></script>
+<script src="js/solapa.js?v=1798327059"></script>
+<script src="js/fitxa.js?v=1798327059"></script>
+<script src="js/fitxers.js?v=1798327059"></script>
+<script src="js/cancellar.js?v=1798327059"></script>
+<script src="js/cobertes.js?v=1798327059"></script>
+<script src="js/resum.js?v=1798327059"></script>
+<script src="js/globus.js?v=1798327059"></script>
+<script src="js/pais.js?v=1798327059"></script>
+<script src="js/targetes.js?v=1798327059"></script>
+<script src="js/omplir.js?v=1798327059"></script>
+<script src="js/avui.js?v=1798327059"></script>
+<script src="js/galeria.js?v=1798327059"></script>
+<script src="js/camins.js?v=1798327059"></script>
+<script src="js/mapa.js?v=1798327059"></script>
+<script src="js/pell.js?v=1798327059"></script>
 </body>
 </html>
