@@ -1,10 +1,12 @@
 /* =================== LES COMPANYIES DE TERRA I MAR ===================
-   Al costat del tren, el bus, el vaixell o el cotxe també hi surt el logo de la companyia, com als vols. S'agafa, per aquest ordre:
-     1. de la seva web: la icona amb què surt al navegador. Quina web és ho diuen la taula «companyies-dades.js», el bitllet que s'ha pujat, Wikidata o la IA gratuïta
-     2. de Wikimedia Commons, si la icona de la web és massa petita
-     3. del bitllet que s'ha pujat, retallat (ho fa logodoc.js, aquí al dispositiu; es desa xifrat amb la reserva)
+   Al costat del tren, el bus, el vaixell o el cotxe també hi surt el logo de la companyia, com als vols, sigui del país que sigui. Es busca, per aquest ordre:
+     1. a la llista de companyies del món (companyies-dades.js i, si no hi és, companyies-mon.js): la icona de la seva web o, si no en té cap de bona, la que hi ha apuntada
+     2. a l'App Store: la icona de la seva app, si és de viatges i el nom o la web hi coincideixen
+     3. a Wikidata, Wikimedia Commons i la Viquipèdia
+     4. preguntant a la IA gratuïta quina web té
+     5. al bitllet que s'ha pujat, retallat (ho fa logodoc.js, aquí al dispositiu; es desa xifrat amb la reserva)
    Si no n'hi ha cap, es queda la icona del transport. A fora només hi va el nom o la web de la companyia, i el que es troba es recorda en aquest dispositiu */
-var CIA = (function(){ try { return JSON.parse(localStorage.getItem('vw-cia') || '{}') || {}; } catch (e) { return {}; } })();   // { nom: { u: adreça del logo ('' = no en té), a: 1 si és ample, t: quan, v: amb quina versió de la web } }
+var CIA = (function(){ try { localStorage.removeItem('vw-cia'); return JSON.parse(localStorage.getItem('vw-cia2') || '{}') || {}; } catch (e) { return {}; } })();   // { nom: { u: adreça del logo ('' = no en té), a: 1 si és ample, t: quan, v: amb quina versió de la web } }
 var CIA_VA = {}, CIA_REP = 0;   // els que s'estan buscant · repintar quan arribin
 
 var CIES = (function(){
@@ -12,24 +14,37 @@ var CIES = (function(){
   /* paraules que no diuen quina companyia és */
   var GEN = /^(bus|buses|autobus|autobuses|autobusos|autocar|autocars|autocares|coach|coaches|line|lines|linea|lineas|linia|linies|linee|company|co|corp|ltd|jsc|pt|inc|sa|sl|spa|tour|tours|travel|viajes|transport|transports|transporte|transportes|transportation|ferry|ferries|ferri|ferris|fast|boat|boats|fastboat|speedboat|speed|cruise|cruises|vaixell|vaixells|barco|barcos|train|trains|tren|trens|trenes|treno|railway|railways|rail|railroad|the|de|del|la|el|els|les|los|las|i|y|e|and|amb|con|per|by|service|services|servei|ticket|bitllet|billete)$/;
   /* i les que, soles, podrien ser de moltes */
-  var COMU = /^(green|golden|blue|star|city|royal|national|global|metro|southern|northern|eastern|western|southeastern|central|inter|euro|trans|irish|island|islands|international|public|airport|direct|peru|kenya|vietnam|greek|israel|uzbekistan|georgian|egyptian|alaska|sicily|croatia|rapid|premier|japan|korea|china|taiwan|thailand|belgian|dutch|czech|condor|dollar|budget|enterprise)$/;
+  var COMU = /^(green|golden|blue|star|city|royal|national|global|metro|southern|northern|eastern|western|southeastern|central|inter|euro|trans|irish|island|islands|international|public|airport|direct|peru|kenya|vietnam|greek|israel|uzbekistan|georgian|egyptian|alaska|sicily|croatia|rapid|premier|japan|korea|china|taiwan|thailand|belgian|dutch|czech|condor|dollar|budget|enterprise|explore|stray|skip|apollo|maxim|lime|linea|penha|util|planalto|movida|unidas|landline|hullo|raja|lasta|futura|senda|rapido|boreal|budo|tap|trac|oryx|kontur|sunflower|dan|expeditions|cot|turo|maui|link|smart|speed|grand|sun|sea|sky|fly|one|first|best|top|vip|luxury|limousine|tourist|union|liberty|pacific|atlantic|orient|oriental|continental|imperial|discovery|adventure|paradise)$/;
   /* noms que en un bitllet poden voler dir una altra cosa: només compten si també hi surt la web */
-  var DUBTE = /^(arriva|comes|plana|global|northern|southern|budget|dollar|enterprise|national|damas|avanza|opal|bolt|lumo|italo|armas|majestic|centauro|perama|moby|civa|express|flix|trainlink|sealink|intercity|interbus|citylink|crosscountry|alamo|avis|booking|horizon|firefly|premier|avanti|ave|ice|ter|mob|sar|ado|etn|ets|erl|nca|tra|cfr|kai|enr|bts|mtr|sfm|eav|rhb|bls|cff|ffs|cfl|fgc|cgn|ido|frs|nlg|ctm|efe|hhr|trc|tfw|tfl|gwr|swr|yht|brt|jett|pno)$/;
-  var T = null, N = {}, K = {}, P = [], CARREGA = null;
+  var DUBTE = /^(arriva|comes|plana|global|northern|southern|budget|dollar|enterprise|national|damas|avanza|opal|bolt|lumo|italo|armas|majestic|centauro|perama|moby|civa|express|flix|trainlink|sealink|intercity|interbus|citylink|crosscountry|alamo|avis|booking|horizon|firefly|premier|avanti|ave|ice|ter|mob|sar|ado|etn|ets|erl|nca|tra|cfr|kai|enr|bts|mtr|sfm|eav|rhb|bls|cff|ffs|cfl|fgc|cgn|ido|frs|nlg|ctm|efe|hhr|trc|tfw|tfl|gwr|swr|yht|brt|jett|pno|c2c|emr|luas|arst|odeg|brb|bvg|hvv|sob|mgb|ratp|hsl|bkk|rzd|cfm|ady|ktz|raja|pnr|dmrc|krl|bem|lcr|seibu|keio|toei|sntf|edr|nrc|nrz|mta|lirr|bart|metra|septa|mbta|exo|efe|cptm|lasta|samar|pesa|dan|skip|stray|lime|maxim|apollo|explore|rapido|landline|hullo|trex|stcp|atac|actv|atvo|ast|atm|sais autolinee|simet|gobus|ulusoy|kontur|egged|vrl travels|brtc|bookme|swvl|senda|futura|chihuahuenses|linea|ittsa|cot|ega|nsa|util|penha|planalto|gontijo|movida|unidas|turo|trac|yango|pathao|boreal|ruter|teso|waterbus|aml|ctn|budo|gestas|fastcat|sunflower|betico|sturla|99|first bus|citybus|interrent|autonom|oryx|carris|direxis|vaporetto|coho|stq|smart|maui|raaberbahn|prasa|metrorail|bpce|setc|interbus|commuterline|tazara|incofer|chevallier|reunidas paulista)$/;
+  var T = null, U = {}, N = {}, K = {}, P = [], M = null, MN = {}, CARREGA = null, CARREGA_M = null;
   function net(t){ return pla(String(t || '')).replace(/[đð]/g, 'd').replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  /* «Vietnam Railway» i «Vietnam Railways» són el mateix */
+  function sing(n){ return n.replace(/\b(railway|line|boat|train|tren|treno|cruise|coach|bus|ferr|speedboat)(s|es|ies|y|i)\b/g, '$1'); }
   function nucli(n){ return n.split(' ').filter(function(w){ return !GEN.test(w); }).join(''); }
-  function prepara(){ if (T) return; T = []; window.CIA_T.split('|').forEach(function(l){ var i = l.indexOf('='), d = l.slice(0, i), ag = d[0] === '!', cc = (d.match(/@(..)$/) || [])[1] || ''; d = d.replace(/^!|@..$/g, ''); var L = l.slice(i + 1).split(','), e = { d: d, n: L[0], ag: ag, cc: cc }; T.push(e);
-      L.forEach(function(x){ var n = net(x), j = n.replace(/ /g, ''), k = nucli(n); if (!n) { n = x; } [n, j].forEach(function(y, q){ if (q && y === n) return; (N[y] = N[y] || []).push(e); }); P.push({ n: n, j: j, e: e, t: x }); if (k.length > 4 && !COMU.test(k)) K[k] = K[k] && K[k][0] !== e ? K[k].concat([e]) : [e]; }); }); }
+  /* una entrada: «web~ES=Nom,àlies=logo». «@ES» = el nom només val en aquell país; «~ES» = és on opera, i amb «*», l'única de trens que hi ha */
+  function llegeix(l, m){ var q = l.split('='), d = q[0], r = /([@~])([A-Z]{2})(\*?)$/.exec(d), L = q[1].split(','); return { d: r ? d.slice(0, r.index) : d, n: L[0], L: L, m: m, ag: m === 'a', cc: r && r[1] === '@' ? r[2] : '', pais: r ? r[2] : '', un: !!(r && r[3]), l: q[2] || '' }; }
+  function prepara(){ if (T) return; T = []; var m = ''; window.CIA_T.split('|').forEach(function(l){ if (l[0] === '#') { m = l[1]; return; } var e = llegeix(l, m); T.push(e); if (e.un) U[e.pais] = e;
+      e.L.forEach(function(x){ var n = net(x) || x, j = n.replace(/ /g, ''), k = nucli(n); [n, j, sing(n)].filter(function(y, q, A){ return A.indexOf(y) === q; }).forEach(function(y){ (N[y] = N[y] || []).push(e); }); P.push({ n: n, j: j, e: e, t: x }); if (k.length > 4 && !COMU.test(k)) K[k] = K[k] && K[k][0] !== e ? K[k].concat([e]) : [e]; }); }); }
+  function preparaM(){ if (M) return; M = []; window.CIA_M.split('|').forEach(function(l){ var e = llegeix(l, 'm'); M.push(e); e.L.forEach(function(x){ var n = net(x) || x; (MN[n] = MN[n] || []).push(e); }); }); }
+  function baixa(f){ return new Promise(function(ok, ko){ var s = document.createElement('script'); s.src = 'js/' + f + '.js?v=' + VW_VERSIO; s.onload = ok; s.onerror = function(){ s.remove(); ko(new Error('xarxa')); }; document.head.appendChild(s); }); }
   /* la taula només es baixa el primer cop que cal */
-  function carrega(){ if (window.CIA_T) { prepara(); return Promise.resolve(); } if (!CARREGA) CARREGA = new Promise(function(ok, ko){ var s = document.createElement('script'); s.src = 'js/companyies-dades.js?v=' + VW_VERSIO; s.onload = function(){ prepara(); ok(); }; s.onerror = function(){ s.remove(); CARREGA = null; ko(new Error('xarxa')); }; document.head.appendChild(s); }); return CARREGA; }
+  function carrega(){ if (window.CIA_T) { prepara(); return Promise.resolve(); } if (!CARREGA) CARREGA = baixa('companyies-dades').then(prepara, function(e){ CARREGA = null; throw e; }); return CARREGA; }
+  /* la resta de xarxes del món: un altre fitxer, que només es baixa si la primera llista no coneix el nom */
+  function carregaMon(){ if (window.CIA_M) { preparaM(); return Promise.resolve(); } if (!CARREGA_M) CARREGA_M = baixa('companyies-mon').then(preparaM, function(e){ CARREGA_M = null; throw e; }); return CARREGA_M; }
   /* quina companyia és. cc = el país d'on se surt, per als noms que en són dos («SRT» a Tailàndia i a Corea) */
-  function troba(nom, cc){ if (!T) return null; var n = net(nom), j = n.replace(/ /g, ''), r, mil = null, bo = function(L){ return L ? L.filter(function(e){ return !e.cc || e.cc === cc; })[0] || (cc ? null : L[0]) : null; }; if (!n) return null;
-    if ((r = bo(N[n]) || bo(N[j]) || bo(K[nucli(n)]))) return r;
+  function troba(nom, cc){ if (!T) return null; var n = net(nom) || String(nom || '').trim(), j = n.replace(/ /g, ''), r, mil = null, bo = function(L){ if (!L) return null; var B = L.filter(function(e){ return !e.cc || e.cc === cc; }); return cc && B.filter(function(e){ return e.pais === cc; })[0] || B[0] || (cc ? null : L[0]); }; if (!n) return null;
+    if ((r = bo(N[n]) || bo(N[j]) || bo(N[sing(n)]) || bo(K[nucli(n)]))) return r;
     /* dins d'una frase: «KTM ETS 9322», «Bus de FlixBus». Les sigles curtes, només en majúscules */
     P.forEach(function(p){ if (mil && p.n.length <= mil.n.length || !(' ' + n + ' ').includes(' ' + p.n + ' ')) return; if (p.n.length < 4 && (n.split(' ').length > 4 || !new RegExp('(^|[^A-Za-zÀ-ÿ])' + p.n.toUpperCase() + '(?![A-Za-zÀ-ÿ])').test(nom))) return; if (COMU.test(p.n) || !bo([p.e])) return; mil = p; }); if (mil) return mil.e;
     /* amb alguna lletra canviada */
     if (j.length > 5 && !COMU.test(nucli(n))) { var mx = j.length > 9 ? 2 : 1, d = mx + 1, dos = false; P.forEach(function(p){ if (p.j.length < 6 || p.j[0] !== j[0] || !bo([p.e])) return; var q = lletres(j, p.j, mx); if (q < d) { d = q; mil = p; dos = false; } else if (q === d && mil && mil.e !== p.e) dos = true; }); if (mil && d <= mx && !dos) return mil.e; }
     return null; }
+  /* a la llista llarga, només si es diu exactament així i és del mateix país (o no n'hi ha cap més que s'hi digui) */
+  function trobaMon(nom, cc){ if (!M) return null; var n = net(nom) || String(nom || '').trim(), L = MN[n] || [], S = L.filter(function(e){ return e.pais && e.pais === cc; }); if (S.length) return S[0]; if (cc) L = L.filter(function(){ return n.length > 7; }); return L.length === 1 || L.length && !cc ? L[0] : null; }
+  /* les d'un país, per proposar-les: les de trens (t), busos (b), vaixells (v) o cotxes (c) · l'única companyia de trens d'un país, si només n'hi ha una */
+  function delPais(cc, m){ return (T || []).filter(function(e){ return e.m === m && e.pais === cc; }).sort(function(a, b){ return b.un - a.un; }); }
+  function unica(cc){ return U[cc] || null; }
   /* el nom d'una web sense el que no és nom: «www.futabus.com.vn» → «futabus» */
   function arrel(d){ var p = String(d).toLowerCase().replace(/^www\d?\./, '').split('.'); if (p.length > 2 && /^(com|co|net|org|or|go|gov|gob|gouv|ne|ac|in|web|edu)$/.test(p[p.length - 2])) p.pop(); p.pop(); return (p[p.length - 1] || '').replace(/[^a-z0-9]/g, ''); }
   /* si una web pot ser d'aquesta companyia */
@@ -47,7 +62,7 @@ var CIES = (function(){
     P.forEach(function(p){ if (p.n.replace(/ /g, '').length < 5 && !/^[A-ZÀ-Ý0-9]{3,}$/.test(p.t) || COMU.test(p.n)) return; var q = p.t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), R = new RegExp('(^|[^A-Za-zÀ-ỹ0-9])(' + q + '|' + q.toUpperCase() + ')(?![A-Za-zÀ-ỹ0-9])', 'g'), n = 0, m, prim = -1; while ((m = R.exec(t)) && n < 5) { if (prim < 0) prim = m.index; n++; } if (!n) return;
       if (p.e.ag) { if (!DUBTE.test(p.n)) ag = ag || p.e; return; } var amb = S.some(function(s){ return s[0] === p.e; }); if (DUBTE.test(p.n) && !amb || p.t.length < 4 && !amb && n < 2) return; S.push([p.e, 2 + Math.min(3, n) * .8 + Math.min(12, p.n.length) / 6 + (prim < t.length * .2 ? 1.5 : 0)]); });
     var M = []; S.forEach(function(s){ var x = M.filter(function(y){ return y[0] === s[0]; })[0]; if (x) x[1] = Math.max(x[1], s[1]) + 1; else M.push(s); }); M.forEach(function(s){ if (s[1] > pes) { pes = s[1]; e = s[0]; } }); return { e: e, nom: e ? e.n : operador(t), ag: ag, W: W }; }
-  return { carrega: carrega, troba: troba, delText: delText, webs: webs, sembla: sembla, arrel: arrel, net: net, nucli: nucli, get T(){ return T; } };
+  return { carrega: carrega, carregaMon: carregaMon, troba: troba, trobaMon: trobaMon, delPais: delPais, unica: unica, delText: delText, webs: webs, sembla: sembla, arrel: arrel, net: net, nucli: nucli, get T(){ return T; } };
 })();
 
 /* ---------- buscar el logo ---------- */
@@ -58,35 +73,65 @@ function iconaWeb(d){ var u = function(x){ return 'https://www.google.com/s2/fav
   return provaImg(u(d)).then(function(a){ return a && a.w >= 64 ? a : provaImg(u('www.' + d)).then(function(b){ a = val(a); b = val(b); return b && (!a || b.w > a.w) ? b : a; }); }); }
 var CIA_RE = /rail|train|\bbus|coach|ferr(y|ies)|shipping|boat|\bship|transport|transit|cruise|car (rental|hire)|taxi|\bride|tram|metro|bahn|travel agency/i;
 function jsonDe(u){ return fetch(u).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); }
-/* Wikidata: la web i el logo d'una companyia que es digui així i sigui de transports */
+function dominiDe(u){ return ((String(u || '').match(/^https?:\/\/(?:www\d?\.)?([^\/:?#]+)/i) || [])[1] || '').toLowerCase(); }
+/* una imatge que serveix de logo: ni massa petita ni una tira */
+function logoBo(x){ return x && x.w >= 48 && x.w / x.h < 7 && x.h / x.w < 2.5 ? x : null; }
+function fitxerWiki(w, f){ return provaImg('https://' + w + '.org/wiki/Special:FilePath/' + encodeURIComponent(String(f).replace(/ /g, '_')) + '?width=250').then(logoBo); }
+function logoCommons(f){ return f ? fitxerWiki('commons.wikimedia', f) : Promise.resolve(null); }
+/* el logo que hi ha apuntat a la llista: «211/uuid/fitxer» (App Store), «c:Fitxer.svg» (Commons) o «en:Fitxer.svg» (la Viquipèdia d'aquella llengua) */
+function logoTaula(x){ if (!x) return Promise.resolve(null); var p = x.split('/'), u = p[1] || '', i = x.indexOf(':'); if (u.length !== 36) return fitxerWiki(x.slice(0, i) === 'c' ? 'commons.wikimedia' : x.slice(0, i) + '.wikipedia', x.slice(i + 1).replace(/%27/g, "'"));
+  return provaImg('https://is1-ssl.mzstatic.com/image/thumb/Purple' + p[0] + '/v4/' + u.slice(0, 2) + '/' + u.slice(2, 4) + '/' + u.slice(4, 6) + '/' + u + '/' + p.slice(2).join('/').replace(/~(\d)/g, function(z, n){ return window.CIA_CUES[n] || z; }) + '/128x128bb.jpg').then(logoBo); }
+/* la icona de la seva app a l'App Store. d = la seva web, si se sap: llavors ha de ser d'ells segur; si no, s'hi ha d'assemblar molt el nom (i ser una app de viatges o de transports) */
+function ciaBotiga(nom, cc, d){ var n = CIES.net(nom), k = CIES.nucli(n), q = function(pais){ return jsonDe('https://itunes.apple.com/search?entity=software&limit=12&country=' + pais + '&term=' + encodeURIComponent(nom)).then(function(j){ return j.results || []; }); }; if (!n || !k && !d) return Promise.resolve(null);
+  return q((cc || 'ES').toLowerCase()).catch(function(){ return []; }).then(function(L){ return L.length || !cc || cc === 'US' ? L : q('us'); }).then(function(L){ var M = null;
+    L.forEach(function(r, i){ var t = CIES.net(r.trackName), at = CIES.nucli(t), as = CIES.nucli(CIES.net(r.sellerName)), w = dominiDe(r.sellerUrl), g = (r.genres || []).join(' '), p = -i * .7;
+      if (d && w && (w === d || w.slice(-d.length - 1) === '.' + d || d.slice(-w.length - 1) === '.' + w)) p += 100; if (k && (t === n || at === k)) p += 45; else if ((' ' + t + ' ').indexOf(' ' + n + ' ') >= 0) p += 34; else if (k.length > 4 && at.indexOf(k) >= 0) p += 24;
+      if (k && as === k) p += 30; else if (k.length > 4 && as.indexOf(k) >= 0) p += 20; if (w && CIES.sembla(w, nom)) p += 25; if (/Travel|Navigation/.test(g)) p += 14; else if (/Games|Music|Food|Entertainment|Sports|Medical|Photo|Book/.test(g)) p -= 40; if (/driver|conductor|chofer|partner|staff|employee|agent|crew|captain/.test(t)) p -= 14;
+      if (!M || p > M.p) M = { p: p, u: r.artworkUrl512 || r.artworkUrl100 }; });
+    return M && M.u && M.p >= (d ? 70 : 60) ? provaImg(M.u.replace(/\/\d+x\d+bb\.\w+$/, '/128x128bb.jpg')).then(logoBo) : null; }); }
+/* Wikidata: la web, el logo i les pàgines de la Viquipèdia d'una companyia que es digui així i sigui de transports */
 function ciaWiki(nom){ var api = 'https://www.wikidata.org/w/api.php?format=json&origin=*&action=', n = CIES.net(nom), k = CIES.nucli(n);
+  var mira = function(I){ if (!I.length) return null; return jsonDe(api + 'wbgetentities&props=claims%7Csitelinks%7Cdescriptions&languages=en&ids=' + I.join('%7C')).then(function(g){ var r = null; I.some(function(id){ var x = (g.entities || {})[id] || {}, c = x.claims || {}, v = function(p){ var q = (c[p] || []).filter(function(y){ return y.rank !== 'deprecated'; }); q = q.filter(function(y){ return y.rank === 'preferred'; })[0] || q[q.length - 1]; return q && q.mainsnak && q.mainsnak.datavalue ? q.mainsnak.datavalue.value : ''; };
+        if (!CIA_RE.test(((x.descriptions || {}).en || {}).value || '')) return false; var w = dominiDe(v('P856')), f = v('P8972') || v('P154'), V = Object.keys(x.sitelinks || {}).filter(function(s){ return /^[a-z]{2,3}wiki$/.test(s); }).sort(function(a, b){ return (b === 'enwiki') - (a === 'enwiki'); }).slice(0, 3).map(function(s){ return [s.slice(0, -4), x.sitelinks[s].title]; }); if (!w && !f && !V.length) return false; r = { d: w, f: f, V: V }; return true; }); return r; }); };
   return jsonDe(api + 'wbsearchentities&type=item&limit=8&language=en&uselang=en&search=' + encodeURIComponent(nom)).then(function(j){
-    var S = (j.search || []).filter(function(x){ var l = CIES.net((x.match || {}).text || x.label), q = CIES.nucli(l); return CIA_RE.test(x.description || '') && (l === n || q && q === k || l.indexOf(n + ' ') === 0); }).slice(0, 4); if (!S.length) return null;
-    return jsonDe(api + 'wbgetentities&props=claims&ids=' + S.map(function(x){ return x.id; }).join('%7C')).then(function(g){ var r = null; S.some(function(x){ var c = ((g.entities || {})[x.id] || {}).claims || {}, v = function(p){ var q = (c[p] || []).filter(function(y){ return y.rank !== 'deprecated'; }); q = q.filter(function(y){ return y.rank === 'preferred'; })[0] || q[q.length - 1]; return q && q.mainsnak && q.mainsnak.datavalue ? q.mainsnak.datavalue.value : ''; };
-        var w = String(v('P856') || '').match(/^https?:\/\/(?:www\d?\.)?([^\/:?#]+)/i), f = v('P8972') || v('P154'); if (!w && !f) return false; r = { d: w ? w[1].toLowerCase() : '', f: f }; return true; }); return r; }); }); }
+    return mira((j.search || []).filter(function(x){ var l = CIES.net((x.match || {}).text || x.label), q = CIES.nucli(l); return CIA_RE.test(x.description || '') && (l === n || q && q === k || l.indexOf(n + ' ') === 0); }).slice(0, 4).map(function(x){ return x.id; })); })
+    /* amb el nom en una altra llengua: que la frase hi surti tal qual */
+    .then(function(r){ return r || String(nom).trim().length < 6 ? r : jsonDe(api + 'query&list=search&srlimit=5&srprop=&srsearch=' + encodeURIComponent('"' + String(nom).replace(/"/g, '') + '" haswbstatement:P31')).then(function(j){ return mira((((j.query || {}).search) || []).map(function(x){ return x.title; }).filter(function(x){ return /^Q\d+$/.test(x); })); }); }); }
+/* els logos que surten a la seva pàgina de la Viquipèdia (molts no són a Commons) */
+function ciaViqui(V, nom){ var k = CIES.nucli(CIES.net(nom)); return (V || []).reduce(function(P, x){ return P.then(function(i){ return i || jsonDe('https://' + x[0] + '.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=images&imlimit=200&titles=' + encodeURIComponent(x[1])).then(function(j){
+    var t = CIES.nucli(CIES.net(x[1])), L = (((((j.query || {}).pages) || [])[0] || {}).images || []).map(function(y){ var f = y.title.replace(/^[^:]+:/, ''), m = CIES.net(f.replace(/\.\w+$/, '')), q = m.replace(/ /g, ''), p = (k.length > 2 && q.indexOf(k) >= 0 || t.length > 2 && q.indexOf(t) >= 0 ? 30 : 0) + (/logo|isotip/.test(m) ? 12 : 0) + (/svg$/i.test(f) ? 3 : 0) - (/\b(old|former|histori\w*|map|station|route|line|icon|flag)\b/.test(m) ? 25 : 0) - (/\.(svg|png|jpe?g|webp|gif)$/i.test(f) ? 0 : 99); return [p, f]; }).sort(function(a, b){ return b[0] - a[0]; });
+    return L.length && L[0][0] >= 40 ? fitxerWiki(x[0] + '.wikipedia', L[0][1]) : null; }).catch(function(){ return null; }); }); }, Promise.resolve(null)); }
 /* i si tampoc hi és, la IA: només se li diu el nom, quin transport és i el país */
 function ciaIA(nom, md, cc){ if (!window.iaPregunta) return Promise.resolve(null); var on = ''; try { on = cc ? new Intl.DisplayNames(['en'], { type: 'region' }).of(cc) : ''; } catch (e) { }
   return iaPregunta([{ role: 'system', content: 'You identify transport companies. Reply only with JSON.' }, { role: 'user', content: 'What is the official website domain of the ' + ({ tren: 'train', vaixell: 'ferry or fast boat' }[md] || 'bus or road transport') + ' company "' + String(nom).slice(0, 60).replace(/["\n]/g, ' ') + '"' + (on ? ' (' + on + ')' : '') + '? The name may be misspelled, incomplete or in another language. Reply {"domain":"example.com"} or {"domain":""} if you are not sure.' }],
     function(t){ var j = iaJson(t); return j && 'domain' in j ? { d: String(j.domain || '').toLowerCase().trim().replace(/^https?:\/\//, '').replace(/^www\d?\./, '').split(/[\/?#:]/)[0] } : null; })
     .then(function(r){ return r && /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(r.d) && CIES.sembla(r.d, nom) ? r : null; }); }
-function logoCommons(f){ return f ? provaImg('https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(String(f).replace(/ /g, '_')) + '?width=250').then(function(x){ return x && x.w >= 60 && x.w / x.h < 7 && x.h / x.w < 2.5 ? x : null; }) : Promise.resolve(null); }
-/* q = { nom, md, cc, web: la que surt al bitllet, curt: només si és a la taula, taula: i, a més, no és una agència } → la imatge, o null si no en té */
-function buscaCia(q){ return CIES.carrega().then(function(){ var e = CIES.troba(q.nom, q.cc), dif = function(p){ return p.catch(function(){ return null; }); }; if (q.taula && (!e || e.ag) || q.curt && !e) return null;
-    var amb = function(r, nom){ if (!r) return null; return (r.d ? iconaWeb(r.d) : Promise.resolve(null)).then(function(i){ if (i && i.w >= 48) return i; return ('f' in r ? Promise.resolve(r) : dif(ciaWiki(nom))).then(function(w){ return logoCommons(w && w.f); }).then(function(c){ return c || i; }); }); };
-    if (e) return amb({ d: e.d }, e.n);
-    return (q.web && CIES.sembla(q.web, q.nom) ? iconaWeb(q.web) : Promise.resolve(null)).then(function(i){ return i || dif(ciaWiki(q.nom)).then(function(r){ return amb(r, q.nom); }).then(function(x){ return x || dif(ciaIA(q.nom, q.md, q.cc)).then(function(r){ return r && iconaWeb(r.d); }); }); }); }); }
-function desaCies(){ try { localStorage.setItem('vw-cia', JSON.stringify(CIA)); } catch (e) { } }
+/* q = { nom, md, cc, web: la que surt al bitllet, curt: només si és a la llista, taula: i, a més, no és una agència, unica: el país on només hi ha una companyia de trens } → la imatge, o null si no en té */
+function buscaCia(q){ var petita = null, dif = function(p){ return p.catch(function(){ return null; }); }, icona = function(d){ return d ? iconaWeb(d).then(function(i){ if (i && (!petita || i.w > petita.w)) petita = i; return logoBo(i); }) : Promise.resolve(null); }, pas = function(P, f){ return P.then(function(x){ return x || dif(Promise.resolve().then(f)); }); };
+  return CIES.carrega().then(function(){ var e = q.unica ? CIES.unica(q.unica) : CIES.troba(q.nom, q.cc); return e || q.curt || q.unica || q.taula ? e : CIES.carregaMon().then(function(){ return CIES.trobaMon(q.nom, q.cc); }, function(){ return null; }); })
+    .then(function(e){ if (!e && (q.unica || q.curt || q.taula) || q.taula && e.ag) return null; var nom = e ? e.n : q.nom, cc = q.cc || e && e.pais || '', W = null, P = Promise.resolve(null);
+      if (e) { P = pas(P, function(){ return logoTaula(e.l); }); P = pas(P, function(){ return icona(e.d); }); if (q.curt) return P.then(function(x){ return x || petita; }); }
+      else if (q.web && CIES.sembla(q.web, q.nom)) P = pas(P, function(){ return icona(q.web); });
+      P = pas(P, function(){ return ciaBotiga(nom, cc, e && e.d); });
+      P = pas(P, function(){ return ciaWiki(nom).then(function(w){ W = w || {}; return e ? null : icona(W.d); }); });
+      P = pas(P, function(){ return logoCommons(W && W.f); }); P = pas(P, function(){ return ciaViqui(W && W.V, nom); });
+      if (!e) P = pas(P, function(){ return petita ? null : ciaIA(nom, q.md, cc).then(function(r){ return r && icona(r.d).then(function(i){ return i || ciaBotiga(nom, cc, r.d); }); }); });
+      return P.then(function(x){ return x || petita; }); }); }
+function desaCies(){ try { localStorage.setItem('vw-cia2', JSON.stringify(CIA)); } catch (e) { } }
 /* un nom que encara no s'ha buscat (o que fa dies que no es va trobar) */
 function demanaCia(k, q){ if (CIA_VA[k]) return; CIA_VA[k] = 1; buscaCia(q).then(function(x){ if (!x && navigator.onLine === false) { CIA_VA[k] = 0; return; } CIA[k] = x ? { u: x.u, a: x.w / x.h > 1.45 ? 1 : 0, t: Date.now() } : { u: '', t: Date.now(), v: VW_VERSIO, c: q.curt ? 1 : 0 }; desaCies(); if (x) repintaCies(); }, function(){ CIA_VA[k] = 0; }); }
 function repintaCies(){ clearTimeout(CIA_REP); CIA_REP = setTimeout(function(){ if (!D) return; if (OBERT) { if ($('#f_companyia')) logoCamp(true); else if (window.PR && $('#pr_cos')) pintaPreus(); return; } if (TAB !== 'mapa') { var y = window.scrollY; pintar(); window.scrollTo(0, y); } }, 160); }
 
 /* ---------- posar-lo ---------- */
-var CIA_AMB = /^(srt|sr|bts|citylink|intercity|interbus|go ?bus|fast ferries|postbus|transport co|airport limousine)$/;   // noms que són companyies diferents segons el país
+var CIA_AMB = /^(.{1,4}|citylink|intercity|interbus|go ?bus|fast ferries|postbus|transport co|airport (limousine|express|bus)|metro ?(bus|express|rail)?|city ?bus|sky ?bus|red ?bus|(blue|green|red|gold|golden|yellow) (line|bus|star)|express|transit|national express|central|northern|southern|green ?line)$/;   // noms que són companyies diferents segons el país
 function imgCia(k, x, nom){ return '<img class="aer cia' + (x.a ? ' ample' : '') + '" data-cia="' + esc(k) + '" src="' + esc(x.u) + '" alt="' + esc(nom) + '" referrerpolicy="no-referrer" decoding="async">'; }
-/* t = { companyia, plataforma, tipus, origen, web }. com: true = només si ja se sap · 'curt' = es busca només si és a la taula */
-function logoCia(t, com){ var nom = String(t.companyia || '').split(/\s+\+\s+|\s*\/\s*/)[0].trim(), taula = false; if (nom.length < 2) { nom = String(t.plataforma || '').trim(); taula = true; if (nom.length < 2) return ''; }
-  var n = CIES.net(nom), cc = '', k; if (!n) return ''; if (CIA_AMB.test(n) && window.paisDe) cc = paisDe(t.origen); k = (taula ? 'w:' : '') + n + (cc ? '|' + cc : ''); var x = CIA[k];
-  if (x && x.u) return imgCia(k, x, nom); if (x && x.v === VW_VERSIO && Date.now() - x.t < 12096e5 && (!x.c || com === 'curt')) return ''; if (com !== true) demanaCia(k, { curt: com === 'curt', nom: nom, md: modeDe(t.tipus), cc: cc || (window.paisDe && t.origen ? paisDe(t.origen) : ''), web: t.web, taula: taula }); return ''; }
+/* t = { companyia, plataforma, tipus, origen, desti, web }. com: true = només si ja se sap · 'curt' = es busca només si és a la llista
+   Un tren que va per dins d'un país on tots són de la mateixa companyia en porta el logo, encara que no hi hagi res apuntat (o que no se sàpiga de qui és el que hi ha escrit) */
+function logoCia(t, com){ var nom = String(t.companyia || '').split(/\s+\+\s+|\s*\/\s*/)[0].trim(), md = modeDe(t.tipus), taula = nom.length < 2, cc = '', n, k, x, r = '', pais = function(c){ return window.paisDe && c ? paisDe(c) : ''; };
+  var va = function(k, x, q){ if (x && x.u) return imgCia(k, x, q.unica ? 'Tren' : q.nom); if (com !== true && !(x && x.v === VW_VERSIO && Date.now() - x.t < 12096e5 && (!x.c || com === 'curt'))) demanaCia(k, Object.assign({ curt: com === 'curt', md: md, web: t.web }, q)); return ''; };
+  if (taula) nom = String(t.plataforma || '').trim();
+  if (nom.length > 1) { n = CIES.net(nom) || nom.toLowerCase(); if (CIA_AMB.test(n)) cc = pais(t.origen); k = (taula ? 'w:' : '') + n + (cc ? '|' + cc : ''); x = CIA[k]; r = va(k, x, { nom: nom, cc: cc || pais(t.origen), taula: taula }); if (r || !(x && !x.u)) return r; }
+  if (md !== 'tren' || !(cc = pais(t.origen))) return ''; x = t.desti && pais(t.desti); if (x && x !== cc) return ''; k = 't:' + cc; return va(k, CIA[k], { unica: cc, cc: cc }); }
 /* el que s'ha retallat del bitllet */
 function logoDocu(t){ var g = t && t.logo; return g && /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(g.u || '') ? '<img class="aer cia doc' + (g.a ? ' ample' : '') + '" src="' + g.u + '" alt="' + esc(t.companyia || '') + '" decoding="async">' : ''; }
 /* el logo d'un trajecte: el de l'aerolínia, el de la companyia o el del bitllet ('' si no se sap) */
@@ -96,6 +141,14 @@ function ambLogo(ic, logo){ return logo ? '<span class="vl">' + ic + logo + '</s
 function icTram(l, ic){ return l && l.t ? ambLogo(ic || icTrans(l.t.tipus), logoTram(l)) : ''; }
 /* si un logo de fora ja no carrega, es treu i es torna a buscar un altre dia */
 document.addEventListener('error', function(e){ var i = e.target; if (!i || !i.dataset || !i.dataset.cia) return; var k = i.dataset.cia; if (navigator.onLine !== false && CIA[k]) { CIA[k] = { u: '', t: Date.now(), v: VW_VERSIO }; desaCies(); } if (i.isConnected) i.remove(); }, true);
+
+/* al formulari, mentre no hi ha cap companyia posada, les que fan aquests trajectes en aquell país: amb un toc queda escrita, i en surt el logo */
+function suggereixCies(){ var e = $('#f_companyia'), w = e && e.closest('label'), tp = w && $('#f_tipus') ? val('f_tipus') : '', md = tp && modeDe(tp), cc = md && md !== 'avio' && !e.value.trim() && window.paisDe ? paisDe(val('f_origen')) || paisDe(val('f_desti')) : '', treu = function(){ var s = $('#cia_s'); if (s) s.remove(); }; if (!cc) { treu(); return; }
+  var m = { tren: 't', vaixell: 'v' }[md] || (/cotxe|moto|taxi|transfer|furgo/i.test(tp) ? 'c' : 'b');
+  CIES.carrega().then(function(){ if (!e.isConnected || e.value.trim() || val('f_tipus') !== tp) return; var L = CIES.delPais(cc, m).slice(0, 4), s = $('#cia_s'); if (!L.length) { treu(); return; }
+    var h = L.map(function(x){ return '<button type="button" data-ciasug="' + esc(x.n) + '">' + (logoCia({ companyia: x.n, tipus: tp, origen: val('f_origen') }) || icTrans(tp)) + '<span>' + esc(x.n) + '</span></button>'; }).join('');
+    if (!s) { s = document.createElement('div'); s.id = 'cia_s'; s.className = 'cia-s'; s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Companyies ' + deN(nomPais(cc))); w.insertAdjacentElement('afterend', s); } if (s._h !== h) { s._h = h; s.innerHTML = h; } }, function(){ }); }
+$('#modal').addEventListener('click', function(e){ var b = e.target.closest('[data-ciasug]'), i = $('#f_companyia'); if (!b || !i) return; e.preventDefault(); i.value = b.dataset.ciasug; ['input', 'change'].forEach(function(t){ i.dispatchEvent(new Event(t, { bubbles: true })); }); });
 
 /* ---------- el bitllet que s'adjunta ----------
    Si hi surt la companyia, la seva web o el seu logo, s'aprofita. Tot es mira aquí, al dispositiu. foto = el que n'ha llegit ocr.js, si és una imatge */
