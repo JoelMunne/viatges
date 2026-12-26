@@ -60,14 +60,21 @@ function zonaAqui(){ try { return Intl.DateTimeFormat().resolvedOptions().timeZo
 function difAra(h){ var d = new Date(), n = dn(SV.avui()), m = d.getHours() * 60 + d.getMinutes(), z = !h.casa && zonaAqui() || h.z0; try { return Math.round((desfas(h.z, n, m) - desfas(z, n, m)) / 15) * 15; } catch (e) { return h.m; } }
 function difT(m){ if (!m) return 'La mateixa'; var a = Math.abs(m), h = Math.floor(a / 60), x = a % 60; return (m > 0 ? '+' : '−') + h + ' h' + (x ? ' ' + x : ''); }
 
+/* on és cada punt de la ruta. La ciutat d'on se surt i les escales no es desen amb el viatge: surten del que ja ha trobat el mapa i, si encara no hi és, es busca i la franja es torna a pintar */
+var RG_VA = {};
+function puntRuta(c, ref){ var p = puntDe(c), k = String(c || '').trim().toLowerCase(), g = GEO[k]; if (p || !k) return p; if (g) return g.length ? ref ? triaLloc(g, ref, 14000) : g[0] : null; if (!RG_VA[k]) { RG_VA[k] = 1; geocodifica(c).then(function(C){ if (C && C.length) refaBanda(); }); } return null; }
+/* per on passa un trajecte, amb les escales si és un vol */
+function puntsTram(l){ var a = puntRuta(l.o), b = puntRuta(l.de), mig = a && b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : a || b; return [a].concat(modeDe(l.t.tipus) === 'avio' ? escalesDe(l).map(function(e){ return puntRuta(e.c, mig); }) : [], [b]).filter(Boolean); }
+function refaBanda(){ var e = $('.bd'); if (!e || TAB !== 'din' || RSV !== 'viatge') return; var N = rutaIti(); e.outerHTML = bandaViatge(N, paisosViatge()); GLOBUS.posa($('#bd_g'), rutaGlobus(N)); }
+
 /* ---------- el viatge en xifres ---------- */
 function xifres(N, P){ var T = N.T || [], k = 0, m = 0, v = 0, F = {}, L = {};
-  T.forEach(function(l){ var av = modeDe(l.t.tipus) === 'avio', E = av ? escalesDe(l) : [], Q = [l.o].concat(E.map(function(e){ return e.c; }), [l.de]).map(function(c){ return puntDe(c); }), d = 0; for (var i = 1; i < Q.length; i++) if (Q[i - 1] && Q[i]) d += km(Q[i - 1], Q[i]); k += av ? d : d * 1.25; if (av) v += E.length + 1; var x = dura(l); if (x) m += x; });
+  T.forEach(function(l){ var av = modeDe(l.t.tipus) === 'avio', E = av ? escalesDe(l) : [], Q = puntsTram(l), d = 0; for (var i = 1; i < Q.length; i++) d += km(Q[i - 1], Q[i]); k += av ? d : d * 1.25; if (av) v += E.length + 1; var x = dura(l); if (x) m += x; });
   paradesRuta().forEach(function(p){ if (p.nits || p.H.length) L[clauFoto(p.c)] = 1; }); N.forEach(function(x){ if (x.t === 'parada' && x.nits) L[clauFoto(x.c)] = 1; });
   P.forEach(function(p){ if (p.llocs.length && !p.llocs.some(function(c){ return L[clauFoto(c)]; })) L[clauFoto(p.llocs[0])] = 1; });   // un país on encara no se sap on dormireu, compta com un lloc
   return { km: Math.round(k / 100) * 100 || Math.round(k), min: m, vols: v, llocs: Object.keys(L).length, paisos: P.length }; }
 /* a dalt de tot, el viatge en una franja: un globus que va fent la ruta (js/globus.js), els quilòmetres, els números i el que costa */
-function rutaGlobus(N){ var L = [], mes = function(Q){ for (var i = 1; i < Q.length; i++) if (km(Q[i - 1], Q[i]) > 8) L.push([Q[i - 1], Q[i]]); }; (N.T || []).forEach(function(l){ mes([l.o].concat(modeDe(l.t.tipus) === 'avio' ? escalesDe(l).map(function(e){ return e.c; }) : [], [l.de]).map(function(c){ return puntDe(c); }).filter(Boolean)); });
+function rutaGlobus(N){ var L = [], mes = function(Q){ for (var i = 1; i < Q.length; i++) if (km(Q[i - 1], Q[i]) > 8) L.push([Q[i - 1], Q[i]]); }; (N.T || []).forEach(function(l){ mes(puntsTram(l)); });
   if (!L.length) paradesRuta().forEach(function(p){ var x = puntDe(p.c); if (x) L.push([x, x]); }); return L; }
 function bandaViatge(N, P){ var x = xifres(N, P), M = membres().length || 1, tot = totalViatge(), C = []; if (x.paisos > 1) C.push([x.paisos, 'països']); if (x.llocs) C.push([x.llocs, x.llocs === 1 ? 'lloc' : 'llocs']); if (x.vols) C.push([x.vols, x.vols === 1 ? 'vol' : 'vols']); if (x.min > 59) C.push([Math.round(x.min / 60) + ' h', 'de camí']);
   if (!P.length && !C.length) return ''; var volta = x.km / 40075, vt = volta >= .95 ? volta.toLocaleString('ca-ES', { maximumFractionDigits: 1 }) + ' voltes al món' : volta >= .45 && volta <= .55 ? 'mitja volta al món' : volta >= .2 ? Math.round(volta * 100) + ' % de la volta al món' : 'de ruta';
