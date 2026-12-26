@@ -134,8 +134,8 @@ function obreTemps(e){ var i = e.dataset.cwd != null ? e.dataset.cwd : e.dataset
 function xipDe(t){ var e = t && t.closest && t.closest('[data-cw],[data-cwd]'); return e && e.firstChild && !e.hidden ? e : null; }
 document.addEventListener('pointerover', function(e){ if (e.pointerType === 'touch') return; var x = xipDe(e.target); if (x || e.target.closest && e.target.closest('.tpop')) { clearTimeout(TPOP_T); if (x && x !== TPOP_D) obreTemps(x); } else if (TPOP) { clearTimeout(TPOP_T); TPOP_T = setTimeout(tancaTemps, 170); } });
 document.addEventListener('click', function(e){ var x = xipDe(e.target); if (!x) { if (TPOP && !(e.target.closest && e.target.closest('.tpop'))) tancaTemps(); return; }
-  /* al calendari, amb ratolí ja surt en passar-hi: fer-hi clic obre l'allotjament, com la resta de la franja */
-  if (AMB_CURSOR && x.classList.contains('ca-w')) { tancaTemps(); return; }
+  /* tocar la franja d'un lloc obre sempre l'allotjament, també damunt dels graus. Tot el que se sap del temps surt en passar-hi el cursor i, amb el dit, al pla del dia i a la finestra de l'allotjament */
+  if (x.classList.contains('ca-w')) { tancaTemps(); return; }
   e.preventDefault(); e.stopPropagation(); if (TPOP_D === x && !AMB_CURSOR) tancaTemps(); else obreTemps(x); }, true);
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && TPOP) tancaTemps(); else if ((e.key === 'Enter' || e.key === ' ') && xipDe(e.target) === e.target) { e.preventDefault(); if (TPOP_D === e.target) tancaTemps(); else obreTemps(e.target); } });
 

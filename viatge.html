@@ -217,15 +217,6 @@ label.chk input{width:20px;height:20px;accent-color:var(--jade)}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;z-index:60;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2)}
 .loading{display:grid;place-items:center;min-height:50vh;color:var(--muted);font-weight:600}
 .empty{background:#fff;border:1.5px dashed var(--line);border-radius:var(--r-l);padding:28px;text-align:center;color:var(--muted)}
-.viewer{background:#fff;width:min(1000px,96vw);height:88vh;height:88dvh;border-radius:var(--r-l);display:flex;flex-direction:column;overflow:hidden}
-.viewer header{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line)}
-.viewer header b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.viewer .vb{flex:1;overflow:auto;display:grid;place-items:center;background:#F3F5F2}
-.viewer img{max-width:100%;max-height:100%}
-.viewer embed,.viewer iframe{width:100%;height:100%;border:0}
-.viewer .vb.pdf{display:block;text-align:center;padding:12px}
-.viewer .vb.pdf canvas{display:block;margin:0 auto 12px;box-shadow:0 2px 10px rgba(27,38,64,.15);background:#fff}
-
 .sheet.conf{width:min(440px,100%);padding:22px 0 18px}
 .sheet.conf p{margin:0 22px;font-size:17px;font-weight:600;overflow-wrap:anywhere}
 
@@ -812,12 +803,12 @@ button.jo-q .chv{transform:rotate(-90deg);flex:none;margin-left:auto;color:inher
 }
 /* barres de desplaçament discretes dins de les finestres (a Windows, la barra del sistema deixava les cantonades quadrades) */
 @media (hover:hover) and (pointer:fine){
-.sheet::-webkit-scrollbar,.fab-menu::-webkit-scrollbar,.viewer .vb::-webkit-scrollbar,#emojipop::-webkit-scrollbar,.sug::-webkit-scrollbar{width:12px;height:12px}
-.sheet::-webkit-scrollbar-track,.fab-menu::-webkit-scrollbar-track,.viewer .vb::-webkit-scrollbar-track,#emojipop::-webkit-scrollbar-track,.sug::-webkit-scrollbar-track{background:transparent;margin:20px 0}
-.sheet::-webkit-scrollbar-thumb,.fab-menu::-webkit-scrollbar-thumb,.viewer .vb::-webkit-scrollbar-thumb,#emojipop::-webkit-scrollbar-thumb,.sug::-webkit-scrollbar-thumb{background:#C6D0CA;background-clip:padding-box;border:3.5px solid transparent;border-radius:99px}
-.sheet::-webkit-scrollbar-thumb:hover,.fab-menu::-webkit-scrollbar-thumb:hover,.viewer .vb::-webkit-scrollbar-thumb:hover,#emojipop::-webkit-scrollbar-thumb:hover,.sug::-webkit-scrollbar-thumb:hover{background-color:#9FADA5}
+.sheet::-webkit-scrollbar,.fab-menu::-webkit-scrollbar,#emojipop::-webkit-scrollbar,.sug::-webkit-scrollbar{width:12px;height:12px}
+.sheet::-webkit-scrollbar-track,.fab-menu::-webkit-scrollbar-track,#emojipop::-webkit-scrollbar-track,.sug::-webkit-scrollbar-track{background:transparent;margin:20px 0}
+.sheet::-webkit-scrollbar-thumb,.fab-menu::-webkit-scrollbar-thumb,#emojipop::-webkit-scrollbar-thumb,.sug::-webkit-scrollbar-thumb{background:#C6D0CA;background-clip:padding-box;border:3.5px solid transparent;border-radius:99px}
+.sheet::-webkit-scrollbar-thumb:hover,.fab-menu::-webkit-scrollbar-thumb:hover,#emojipop::-webkit-scrollbar-thumb:hover,.sug::-webkit-scrollbar-thumb:hover{background-color:#9FADA5}
 }
-@supports not selector(::-webkit-scrollbar){.sheet,.fab-menu,.viewer .vb,#emojipop,.sug{scrollbar-width:thin;scrollbar-color:#C6D0CA transparent}}
+@supports not selector(::-webkit-scrollbar){.sheet,.fab-menu,#emojipop,.sug{scrollbar-width:thin;scrollbar-color:#C6D0CA transparent}}
 
 /* qui deu a qui, de tothom: agrupat per qui cobra */
 
@@ -1953,7 +1944,7 @@ button.av-x:focus-visible{outline:0}button.av-x:focus-visible::before{outline:2.
 .rv-tm[data-cw],.rv-tm[data-cwd]{position:relative;cursor:help}.rv-tm[data-cw]::after,.rv-tm[data-cwd]::after{content:'';position:absolute;inset:-7px}
 .rv-p>header>.rv-tm[data-cw]{z-index:3}.rv-p.amb-foto>header>.rv-tm[data-cw]{position:absolute}
 .rv-tm:focus-visible{outline:2.5px solid #fff;outline-offset:2px}
-.ca-w{pointer-events:auto;cursor:help}
+.ca-w{pointer-events:auto}
 @media (hover:hover){.rv-tm[data-cw]:hover,.rv-tm[data-cwd]:hover{background:rgba(13,20,38,.74)}}
 .cdr-n>span{display:flex;align-items:center;flex-wrap:wrap;gap:5px 11px;margin-top:3px}.cdr-n>span .rv-tm{text-shadow:none}
 .ll-s{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}.ll-s .rv-tm,.ll-s .rv-tm:hover{background:#F1F4F6!important;color:var(--ink);-webkit-backdrop-filter:none;backdrop-filter:none}.ll-s .rv-tm .go svg{fill:#2F8FD6}.ll-s .rv-tm .go svg.no{fill:none;stroke:#A9B7C4}
@@ -2352,6 +2343,20 @@ label.f:has(+.cia-s){grid-column:1/-1}
 .fr{display:grid;gap:22px;padding:18px 22px 10px}
 .fr-1{display:grid;gap:14px;min-width:0}.fr-1+.fr-1{padding-top:20px;border-top:1px solid #EAEEEA}.fr-1>h3{margin:0;font:700 18px/1.25 var(--display)}
 .fr-t{padding:15px 17px 14px;border-radius:17px;background:#F4F7F4}.fr-t .bv-s{padding:10px 0 0;border-top:2px dashed #D9E0DB;font-size:14.5px;color:var(--ink)}.fr-t .bv-s:empty{display:none}.fr-t.m-x .bv-m{color:var(--jade)}
+/* ---------- els fitxers, a tota la pantalla ---------- */
+.vf{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;background:#161F35;color:#fff;animation:visx .18s ease-out}
+.vf>header{flex:none;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px 18px;touch-action:none}
+.vf>header span{flex:1;min-width:0}.vf>header b,.vf>header small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vf>header b{font:700 19px/1.25 var(--display)}.vf>header small{margin-top:1px;font-size:14px;line-height:1.35;color:#B9C4D8}.vf>header small:empty{display:none}
+.vf-b{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.13);color:#fff;font-size:16px;line-height:1;text-decoration:none;cursor:pointer}.vf-b[hidden]{display:none}
+.vf-c{flex:1 1 0;min-height:0;overflow:auto;overscroll-behavior:contain;outline:0}
+.vf-z{display:grid;justify-items:center;align-content:center;gap:12px;box-sizing:border-box;width:max-content;min-width:100%;min-height:100%;padding:4px 12px calc(24px + env(safe-area-inset-bottom))}
+.vf-p{width:var(--a);border-radius:7px;overflow:hidden;background:#fff;box-shadow:0 10px 34px rgba(4,8,20,.45)}.vf-p canvas,.vf-p img{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none}.vf.gran .vf-p{border-radius:0}
+.vf-m{display:grid;justify-items:center;gap:16px;max-width:320px;padding:24px;text-align:center}.vf-m p{margin:0;font-size:17px;line-height:1.4;text-wrap:balance}.vf-m .btn{background:#fff;color:var(--ink)}
+.vf-m.espera i{width:38px;height:38px;border:3.500px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:gira .8s linear infinite}.vf-m.espera p{color:#C9D3E4}
+.vf>nav{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;padding:4px;border-radius:999px;background:rgba(27,38,64,.92);box-shadow:0 0 0 1px rgba(255,255,255,.16),0 10px 28px rgba(4,8,20,.5)}
+.vf>nav i{min-width:58px;font:650 15px/1 var(--body);font-style:normal;text-align:center;font-variant-numeric:tabular-nums}.vf>nav button{width:44px;height:40px;padding:0 0 3px;border:0;border-radius:999px;background:none;color:#fff;font-size:26px;line-height:1;cursor:pointer}.vf>nav button:disabled{opacity:.3}
+.vf:has(>nav) .vf-z{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.vf :focus-visible{outline:2px solid #fff;outline-offset:2px}.vf-c:focus-visible{outline:0}@media (hover:hover){.vf-b:hover,.vf>nav button:not(:disabled):hover{background:rgba(255,255,255,.24)}}@media (prefers-reduced-motion:reduce){.vf{animation:none}.vf-m.espera i{animation-duration:2.4s}}
 /* els arxius, a dalt */
 .fr-ax{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:8px}
 .fr-ax>*{display:flex;align-items:center;gap:12px;min-width:0;min-height:54px;padding:7px 13px 7px 8px;border:0;border-radius:15px;background:#E4F2EE;color:#0B5B4F;font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:background .15s,transform .12s}.fr-ax>*:active{transform:scale(.985)}
@@ -2371,7 +2376,7 @@ label.f:has(+.cia-s){grid-column:1/-1}
 .cob-mm{position:absolute!important;inset:0;animation:cobm .5s both}@keyframes cobm{from{opacity:0}}
 .cob-pin{position:absolute;left:50%;top:35%;width:40px;height:40px;margin:-46px 0 0 -20px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:grid;place-items:center;background:#1B2640;color:#fff;font-size:20px;box-shadow:0 0 0 3px #fff,0 8px 18px rgba(15,24,42,.4);pointer-events:none}.cob-pin svg{transform:rotate(45deg)}
 .cob-ll{position:absolute;inset:0}
-.sheet.foto.cob>header>.cob-cr{position:absolute;inset:auto 14px 16px auto;top:auto;width:24px;height:24px}.sheet.foto.cob>header h2,.sheet.foto.cob .ll-s{pointer-events:none}
+.sheet.foto.cob>header>.cob-cr{position:absolute;inset:auto 14px 16px auto;top:auto;width:24px;height:24px}.sheet.foto.cob>header h2,.sheet.foto.cob .ll-s{pointer-events:none}.sheet.foto.cob .ll-s .rv-tm{pointer-events:auto;font-size:14.5px}.sheet.foto.cob .ll-s{padding-right:34px}
 .sheet.foto.cob>header>.cob-e{position:absolute;top:14px;left:14px;display:flex;gap:8px}.cob-e label,.cob-e button{position:relative;display:grid;place-items:center;width:38px;height:38px;margin:0;padding:0;border:0;border-radius:50%;background:rgba(18,26,46,.42);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);color:#fff;box-shadow:inset 0 0 0 .8px rgba(255,255,255,.2);cursor:pointer}
 .cob-e input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}.cob-e button svg{width:19px;height:19px}.cob-e label:has(:focus-visible){outline:3px solid #fff;outline-offset:2px}
 @media (max-width:640px){.sheet.foto.cob>header{min-height:202px}}
@@ -2943,11 +2948,11 @@ try { var _id = decodeURIComponent(location.hash.slice(1)).toLowerCase(), _s = (
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798322484"></script>
-<script src="js/icones.js?v=1798322484"></script>
-<script src="js/monedes.js?v=1798322484"></script>
-<script src="js/portada.js?v=1798322484"></script>
-<script src="js/servidor.js?v=1798322484"></script>
+<script src="js/comu.js?v=1798323483"></script>
+<script src="js/icones.js?v=1798323483"></script>
+<script src="js/monedes.js?v=1798323483"></script>
+<script src="js/portada.js?v=1798323483"></script>
+<script src="js/servidor.js?v=1798323483"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -3134,7 +3139,7 @@ document.addEventListener('click', function(ev){
   if (t.dataset.dtrans) { DTRANS = t.dataset.dtrans === '1'; var y = window.scrollY; pintar(); window.scrollTo(0, y); }
   else if (t.dataset.anar) anarA(t.dataset.anar);
   else if (t.dataset.obre) { var p = t.dataset.obre.split(':'), k = { T: 'transports', A: 'allotjaments', X: 'activitats' }[p[0]]; var o = llista(k).filter(function(x){ return x.id === p.slice(1).join(':'); })[0]; if (o) formulari(k, o); }
-  else if (t.dataset.fitxer) veureFitxer(t.dataset.fitxer, t.title || t.textContent.replace(/^📄\s*/, ''));
+  else if (t.dataset.fitxer) obreFitxer(t);
   else if (t.dataset.comp) veureFitxer(t.dataset.comp, t.dataset.nom || 'Comprovant');
   else if (t.dataset.new) { tancarFab(); formulari(t.dataset.new, null); }
 });
@@ -3160,34 +3165,12 @@ $('#fab').onclick = function(){ obrirFab($('#fabmenu').classList.contains('hide'
 $('#fabbg').onclick = tancarFab;
 $('#gear').onclick = function(){ configuracio(); };
 
-/* =================== fitxers =================== */
-function veureFitxer(id, nom){
-  OBERT = true;
-  $('#modal').innerHTML = '<div class="scrim"><div class="viewer"><header><b>' + esc(nom) + '</b><a class="chipbtn hide" id="dl" style="text-decoration:none">Descarregar</a><button class="x" id="xv" aria-label="Tancar">✕</button></header><div class="vb" id="vb">Obrint…</div></div></div>';
-  $('#xv').onclick = tancar;
-  call('webObrirFitxer', id).then(function(f){
-    var bin = atob(f.b64), arr = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-    var url = URL.createObjectURL(new Blob([arr], { type: f.mime }));
-    var dl = $('#dl'); dl.href = url; dl.download = f.nom; dl.classList.remove('hide');
-    if (/^image\//.test(f.mime)) $('#vb').innerHTML = '<img src="' + url + '" alt="">';
-    else if (/pdf/.test(f.mime)) pintarPdf(arr);
-    else $('#vb').innerHTML = '<p>Aquest tipus d’arxiu no es pot veure aquí. Fes servir «Descarregar».</p>';
-  }).catch(function(e){ $('#vb').textContent = 'No s’ha pogut obrir: ' + e.message; });
-}
+/* =================== fitxers (es veuen amb js/fitxers.js) =================== */
 var PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-function carregarPdfJs(){ return window.pdfjsLib ? Promise.resolve(window.pdfjsLib) : new Promise(function(ok, ko){ var s = document.createElement('script'); s.src = PDFJS + 'pdf.min.js';
-  s.onload = function(){ window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(window.pdfjsLib); }; s.onerror = function(){ ko(new Error('no s’ha pogut carregar el visor')); }; document.head.appendChild(s); }); }
-function pintarPdf(arr){
-  var vb = $('#vb'); vb.classList.add('pdf'); vb.innerHTML = '';
-  carregarPdfJs().then(function(lib){ return lib.getDocument({ data: arr }).promise; }).then(function(doc){
-    var cadena = Promise.resolve();
-    for (var n = 1; n <= doc.numPages; n++) (function(n){ cadena = cadena.then(function(){ return doc.getPage(n).then(function(pg){
-      if (!$('#vb')) return; var amp = Math.min(vb.clientWidth - 24, 900), v0 = pg.getViewport({ scale: 1 }), esc2 = amp / v0.width, dpr = window.devicePixelRatio || 1;
-      var vp = pg.getViewport({ scale: esc2 * dpr }), c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height; c.style.width = amp + 'px';
-      vb.appendChild(c); return pg.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise; }); }); })(n);
-    return cadena;
-  }).catch(function(e){ vb.innerHTML = '<p>No s’ha pogut mostrar el PDF (' + esc(e.message) + '). Fes servir «Descarregar».</p>'; });
-}
+var PDF_VE = null;
+function carregarPdfJs(){ if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib); if (!PDF_VE) { PDF_VE = new Promise(function(ok, ko){ var s = document.createElement('script'); s.src = PDFJS + 'pdf.min.js';
+    s.onload = function(){ window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(window.pdfjsLib); }; s.onerror = function(){ s.remove(); ko(new Error('no s’ha pogut carregar el visor')); }; document.head.appendChild(s); }); PDF_VE.catch(function(){ PDF_VE = null; }); }
+  return PDF_VE; }
 /* confirmació dins la pàgina (els diàlegs del navegador no funcionen dins la web de Google) */
 function confirmar(text, ok, fet){
   var d = document.createElement('div'); d.className = 'scrim'; d.style.zIndex = 70;
@@ -3408,37 +3391,38 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/passos.js?v=1798322484"></script>
-<script src="js/app-viatge.js?v=1798322484"></script>
-<script src="js/extres.js?v=1798322484"></script>
-<script src="js/llocs.js?v=1798322484"></script>
-<script src="js/diners.js?v=1798322484"></script>
-<script src="js/fotos.js?v=1798322484"></script>
-<script src="js/itinerari.js?v=1798322484"></script>
-<script src="js/idees.js?v=1798322484"></script>
-<script src="js/calendari.js?v=1798322484"></script>
-<script src="js/formes.js?v=1798322484"></script>
-<script src="js/preus.js?v=1798322484"></script>
-<script src="js/fer.js?v=1798322484"></script>
-<script src="js/escales.js?v=1798322484"></script>
-<script src="js/detalls.js?v=1798322484"></script>
-<script src="js/lloguer.js?v=1798322484"></script>
-<script src="js/fusos.js?v=1798322484"></script>
-<script src="js/paisos.js?v=1798322484"></script>
-<script src="js/aerolinies.js?v=1798322484"></script>
-<script src="js/companyies.js?v=1798322484"></script>
-<script src="js/solapa.js?v=1798322484"></script>
-<script src="js/fitxa.js?v=1798322484"></script>
-<script src="js/cobertes.js?v=1798322484"></script>
-<script src="js/resum.js?v=1798322484"></script>
-<script src="js/globus.js?v=1798322484"></script>
-<script src="js/pais.js?v=1798322484"></script>
-<script src="js/targetes.js?v=1798322484"></script>
-<script src="js/omplir.js?v=1798322484"></script>
-<script src="js/avui.js?v=1798322484"></script>
-<script src="js/galeria.js?v=1798322484"></script>
-<script src="js/camins.js?v=1798322484"></script>
-<script src="js/mapa.js?v=1798322484"></script>
-<script src="js/pell.js?v=1798322484"></script>
+<script src="js/passos.js?v=1798323483"></script>
+<script src="js/app-viatge.js?v=1798323483"></script>
+<script src="js/extres.js?v=1798323483"></script>
+<script src="js/llocs.js?v=1798323483"></script>
+<script src="js/diners.js?v=1798323483"></script>
+<script src="js/fotos.js?v=1798323483"></script>
+<script src="js/itinerari.js?v=1798323483"></script>
+<script src="js/idees.js?v=1798323483"></script>
+<script src="js/calendari.js?v=1798323483"></script>
+<script src="js/formes.js?v=1798323483"></script>
+<script src="js/preus.js?v=1798323483"></script>
+<script src="js/fer.js?v=1798323483"></script>
+<script src="js/escales.js?v=1798323483"></script>
+<script src="js/detalls.js?v=1798323483"></script>
+<script src="js/lloguer.js?v=1798323483"></script>
+<script src="js/fusos.js?v=1798323483"></script>
+<script src="js/paisos.js?v=1798323483"></script>
+<script src="js/aerolinies.js?v=1798323483"></script>
+<script src="js/companyies.js?v=1798323483"></script>
+<script src="js/solapa.js?v=1798323483"></script>
+<script src="js/fitxa.js?v=1798323483"></script>
+<script src="js/fitxers.js?v=1798323483"></script>
+<script src="js/cobertes.js?v=1798323483"></script>
+<script src="js/resum.js?v=1798323483"></script>
+<script src="js/globus.js?v=1798323483"></script>
+<script src="js/pais.js?v=1798323483"></script>
+<script src="js/targetes.js?v=1798323483"></script>
+<script src="js/omplir.js?v=1798323483"></script>
+<script src="js/avui.js?v=1798323483"></script>
+<script src="js/galeria.js?v=1798323483"></script>
+<script src="js/camins.js?v=1798323483"></script>
+<script src="js/mapa.js?v=1798323483"></script>
+<script src="js/pell.js?v=1798323483"></script>
 </body>
 </html>
