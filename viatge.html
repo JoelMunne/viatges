@@ -2311,6 +2311,16 @@ label.f:has(>.aer-c){position:relative}label.f:has(>.aer-c) input{padding-right:
 .ca-bt:not(.llarg) i .aer.ample{height:16px;max-width:34px;border-radius:4.5px}
 /* sense hores, el bitllet té lloc de sobres per al logo */
 .ca-bt:not(.llarg) i:has(.aer.ample):has(+b+u:empty) .aer.ample,.ca-bt:not(.llarg):not(:has(u)) i .aer.ample{max-width:46px}
+/* un cotxe o una moto de lloguer: una barra del dia que es recull al dia que es torna */
+.ca-ll{position:relative;display:flex;align-items:center;gap:7px;width:100%;min-width:0;height:28px;padding:0 10px 0 7px;border-radius:9px;background:#F6EAD6;color:#5B3F0E;white-space:nowrap;overflow:hidden;pointer-events:auto;cursor:pointer;text-align:left}
+.ca-ll i{flex:none;display:flex;align-items:center;font-size:16px;font-style:normal;color:#8A5A0B}.ca-ll i .vl{gap:4px}.ca-ll i .aer{width:18px;height:18px}.ca-ll i .aer.ample{width:auto;height:16px;max-width:44px}
+.ca-ll b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;font:650 13px/1 var(--body);line-height:1.3}.ca-ll u{flex:none;font:600 12px/1.3 var(--body);text-decoration:none;opacity:.8;font-variant-numeric:tabular-nums}.ca-ll u.f{margin-left:auto}.ca-ll.te{border-top-left-radius:0;border-bottom-left-radius:0}.ca-ll.td{border-top-right-radius:0;border-bottom-right-radius:0}
+.ca-ll s{text-decoration:none}.ca-ll.un{justify-content:center;padding:0 5px}.ca-ll.un u.f{display:none}.ca-f.ll{align-items:stretch}.ca-f.ll.f0{margin-top:7px}@media (hover:hover){.ca-ll:hover{background:#F0DFC2}}
+@media (max-width:1100px){.ca-ll.un b{display:none}}@media (max-width:700px){.ca-ll{height:21px;gap:4px;padding:0 6px 0 5px;border-radius:7px}.ca-ll i{font-size:13px}.ca-ll i .aer{width:13px;height:13px}.ca-ll i .aer.ample{height:12px;max-width:28px}.ca-ll b{font-size:11px;letter-spacing:-.01em}.ca-ll u{font-size:10.5px}.ca-ll.dos u,.ca-ll.dos s{display:none}.ca-ll.un{padding:0 2px;gap:2px}.ca-ll.un u{font-size:10px;letter-spacing:-.03em}.ca-f.ll{padding:0 2px 5px}.ca-f.ll.f0{margin-top:4px}}
+/* les dades pròpies de cada transport */
+.fg:has(>#mes_f){grid-auto-flow:row dense}.mes-g{display:block}.mes-g>span{display:block;margin-bottom:8px;font-weight:600;font-size:14.5px}.mes-si{align-self:end;min-height:50px;margin:0}
+.fet-g>span{display:flex;flex-wrap:wrap;gap:5px 12px}.fet-g em{display:inline-flex;align-items:center;gap:6px;font-style:normal}.fet-g .cara{width:22px;height:22px;font-size:9px}
+.facts .fet-ll{color:inherit;text-decoration:underline;text-decoration-color:rgba(27,38,64,.3);text-underline-offset:3px}
 /* mentre se'n busca el logo (a internet o al bitllet) */
 label.f.cia-va{position:relative}label.f.cia-va:not(:has(>.aer-c))::after{content:"";position:absolute;right:15px;bottom:16px;width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(14,140,122,.2);border-top-color:var(--jade);animation:gira .8s linear infinite;pointer-events:none}
 .aer-c:has(.cia){border-radius:9px}.aer-c.ample{width:auto;max-width:96px}.aer-c.ample .aer{width:auto;max-width:100%}
@@ -2923,11 +2933,11 @@ try { var _id = decodeURIComponent(location.hash.slice(1)).toLowerCase(), _s = (
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798318272"></script>
-<script src="js/icones.js?v=1798318272"></script>
-<script src="js/monedes.js?v=1798318272"></script>
-<script src="js/portada.js?v=1798318272"></script>
-<script src="js/servidor.js?v=1798318272"></script>
+<script src="js/comu.js?v=1798319832"></script>
+<script src="js/icones.js?v=1798319832"></script>
+<script src="js/monedes.js?v=1798319832"></script>
+<script src="js/portada.js?v=1798319832"></script>
+<script src="js/servidor.js?v=1798319832"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -3016,13 +3026,14 @@ function trams(){ // cada tram de transport (anada i, si n'hi ha, tornada)
   var out = [];
   llista('transports').forEach(function(t){
     var d0 = dn(t.dataSortida); if (d0 == null) return;
+    if (esLloguer(t)) { out = out.concat(tramsLloguer(t)); return; }   // un cotxe o una moto de lloguer: lloguer.js
     out.push({ t: t, o: t.origen, de: t.desti, d0: d0, h0: t.horaSortida, d1: dn(t.dataArribada) != null ? dn(t.dataArribada) : d0, h1: t.horaArribada, num: t.num, torn: false });
     var r = t.tornada; if (r && r.activa && dn(r.dataSortida) != null)
       out.push({ t: t, o: r.origen || t.desti, de: r.desti || t.origen, d0: dn(r.dataSortida), h0: r.horaSortida, d1: dn(r.dataArribada) != null ? dn(r.dataArribada) : dn(r.dataSortida), h1: r.horaArribada, num: r.num, torn: true });
   });
   // un trajecte sense hora va abans del que surt d'on arriba aquell mateix dia (o després del que arriba d'on surt)
   var ig = function(a, b){ return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); };
-  out.forEach(function(l){ l.hs = hm(l.h0); if (l.h0) return;
+  out.forEach(function(l){ l.hs = hm(l.h0); if (l.h0) return; if (l.hl != null) { l.hs = l.hl; return; }
     var s = out.filter(function(m){ return m !== l && m.h0 && m.d0 === l.d1 && ig(m.o, l.de); })[0], v = out.filter(function(m){ return m !== l && m.h1 && m.d1 === l.d0 && ig(m.de, l.o); })[0];
     if (s) l.hs = Math.max(1, hm(s.h0) - 5); else if (v) l.hs = Math.min(1438, hm(v.h1) + 5); });
   return out.sort(function(a, b){ return a.d0 - b.d0 || a.hs - b.hs; });
@@ -3061,6 +3072,7 @@ function infoDia(n, T){
 var ICO_PIN = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.2s-7-6.3-7-11.6a7 7 0 0 1 14 0c0 5.3-7 11.6-7 11.6z"/><circle cx="12" cy="9.6" r="2.3"/></svg>';
 function mapaUrl(q){ return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
 function petita(){ return window.innerWidth < 1025; }
+function idTram(l){ return cardId('T', l.t.id, l.torn) + (l.llog ? '-l' + l.llog : ''); }   // un cotxe de lloguer pot fer més d'un trajecte
 function cardId(k, id, torn){ return 'c-' + k + '-' + String(id).replace(/[^\w-]/g, '') + (torn ? '-t' : ''); }
 /* anarA i la pestanya Itinerari són a js/itinerari.js */
 var anarA;
@@ -3123,7 +3135,7 @@ function guardant(on){ var e = $('#saving');
   if (on && !e) { e = document.createElement('div'); e.id = 'saving'; e.className = 'saving'; e.setAttribute('role', 'status');
     e.innerHTML = '<div>' + AVIO_VOLTA + '<b>Desant…</b></div>'; document.body.appendChild(e); }
   if (!on && e) e.remove(); }
-function titolItem(k, o){ return k === 'transports' ? (o.origen || '') + ' → ' + (o.desti || '') : (o.nom || (k === 'allotjaments' ? 'Allotjament' : 'Activitat')); }
+function titolItem(k, o){ return k === 'transports' ? esLloguer(o) ? nomTipus(o.tipus) + (o.origen ? ', ' + nomCurt(o.origen) : '') : (o.origen || '') + ' → ' + (o.desti || '') : (o.nom || (k === 'allotjaments' ? 'Allotjament' : 'Activitat')); }
 /* fotos grans: es redueixen abans d'enviar-les perquè es desi de pressa */
 function reduirImatge(f){
   if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size < 900 * 1024) return llegirArxiu(f);
@@ -3246,7 +3258,7 @@ function formulari(k, o){
   $('#save').onclick = function(){ desar(); };
   if (!nou) $('#del').onclick = eliminar;
   if (k === 'transports') {
-    var curt = function(){ $('#f_curt').hidden = !/taxi|grab|moto|cotxe|tuk/i.test(val('f_tipus')); }; $('#f_tipus').onchange = curt; curt();
+    var curt = function(){ $('#f_curt').hidden = !/taxi|grab|tuk/i.test(val('f_tipus')); }; $('#f_tipus').onchange = curt; curt();
     $('#f_torn').onchange = function(){ $('#sec_torn').classList.toggle('hide', !this.checked); $('#t_anada').hidden = !this.checked; if (this.checked && !val('t_dataSortida')) $('#t_dataSortida').value = val('f_dataArribada') || val('f_dataSortida'); };
     /* si no es diu res més, la tornada surt d'on arriba l'anada i torna on ha començat */
     var gira = function(){ $('#t_origen').placeholder = val('f_desti') || 'La destinació d’abans'; $('#t_desti').placeholder = val('f_origen') || 'L’origen d’abans'; }; ['#f_origen', '#f_desti', '#f_torn'].forEach(function(s){ $(s).addEventListener('change', gira); }); gira();
@@ -3338,7 +3350,7 @@ function desar(tard){
   try {
     if (k === 'transports') {
       Object.assign(o, { tipus: g('tipus'), companyia: g('companyia'), origen: g('origen'), desti: g('desti'), num: g('num'), dataSortida: g('dataSortida'), horaSortida: g('horaSortida'), dataArribada: g('dataArribada') || g('dataSortida'), horaArribada: g('horaArribada'),
-        plataforma: g('plataforma'), equipatge: g('equipatge'), cancelFins: g('cancelFins'), notes: g('notes'), escales: escalesForm('f'),
+        plataforma: g('plataforma'), equipatge: g('equipatge'), cancelFins: g('cancelFins'), notes: g('notes'), mes: mesForm(), escales: escalesForm('f'),
         tornada: { activa: val('f_torn'), dataSortida: val('t_dataSortida'), horaSortida: val('t_horaSortida'), dataArribada: val('t_dataArribada') || val('t_dataSortida'), horaArribada: val('t_horaArribada'), num: val('t_num'), origen: val('t_origen'), desti: val('t_desti'), escales: escalesForm('t') } });
       falten([['f_origen', 'l’origen'], ['f_desti', 'la destinació'], ['f_dataSortida', 'la data de sortida']]);
       if (o.dataArribada < o.dataSortida) throw malament('L’arribada no pot ser abans de la sortida.', ['f_dataArribada']);
@@ -3386,34 +3398,36 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/passos.js?v=1798318272"></script>
-<script src="js/app-viatge.js?v=1798318272"></script>
-<script src="js/extres.js?v=1798318272"></script>
-<script src="js/llocs.js?v=1798318272"></script>
-<script src="js/diners.js?v=1798318272"></script>
-<script src="js/fotos.js?v=1798318272"></script>
-<script src="js/itinerari.js?v=1798318272"></script>
-<script src="js/idees.js?v=1798318272"></script>
-<script src="js/calendari.js?v=1798318272"></script>
-<script src="js/formes.js?v=1798318272"></script>
-<script src="js/preus.js?v=1798318272"></script>
-<script src="js/fer.js?v=1798318272"></script>
-<script src="js/escales.js?v=1798318272"></script>
-<script src="js/fusos.js?v=1798318272"></script>
-<script src="js/paisos.js?v=1798318272"></script>
-<script src="js/aerolinies.js?v=1798318272"></script>
-<script src="js/companyies.js?v=1798318272"></script>
-<script src="js/solapa.js?v=1798318272"></script>
-<script src="js/fitxa.js?v=1798318272"></script>
-<script src="js/resum.js?v=1798318272"></script>
-<script src="js/globus.js?v=1798318272"></script>
-<script src="js/pais.js?v=1798318272"></script>
-<script src="js/targetes.js?v=1798318272"></script>
-<script src="js/omplir.js?v=1798318272"></script>
-<script src="js/avui.js?v=1798318272"></script>
-<script src="js/galeria.js?v=1798318272"></script>
-<script src="js/camins.js?v=1798318272"></script>
-<script src="js/mapa.js?v=1798318272"></script>
-<script src="js/pell.js?v=1798318272"></script>
+<script src="js/passos.js?v=1798319832"></script>
+<script src="js/app-viatge.js?v=1798319832"></script>
+<script src="js/extres.js?v=1798319832"></script>
+<script src="js/llocs.js?v=1798319832"></script>
+<script src="js/diners.js?v=1798319832"></script>
+<script src="js/fotos.js?v=1798319832"></script>
+<script src="js/itinerari.js?v=1798319832"></script>
+<script src="js/idees.js?v=1798319832"></script>
+<script src="js/calendari.js?v=1798319832"></script>
+<script src="js/formes.js?v=1798319832"></script>
+<script src="js/preus.js?v=1798319832"></script>
+<script src="js/fer.js?v=1798319832"></script>
+<script src="js/escales.js?v=1798319832"></script>
+<script src="js/detalls.js?v=1798319832"></script>
+<script src="js/lloguer.js?v=1798319832"></script>
+<script src="js/fusos.js?v=1798319832"></script>
+<script src="js/paisos.js?v=1798319832"></script>
+<script src="js/aerolinies.js?v=1798319832"></script>
+<script src="js/companyies.js?v=1798319832"></script>
+<script src="js/solapa.js?v=1798319832"></script>
+<script src="js/fitxa.js?v=1798319832"></script>
+<script src="js/resum.js?v=1798319832"></script>
+<script src="js/globus.js?v=1798319832"></script>
+<script src="js/pais.js?v=1798319832"></script>
+<script src="js/targetes.js?v=1798319832"></script>
+<script src="js/omplir.js?v=1798319832"></script>
+<script src="js/avui.js?v=1798319832"></script>
+<script src="js/galeria.js?v=1798319832"></script>
+<script src="js/camins.js?v=1798319832"></script>
+<script src="js/mapa.js?v=1798319832"></script>
+<script src="js/pell.js?v=1798319832"></script>
 </body>
 </html>

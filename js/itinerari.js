@@ -35,7 +35,7 @@ function rutaIti(){
     // arribar a un lloc no vol dir quedar-s'hi: sense allotjament (o un pla un altre dia allà mateix), les nits de després queden per decidir
     if (i >= 0 && i < n) (X[i] || []).forEach(function(x){ if (String(x.ciutat || '').trim().toLowerCase() === p.c.toLowerCase()) s.push(dn(x.data)); });
     return Math.max.apply(null, s.concat(p ? [p.n2] : [])); };
-  llista('activitats').filter(function(x){ return dn(x.data) != null; }).concat(plansDesp()).sort(function(a, b){ return dn(a.data) - dn(b.data) || hm(a.hora) - hm(b.hora); }).forEach(function(x){
+  llista('activitats').filter(function(x){ return dn(x.data) != null; }).concat(plansDesp(), plansLloguer()).sort(function(a, b){ return dn(a.data) - dn(b.data) || hm(a.hora) - hm(b.hora); }).forEach(function(x){
     var d = dn(x.data), i = ara(d, x.hora ? hm(x.hora) : 1200), c = String(x.ciutat || '').trim().toLowerCase();
     if (c) P.forEach(function(p, j){ if (p.c.toLowerCase() === c && p.n1 <= d && d <= fiDe(j)) i = j; });   // un dia de viatge, a la ciutat que diu l'activitat
     posa(X, i, x); });
@@ -167,6 +167,7 @@ function filaHotel(o, p, avui){
 function inclou(o){ var L = [o.esmorzar ? 'esmorzar' : '', teRentadora(o) ? 'rentadora' : o.rentadora === 'A prop' ? 'rentadora a prop' : ''].filter(Boolean).join(' i '); return L && L[0].toUpperCase() + L.slice(1); }
 /* una activitat reservada, o una despesa d'«Activitats i entrades» */
 function filaPla(o, c, avui){
+  if (o.llog) return filaLloguer(o.llog, o.fi, avui);
   if (o.pla) return filaFer(o, c);
   var d = dn(o.data), g = o.desp, nom = o.nom || 'Activitat';
   return filaIti({ id: cardId(g ? 'G' : 'X', o.id), cl: 'k-X c-X', n: d, ic: icE(icActiv(nom)), tit: nom, avui: false,
@@ -184,12 +185,13 @@ function bitlletTram(l, sota){ var mes = l.d1 - l.d0, entre = duraT(l) || l.t.du
 function filaTram(l, avui){
   var o = l.t, mes = l.d1 - l.d0, md = modeDe(o.tipus);
   var cap = bitlletTram(l, punts([nomTram(l), [o.companyia, l.num].filter(Boolean).join(' '), mes > 0 ? 'nit a bord' : ''].concat(o.pla ? [o.est ? (o.url ? diners(o.est) : aprox(o.est)) + ' per persona' + (o.url && o.plataforma ? ' a ' + o.plataforma : '') : ''] : []).map(function(x){ return x ? esc(x) : ''; }), true));
+  if (l.llog) return filaIti({ id: idTram(l), cl: 'k-T m-' + md, n: l.d0, cap: cap, avui: false });   // amb el cotxe de lloguer: les dades són allà on es recull
   if (o.pla) return filaIti({ id: cardId('T', o.id), cl: 'k-T pla m-' + md, n: l.d0, cap: cap, avui: false,
     peu: avisSol('T', l.t, l.torn) + peuPla('T', l.t, cercaCami(l.o, l.de, l.d0, l.t.id)), fets: l.t.preu ? fet('Entre tots', diners(l.t.preu)) : '', arx: '', acc: jaReservat('T', l.t) + (l.t.url ? '<button class="chipbtn" ' + cercaCami(l.o, l.de, l.d0, l.t.id) + '>Buscar-ne un altre</button>' : '') + treuPla(l.t) });
   // en obrir-lo, només el que no surt ja al bitllet (la companyia, el número i les hores hi són)
   return filaIti({ id: cardId('T', o.id, l.torn), cl: 'k-T m-' + md, n: l.d0, cap: cap, avui: avui === l.d0,
     peu: avisSol('T', o, l.torn) + (l.torn ? '' : avisPagament('transports', o)),
-    fets: (mes > 0 && !l.h1 ? fet('Arriba', fdC(l.d1)) : '') + fetsEscales(l) + fet('Localitzador', locs(o)) + fet('Reservat a', o.plataforma) + fet('Equipatge', o.equipatge) + cancelIti(o), arx: arxIti(o), acc: parella({ k: 'T', o: o, l: l }) + editaIti('T', o, (l.o || '') + ' → ' + (l.de || '')) }); }
+    fets: (mes > 0 && !l.h1 ? fet('Arriba', fdC(l.d1)) : '') + fetsEscales(l) + fetsMes(o) + fet('Localitzador', locs(o)) + fet('Reservat a', o.plataforma) + fet('Equipatge', o.equipatge) + cancelIti(o), arx: arxIti(o), acc: parella({ k: 'T', o: o, l: l }) + editaIti('T', o, (l.o || '') + ' → ' + (l.de || '')) }); }
 
 /* ---------- un lloc: el que s'hi pot fer, tot junt ----------
    Surt tocant la foto (o el nom) d'una parada. Així a la llista no cal repetir els mateixos botons a cada lloc */

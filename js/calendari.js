@@ -12,7 +12,7 @@ function dadesCal(){ var N = rutaIti(), T = N.T || trams(), F = [], P = {}, A = 
   llista('activitats').forEach(function(x){ if (dn(x.data) != null) posa(A, dn(x.data), { id: cardId('X', x.id), nom: x.nom || 'Activitat', hora: x.hora || '', i: icActiv(x.nom), ic: x.pla ? (FER_T[x.tip] || FER_T.altres)[0] : '', s: x.pla ? [x.dur, x.est === 0 ? 'gratis' : x.est ? aprox(Math.max(1, x.est)) : ''] : [x.tipus, x.puntTrobada] }); });
   plansDesp().forEach(function(x){ posa(A, dn(x.data), { id: cardId('G', x.id), nom: x.nom, hora: x.hora, i: icActiv(x.nom), s: [] }); });
   Object.keys(A).forEach(function(n){ A[n].sort(function(a, b){ return hm(a.hora) - hm(b.hora); }); });
-  return { N: N, T: T, F: F, P: P, A: A, V: V, X: diesSol() }; }
+  return { N: N, T: T, F: F, P: P, A: A, V: V, L: lloguers(), X: diesSol() }; }
 
 var ICO_VOLA = '<svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true"><path transform="rotate(90 12 12)" fill="currentColor" d="M12 1.6c-1 0-1.7 1.2-1.7 2.8v5.1L2 14.600v2.200l8.300-2.600v5.100l-2.400 1.800v1.700l4.100-1.200 4.100 1.200v-1.700l-2.400-1.800v-5.100l8.300 2.600v-2.200l-8.300-5.100V4.400c0-1.600-.7-2.800-1.700-2.800z"/></svg>';
 /* el codi de cada ciutat als bitllets (de ciutat, quan té més d'un aeroport). Si un lloc no hi és, es posa el nom */
@@ -36,7 +36,7 @@ function icTrans(tipus){ return modeDe(tipus) === 'avio' ? ICO_VOLA : icE(tIcon(
 function sigla(c, vol){ var k = codiVol(c), n = pla(nomCurt(String(c || ''))).replace(/^(el|la|els|les|the|koh?|isla|illa|port) (?=\S{3})/, '').replace(/^l[’']/, '').replace(/[^a-z]/g, '');
   return k && (vol || k.charAt(0).toLowerCase() === n.charAt(0)) ? k : /^hochiminh/.test(n) ? 'HCM' : (n || String(c || '?')).slice(0, 3).toUpperCase(); }
 /* el bitllet d'un trajecte: d'on a on, amb què, a quina hora i quant dura (comptant el canvi d'hora). És el mateix per a tots els transports. Si se'n fan uns quants seguits (el bus i després el vaixell), van tots en un */
-function idsTrams(L){ return esc(L.map(function(l){ return cardId('T', l.t.id, l.torn); }).join('|')); }
+function idsTrams(L){ return esc(L.map(function(l){ return idTram(l); }).join('|')); }
 function bitlletCal(L, cl){ var a = L[0], z = L[L.length - 1], av = modeDe(a.t.tipus) === 'avio', c0 = sigla(a.o, av), c1 = sigla(z.de, av), mes = z.d1 - a.d0, I = [], du = duraT(L.length > 1 ? { o: a.o, de: z.de, d0: a.d0, h0: a.h0, d1: z.d1, h1: z.h1, t: a.t } : a); if (c0 === c1) c1 = String(nomCurt(z.de || '')).split(/\s+/).pop().slice(0, 3).toUpperCase();
   L.forEach(function(l){ var x = icTram(l); if (I.indexOf(x) < 0 && I.length < 2) I.push(x); });
   return '<span class="ca-bt m-' + modeDe(a.t.tipus) + ' ' + cl + (mes > 0 ? ' nit' : '') + (L.some(function(l){ return l.t.pla; }) ? ' pla' : '') + '" data-cres="' + idsTrams(L) + '"><b>' + esc(c0) + '</b><i>' + I.join('') + '</i><b>' + esc(c1) + '</b>' + (a.h0 || z.h1 || du ? '<u>' + esc(a.h0 || '') + '</u><small>' + esc(du) + '</small><u>' + esc(z.h1 || '') + (mes > 0 && z.h1 ? '<sup>+' + mes + '</sup>' : '') + '</u>' : '') + '</span>'; }
@@ -62,6 +62,7 @@ function setmanaCal(w, r, Q, avui){ var cel = '', tira = '', baix = '', fila = [
     if ((Q.P[n] || []).length) posa(k, k, '<i class="ca-h">' + ICO_CASA + '</i>');
     if (PL[k]) posa(k, k, PL[k], ' pl');
     cel += '<' + (dins ? 'button type="button" data-cdia="' + n + '" aria-expanded="' + ob + '" aria-label="' + esc(titolDia(n, Q)) + '"' : 'div aria-hidden="true"') + ' style="grid-column:' + (k + 1) + '" class="ca-d' + (dins ? '' : ' fora') + (n === avui ? ' avui' : '') + (ob ? ' ob' : '') + '"><b class="ca-n"><span>' + q.getUTCDate() + '</span>' + (xoc ? '<em class="ca-x" title="Se solapen">!</em>' : '') + (mes ? '<small>' + MO[q.getUTCMonth()] + '</small>' : '') + '</b></' + (dins ? 'button' : 'div') + '>'; }
+  Q.L.forEach(function(t){ var x = barraLloguer(t, w); if (x) posa(x.a, x.b, x.h, ' ll'); });   // un cotxe o una moto de lloguer, de punta a punta
   return '<div class="ca-s' + (tira ? '' : ' senseb') + '" data-cs="' + w + '" style="--f:' + Math.max(1, Math.max.apply(null, fila)) + '">' + cel + '<div class="ca-t" aria-hidden="true">' + tira + '</div>' + baix.replace(/<span class="ca-f/g, '<span aria-hidden="true" class="ca-f') + '</div>'; }
 /* la setmana on la franja és més ampla: allà s'hi escriu el nom */
 function onNom(f){ if (f.on == null) { var L = f.a + .5, R = f.b + .5, m = 0; for (var s = f.a - (wd(f.a) + 6) % 7; s < R; s += 7) { var am = Math.min(R, s + 7) - Math.max(L, s); if (am > m + .01) { m = am; f.on = s; } } } return f.on; }
@@ -145,8 +146,9 @@ function llocDia(n, Q){ var P = Q.N.filter(function(x){ return x.t === 'parada' 
 function titolDia(n, Q){ var L = llocDia(n, Q), d = dd(n); return DW[(wd(n) + 6) % 7][1] + ' ' + llarga(n).replace(/ de \d{4}$/, '') + (L.nom ? ': ' + L.nom : '') + ((Q.A[n] || []).length ? ', ' + plural(Q.A[n].length, 'pla', 'plans') : '') + (Q.X && Q.X[n] ? ', hi ha un solapament' : ''); }
 function calaix(n, Q){ Q = Q || dadesCal(); var r = rang(), L = llocDia(n, Q), E = [], nit = function(b){ return b.de <= n && n < b.a; };
   Q.T.forEach(function(l){ var t = String(l.t.tipus || 'Trajecte').split('/')[0].trim(); if (/^altres?$/i.test(t)) t = 'Trajecte';
-    if (l.d0 === n) E.push({ h: l.hs || 1, cl: 'm-' + modeDe(l.t.tipus), ic: icTram(l), t: t + ' a ' + (l.de || '?'), hora: l.h0 ? esc(l.h0) + (l.h1 ? ' – ' + esc(l.h1) + (l.d1 > n ? '<sup>+' + (l.d1 - n) + '</sup>' : '') : '') : '', s: [duraT(l), [l.t.companyia, l.num].filter(Boolean).join(' '), textEscales(l), l.t.pla ? 'per reservar' : ''], id: cardId('T', l.t.id, l.torn), sol: avisSol('T', l.t, l.torn) });
-    else if (l.d1 === n && l.d0 < n) E.push({ h: l.h1 ? hm(l.h1) : 600, cl: 'm-' + modeDe(l.t.tipus), ic: icTram(l), t: 'Arribada a ' + l.de, hora: esc(l.h1 || ''), s: [t + ' ' + deN(l.o)], id: cardId('T', l.t.id, l.torn) }); });
+    if (l.d0 === n) E.push({ h: l.hs || 1, cl: 'm-' + modeDe(l.t.tipus), ic: icTram(l), t: t + ' a ' + (l.de || '?'), hora: l.h0 ? esc(l.h0) + (l.h1 ? ' – ' + esc(l.h1) + (l.d1 > n ? '<sup>+' + (l.d1 - n) + '</sup>' : '') : '') : '', s: [duraT(l), [l.t.companyia, l.num].filter(Boolean).join(' '), textEscales(l), l.t.pla ? 'per reservar' : ''], id: idTram(l), sol: avisSol('T', l.t, l.torn) });
+    else if (l.d1 === n && l.d0 < n) E.push({ h: l.h1 ? hm(l.h1) : 600, cl: 'm-' + modeDe(l.t.tipus), ic: icTram(l), t: 'Arribada a ' + l.de, hora: esc(l.h1 || ''), s: [t + ' ' + deN(l.o)], id: idTram(l) }); });
+  aLloguer(n).forEach(function(x){ E.push({ h: x.h, cl: 'm-carretera', ic: icTram({ t: x.t }), t: x.tit, hora: esc(x.hora), s: x.s, id: x.id }); });
   llista('allotjaments').forEach(function(a){ var e = dn(a.entrada), s = dn(a.sortida); if (e == null || s == null || n < e || n > s) return; var fi = n === s; E.push({ h: fi ? 0 : 1400, ic: icE(a.pla ? '🌙' : aIcon(a.tipus)), cl: 'c-A', t: a.nom || 'Allotjament', s: [fi ? 'Sortida' : n === e ? 'Entrada, ' + nitsT(s - e) : 'Hi dormiu', a.pla ? 'per reservar' : ''], id: cardId('A', a.id), sol: fi ? '' : avisSol('A', a) }); });
   (Q.A[n] || []).forEach(function(a){ E.push({ h: a.hora ? hm(a.hora) : 720, ic: icE(a.ic || a.i), cl: 'c-X', t: a.nom, hora: esc(a.hora), s: a.s, id: a.id }); });
   var G = despesesDia().filter(function(g){ return dn(g.data) === n && subDe(g).sub !== 'entrades'; }), sg = G.reduce(function(a, g){ return a + (g.eur || 0); }, 0); if (G.length) E.push({ h: 1500, ic: icE('💶'), t: plural(G.length, 'despesa', 'despeses'), hora: eur(sg), s: ['entre tots'], tab: 'desp' });
