@@ -153,7 +153,7 @@ function menuDesfer(t){
   document.body.appendChild(d);
   d.addEventListener('click', function(e){ if (e.target === d) d.remove(); var a = e.target.closest('[data-a]'); if (!a) return; d.remove();
     if (a.dataset.a === 'v') veureFitxer(comp, nom);
-    else confirmar('Segur que vols desfer ' + qui + '? El comprovant s’esborrarà i tornarà a quedar pendent.', 'Desfer', function(){
+    else confirmar('Segur que vols desfer ' + qui + '? Tornarà a quedar pendent.', 'Desfer', function(){
       var y = window.scrollY; guardant(true);
       call('webDesfer', { k: p[0], id: p[1], ri: +p[2], qui: p[3], mov: p[2][0] === 'c' ? p[2].split('~').pop() : '' }).then(function(dd){ D = dd; VER = JSON.stringify(dd); guardant(false); pintar(); window.scrollTo(0, y); toast('Pagament desfet'); })
         .catch(function(e){ treuPantalla(false); pastillaDesant(false); toast(e.message); }); }); });

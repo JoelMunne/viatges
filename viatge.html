@@ -2946,6 +2946,13 @@ body.tancat #main{view-transition-name:requadre}
 .iti-canc{margin:18px 0 0;text-align:center}.iti-canc .linkbtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;color:var(--muted);font-weight:600;font-size:15px}.iti-canc .chv{transform:rotate(-90deg)}
 .btn.del.amb-clau{background:#F1F3F2;color:var(--muted)}
 @media (min-width:1025px){.sheet.canc{width:min(560px,100%)}}
+
+/* =================== PAPERERA, ALS AJUSTOS =================== */
+.pps{list-style:none;margin:0;padding:0}.pp{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #EDF1EE;transition:opacity .24s,transform .24s}.pp:first-child{border-top:0;padding-top:4px}.pp.fora{opacity:0;transform:translateX(16px)}
+.pp>i:first-child{--br:14px;flex:none;width:44px;height:44px;border-radius:14px;font-style:normal}.pp>.rv-ic .gl{width:24px;height:24px}.pp-t{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px}.pp-t b,.pp-v{font:650 15.5px/1.3 var(--body);color:var(--ink);overflow-wrap:anywhere}.pp-v{padding:0;border:0;background:none;text-align:left;text-decoration:underline;text-decoration-color:#B9C4CD;text-underline-offset:3px;cursor:pointer}
+.pp-t small{max-width:100%;font-size:13.5px;line-height:1.38;color:var(--muted)}.pp-e{margin-top:4px;font-style:normal;font-size:13.5px;line-height:1.38;color:var(--rose)}.pp-e:empty{display:none}
+.chipbtn.pp-r{flex:none;min-height:40px;padding:0 14px;border-color:transparent;background:var(--jade-l);color:#0A6F60;font-weight:700}.chipbtn.pp-r:disabled{opacity:.6}
+.pp-peu{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 0;padding-top:8px;border-top:1px solid #EDF1EE;font-size:13.5px;color:var(--muted)}.pp-peu .linkbtn{min-height:44px;color:var(--rose);font-weight:650}
 </style>
 </head>
 <body class="obrint">
@@ -2982,11 +2989,11 @@ try { var _id = decodeURIComponent(location.hash.slice(1)).toLowerCase(), _s = (
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798327059"></script>
-<script src="js/icones.js?v=1798327059"></script>
-<script src="js/monedes.js?v=1798327059"></script>
-<script src="js/portada.js?v=1798327059"></script>
-<script src="js/servidor.js?v=1798327059"></script>
+<script src="js/comu.js?v=1798328062"></script>
+<script src="js/icones.js?v=1798328062"></script>
+<script src="js/monedes.js?v=1798328062"></script>
+<script src="js/portada.js?v=1798328062"></script>
+<script src="js/servidor.js?v=1798328062"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -3417,49 +3424,50 @@ function desar(tard){
 function eliminar(){ var k0 = FRM.k, id0 = FRM.o.id;
   if (demanaProp(k0, trobaD(k0, id0) || FRM.o, 'Eliminar', function(){ var x = trobaD(k0, id0); if (x) formulari(k0, x); })) return;
   if (!FRM.o.pla && (FRM.o.reserves || []).some(function(r){ return num(r.preu) > 0 || r.localitzador; })) { cancelarOEliminar(FRM.k, FRM.o, eliminarJa); return; }
-  confirmar('Segur que vols eliminar-ho? S’esborrarà per a tothom i no es pot desfer.', 'Eliminar', eliminarJa);
+  confirmar('Eliminar-ho per a tothom? ' + papAvis(), 'Eliminar', eliminarJa);
 }
 function eliminarJa(){
   var b = $('#del'); b.disabled = true; b.textContent = 'Eliminant…';
   guardant(true);
-  call('webEliminar', FRM.k, FRM.o.id).then(function(d){ D = d; VER = JSON.stringify(d); guardant(false); tancar(); pintar(); toast('Eliminat'); })
+  call('webEliminar', FRM.k, FRM.o.id).then(function(d){ D = d; VER = JSON.stringify(d); guardant(false); tancar(); pintar(); toast(papFet('Eliminat')); })
     .catch(function(e){ treuPantalla(false); pastillaDesant(false); $('#err').textContent = 'No s’ha pogut eliminar: ' + e.message; b.disabled = false; b.textContent = 'Eliminar'; });
 }
 
 </script>
-<script src="js/passos.js?v=1798327059"></script>
-<script src="js/app-viatge.js?v=1798327059"></script>
-<script src="js/extres.js?v=1798327059"></script>
-<script src="js/llocs.js?v=1798327059"></script>
-<script src="js/diners.js?v=1798327059"></script>
-<script src="js/fotos.js?v=1798327059"></script>
-<script src="js/itinerari.js?v=1798327059"></script>
-<script src="js/idees.js?v=1798327059"></script>
-<script src="js/calendari.js?v=1798327059"></script>
-<script src="js/formes.js?v=1798327059"></script>
-<script src="js/preus.js?v=1798327059"></script>
-<script src="js/fer.js?v=1798327059"></script>
-<script src="js/escales.js?v=1798327059"></script>
-<script src="js/detalls.js?v=1798327059"></script>
-<script src="js/lloguer.js?v=1798327059"></script>
-<script src="js/fusos.js?v=1798327059"></script>
-<script src="js/paisos.js?v=1798327059"></script>
-<script src="js/aerolinies.js?v=1798327059"></script>
-<script src="js/companyies.js?v=1798327059"></script>
-<script src="js/solapa.js?v=1798327059"></script>
-<script src="js/fitxa.js?v=1798327059"></script>
-<script src="js/fitxers.js?v=1798327059"></script>
-<script src="js/cancellar.js?v=1798327059"></script>
-<script src="js/cobertes.js?v=1798327059"></script>
-<script src="js/resum.js?v=1798327059"></script>
-<script src="js/globus.js?v=1798327059"></script>
-<script src="js/pais.js?v=1798327059"></script>
-<script src="js/targetes.js?v=1798327059"></script>
-<script src="js/omplir.js?v=1798327059"></script>
-<script src="js/avui.js?v=1798327059"></script>
-<script src="js/galeria.js?v=1798327059"></script>
-<script src="js/camins.js?v=1798327059"></script>
-<script src="js/mapa.js?v=1798327059"></script>
-<script src="js/pell.js?v=1798327059"></script>
+<script src="js/passos.js?v=1798328062"></script>
+<script src="js/app-viatge.js?v=1798328062"></script>
+<script src="js/extres.js?v=1798328062"></script>
+<script src="js/llocs.js?v=1798328062"></script>
+<script src="js/diners.js?v=1798328062"></script>
+<script src="js/fotos.js?v=1798328062"></script>
+<script src="js/itinerari.js?v=1798328062"></script>
+<script src="js/idees.js?v=1798328062"></script>
+<script src="js/calendari.js?v=1798328062"></script>
+<script src="js/formes.js?v=1798328062"></script>
+<script src="js/preus.js?v=1798328062"></script>
+<script src="js/fer.js?v=1798328062"></script>
+<script src="js/escales.js?v=1798328062"></script>
+<script src="js/detalls.js?v=1798328062"></script>
+<script src="js/lloguer.js?v=1798328062"></script>
+<script src="js/fusos.js?v=1798328062"></script>
+<script src="js/paisos.js?v=1798328062"></script>
+<script src="js/aerolinies.js?v=1798328062"></script>
+<script src="js/companyies.js?v=1798328062"></script>
+<script src="js/solapa.js?v=1798328062"></script>
+<script src="js/fitxa.js?v=1798328062"></script>
+<script src="js/fitxers.js?v=1798328062"></script>
+<script src="js/cancellar.js?v=1798328062"></script>
+<script src="js/paperera.js?v=1798328062"></script>
+<script src="js/cobertes.js?v=1798328062"></script>
+<script src="js/resum.js?v=1798328062"></script>
+<script src="js/globus.js?v=1798328062"></script>
+<script src="js/pais.js?v=1798328062"></script>
+<script src="js/targetes.js?v=1798328062"></script>
+<script src="js/omplir.js?v=1798328062"></script>
+<script src="js/avui.js?v=1798328062"></script>
+<script src="js/galeria.js?v=1798328062"></script>
+<script src="js/camins.js?v=1798328062"></script>
+<script src="js/mapa.js?v=1798328062"></script>
+<script src="js/pell.js?v=1798328062"></script>
 </body>
 </html>

@@ -72,7 +72,7 @@ SERV.webDespesa = function(o){
         if (o.pagador !== v.pagador) throw new Error(jaPagat.join(', ') + ha + v.pagador + '. Per canviar qui ho ha pagat, el propietari del viatge ha de desfer abans aquests pagaments.');
         var treu = jaPagat.filter(function(m){ return entre.indexOf(m) < 0; });
         if (treu.length) throw new Error('No es pot treure ' + treu.join(', ') + ': ja ha pagat la seva part. El propietari del viatge ha de desfer abans el pagament.'); }
-      var arxius = ((v && v.arxius) || []).filter(function(a){ if (treureF.indexOf(a.id) >= 0) { fora.push(a.id); return false; } return true; }).concat(pujats);
+      var trets = [], arxius = ((v && v.arxius) || []).filter(function(a){ if (treureF.indexOf(a.id) >= 0) { trets.push(a); return false; } return true; }).concat(pujats);
       var nou = { tipus: tipus, data: /^\d{4}-\d{2}-\d{2}$/.test(o.data || '') ? o.data : SV.avui(), concepte: String(o.concepte || '').trim().slice(0, 120),
         categoria: subsG(S).some(function(c){ return c.sub === o.categoria; }) ? o.categoria : (subsG(S)[0] || {}).sub || 'altres', ciutat: String(o.ciutat || '').trim().slice(0, 80),
         quant: q, moneda: mon, canvi: canvi, eur: Math.round(q / canvi * 100) / 100, pagador: o.pagador, entre: entre, arxius: arxius };
@@ -84,7 +84,7 @@ SERV.webDespesa = function(o){
           entre.forEach(function(m){ if (m !== o.pagador) nou.estats[m] = jaPagat.indexOf(m) >= 0 ? 'pagat' : 'pendent'; }); }
         else if (jaPagat.length) { nou.estats = {}; jaPagat.forEach(function(m){ nou.estats[m] = 'pagat'; }); }
         if (jaPagat.length && v.comprovants) nou.comprovants = v.comprovants; }
-      if (v) { nou.id = v.id; nou.creat = v.creat; L[L.indexOf(v)] = nou; }
+      if (v) { nou.id = v.id; nou.creat = v.creat; L[L.indexOf(v)] = nou; trets.forEach(function(a){ fora = fora.concat(SV.guarda(S, 'fitxer', a, { k: 'despeses', id: v.id, nom: titolDe('despeses', nou) })); }); }
       else { nou.id = nouIdG(S, 'despeses', 'G'); nou.creat = new Date().toISOString(); L.push(nou); }
       if (mon !== base) { S.config.canvis = S.config.canvis || {}; S.config.canvis[mon] = canvi; }
     }).then(function(){ VIATGE.esborrar(fora); return SV.copia(VIATGE.estat); })
@@ -92,8 +92,7 @@ SERV.webDespesa = function(o){
   });
 };
 SERV.webEliminarDespesa = function(id){ var fora = [];
-  return VIATGE.canviar(function(S){ var o = elementG(S, 'despeses', id); SV.nomesProp('despeses', o, o.tipus === 'liquidacio' ? 'treure aquest pagament' : 'eliminar aquesta despesa'); fora = (o.arxius || []).map(function(a){ return a.id; });
-    Object.keys(o.comprovants || {}).forEach(function(m){ (o.comprovants[m] || []).forEach(function(c){ if (c.id) fora.push(c.id); }); }); S.despeses.splice(S.despeses.indexOf(o), 1); })
+  return VIATGE.canviar(function(S){ var o = elementG(S, 'despeses', id); SV.nomesProp('despeses', o, o.tipus === 'liquidacio' ? 'treure aquest pagament' : 'eliminar aquesta despesa'); fora = SV.guarda(S, 'despeses', o); S.despeses.splice(S.despeses.indexOf(o), 1); })
     .then(function(){ VIATGE.esborrar(fora); return SV.copia(VIATGE.estat); }); };
 
 /* =================== COMPTES =================== */
@@ -644,7 +643,7 @@ function formDespesa(g, liq, sub0, pla0){
     if (TAB === 'desp') { posaVista(liqM ? 'deutes' : 'llista'); if (!liqM && TG_TANC[o.categoria]) { delete TG_TANC[o.categoria]; memo('tgT', JSON.stringify(TG_TANC)); } }   // en desar es veu on ha quedat
     Promise.all(nous.map(function(f){ return reduirImatge(f); })).then(function(fx){ o.fitxersNous = fx;
       return desarAmb(call('webDespesa', o), liqM ? 'Apuntat: diners tornats' : 'Despesa desada'); }).catch(function(){ b.disabled = false; b.textContent = 'Desar'; }); };
-  if (g) $('#g_del').onclick = function(){ if (demanaProp('despeses', g, 'Eliminar', function(){ var x = trobaD('despeses', g.id); if (x) formDespesa(x); })) return; confirmar('Eliminar aquesta despesa' + ((g.arxius || []).length ? ' i el seu tiquet' : '') + '? Els comptes es tornaran a calcular.', 'Eliminar', function(){ desarAmb(call('webEliminarDespesa', g.id), 'Despesa eliminada').catch(function(){}); }); };
+  if (g) $('#g_del').onclick = function(){ if (demanaProp('despeses', g, 'Eliminar', function(){ var x = trobaD('despeses', g.id); if (x) formDespesa(x); })) return; confirmar('Eliminar aquesta despesa' + ((g.arxius || []).length ? ' i el seu tiquet' : '') + '? Els comptes es tornaran a calcular. ' + papAvis(true), 'Eliminar', function(){ desarAmb(call('webEliminarDespesa', g.id), papFet('Despesa eliminada')).catch(function(){}); }); };
 }
 
 /* =================== CLICS =================== */

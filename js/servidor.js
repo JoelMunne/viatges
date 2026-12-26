@@ -77,7 +77,7 @@ var SERV = {
         if (vell && vell.cancellada) throw new Error('Aquesta reserva s’ha cancel·lat. Per editar-la, primer s’ha de recuperar.');
         var id = vell ? vell.id : SV.nouId(S, k), M = S.config.membres || [], RV = (vell && vell.reserves) || [], usats = {};
         var nou = SV.copia(o); ['fitxersNous', 'factures', 'treure', 'admin', 'l', 'estatPagament'].forEach(function(x){ delete nou[x]; }); nou.id = id;
-        var arx = ((vell && vell.arxius) || []).filter(function(f){ if (treure.indexOf(f.url) >= 0) { fora.push(f.id); return false; } return true; });
+        var trets = [], arx = ((vell && vell.arxius) || []).filter(function(f){ if (treure.indexOf(f.url) >= 0) { trets.push(f); return false; } return true; });
         pujats.forEach(function(p){ arx.push({ id: p.fid, nom: id + ' - ' + p.nom, url: 'f:' + p.fid, ri: 0, mime: p.mime }); });
         nou.arxius = arx;
         var hanPagat = function(rv){ return M.filter(function(m){ return m !== rv.pagador && (rv.estats || {})[m] === 'pagat'; }); }, diu = function(L2){ return L2.join(', ') + (L2.length === 1 ? ' ja ha' : ' ja han') + ' pagat la seva part a '; };
@@ -103,6 +103,7 @@ var SERV = {
         if (vell) { nou.saldada = vell.saldada; nou.difComp = vell.difComp; }
         if (nou.reserves.length < 2) { if (nou.difComp) fora.push(nou.difComp.id); delete nou.difComp; delete nou.saldada; delete nou.igual; }
         if (vell) L[L.indexOf(vell)] = nou; else L.push(nou);
+        trets.forEach(function(f){ fora = fora.concat(SV.guarda(S, 'fitxer', f, { k: k, id: id, nom: titolDe(k, nou) })); });
         SV.colorsNous(S); idFinal = id;
       }).then(function(){ VIATGE.esborrar(fora); return { id: idFinal, dades: SV.copia(VIATGE.estat) }; })
         .catch(function(e){ VIATGE.esborrar(pujats.concat(factures.filter(Boolean)).map(function(p){ return p.fid; })); throw e; });
@@ -110,7 +111,7 @@ var SERV = {
   },
 
   webEliminar: function(k, id){ var fora = [];
-    return VIATGE.canviar(function(S){ potEditarS(S); var o = SV.item(S, k, id); SV.nomesProp(k, o, 'eliminar aquesta reserva'); fora = SV.arxiusItem(o); S[k].splice(S[k].indexOf(o), 1); })
+    return VIATGE.canviar(function(S){ potEditarS(S); var o = SV.item(S, k, id); SV.nomesProp(k, o, 'eliminar aquesta reserva'); fora = SV.guarda(S, k, o); S[k].splice(S[k].indexOf(o), 1); })
       .then(function(){ VIATGE.esborrar(fora); return SV.copia(VIATGE.estat); }); },
 
   webEstats: function(){ throw new Error('Ja no es fa servir.'); },
@@ -146,7 +147,7 @@ var SERV = {
   webDesfer: function(p){
     if (!CREADOR) throw new Error('Només el propietari del viatge ho pot desfer.');
     var fora = [];
-    return VIATGE.canviar(function(S){
+    return VIATGE.canviar(function(S){ fora = SV.pagamentDesfet(S, p) || [];
       if (p.k === 'despeses') { var g = elementG(S, 'despeses', p.id); if (!g.estats || g.estats[p.qui] !== 'pagat') throw new Error('Aquest pagament ja no consta.');
         if (g.pagament === 'comprovant') g.estats[p.qui] = 'pendent'; else delete g.estats[p.qui];
         ((g.comprovants || {})[p.qui] || []).forEach(function(c){ fora.push(c.id); }); if (g.comprovants) delete g.comprovants[p.qui]; return; }
@@ -195,13 +196,13 @@ var SERV = {
         // canviar el nom: a la llista, a qui va a cada reserva, als pagadors i als comprovants
         Object.keys(P.noms || {}).forEach(function(vell){ var nou = String(P.noms[vell] || '').trim(); if (!nou || nou === vell || M.indexOf(vell) < 0) return;
           if (M.indexOf(nou) >= 0) throw new Error('Ja hi ha algú que es diu ' + nou + '.');
-          M[M.indexOf(vell)] = nou;
-          totes.forEach(function(o){ (o.reserves || []).forEach(function(r){
+          M[M.indexOf(vell)] = nou; SV.renomPap(S, vell, nou);
+          totes.concat(SV.dePap(S, 'reserves')).forEach(function(o){ (o.reserves || []).forEach(function(r){
             if (r.pagador === vell) r.pagador = nou;
             if (r.estats && vell in r.estats) { r.estats[nou] = r.estats[vell]; delete r.estats[vell]; }
             if (r.comprovants && r.comprovants[vell]) { r.comprovants[nou] = r.comprovants[vell]; delete r.comprovants[vell]; } });
             ((o.cancellada || {}).movs || []).forEach(function(x){ if (x.m === vell) x.m = nou; }); });
-          (S.despeses || []).forEach(function(g){ if (g.pagador === vell) g.pagador = nou; g.entre = (g.entre || []).map(function(x){ return x === vell ? nou : x; });
+          (S.despeses || []).concat(SV.dePap(S, 'despeses')).forEach(function(g){ if (g.pagador === vell) g.pagador = nou; g.entre = (g.entre || []).map(function(x){ return x === vell ? nou : x; });
             ['parts', 'estats', 'comprovants'].forEach(function(k){ if (g[k] && vell in g[k]) { g[k][nou] = g[k][vell]; delete g[k][vell]; } }); });
           (S.tasques || []).forEach(function(t){ if (t.qui === vell) t.qui = nou; if (t.fets && vell in t.fets) { t.fets[nou] = t.fets[vell]; delete t.fets[vell]; } }); });
         // afegir: entra a totes les reserves (a la primera de cada una) o a cap

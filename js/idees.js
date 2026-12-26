@@ -173,7 +173,7 @@ function textIdea(f, o){ var n = membres().length || 1, v = function(p){ return 
 /* ---------- posar-la a l'itinerari: queda com a «per reservar» i no compta als diners fins que es reserva de debò ---------- */
 SERV.webPlans = function(L, treu, llocs){ return VIATGE.canviar(function(S){ potEditarS(S);
     (llocs || []).forEach(function(x){ S.llocs = S.llocs || {}; var k = String(x.clau).trim().toLowerCase().slice(0, 200); if (k && !S.llocs[k]) S.llocs[k] = { lat: Math.round(x.lat * 1e5) / 1e5, lon: Math.round(x.lon * 1e5) / 1e5, nom: String(x.nom || '').slice(0, 160) }; });
-    if (treu) ['transports', 'allotjaments', 'activitats'].forEach(function(k){ S[k] = (S[k] || []).filter(function(o){ return !(o.pla && treu.indexOf(o.id) >= 0); }); });
+    if (treu) ['transports', 'allotjaments', 'activitats'].forEach(function(k){ S[k] = (S[k] || []).filter(function(o){ var fora = o.pla && treu.indexOf(o.id) >= 0; if (fora && !(L || []).length) SV.guarda(S, k, o); return !fora; }); });
     (L || []).forEach(function(x){ var k = x.k; if (!SV.pref[k]) return; S[k] = S[k] || []; var o = SV.copia(x.o); o.id = SV.nouId(S, k); o.pla = 1; o.reserves = []; o.arxius = []; S[k].push(o); }); SV.colorsNous(S); })
   .then(function(){ return SV.copia(VIATGE.estat); }); };
 function posaIdea(f, o){ var tip = function(m){ return { Vaixell: 'Vaixell / ferri', Minibus: 'Minibus / transfer', Taxi: 'Minibus / transfer' }[m] || m; }, L = [], ll = [];

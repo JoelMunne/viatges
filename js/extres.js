@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798327059';   // la posa build.py
+var VW_VERSIO = '1798328062';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -19,15 +19,16 @@ SERV.webNota = function(o){
       var L = S.notes = S.notes || [], titol = String(o.titol || '').trim().slice(0, 120), text = String(o.text || '').slice(0, 20000);
       if (!titol) throw new Error('Posa-li un títol.');
       var v = o.id ? elementG(S, 'notes', o.id) : null;
-      var arx = ((v && v.arxius) || []).filter(function(a){ if (treure.indexOf(a.id) >= 0) { fora.push(a.id); return false; } return true; }).concat(pujats);
+      var trets = [], arx = ((v && v.arxius) || []).filter(function(a){ if (treure.indexOf(a.id) >= 0) { trets.push(a); return false; } return true; }).concat(pujats);
       var nou = { id: v ? v.id : nouIdG(S, 'notes', 'N'), titol: titol, text: text, arxius: arx, creat: v ? v.creat : new Date().toISOString(), actualitzat: new Date().toISOString() };
       if (v) L[L.indexOf(v)] = nou; else L.push(nou);
+      trets.forEach(function(a){ fora = fora.concat(SV.guarda(S, 'fitxer', a, { k: 'notes', id: nou.id, nom: titol })); });
     }).then(function(){ VIATGE.esborrar(fora); return SV.copia(VIATGE.estat); })
       .catch(function(e){ VIATGE.esborrar(pujats.map(function(p){ return p.id; })); throw e; });
   });
 };
 SERV.webEliminarNota = function(id){ var fora = [];
-  return VIATGE.canviar(function(S){ var o = elementG(S, 'notes', id); fora = (o.arxius || []).map(function(a){ return a.id; }); S.notes.splice(S.notes.indexOf(o), 1); })
+  return VIATGE.canviar(function(S){ var o = elementG(S, 'notes', id); fora = SV.guarda(S, 'notes', o); S.notes.splice(S.notes.indexOf(o), 1); })
     .then(function(){ VIATGE.esborrar(fora); return SV.copia(VIATGE.estat); }); };
 
 /* =================== utilitats de la pàgina =================== */
@@ -107,7 +108,7 @@ function formNota(n){
     Promise.all(nous.map(function(f){ return reduirImatge(f); })).then(function(fx){
       return desarAmb(call('webNota', { id: n ? n.id : '', titol: val('n_tit'), text: $('#n_text').value, fitxersNous: fx, treure: treure }), 'Nota desada'); })
       .catch(function(){ b.disabled = false; b.textContent = 'Desar'; }); };
-  if (n) $('#n_del').onclick = function(){ confirmar('Eliminar aquesta nota' + ((n.arxius || []).length ? ' i els seus arxius' : '') + '?', 'Eliminar', function(){ desarAmb(call('webEliminarNota', n.id), 'Nota eliminada').catch(function(){}); }); };
+  if (n) $('#n_del').onclick = function(){ confirmar('Eliminar aquesta nota' + ((n.arxius || []).length ? ' i els seus arxius' : '') + '? ' + papAvis(true), 'Eliminar', function(){ desarAmb(call('webEliminarNota', n.id), papFet('Nota eliminada')).catch(function(){}); }); };
 }
 
 document.addEventListener('click', function(ev){ var t = ev.target.closest('[data-nedit]'); if (!t || !D) return;
@@ -514,7 +515,7 @@ function pastillaDesant(on){ var e = $('#desant');
 var PANT = null;   // { e: la pantalla, t0: quan ha sortit, vist: ja hi ha el canvi a sota, fet: ja és al servidor, msg }
 function treuPantalla(lent){ var p = PANT; if (!p) { guardantPle(false); return; } PANT = null; clearTimeout(p.t); if (!lent) { p.e.remove(); return; } p.e.classList.add('fora'); setTimeout(function(){ p.e.remove(); }, 230); }
 function acabaPantalla(){ var p = PANT; if (!p || p.fet) return; p.fet = true; clearTimeout(p.t);
-  p.t = setTimeout(function(){ if (PANT !== p) return; p.e.classList.add('fet'); p.e.querySelector('b').textContent = p.msg || 'Desat'; p.t = setTimeout(function(){ if (PANT === p) treuPantalla(true); }, 850); }, Math.max(0, 650 - (Date.now() - p.t0))); }
+  p.t = setTimeout(function(){ if (PANT !== p) return; p.e.classList.add('fet'); p.e.querySelector('b').textContent = p.msg || 'Desat'; p.t = setTimeout(function(){ if (PANT === p) treuPantalla(true); }, Math.max(850, 42 * (p.msg || '').length)); }, Math.max(0, 650 - (Date.now() - p.t0))); }
 guardant = function(on){
   if (on) { if (PANT) treuPantalla(false); guardantPle(true); var p = PANT = { e: $('#saving'), t0: Date.now() };
     p.e.onclick = function(){ if (PANT !== p || !p.vist) return; if (!p.fet) pastillaDesant(true); treuPantalla(true); }; return; }
@@ -600,6 +601,7 @@ var CFG_GRUPS = [
   { k: 'gen', c: '#E58E1A', ic: '🧳', t: 'El viatge', d: 'Nom, dates i foto de portada', s: ['Viatge', 'Foto de portada'] },
   { k: 'grup', c: '#0E8C7A', ic: '👥', t: 'Persones del grup', d: 'Canviar noms, afegir o treure gent', s: ['Persones del grup'] },
   { k: 'pag', c: '#2E8B57', ic: '💶', t: 'Pagaments', d: 'Moneda, comprovants i qui edita', s: ['Opcions del viatge'] },
+  { k: 'pap', c: '#5E6B7E', ic: '🗑️', t: 'Paperera', d: function(){ return papDesc(); }, s: ['Paperera'] },
   { k: 'desp', c: '#C8364F', ic: '🍜', t: 'Tipus de despesa', d: 'Menjar, taxis, entrades, compres…', s: ['Tipus de despesa'] },
   { k: 'tt', c: '#3B6FD1', ic: '✈️', t: 'Tipus de transport', d: 'Vol, bus, tren, vaixell…', s: ['Tipus de transport'] },
   { k: 'ta', c: '#0E8C7A', ic: '🏨', t: 'Tipus d’allotjament', d: 'Hotel, hostal, apartament…', s: ['Tipus d’allotjament'] },
@@ -619,7 +621,7 @@ function ordenarConfig(sh){
     meus.sort(function(a, b){ var ia = function(x){ var t = x.querySelector('h3').textContent.trim(); for (var i = 0; i < g.s.length; i++) if (t.indexOf(g.s[i]) === 0) return i; return 99; }; return ia(a) - ia(b); });
     if (!meus.length) return; usats = usats.concat(meus);
     var d = document.createElement('details'); d.className = 'cfgg' + (g.perill ? ' perill' : ''); d.dataset.k = g.k; if (CFG_OBERTS[g.k]) d.open = true;
-    d.innerHTML = '<summary><span class="cg-ic" style="--c:' + (g.c || '#0E8C7A') + '" aria-hidden="true">' + icE(g.ic) + '</span><span class="cg-t"><b>' + esc(g.t) + '</b><small>' + esc(g.d) + '</small></span>' + CHEV + '</summary><div class="cg-cos"></div>';
+    d.innerHTML = '<summary><span class="cg-ic" style="--c:' + (g.c || '#0E8C7A') + '" aria-hidden="true">' + icE(g.ic) + '</span><span class="cg-t"><b>' + esc(g.t) + '</b><small>' + esc(typeof g.d === 'function' ? g.d() : g.d) + '</small></span>' + CHEV + '</summary><div class="cg-cos"></div>';
     var cos = d.querySelector('.cg-cos');
     meus.forEach(function(x, i){ if (!i && (meus.length === 1 || g.k === 'gen')) { var h = x.querySelector('h3'); if (h) h.classList.add('cg-amaga'); } cos.appendChild(x); });   // el títol que ja diu el grup no es repeteix
     d.addEventListener('toggle', function(){ if (d.open) CFG_OBERTS[g.k] = 1; else delete CFG_OBERTS[g.k]; });
@@ -630,7 +632,7 @@ function ordenarConfig(sh){
   /* si hi ha un error en desar, s'obre el grup on és el camp */
   sh.addEventListener('invalid', function(e){ var d = e.target.closest('details.cfgg'); if (d) d.open = true; }, true);
 }
-new MutationObserver(function(){ var sh = document.querySelector('#modal .sheet[aria-label="Configuració"]'); if (sh) { seccionsTipus(sh); ordenarConfig(sh); } else CFG_OBERTS = {}; /* en tornar a entrar, tot tancat */ }).observe($('#modal'), { childList: true, subtree: true });
+new MutationObserver(function(){ var sh = document.querySelector('#modal .sheet[aria-label="Configuració"]'); if (sh) { seccionsTipus(sh); seccioPaperera(sh); ordenarConfig(sh); } else CFG_OBERTS = {}; /* en tornar a entrar, tot tancat */ }).observe($('#modal'), { childList: true, subtree: true });
 
 /* =================== ZOOM AMB DOS DITS =================== */
 /* la pàgina sencera no fa zoom (si no, també s'amplien les barres de dalt i de baix) */
