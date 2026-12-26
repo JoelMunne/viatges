@@ -1,6 +1,6 @@
 /* =================== UNA RESERVA, SOLA ===================
-   Al calendari, en tocar un bitllet, un allotjament o una activitat s'obre només aquella reserva, amb tot el que se'n sap (en tocar el dia, el pla del dia).
-   El contingut és el mateix que hi ha a l'itinerari: les files de l'itinerari diuen què s'hi ha de posar i aquí es munta en una finestra */
+   Al calendari i a l'itinerari, en tocar un bitllet, un allotjament o una activitat s'obre només aquella reserva, amb tot el que se'n sap (al calendari, en tocar el dia, el pla del dia).
+   Què s'hi ha de posar ho diuen les files de l'itinerari (filaTram, filaHotel, filaPla…); aquí es munta en una finestra */
 var FILA_NUA = false, filaItiAbans = filaIti;
 filaIti = function(f){ return FILA_NUA ? f : filaItiAbans(f); };
 function filaNua(fn){ FILA_NUA = true; try { return fn(); } finally { FILA_NUA = false; } }
@@ -24,16 +24,16 @@ function obreReserva(I){ var R = I.map(reservaDe).filter(Boolean); if (!R.length
   var tit = sol ? a.tit : a.k === 'T' ? nomCurt((trams().filter(function(l){ return idTram(l) === I[0]; })[0] || {}).o || '') + ' → ' + nomCurt(z.foto || '') : a.k === 'A' ? 'Dos allotjaments' : a.tit;
   var cos = R.map(function(r){ var f = r.f, arx = (f.arx || '') + (r.o.pla || r.k === 'T' ? String(f.acc || '').replace(/<button class="chipbtn" data-obre="[^>]*aria-label="Editar[^<]*<\/button>/, '') : ''), fets = (f.fets || '') + preuReserva(r);
     return '<div class="fr-1">' + (sol ? '' : '<h3>' + esc(r.tit) + '</h3>') + (r.k === 'X' && r.o.pla && f.sub ? '<p class="fr-n">' + f.sub + '</p>' : '') + (r.tira ? '<div class="fr-t m-' + (r.k === 'T' ? modeDe(r.o.tipus) : 'x') + '">' + r.tira + '</div>' : '') + (f.peu ? '<div class="fr-p">' + f.peu + '</div>' : '') + (fets ? '<div class="facts">' + fets + '</div>' : '') + (arx || !sol && ed(r) ? '<div class="peu-p">' + arx + (sol || !ed(r) ? '' : '<button type="button" class="chipbtn" ' + ed(r) + '>Editar</button>') + '</div>' : '') + '</div>'; }).join('');
-  obrirFull(tit, '<section class="fr">' + cos + '</section>', '<button type="button" class="btn" data-anar="' + esc(I[0]) + '">Veure a l’itinerari</button>' + (sol && ed(a) ? '<button type="button" class="btn pri" ' + ed(a) + '>Editar</button>' : ''));
+  obrirFull(tit, '<section class="fr">' + cos + '</section>', (TAB === 'iti' ? '' : '<button type="button" class="btn" data-anar="' + esc(I[0]) + '">Veure a l’itinerari</button>') + (sol && ed(a) ? '<button type="button" class="btn pri" ' + ed(a) + '>Editar</button>' : ''));
   var sh = $('.sheet'), s = document.createElement('p'); sh.classList.add('resv'); s.className = 'll-s'; s.innerHTML = '<span>' + esc(sol ? a.sota : a.k === 'A' ? a.foto || '' : a.sota) + '</span>'; if (a.foto && fotoDe(z.foto || a.foto)) capFoto(z.foto || a.foto, s); else { s.className = 'fr-s'; sh.querySelector('header h2').appendChild(s); } return true; }
 /* del vol d'anada al de tornada, sense sortir-ne. I de la fitxa a una altra pestanya: primer es tanca */
 document.addEventListener('click', function(e){ var v = e.target.closest && e.target.closest('.sheet.resv .vlink[data-anar]'); if (v) { e.stopPropagation(); obreReserva([v.dataset.anar]); return; }
   if (e.target.closest && e.target.closest('.sheet.resv [data-anar],.sheet.resv [data-anarres],.sheet.resv [data-andesp],.sheet.resv [data-anartab],.sheet.resv [data-sol]')) tancar(); }, true);
 
-/* ---------- què s'ha tocat al calendari ---------- */
+/* ---------- què s'ha tocat, al calendari o a l'itinerari ---------- */
 /* a la franja d'un lloc hi pot haver més d'un allotjament: la nit que hi ha sota el dit diu quin és */
 function nitTocada(b, x){ var s = b.closest('.ca-s'), R = s.getBoundingClientRect(), w = +s.dataset.cs; return Math.floor((x - R.left) / R.width * 7 + w - .5); }
-document.addEventListener('click', function(e){ if (TAB !== 'cal' || !D || !e.target.closest) return; var t = e.target.closest('[data-cres],[data-cp]'), I = [], n; if (!t || !t.closest('.ca-s,.cdr')) return;
+document.addEventListener('click', function(e){ if (TAB === 'iti' && D && e.target.closest) { var fl = e.target.closest('.rv-cap[data-cres]'); if (fl) { obreReserva([fl.dataset.cres]); return; } } if (TAB !== 'cal' || !D || !e.target.closest) return; var t = e.target.closest('[data-cres],[data-cp]'), I = [], n; if (!t || !t.closest('.ca-s,.cdr')) return;
   if (t.dataset.cres) I = t.dataset.cres.split('|');
   else { var p = rutaIti().filter(function(x){ return x.t === 'parada' && String(x.i) === t.dataset.cp; })[0]; if (!p) return; n = Math.max(p.de, Math.min(p.a - 1, nitTocada(t, e.clientX))); I = llista('allotjaments').filter(function(a){ return dn(a.entrada) <= n && n < dn(a.sortida); }).map(function(a){ return cardId('A', a.id); }); }
   if (I.length && obreReserva(I)) { e.stopPropagation(); return; } if (n != null) obreDia(n); });

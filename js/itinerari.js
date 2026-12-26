@@ -2,8 +2,7 @@
    Cada parada porta el mateix número que al mapa: on dormiu i què hi feu. Entre parada i parada, com s'hi va.
    El que encara falta per reservar (nits sense allotjament, trajectes sense transport) surt al lloc on toca.
    A l'esquerra hi ha els dies, de dalt a baix: cada cosa és al costat del seu. Els trajectes són bitllets (a quina hora i d'on se surt, a quina hora i on s'arriba) i les parades, fitxes amb foto.
-   De cada cosa només se'n veu l'essencial: tocant-la s'obre amb els detalls, els arxius i els botons. Tocant la foto surt el que es pot fer amb aquell lloc. */
-var ITD_OB = {};   // què hi ha desplegat
+   De cada cosa només se'n veu l'essencial: tocant-la s'obre a part, en una finestra, amb els detalls, els arxius i els botons (fitxa.js). Tocant la foto surt el que es pot fer amb aquell lloc. */
 var ICO_FER = '<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.300"/><path d="M15.800 8.200l-2.100 5.500-5.500 2.100 2.100-5.500z"/></svg>';   // una brúixola
 var ICO_PUNTS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><circle cx="5.500" cy="12" r="1.900"/><circle cx="12" cy="12" r="1.900"/><circle cx="18.500" cy="12" r="1.900"/></svg>';
 var ICO_LUPA = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21"/></svg>';
@@ -136,11 +135,9 @@ function escala(x, N, j){ var a = N[j - 1], b = N[j + 1], p = pasT(N, j); if (p)
 function vaCap(t, cl){ return '<span class="rv-va' + (cl ? ' ' + cl : '') + '">' + t + CHEV + '</span>'; }
 function botoIdees(id){ return '<button class="chipbtn ia" data-idees="' + id + '">' + ICO_IA + 'Idees</button>'; }
 
-/* una fila: a la vista, què és i quan (i, si en falta, el pagament). Es toca tota i a dins hi ha la resta: les dades, els arxius i els botons */
-function filaIti(f){
-  var ob = ITD_OB[f.id] != null ? ITD_OB[f.id] : !!f.avui, det = (f.fets ? '<div class="facts">' + f.fets + '</div>' : '') + (f.arx || f.acc ? '<div class="peu-p">' + (f.arx || '') + (f.acc || '') + '</div>' : ''), cap = f.cap || '<span class="rv-ic" aria-hidden="true">' + f.ic + '</span><span class="rv-t"><b>' + esc(f.tit) + '</b>' + (f.sub ? '<small>' + f.sub + '</small>' : '') + '</span>';
-  return '<article class="rv-f ' + f.cl + (f.peu ? ' amb-peu' : '') + (ob && det ? ' obert' : '') + '" id="' + f.id + '">' + diaIti(f.n) + '<div class="rv-top">' + (det ? '<button class="rv-cap" data-rv="' + f.id + '" aria-expanded="' + ob + '">' + cap + (f.arx ? '<span class="rv-clip" title="Té arxius">' + CLIP + '</span>' : '') + CHEV + '</button>' : '<div class="rv-cap">' + cap + '</div>') +
-    (f.peu ? '<div class="rv-peu">' + f.peu + '</div>' : '') + '</div>' + (det ? '<div class="rv-det">' + det + '</div>' : '') + '</article>'; }
+/* una fila: què és, quan i, si en falta, el pagament. Tocant-la s'obre la reserva, sola, amb tota la resta (fitxa.js), com al calendari */
+function filaIti(f){ var cap = f.cap || '<span class="rv-ic" aria-hidden="true">' + f.ic + '</span><span class="rv-t"><b>' + esc(f.tit) + '</b>' + (f.sub ? '<small>' + f.sub + '</small>' : '') + '</span>';
+  return '<article class="rv-f ' + f.cl + (f.peu ? ' amb-peu' : '') + '" id="' + f.id + '">' + diaIti(f.n) + '<div class="rv-top"><button type="button" class="rv-cap" data-cres="' + f.id.replace(/-f$/, '') + '" aria-haspopup="dialog">' + cap + (f.arx ? '<span class="rv-clip" title="Té arxius">' + CLIP + '</span>' : '') + CHEV + '</button>' + (f.peu ? '<div class="rv-peu">' + f.peu + '</div>' : '') + '</div></article>'; }
 function arxIti(o){ return (o.arxius || []).map(function(f){ return f.id ? '<button class="chipbtn" data-fitxer="' + esc(f.id) + '">' + ico('description') + '<span>' + esc(f.nom) + '</span></button>' : '<a class="chipbtn" target="_blank" rel="noopener" href="' + esc(f.url) + '">' + ico('description') + '<span>' + esc(f.nom) + '</span></a>'; }).join(''); }
 function llocIti(q){ return q ? '<a class="rv-ll" target="_blank" rel="noopener" title="Obrir-ho a Google Maps" href="' + mapaUrl(q) + '">' + ICO_PIN + ' <span>' + esc(q) + '</span></a>' : ''; }
 function editaIti(k, o, nom){ return potEditar() ? '<button class="chipbtn" data-obre="' + k + ':' + esc(o.id) + '" aria-label="Editar ' + esc(nom) + '">Editar</button>' : ''; }
@@ -204,9 +201,8 @@ function obreLloc(i){ var x = rutaIti().filter(function(y){ return y.t === 'para
 function capFoto(c, sota){ var ft = fotoDe(c), sh = $('.sheet'), h = sh && sh.querySelector('header'); if (!ft || !h) return; sh.classList.add('foto'); h.insertAdjacentHTML('afterbegin', fotoHtml(ft, true).replace(' loading="lazy"', '')); if (sota) h.appendChild(sota); }
 
 /* ---------- obrir, anar-hi i lligar-ho amb el mapa ---------- */
-function obreIti(id, si){ var el = document.getElementById(id), b = el && el.querySelector('.rv-cap[data-rv]'); if (!b) return el; ITD_OB[id] = si; el.classList.toggle('obert', si); b.setAttribute('aria-expanded', si); return el; }
 function ressalta(el, dalt){ if (!el) return; el.scrollIntoView({ block: dalt && el.offsetHeight > window.innerHeight * .6 ? 'start' : 'center', behavior: 'smooth' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
-anarA = function(id){ if (TAB !== 'iti' || !document.getElementById(id)) anarPestanya('iti'); obreIti(id, true); ressalta(document.getElementById(id)); };
+anarA = function(id){ if (TAB !== 'iti' || !document.getElementById(id)) anarPestanya('iti'); ressalta(document.getElementById(id)); };
 NOUS_TABS.iti = function(){ return pintarIti(); };
 var pintarAbansIti = pintar;
 pintar = function(){ pintarAbansIti.apply(this, arguments); if (TAB === 'iti' && D) { posaFotos(); posaTemps(); rodaRuta(); } else if (RODA) { RODA.fi(); RODA = null; } };
@@ -239,9 +235,8 @@ var tRoda = 0; function refesRoda(){ clearTimeout(tRoda); tRoda = setTimeout(fun
 var RODA_A = window.innerWidth; window.addEventListener('resize', function(){ if (window.innerWidth !== RODA_A) { RODA_A = window.innerWidth; refesRoda(); } }); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refesRoda);
 var MAPA_OBRE = null;   // la parada que s'ha d'obrir quan es dibuixi el mapa
 document.addEventListener('click', function(e){
-  var t = e.target.closest('[data-rv],[data-paramapa],[data-andesp],[data-nit],[data-lloc]'); if (!t || !D) return; var d = t.dataset, p;
+  var t = e.target.closest('[data-paramapa],[data-andesp],[data-nit],[data-lloc]'); if (!t || !D) return; var d = t.dataset, p;
   if (d.nit) { if (TAB === 'iti') ressalta(document.getElementById(d.nit), true); else anarA(d.nit); }
-  else if (d.rv) obreIti(d.rv, t.getAttribute('aria-expanded') !== 'true');
   else if (d.lloc) obreLloc(+d.lloc);
   else if (d.paramapa) { if (OBERT) tancar(); MAPA_OBRE = +d.paramapa; anarPestanya('mapa'); window.scrollTo(0, 0); }
   else if (d.andesp) { var g = trobaD('despeses', d.andesp); if (!g) return; posaVista('llista'); delete TG_TANC[subDe(g).sub]; TG_TOT[subDe(g).sub] = 1; DX_OB['despeses:' + g.id] = 1; anarPestanya('desp'); p = document.getElementById(idD('despeses', g)); if (p) { p.scrollIntoView({ block: 'center', behavior: 'smooth' }); p.classList.add('flash'); } } });
