@@ -6,9 +6,14 @@ var ESC_MAX = 6;
 function escalesDe(l){ var L = l && l.t && (l.torn ? (l.t.tornada || {}).escales : l.t.escales); return Array.isArray(L) ? L.filter(function(e){ return e && String(e.c || '').trim(); }).slice(0, ESC_MAX) : []; }
 /* quant dura: de quan s'arriba a quan se surt (si passa de mitjanit, l'endemà) */
 function durEscala(e){ var a = hm(e.h0), b = hm(e.h1); if (a > 1440 || b > 1440) return ''; var m = (b - a + 1440) % 1440; return m ? dur(m) : ''; }
+function estonaEscala(e){ var a = hm(e.h0), b = hm(e.h1), m = (b - a + 1440) % 1440; return a < 1441 && b < 1441 && m ? estonaT(m) : ''; }   // «2 h 15», per als llocs petits
 function textEscala(e){ var d = durEscala(e); return e.c + (d ? ' (' + d + ')' : ''); }
 /* «escala a Doha (3 h 10 min)» · «2 escales: Doha i Kuala Lumpur» */
 function textEscales(l){ var L = escalesDe(l), n = L.length; if (!n) return ''; if (n === 1) return 'escala a ' + textEscala(L[0]); var N = L.map(function(e){ return e.c; }), u = N.pop(); return n + ' escales: ' + N.join(', ') + ' i ' + u; }
+/* quin dia surt cada tros del vol (el primer i el de després de cada escala), a l'hora d'allà: una escala de les 22:45 a la 01:00 fa que el segon tros ja sigui l'endemà. null = no se sap */
+function diesTrossos(l){ var E = escalesDe(l), R = [l.d0], d = l.d0, h = hm(l.h0), z = fusDe(l.o, l.ll0), ut = function(d, m, z){ return d * 1440 + m - desfas(z, d, m); }, pas = function(a, ze){ var k; if (z && ze && z !== ze) { try { for (k = -1; k < 3 && ut(d + k, a, ze) <= ut(d, h, z); k++); return k; } catch (e) { } } return a > h ? 0 : 1; };
+  E.forEach(function(e){ var a = hm(e.h0), b = hm(e.h1), ze = fusDe(e.c); if (d != null && h < 1441 && a < 1441) { d += pas(a, ze); h = a; z = ze || z; } else if (a < 1441 || l.d1 !== l.d0) { if (l.d1 !== l.d0) d = null; h = a; z = ze || z; }
+    if (d != null && b < 1441 && h < 1441) { d += pas(b, ze); h = b; z = ze || z; } else { h = b; if (l.d1 !== l.d0) d = null; } if (d != null && l.d1 != null && d > l.d1 + 1) d = null; R.push(d == null && l.d1 === l.d0 ? l.d0 : d); if (d == null && l.d1 === l.d0) d = l.d0; }); return R; }
 /* el detall, a la reserva oberta de l'itinerari */
 function fetsEscales(l){ return escalesDe(l).map(function(e, i, A){ return fet(A.length > 1 ? 'Escala ' + (i + 1) : 'Escala', e.h0 && e.h1 ? e.c + ', ' + e.h0 + ' – ' + e.h1 + ' (' + estonaT((hm(e.h1) - hm(e.h0) + 1440) % 1440) + ')' : [e.c, e.h0 ? 'arriba ' + e.h0 : '', e.h1 ? 'surt ' + e.h1 : ''].filter(Boolean).join(', ')); }).join(''); }
 
