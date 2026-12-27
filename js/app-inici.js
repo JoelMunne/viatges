@@ -110,7 +110,7 @@
   $('#wiz').addEventListener('click', function(e){ if (e.target.id === 'wiz') tancarW(); });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && !$('#wiz').hidden) tancarW(); });
 
-  var DESPRES = { 2: 'La foto surt sola, segons el nom i els llocs on aneu. Després ho podràs canviar tot menys l’enllaç.', 3: 'Després podràs afegir, canviar o treure persones.', 4: 'Ho podràs canviar després a Configuració.', 5: 'Ho podràs canviar després a Configuració.' };
+  var DESPRES = { 2: 'La foto surt sola, segons el nom i els llocs on aneu. Després ho podràs canviar tot menys l’enllaç.', 3: 'Després podràs afegir, canviar o treure persones.', 4: 'Ho podràs canviar després als ajustos.', 5: 'Ho podràs canviar després a Configuració.' };
   var ICONES = ['travel_explore', 'calendar_month', 'groups', 'payments', 'sell', 'key'], COLORS = ['#E58E1A', '#0E8C7A', '#0B5E73', '#2E8B57', '#8A4FD6', '#E58E1A'];
   function mostrar(n){ W.pas = n; $('#w_err').textContent = ''; $('#w_ic').innerHTML = ico(ICONES[n - 1]); $('#w_ic').style.setProperty('--c', COLORS[n - 1]); $('#w_pas').textContent = 'Pas ' + n + ' de ' + NP; $('#w_desp').textContent = DESPRES[n] || ''; $('#w_desp').hidden = !DESPRES[n];
     $$('.step').forEach(function(s){ s.hidden = +s.dataset.step !== n; });

@@ -59,7 +59,6 @@ SERV.webBuidaPaperera = function(caducat){ nomesPropPap(); var fora = []; return
 
 /* =================== ALS AJUSTOS =================== */
 function enPaperera(){ return ((D && D.paperera) || []).filter(function(x){ return !SV.caducat(x); }); }
-function papDesc(){ var n = enPaperera().length; return n ? plural(n, 'cosa esborrada', 'coses esborrades') + ' que ' + (n === 1 ? 'es pot' : 'es poden') + ' recuperar' : 'Recuperar el que s’ha esborrat'; }
 /* el que es diu abans i després d'esborrar */
 function papAvis(f){ return CREADOR ? (f ? 'La' : 'Ho') + ' podràs recuperar durant ' + PAP_DIES + ' dies, des dels ajustos.' : 'El propietari ' + (f ? 'la' : 'ho') + ' podrà recuperar durant ' + PAP_DIES + ' dies.'; }
 function papFet(t){ return t + (CREADOR ? '. Es pot recuperar als ajustos' : ''); }
@@ -74,12 +73,9 @@ function filaPap(x){ var k = x.k, o = x.o, ic, c, t, s = [], nf = SV.arxiusPap(x
   var veu = k === 'fitxer' ? o.id : k === 'pagament' && nf ? SV.arxiusPap(x)[0] : '';
   return '<li class="pp" data-pp="' + esc(x.i) + '">' + (k === 'notes' ? icNota(o) : k === 'transports' ? '<i class="rv-ic m-' + modeDe(o.tipus) + '" aria-hidden="true">' + ic + '</i>' : '<i class="no-ic" style="--c:' + (c || '#0E8C7A') + '" aria-hidden="true">' + ic + '</i>') + '<span class="pp-t">' + (veu ? '<button type="button" class="pp-v" data-fitxer="' + esc(veu) + '" title="' + esc(k === 'fitxer' ? t : 'Comprovant') + '">' + esc(t) + '</button>' : '<b>' + esc(t) + '</b>') + '<small>' + punts(s) + '</small><small>Esborrat ' + quanT(x.d) + (x.qui ? ' per ' + esc(x.qui) : '') + '</small><em class="pp-e" role="alert"></em></span><button type="button" class="chipbtn pp-r" data-ppr="' + esc(x.i) + '">Recuperar</button></li>'; }
 function cosPaperera(){ var L = enPaperera(); return L.length ? '<ul class="pps">' + L.map(filaPap).join('') + '</ul><p class="pp-peu"><span>Es guarda ' + PAP_DIES + ' dies.</span><button type="button" class="linkbtn" data-ppb="1">Buidar la paperera</button></p>' : '<p class="hint">El que s’esborri es guardarà aquí ' + PAP_DIES + ' dies, per si cal recuperar-ho.</p>'; }
-function pintaPaperera(){ var s = $('#sec_pap'); if (!s) return; s.querySelector('[data-l]').innerHTML = cosPaperera(); var d = s.closest('details'), e = d && d.querySelector('summary small'); if (e) e.textContent = papDesc(); }
-function seccioPaperera(sheet){ if (!CREADOR || sheet.querySelector('#sec_pap')) return; var ref = sheet.querySelector(':scope > .err'); if (!ref) return;
-  ref.insertAdjacentHTML('beforebegin', '<section id="sec_pap"><h3>Paperera</h3><div data-l></div></section>'); pintaPaperera();
-  if (((D && D.paperera) || []).some(SV.caducat)) callaPap(call('webBuidaPaperera', true)).catch(function(){}); }
+function pintaPaperera(){ var s = $('#sec_pap'); if (s) s.querySelector('[data-l]').innerHTML = cosPaperera(); }
 /* es desa sense tancar els ajustos (potser hi ha canvis a mitges) */
-function callaPap(p){ SENSE_PREVIS++; var fi = function(){ SENSE_PREVIS--; }; return p.then(function(d){ fi(); D = d; VER = JSON.stringify(d); pintar(); return d; }, function(e){ fi(); throw e; }); }
+function callaPap(p){ SENSE_PREVIS++; var fi = function(){ SENSE_PREVIS--; }; return p.then(function(d){ fi(); D = d; VER = JSON.stringify(d); pintar(); if (window.cfgAlDia) cfgAlDia(); return d; }, function(e){ fi(); throw e; }); }
 document.addEventListener('click', function(e){ var t = e.target.closest && e.target.closest('[data-ppr],[data-ppb]'); if (!t || !D) return;
   if (t.dataset.ppb) { var n = enPaperera().length; confirmar('Buidar la paperera? ' + (n === 1 ? 'El que hi ha s’esborrarà del tot i ja no es podrà recuperar.' : 'Les ' + n + ' coses que hi ha s’esborraran del tot i ja no es podran recuperar.'), 'Esborrar-ho tot', function(){ t.disabled = true; t.textContent = 'Buidant…'; callaPap(call('webBuidaPaperera')).then(function(){ pintaPaperera(); toast('Paperera buida'); }, function(er){ pintaPaperera(); toast(er.message); }); }); return; }
   var f = t.closest('.pp'), nom = f.querySelector('b,.pp-v').textContent, er = f.querySelector('.pp-e'); er.textContent = ''; t.disabled = true; t.textContent = 'Recuperant…';

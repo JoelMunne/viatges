@@ -1,8 +1,8 @@
-/* Mapa, Notes, ajudes, Excel, tipus que tria el propietari i configuració. Els diners (Despeses i Resum) són a diners.js.
+/* Mapa, Notes, ajudes, Excel, tipus que tria el propietari. Els diners (Despeses i Resum) són a diners.js.
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798358776';   // la posa build.py
+var VW_VERSIO = '1798360201';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -60,7 +60,7 @@ pintar = function(){
   menuAfegir();
   document.body.classList.toggle('t-mapa', TAB === 'mapa'); if (TAB !== 'mapa') { document.body.classList.remove('mg-ob'); MAPA_ENTRA = true; }
   if (!NOUS_TABS[TAB]) { pintarAnt.apply(this, arguments); fab.classList.remove('hide'); return; }
-  pintarCap(); if (!CFG) posaFoto(); fab.classList.remove('hide'); tancarFab();
+  pintarCap(); posaFoto(); fab.classList.remove('hide'); tancarFab();
   if (TAB === 'mapa' && mapaIgual()) return;   // si no ha canviat res de la ruta, el mapa es queda com està
   $('#main').innerHTML = NOUS_TABS[TAB]();
   if (TAB === 'mapa') dibuixarMapa();
@@ -569,71 +569,6 @@ SERV.webTipusLlista = function(clau, L){
   }).then(function(){ return SV.copia(VIATGE.estat); });
 };
 SERV.webSubtipus = function(L){ return SERV.webTipusLlista('subtipus', L.map(function(x){ return { k: x.sub, n: x.n, ic: x.ic }; })); };
-function seccioTipus(sheet, clau, despres){
-  var id = 'sec_' + clau; if (!CREADOR || sheet.querySelector('#' + id)) return; var C = CLAUS_T[clau];
-  despres.insertAdjacentHTML('afterend', '<section id="' + id + '" class="sec-tipus"><h3>' + C.t + '</h3><p class="hint">' + C.d + ' Pots afegir-ne de nous. Els que ja es fan servir no es poden treure.</p>' +
-    '<div class="pchips" data-l></div><div class="sub-nou"><button type="button" class="embtn" data-em aria-label="Triar la icona" title="Triar la icona"></button><input data-nom maxlength="40" placeholder="' + C.ph + '" aria-label="Nom del tipus nou">' +
-    (clau === 'tipusT' ? '<select class="camp" data-mode aria-label="Com es mou">' + MODES_SEL.map(function(m){ return '<option value="' + m[0] + '">' + m[1] + '</option>'; }).join('') + '</select>' : '') +
-    '<button type="button" class="btn sec" data-add>Afegir</button></div><div class="err" data-err></div></section>');
-  var sec = sheet.querySelector('#' + id), $s = function(q){ return sec.querySelector(q); };
-  VW.botoEmoji($s('[data-em]'), clau === 'tipusA' ? '🏠' : clau === 'tipusT' ? '🧭' : '🏷️');
-  var pinta = function(){ var u = C.usos(D);
-    $s('[data-l]').innerHTML = C.llista().map(function(c){
-      return '<span class="pchip' + (clau === 'tipusT' ? ' m-' + modeDe(c.n) : '') + '"' + (clau === 'subtipus' ? ' style="--mc:' + ((subsG().filter(function(x){ return x.sub === c.k; })[0] || {}).c || '#5E6B7E') + '"' : '') + '>' + icE(c.ic) + '<span>' + esc(c.n) + '</span>' + (u[c.k] ? ' <small class="hint" title="Es fa servir">(' + u[c.k] + ')</small>' : ' <button type="button" class="xs" data-treu="' + esc(c.k) + '" aria-label="Treure ' + esc(c.n) + '">✕</button>') + '</span>'; }).join(''); };
-  var desa = function(L){ $s('[data-err]').textContent = ''; SENSE_PREVIS++;
-    return call('webTipusLlista', clau, L).then(function(d){ D = d; VER = JSON.stringify(d); pinta(); pintar(); toast('Tipus desats'); return true; })
-      .catch(function(e){ $s('[data-err]').textContent = e.message; return false; }).then(function(r){ SENSE_PREVIS--; return r; }); };
-  pinta();
-  $s('[data-l]').onclick = function(e){ var b = e.target.closest('[data-treu]'); if (!b) return; desa(C.llista().filter(function(c){ return c.k !== b.dataset.treu; })); };
-  $s('[data-add]').onclick = function(){ var inp = $s('[data-nom]'), n = inp.value.trim(); if (!n) { inp.focus(); return; }
-    if (C.llista().some(function(c){ return c.n.toLowerCase() === n.toLowerCase(); })) { $s('[data-err]').textContent = 'Ja hi ha un tipus amb aquest nom.'; return; }
-    var em = $s('[data-em]'), nou = { k: 'x' + Date.now().toString(36), n: n, ic: em.dataset.v }; if (clau === 'tipusT') nou.m = $s('[data-mode]').value;
-    desa(C.llista().concat([nou])).then(function(ok){ if (ok) { inp.value = ''; } }); };
-  $s('[data-nom]').addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); $s('[data-add]').click(); } });
-}
-function seccionsTipus(sheet){
-  if (!CREADOR || sheet.querySelector('#sec_subtipus')) return;
-  var secs = $$('section', sheet), ref = secs.filter(function(x){ var h = x.querySelector('h3'); return h && /^Plataformes/.test(h.textContent); })[0] || secs[secs.length - 1]; if (!ref) return;
-  seccioTipus(sheet, 'subtipus', ref); seccioTipus(sheet, 'tipusT', sheet.querySelector('#sec_subtipus')); seccioTipus(sheet, 'tipusA', sheet.querySelector('#sec_tipusT'));
-}
-/* la configuració, ordenada en grups desplegables (es recorda quins tens oberts) */
-var CFG_GRUPS = [
-  { k: 'gen', c: '#E58E1A', ic: '🧳', t: 'El viatge', d: 'Nom, dates i foto de portada', s: ['Viatge', 'Foto de portada'] },
-  { k: 'grup', c: '#0E8C7A', ic: '👥', t: 'Persones del grup', d: 'Canviar noms, afegir o treure gent', s: ['Persones del grup'] },
-  { k: 'pag', c: '#2E8B57', ic: '💶', t: 'Pagaments', d: 'Moneda, comprovants i qui edita', s: ['Opcions del viatge'] },
-  { k: 'pap', c: '#5E6B7E', ic: '🗑️', t: 'Paperera', d: function(){ return papDesc(); }, s: ['Paperera'] },
-  { k: 'desp', c: '#C8364F', ic: '🍜', t: 'Tipus de despesa', d: 'Menjar, taxis, entrades, compres…', s: ['Tipus de despesa'] },
-  { k: 'tt', c: '#3B6FD1', ic: '✈️', t: 'Tipus de transport', d: 'Vol, bus, tren, vaixell…', s: ['Tipus de transport'] },
-  { k: 'ta', c: '#0E8C7A', ic: '🏨', t: 'Tipus d’allotjament', d: 'Hotel, hostal, apartament…', s: ['Tipus d’allotjament'] },
-  { k: 'plat', c: '#C8364F', ic: '🔖', t: 'Plataformes de reserva', d: 'Booking, Airbnb, 12Go…', s: ['Plataformes'] },
-  { k: 'cal', c: '#8A4FD6', ic: '🎨', t: 'Colors dels llocs', d: 'Els del calendari, el mapa i els gràfics', s: ['Colors'] },
-  { k: 'acces', c: '#C9A227', ic: '🔒', t: 'Accés i seguretat', d: 'Contrasenya, mode propietari i aquest dispositiu', s: ['Contrasenya', 'Propietari', 'Aquest dispositiu'] },
-  { k: 'perill', ic: '⚠️', t: 'Eliminar el viatge', d: 'Esborrar-lo per a tothom', s: ['Eliminar'], perill: 1 }];
-var CFG_OBERTS = {};
-function ordenarConfig(sh){
-  if (sh.querySelector('.cfgg')) return;
-  /* l'enllaç per compartir ja és al botó de dalt del viatge: aquí no cal */
-  $$(':scope > section', sh).forEach(function(x){ var h = x.querySelector('h3'); if (h && /^Compartir/.test(h.textContent.trim())) x.remove(); });
-  var secs = $$(':scope > section', sh); if (!secs.length) return;
-  var cap = sh.querySelector(':scope > header'), ref = secs[0], usats = [];
-  CFG_GRUPS.forEach(function(g){
-    var meus = secs.filter(function(x){ var h = x.querySelector('h3'), t = h ? h.textContent.trim() : ''; return usats.indexOf(x) < 0 && g.s.some(function(p){ return t.indexOf(p) === 0; }); });
-    meus.sort(function(a, b){ var ia = function(x){ var t = x.querySelector('h3').textContent.trim(); for (var i = 0; i < g.s.length; i++) if (t.indexOf(g.s[i]) === 0) return i; return 99; }; return ia(a) - ia(b); });
-    if (!meus.length) return; usats = usats.concat(meus);
-    var d = document.createElement('details'); d.className = 'cfgg' + (g.perill ? ' perill' : ''); d.dataset.k = g.k; if (CFG_OBERTS[g.k]) d.open = true;
-    d.innerHTML = '<summary><span class="cg-ic" style="--c:' + (g.c || '#0E8C7A') + '" aria-hidden="true">' + icE(g.ic) + '</span><span class="cg-t"><b>' + esc(g.t) + '</b><small>' + esc(typeof g.d === 'function' ? g.d() : g.d) + '</small></span>' + CHEV + '</summary><div class="cg-cos"></div>';
-    var cos = d.querySelector('.cg-cos');
-    meus.forEach(function(x, i){ if (!i && (meus.length === 1 || g.k === 'gen')) { var h = x.querySelector('h3'); if (h) h.classList.add('cg-amaga'); } cos.appendChild(x); });   // el títol que ja diu el grup no es repeteix
-    d.addEventListener('toggle', function(){ if (d.open) CFG_OBERTS[g.k] = 1; else delete CFG_OBERTS[g.k]; });
-    sh.insertBefore(d, ref.parentNode === sh ? ref : sh.querySelector(':scope > .err'));
-  });
-  /* el que no encaixi en cap grup, al final de tot sense desplegable */
-  secs.filter(function(x){ return usats.indexOf(x) < 0; }).forEach(function(x){ sh.insertBefore(x, sh.querySelector(':scope > .err')); });
-  /* si hi ha un error en desar, s'obre el grup on és el camp */
-  sh.addEventListener('invalid', function(e){ var d = e.target.closest('details.cfgg'); if (d) d.open = true; }, true);
-}
-new MutationObserver(function(){ var sh = document.querySelector('#modal .sheet[aria-label="Configuració"]'); if (sh) { seccionsTipus(sh); seccioPaperera(sh); ordenarConfig(sh); } else CFG_OBERTS = {}; /* en tornar a entrar, tot tancat */ }).observe($('#modal'), { childList: true, subtree: true });
-
 /* =================== ZOOM AMB DOS DITS =================== */
 /* la pàgina sencera no fa zoom (si no, també s'amplien les barres de dalt i de baix) */
 (function(){

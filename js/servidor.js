@@ -37,6 +37,14 @@ var SV = {
     else { (o.reserves || []).forEach(function(r){ if (r.pagada) posa(r.pagador); Object.keys(r.estats || {}).forEach(function(m){ if (m !== r.pagador && r.estats[m] === 'pagat') posa(m); }); }); ((o.cancellada || {}).movs || []).forEach(function(x){ posa(x.m); }); }
     return P.length ? P : null; },
   nomesProp: function(k, o, que){ var P = !CREADOR && SV.pagats(k, o); if (P) throw new Error((P.length === 1 ? P[0] + ' ja ha' : 'Ja hi ha ' + P.length + ' persones que han') + ' pagat: només el propietari del viatge pot ' + que + '.'); },
+  /* treu algú del viatge: només si no ha pagat res ni és qui paga cap reserva (si no, l'error diu per què). fora = els comprovants que ja no calen */
+  treuPersona: function(S, m, fora){ var tit = function(o){ return '«' + (o.nom || (o.origen + ' → ' + o.desti)) + '»'; }, no = function(t){ throw new Error('No es pot treure ' + m + ': ' + t); }, R = [];
+    ['transports', 'allotjaments', 'activitats'].forEach(function(k){ R = R.concat(S[k] || []); });
+    R.forEach(function(o){ (o.reserves || []).forEach(function(r){ if (r.pagador === m) no('ha pagat ' + tit(o) + '. Canvia abans el pagador d’aquesta reserva.'); if ((r.estats || {})[m] === 'pagat') no('ja ha pagat la seva part de ' + tit(o) + '. Desfés abans aquest pagament.'); });
+      if (((o.cancellada || {}).movs || []).some(function(x){ return x.m === m; })) no('surt als comptes de ' + tit(o) + ', que es va cancel·lar.'); });
+    (S.despeses || []).forEach(function(g){ if (g.pagador === m || (g.entre || []).indexOf(m) >= 0) no('surt a les despeses del viatge («' + (g.concepte || 'diners tornats') + '»). Canvia-les o esborra-les abans.'); });
+    R.forEach(function(o){ (o.reserves || []).forEach(function(r){ if (r.estats) delete r.estats[m]; if (r.comprovants && r.comprovants[m]) { r.comprovants[m].forEach(function(x){ fora.push(x.id); }); delete r.comprovants[m]; } }); });
+    (S.tasques || []).forEach(function(t){ if (t.qui === m) t.qui = ''; if (t.fets) delete t.fets[m]; }); },
   /* tots els arxius xifrats que penjen d'una reserva */
   arxiusItem: function(o){ var f = (o.arxius || []).map(function(a){ return a.id; });
     (o.reserves || []).forEach(function(r){ if (r.pagada) f.push(r.pagada.id); Object.keys(r.comprovants || {}).forEach(function(m){ (r.comprovants[m] || []).forEach(function(c){ f.push(c.id); }); }); });
@@ -183,16 +191,7 @@ var SERV = {
         if (!CREADOR) throw new Error('Només el propietari del viatge pot canviar les persones.');
         var P = nc.persones, M = c.membres.slice(), totes = [];
         ['transports', 'allotjaments', 'activitats'].forEach(function(k){ (S[k] || []).forEach(function(o){ totes.push(o); }); });
-        // treure: només si no ha pagat res ni és pagador de cap reserva
-        (P.treure || []).forEach(function(m){
-          totes.forEach(function(o){ (o.reserves || []).forEach(function(r){
-            if (r.pagador === m) throw new Error('No es pot treure ' + m + ': ha pagat «' + (o.nom || (o.origen + ' → ' + o.desti)) + '». Canvia abans el pagador d’aquesta reserva.');
-            if ((r.estats || {})[m] === 'pagat') throw new Error('No es pot treure ' + m + ': ja ha pagat la seva part de «' + (o.nom || (o.origen + ' → ' + o.desti)) + '». Desfés abans aquest pagament.'); });
-            if (((o.cancellada || {}).movs || []).some(function(x){ return x.m === m; })) throw new Error('No es pot treure ' + m + ': surt als comptes de «' + (o.nom || (o.origen + ' → ' + o.desti)) + '», que es va cancel·lar.'); });
-          totes.forEach(function(o){ (o.reserves || []).forEach(function(r){ if (r.estats) delete r.estats[m]; if (r.comprovants && r.comprovants[m]) { r.comprovants[m].forEach(function(x){ esborrar.push(x.id); }); delete r.comprovants[m]; } }); });
-          (S.despeses || []).forEach(function(g){ if (g.pagador === m || (g.entre || []).indexOf(m) >= 0) throw new Error('No es pot treure ' + m + ': surt a les despeses del viatge («' + (g.concepte || 'diners tornats') + '»). Canvia-les o esborra-les abans.'); });
-          (S.tasques || []).forEach(function(t){ if (t.qui === m) t.qui = ''; if (t.fets) delete t.fets[m]; });
-          M = M.filter(function(x){ return x !== m; }); });
+        (P.treure || []).forEach(function(m){ SV.treuPersona(S, m, esborrar); M = M.filter(function(x){ return x !== m; }); });
         // canviar el nom: a la llista, a qui va a cada reserva, als pagadors i als comprovants
         Object.keys(P.noms || {}).forEach(function(vell){ var nou = String(P.noms[vell] || '').trim(); if (!nou || nou === vell || M.indexOf(vell) < 0) return;
           if (M.indexOf(nou) >= 0) throw new Error('Ja hi ha algú que es diu ' + nou + '.');

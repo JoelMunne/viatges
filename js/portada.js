@@ -3,7 +3,7 @@
    Cada destinació té a la guia de viatges Wikivoyage una panoràmica molt ampla, triada per fer de capçalera (a Wikidata, la propietat P948):
    en una franja llarga i baixa queden molt millor que una foto normal retallada. Per als requadres més alts es guarda també la foto principal del lloc.
    Si el nom no diu cap lloc i encara no n'hi ha cap, una de les de portada segons el tema o l'època de l'any.
-   El propietari en pot triar una altra a Configuració. Són de llicència lliure, i només s'hi envien noms de llocs. */
+   El propietari en pot triar una altra als ajustos. Són de llicència lliure, i només s'hi envien noms de llocs. */
 (function(){
   var MEM = (function(){ try { return JSON.parse(localStorage.getItem('vw-portades') || '{}') || {}; } catch (e) { return {}; } })(), ARA = {};
   var NO = /flag|bandera|\bmaps?\b|\bmapa\b|locat|locali[tz]|relief|coat.of|satellit|landsat|\biss\d|escut|escudo|logo|\bseal\b|emblem|diagram|orthographic|collage|montage|\.(svg|gif|png|tiff?|pdf|webm|ogv|djvu)$/i;

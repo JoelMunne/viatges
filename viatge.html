@@ -477,27 +477,16 @@ label.opc small{color:var(--muted);font-size:13px;line-height:1.4}
 .sub-nou input:nth-child(2){flex:1}
 
 /* configuració en grups desplegables */
-details.cfgg{border:1.5px solid var(--line);border-radius:16px;background:#fff;margin:10px 0;overflow:hidden}
-details.cfgg>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:13px 14px;cursor:pointer;user-select:none}
-details.cfgg>summary::-webkit-details-marker{display:none}
-details.cfgg>summary:hover{background:#F7F9F8}
-details.cfgg>summary:focus-visible{outline:2px solid var(--jade);outline-offset:-2px;border-radius:16px}
 .cg-ic{width:38px;height:38px;border-radius:12px;background:#EEF5F2;display:grid;place-items:center;font-size:19px;flex:none}
 .cg-t{display:flex;flex-direction:column;gap:1px;flex:1;min-width:0}
 .cg-t b{font-size:15.5px}
 .cg-t small{color:var(--muted);font-size:12.5px;line-height:1.3}
-details.cfgg[open]>summary{border-bottom:1px solid #EEF1EE}
 .cg-cos{padding:4px 14px 14px}
 .cg-cos>section{margin:0;padding:14px 0 14px;border:0}
 .cg-cos>section:last-child{padding-bottom:4px}
 .cg-cos>section+section{border-top:1px dashed #E3E8E5}
 .cg-cos>section>h3{font-size:14px;margin:0 0 8px}
 .cg-cos>section>h3.cg-amaga{display:none}
-details.cfgg.perill .cg-ic{background:#FBE7EA;color:var(--rose)}
-details.cfgg.perill .cg-t b{color:var(--rose)}
-details.cfgg{margin:10px 22px}
-details.cfgg:first-of-type{margin-top:16px}
-@media (max-width:1024px){details.cfgg{margin:8px 14px}}
 
 /* botó i selector d'emojis */
 .embtn{width:52px;flex:none;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;position:relative}
@@ -1440,7 +1429,6 @@ label.f.cap-a{position:relative}label.f.cap-a::after{content:'';position:absolut
 /* el menú «Afegir» i la configuració */
 .fab-menu button{border-radius:18px;padding:9px 12px 9px 9px;background:#F5F8F6}
 .fab-menu i{width:42px;height:42px;border-radius:50%;font-size:21px;background:color-mix(in srgb,var(--c) 15%,#fff)}
-details.cfgg{border:1px solid var(--line);border-radius:18px}
 .cg-ic{width:44px;height:44px;border-radius:50%;font-size:22px;background:color-mix(in srgb,var(--c,#0E8C7A) 14%,#fff)}
 .cg-t b{font:700 16.5px/1.25 var(--display)}.cg-t small{font-size:13.5px}
 .prow .cara{width:40px;height:40px;font-size:14px;background:var(--jade-l);color:#0A5D51}
@@ -2178,11 +2166,6 @@ i.emo{font-style:normal;line-height:1}
 
 /* =================== REPÀS DE DETALLS =================== */
 /* configuració: tots els camps igual que als formularis, els colors en rodones i cada tipus amb el seu color */
-.cfgg .prow input,.cfgg .padd input,.cfgg .sub-nou input,.cfgg .sub-nou select,.cfgg .embtn{border-color:transparent;border-radius:14px;background-color:#F2F5F3;height:48px;font-weight:600}
-.cfgg .prow input:focus,.cfgg .padd input:focus,.cfgg .sub-nou input:focus,.cfgg .sub-nou select:focus{outline:0;border-color:var(--jade);background-color:#fff;box-shadow:0 0 0 4px rgba(14,140,122,.12)}
-.cfgg .padd input::placeholder,.cfgg .sub-nou input::placeholder{color:#8C98A5;font-weight:500;opacity:1}.cfgg .prow.fora input{background-color:#F6F7F6}
-.cfgg .padd .btn,.cfgg .sub-nou .btn{height:48px;border-radius:14px}
-details.cfgg.perill .cg-ic{color:var(--rose)}
 .pchip>.gl{color:var(--mc,#0B7A6B)}
 .colorrow{gap:13px;padding:5px 0}.colorrow input[type=color]{-webkit-appearance:none;appearance:none;flex:none;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;box-shadow:0 0 0 1px var(--line),0 1px 4px rgba(15,24,42,.16)}
 .colorrow input[type=color]::-webkit-color-swatch-wrapper{padding:3px}.colorrow input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}.colorrow input[type=color]::-moz-color-swatch{border:3px solid #fff;border-radius:50%}
@@ -2957,6 +2940,44 @@ body.tancat #main{view-transition-name:requadre}
 .pp-t small{max-width:100%;font-size:13.5px;line-height:1.38;color:var(--muted)}.pp-e{margin-top:4px;font-style:normal;font-size:13.5px;line-height:1.38;color:var(--rose)}.pp-e:empty{display:none}
 .chipbtn.pp-r{flex:none;min-height:40px;padding:0 14px;border-color:transparent;background:var(--jade-l);color:#0A6F60;font-weight:700}.chipbtn.pp-r:disabled{opacity:.6}
 .pp-peu{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 0;padding-top:8px;border-top:1px solid #EDF1EE;font-size:13.5px;color:var(--muted)}.pp-peu .linkbtn{min-height:44px;color:var(--rose);font-weight:650}
+
+/* =================== AJUSTOS, COM ELS DE L'IPHONE =================== */
+.sheet.cfg{width:min(620px,100%);height:min(840px,calc(100dvh - 48px));background:#F1F4F2;scrollbar-gutter:stable both-edges}
+.sheet.cfg>header{gap:10px;padding:16px 16px 12px;border:0;background:linear-gradient(#F1F4F2 82%,rgba(241,244,242,0))}.sheet.cfg>header h2{flex:1;min-width:0;padding-left:6px;font-size:24px;line-height:1.15}.sheet.cfg>header .x{background:#fff}
+.cf-b{flex:none;display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:#fff;color:var(--ink);cursor:pointer}.cf-b[hidden]{display:none}.cf-b .chv{width:17px;height:17px;margin-left:-2px;color:inherit;transform:rotate(90deg)}.cf-b:not([hidden])+h2{padding-left:0;font-size:21px}
+.cf-c{padding:2px 16px calc(26px + env(safe-area-inset-bottom))}.cf-c.entra{animation:cfEntra .26s cubic-bezier(.2,.75,.25,1)}.cf-c.torna{animation:cfTorna .24s cubic-bezier(.2,.75,.25,1)}
+@keyframes cfEntra{from{opacity:0;transform:translateX(34px)}}@keyframes cfTorna{from{opacity:0;transform:translateX(-24px)}}
+.cf-g{overflow:hidden;margin:0 0 22px;border-radius:20px;background:#fff;box-shadow:0 1px 2px rgba(20,40,60,.05)}.sheet.cfg h3.cf-h{margin:0 14px 8px;font:650 14px/1.3 var(--body);letter-spacing:0;color:#5E6B7E}.cf-g.cf-pad{padding:16px}.cf-g .fg{margin:0}
+/* una fila */
+.cf-f{position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:56px;margin:0;padding:8px 14px;border:0;background:none;color:var(--ink);font-family:var(--body);text-align:left}button.cf-f,label.cf-f{cursor:pointer}
+.cf-f+.cf-f::before,.cf-e+.cf-f::before{content:"";position:absolute;left:59px;right:0;top:0;height:1px;background:#EBEFEC}.cf-2>.cf-f::before{display:none}
+.cf-i{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--c);color:#fff}.cf-i .gl{width:19px;height:19px}
+.cf-t{flex:1;min-width:0;font-size:16px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.cf-t small{display:block;margin-top:1px;font-size:13.5px;font-weight:500;color:var(--muted)}.cf-v{flex:0 1 auto;min-width:0;overflow:hidden;color:#64717F;font-size:15.5px;font-weight:500;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cf-f>.chv{flex:none;width:14px;height:14px;margin-left:-3px;color:#A3AEB9;transform:rotate(-90deg)}.cf-f>.gl{flex:none;width:20px;height:20px;margin-left:-6px;color:#A3AEB9}.cf-f.ko .cf-t{color:var(--rose)}
+@media (hover:hover){button.cf-f:hover,label.cf-sel:hover{background:#F8FAF9}}button.cf-f:active{background:#F1F5F3}.cf-f:focus-visible,.cf-vi:focus-visible{outline:2.5px solid var(--jade);outline-offset:-3px;border-radius:18px}
+.cf-v .cars{display:flex;padding-right:2px}.cf-v .cars .cara{width:28px;height:28px;margin-right:0;font-size:10.5px;background:var(--jade-l);color:#0A5D51;box-shadow:0 0 0 2px #fff}.cf-v .cars .cara+.cara{margin-left:-5px}.cf-v .cars .cara.mes{background:#EDF1EF;color:#5E6B7E}
+.cf-cs{display:flex}.cf-cs i{width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 2px #fff}.cf-cs i+i{margin-left:-5px}
+/* interruptors i desplegables a la mateixa fila */
+.cf-sw input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;flex:none;width:51px;height:31px;margin:0;border-radius:99px;background:#DEE3E1;cursor:pointer;transition:background .2s}.cf-sw input[type=checkbox]::before{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2),0 0 1px rgba(0,0,0,.15);transition:transform .2s cubic-bezier(.3,1.3,.6,1)}
+.cf-sw input[type=checkbox]:checked{background:#34C759}.cf-sw input[type=checkbox]:checked::before{transform:translateX(20px)}.cf-sw input:focus-visible{outline:2.5px solid var(--jade);outline-offset:2px}.cf-t .ibtn{vertical-align:1px}
+.cf-sel select{position:absolute;inset:0;width:100%;height:100%;margin:0;border:0;opacity:0;font-size:16px;cursor:pointer}.cf-sel:focus-within{outline:2.5px solid var(--jade);outline-offset:-3px;border-radius:18px}
+/* la targeta del viatge */
+.cf-vi{position:relative;display:flex;align-items:flex-end;width:100%;height:132px;margin:0 0 22px;padding:0;border:0;border-radius:22px;overflow:hidden;background:linear-gradient(120deg,#27457F,#0E8C7A);color:#fff;font-family:var(--body);text-align:left;cursor:pointer;box-shadow:0 8px 22px rgba(20,40,60,.14)}
+.cf-vf{position:absolute;inset:0;background:center/cover no-repeat}.cf-vi::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(18,27,52,.05) 20%,rgba(18,27,52,.78))}
+.cf-vt{position:relative;z-index:1;flex:1;min-width:0;padding:0 16px 14px 18px}.cf-vt b{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;font:700 22px/1.15 var(--display);letter-spacing:-.015em;text-shadow:0 1px 8px rgba(10,20,40,.35)}.cf-vt small{display:block;margin-top:3px;font-size:14.5px;font-weight:600;color:rgba(255,255,255,.94)}.cf-vt small span::before{color:rgba(255,255,255,.75)!important}
+.cf-vi em{position:relative;z-index:1;flex:none;display:inline-flex;align-items:center;gap:6px;margin:0 14px 14px 0;padding:8px 13px 8px 11px;border-radius:99px;background:rgba(255,255,255,.94);color:var(--ink);font:650 14px/1 var(--body)}.cf-vi em svg{width:15px;height:15px;color:#0B7A6B}
+/* les pantalles */
+.cf-f>.cara{flex:none;width:36px;height:36px;font-size:13px;background:var(--jade-l);color:#0A5D51}.cf-f>.no-ic,.cf-f>.rv-ic{flex:none;width:36px;height:36px;border-radius:11px;font-style:normal}.cf-f>.no-ic .gl,.cf-f>.rv-ic .gl{width:21px;height:21px}
+.cf-pg .cf-f+.cf-f::before,.cf-pg .cf-e+.cf-f::before{left:63px}.cf-ed input,.cf-nou input{flex:1;min-width:0;height:44px;padding:0;border:0;outline:0;background:none;color:var(--ink);font:600 16px/1.25 var(--body);-webkit-appearance:none;appearance:none;text-overflow:ellipsis}.cf-ed input:focus{box-shadow:0 2px 0 -0.5px var(--jade)}.cf-nou input::placeholder{color:#7A8794;font-weight:500;opacity:1}
+.cf-x{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:-4px -8px -4px 0;padding:0;border:0;border-radius:50%;background:none;color:#8794A1;font-size:14px;cursor:pointer}.cf-x svg{width:19px;height:19px}.cf-x:disabled{opacity:.4}@media (hover:hover){.cf-x:hover{background:#FBE9EB;color:var(--rose)}}
+.cf-mes{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#EDF1EF;color:#0B7A6B;font:600 20px/1 var(--body);font-style:normal}.cf-em{flex:none;display:grid;place-items:center;width:36px;height:36px;padding:0;border:1.5px dashed #B5C6C0;border-radius:11px;background:none;color:#0B7A6B;font-size:19px;cursor:pointer}.cf-em .gl{width:20px;height:20px}
+.cf-af{flex:none;display:none;min-height:38px;padding:0 16px;border:0;border-radius:99px;background:var(--jade);color:#fff;font:700 14.5px/1 var(--body);cursor:pointer}.cf-g.escriu .cf-af{display:block}.cf-af:disabled{opacity:.55}.cf-g:not(.escriu) .cf-si{display:none}.cf-si .cf-t{padding-left:49px;font-weight:500;color:#46546A}.cf-pg .cf-f.cf-si::before{left:63px}
+.cf-pl{flex:none;display:grid;place-items:center;overflow:hidden;width:36px;height:36px;border-radius:11px;font:700 15px/1 var(--display);font-style:normal;box-shadow:0 0 0 1px rgba(20,30,60,.08)}.cf-pl.buit{background:#EDF1EF;color:#5E6B7E;box-shadow:none}.cf-pl img{width:100%;height:100%;object-fit:contain;padding:5px}.cf-pl .gl{width:19px;height:19px}
+.cf-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.cf-co input[type=color]{-webkit-appearance:none;appearance:none;flex:none;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(20,30,60,.12)}.cf-co input::-webkit-color-swatch-wrapper{padding:3px}.cf-co input::-webkit-color-swatch{border:0;border-radius:50%}.cf-co input::-moz-color-swatch{border:3px solid #fff;border-radius:50%}
+.cf-pp{padding:4px 14px 6px}.cf-pp .hint{margin:12px 0}.cf-g .fotodet{border:0;border-radius:0}.cf-g .fotodet summary{padding:10px 16px 10px 10px}.cf-g .fd-mini{width:116px;height:52px;border-radius:12px}.cf-g .fd-t b{font-size:16px;font-weight:600}.cf-g .fd-t small{font-size:13.5px}.cf-g .fotodet .fotos{padding:4px 12px 14px}
+.cf-e{margin:-12px 14px 20px;color:var(--rose);font-size:14.5px;font-weight:600;line-height:1.4}.cf-f+.cf-e{margin:0;padding:0 14px 12px 63px}.cf-no{margin:-10px 14px 18px;color:var(--muted);font-size:14.5px;line-height:1.4}.btn.cf-ok{width:100%;min-height:52px;justify-content:center}
+@media (max-width:640px){.sheet.cfg{height:calc(100dvh - 74px)}.cf-c{padding-left:14px;padding-right:14px}}
+@media (prefers-reduced-motion:reduce){.cf-c{animation:none!important}.cf-sw input,.cf-sw input::before{transition:none!important}}
 </style>
 </head>
 <body class="obrint">
@@ -2970,7 +2991,7 @@ body.tancat #main{view-transition-name:requadre}
     <div class="count" id="count"></div>
     <div class="top-b">
       <button class="gear" id="share" title="Compartir l’enllaç del viatge" aria-label="Compartir l’enllaç del viatge"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.3-3.3a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.3 3.3a4.5 4.5 0 0 0 6.4 6.4L12 18.4"/></svg><span>Compartir</span></button>
-      <button class="gear" id="gear" title="Configuració del viatge (només el propietari)" aria-label="Configuració del viatge (només el propietari)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.18V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.92-1.18l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0-1.18-2.8H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.18-2.92l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 2.8-1.18V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.92 1.18l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0 1.18 2.8H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      <button class="gear" id="gear" title="Ajustos del viatge (només el propietari)" aria-label="Ajustos del viatge (només el propietari)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.18V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.92-1.18l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0-1.18-2.8H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.18-2.92l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 2.8-1.18V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.92 1.18l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0 1.18 2.8H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
   </div>
   <a class="top-c" id="topc" target="_blank" rel="noopener noreferrer" aria-label="Autor i llicència de la foto" hidden><span id="topn"></span>©</a>
@@ -2993,11 +3014,11 @@ try { var _id = decodeURIComponent(location.hash.slice(1)).toLowerCase(), _s = (
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798358776"></script>
-<script src="js/icones.js?v=1798358776"></script>
-<script src="js/monedes.js?v=1798358776"></script>
-<script src="js/portada.js?v=1798358776"></script>
-<script src="js/servidor.js?v=1798358776"></script>
+<script src="js/comu.js?v=1798360201"></script>
+<script src="js/icones.js?v=1798360201"></script>
+<script src="js/monedes.js?v=1798360201"></script>
+<script src="js/portada.js?v=1798360201"></script>
+<script src="js/servidor.js?v=1798360201"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -3017,7 +3038,7 @@ function fdL(n){ var d = dd(n), m = MOL[d.getUTCMonth()]; return WDL[d.getUTCDay
 function eur(v){ v = MDA.sencera(monedaBase()) ? Math.round(+v || 0) : Math.round((+v || 0) * 100) / 100; return v.toLocaleString('ca-ES', {minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2}) + '\u00a0' + opc('moneda'); }   // espai que no es parteix: «23 €» sempre junt
 function num(v){ var x = parseFloat(String(v == null ? '' : v).replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',', '.')); return isNaN(x) ? 0 : x; }
 function hm(h){ var m = /(\d{1,2}):(\d{2})/.exec(h || ''); return m ? +m[1] * 60 + +m[2] : 9999; }
-function toast(t){ var e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(function(){ e.remove(); }, 2600); }
+function toast(t){ $$('.toast').forEach(function(x){ x.remove(); }); var e = document.createElement('div'); e.className = 'toast'; e.textContent = t; document.body.appendChild(e); setTimeout(function(){ e.remove(); }, 2600); }
 function aIcon(){ return '🏨'; }
 function tIcon(t){ var s = String(t || '').toLowerCase();
   return /vol|avi/.test(s) ? '✈️' : /minibus|transfer|furgo/.test(s) ? '🚐' : /bus/.test(s) ? '🚌' : /tren/.test(s) ? '🚆' : /vaixell|ferri|ferry|barca|llanxa/.test(s) ? '⛴️' : /taxi|grab/.test(s) ? '🚕' : /cotxe/.test(s) ? '🚗' : /moto/.test(s) ? '🛵' : '🧭'; }
@@ -3217,12 +3238,12 @@ function carregarPdfJs(){ if (window.pdfjsLib) return Promise.resolve(window.pdf
     s.onload = function(){ window.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(window.pdfjsLib); }; s.onerror = function(){ s.remove(); ko(new Error('no s’ha pogut carregar el visor')); }; document.head.appendChild(s); }); PDF_VE.catch(function(){ PDF_VE = null; }); }
   return PDF_VE; }
 /* confirmació dins la pàgina (els diàlegs del navegador no funcionen dins la web de Google) */
-function confirmar(text, ok, fet){
+function confirmar(text, ok, fet, no){
   var d = document.createElement('div'); d.className = 'scrim'; d.style.zIndex = 70;
   d.innerHTML = '<div class="sheet conf" role="alertdialog" aria-modal="true"><p>' + esc(text) + '</p><div class="foot"><span class="sp"></span><button class="btn sec">Cancel·lar</button><button class="btn pri' + (/^(Elimina|Esborra|Treu|Desfe|Descarta)/.test(ok) ? ' perill' : '') + '">' + esc(ok) + '</button></div></div>';
-  var tanca = function(){ d.remove(); document.removeEventListener('keydown', tecla, true); }, tecla = function(e){ if (e.key === 'Escape') { e.stopPropagation(); tanca(); } };   // Esc només tanca la pregunta, no el formulari de sota
+  var tanca = function(si){ d.remove(); document.removeEventListener('keydown', tecla, true); if (si !== true && no) no(); }, tecla = function(e){ if (e.key === 'Escape') { e.stopPropagation(); tanca(); } };   // Esc només tanca la pregunta, no el formulari de sota
   document.body.appendChild(d); document.addEventListener('keydown', tecla, true); var bs = d.querySelectorAll('button'); bs[1].focus();
-  bs[0].onclick = tanca; bs[1].onclick = function(){ tanca(); fet(); };
+  bs[0].onclick = tanca; bs[1].onclick = function(){ tanca(true); fet(); };
   d.addEventListener('click', function(e){ if (e.target === d) tanca(); });
 }
 function llegirArxiu(f){ return new Promise(function(ok, ko){ var r = new FileReader(); r.onload = function(){ ok({ nom: f.name, mime: f.type || 'application/octet-stream', b64: String(r.result).split(',')[1] }); }; r.onerror = function(){ ko(r.error); }; r.readAsDataURL(f); }); }
@@ -3438,40 +3459,41 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/passos.js?v=1798358776"></script>
-<script src="js/app-viatge.js?v=1798358776"></script>
-<script src="js/extres.js?v=1798358776"></script>
-<script src="js/llocs.js?v=1798358776"></script>
-<script src="js/diners.js?v=1798358776"></script>
-<script src="js/fotos.js?v=1798358776"></script>
-<script src="js/itinerari.js?v=1798358776"></script>
-<script src="js/idees.js?v=1798358776"></script>
-<script src="js/calendari.js?v=1798358776"></script>
-<script src="js/formes.js?v=1798358776"></script>
-<script src="js/preus.js?v=1798358776"></script>
-<script src="js/fer.js?v=1798358776"></script>
-<script src="js/escales.js?v=1798358776"></script>
-<script src="js/detalls.js?v=1798358776"></script>
-<script src="js/lloguer.js?v=1798358776"></script>
-<script src="js/fusos.js?v=1798358776"></script>
-<script src="js/paisos.js?v=1798358776"></script>
-<script src="js/aerolinies.js?v=1798358776"></script>
-<script src="js/companyies.js?v=1798358776"></script>
-<script src="js/solapa.js?v=1798358776"></script>
-<script src="js/fitxa.js?v=1798358776"></script>
-<script src="js/fitxers.js?v=1798358776"></script>
-<script src="js/cancellar.js?v=1798358776"></script>
-<script src="js/paperera.js?v=1798358776"></script>
-<script src="js/cobertes.js?v=1798358776"></script>
-<script src="js/resum.js?v=1798358776"></script>
-<script src="js/globus.js?v=1798358776"></script>
-<script src="js/pais.js?v=1798358776"></script>
-<script src="js/targetes.js?v=1798358776"></script>
-<script src="js/omplir.js?v=1798358776"></script>
-<script src="js/avui.js?v=1798358776"></script>
-<script src="js/galeria.js?v=1798358776"></script>
-<script src="js/camins.js?v=1798358776"></script>
-<script src="js/mapa.js?v=1798358776"></script>
-<script src="js/pell.js?v=1798358776"></script>
+<script src="js/passos.js?v=1798360201"></script>
+<script src="js/app-viatge.js?v=1798360201"></script>
+<script src="js/extres.js?v=1798360201"></script>
+<script src="js/llocs.js?v=1798360201"></script>
+<script src="js/diners.js?v=1798360201"></script>
+<script src="js/fotos.js?v=1798360201"></script>
+<script src="js/itinerari.js?v=1798360201"></script>
+<script src="js/idees.js?v=1798360201"></script>
+<script src="js/calendari.js?v=1798360201"></script>
+<script src="js/formes.js?v=1798360201"></script>
+<script src="js/preus.js?v=1798360201"></script>
+<script src="js/fer.js?v=1798360201"></script>
+<script src="js/escales.js?v=1798360201"></script>
+<script src="js/detalls.js?v=1798360201"></script>
+<script src="js/lloguer.js?v=1798360201"></script>
+<script src="js/fusos.js?v=1798360201"></script>
+<script src="js/paisos.js?v=1798360201"></script>
+<script src="js/aerolinies.js?v=1798360201"></script>
+<script src="js/companyies.js?v=1798360201"></script>
+<script src="js/solapa.js?v=1798360201"></script>
+<script src="js/fitxa.js?v=1798360201"></script>
+<script src="js/fitxers.js?v=1798360201"></script>
+<script src="js/cancellar.js?v=1798360201"></script>
+<script src="js/paperera.js?v=1798360201"></script>
+<script src="js/ajustos.js?v=1798360201"></script>
+<script src="js/cobertes.js?v=1798360201"></script>
+<script src="js/resum.js?v=1798360201"></script>
+<script src="js/globus.js?v=1798360201"></script>
+<script src="js/pais.js?v=1798360201"></script>
+<script src="js/targetes.js?v=1798360201"></script>
+<script src="js/omplir.js?v=1798360201"></script>
+<script src="js/avui.js?v=1798360201"></script>
+<script src="js/galeria.js?v=1798360201"></script>
+<script src="js/camins.js?v=1798360201"></script>
+<script src="js/mapa.js?v=1798360201"></script>
+<script src="js/pell.js?v=1798360201"></script>
 </body>
 </html>

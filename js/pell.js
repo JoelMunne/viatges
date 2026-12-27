@@ -13,7 +13,7 @@ function peuBarra(){ if (!petita()) return 0; var r = $('.tabs').getBoundingClie
 
 /* ---------- entrar en una pestanya ---------- */
 var PELL_TAB = '', PELL_T = 0;
-var pintarAbansPell = pintar; pintar = function(){ pintarAbansPell.apply(this, arguments); if (!D) return; if (TAB !== PELL_TAB) { PELL_TAB = TAB; memo('tab', TAB); entraPell(); } else pastilla(); if (!CFG) fonsViu(); if (window.logosDeDocs) logosDeDocs(); cobAvanca(); };
+var pintarAbansPell = pintar; pintar = function(){ pintarAbansPell.apply(this, arguments); if (!D) return; if (TAB !== PELL_TAB) { PELL_TAB = TAB; memo('tab', TAB); entraPell(); } else pastilla(); fonsViu(); if (window.logosDeDocs) logosDeDocs(); cobAvanca(); };
 function entraPell(){ pastilla(); var m = $('#main'); clearTimeout(PELL_T); m.classList.remove('entra'); if (QUIET || TAB === 'mapa') return; void m.offsetWidth; m.classList.add('entra'); PELL_T = setTimeout(function(){ m.classList.remove('entra'); }, 1500); }
 
 /* ---------- la capçalera ----------

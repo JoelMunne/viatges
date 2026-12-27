@@ -2,7 +2,7 @@
    Els camps són els de sempre; aquí s'hi posa la mateixa imatge que a la resta de la web:
    una icona rodona a la capçalera, els tipus com a icones per tocar (en lloc d'una llista desplegable) i la cara de cada persona. */
 /* la icona i el color de cada finestra, segons el títol */
-var FORMA_IC = [[/^Configuració/, '⚙️', '#5E6B7E'], [/nota$/i, '📝', '#C9A227'], [/^(Tornar diners|Diners tornats)/, '🤝', '#0E8C7A'], [/^Marcar com a pagad?/, '✓', '#2E8B57'], [/^On és /, '📍', '#C8364F'], [/activitat$/, '🎟️', '#8A4FD6'], [/^(Compartir|Enllaç)/i, '🔗', '#0E8C7A']];
+var FORMA_IC = [[/^Ajustos/, '⚙️', '#5E6B7E'], [/nota$/i, '📝', '#C9A227'], [/^(Tornar diners|Diners tornats)/, '🤝', '#0E8C7A'], [/^Marcar com a pagad?/, '✓', '#2E8B57'], [/^On és /, '📍', '#C8364F'], [/activitat$/, '🎟️', '#8A4FD6'], [/^(Compartir|Enllaç)/i, '🔗', '#0E8C7A']];
 var TIPUS_COL = { T: '#E58E1A', A: '#0E8C7A' };
 /* al formulari d'un transport, el logo de la companyia surt a la capçalera i al costat del nom tan bon punt se sap quina és. sol = només si ja se sap: mentre s'escriu no es busca a fora */
 function codiForma(tipus){ return modeDe(tipus) === 'avio' && $('#f_num') ? codiAer(val('f_companyia'), val('f_num')) : ''; }
@@ -14,7 +14,7 @@ function logoCamp(sol){ var e = $('#f_companyia'), w = e && e.closest('label'), 
 var LOGO_T = 0;   // mentre s'escriu no es busca a cada lletra: s'espera que s'hagi acabat
 ['input', 'change'].forEach(function(t){ $('#modal').addEventListener(t, function(e){ if (!/^f_(companyia|num|tipus|plataforma)$/.test(e.target.id || '')) return; clearTimeout(LOGO_T); setTimeout(function(){ logoCamp(t === 'input'); }, 0); if (t === 'input') LOGO_T = setTimeout(logoCamp, 900); }); });
 $('#modal').addEventListener('click', function(e){ if (!e.target.closest('[data-treulogo]') || !window.FRM) return; e.preventDefault(); delete FRM.o.logo; FRM.senseLogo = true; logoCamp(); });
-function capForma(sh){ var h = sh.querySelector(':scope > header'), t = h && h.querySelector('h2'); if (!t || sh.classList.contains('idees')) return; var tx = t.textContent.replace(/i$/, '').trim(), ic = '', c = '', s;
+function capForma(sh){ var h = sh.querySelector(':scope > header'), t = h && h.querySelector('h2'); if (!t || sh.matches('.idees,.cfg')) return; var tx = t.textContent.replace(/i$/, '').trim(), ic = '', c = '', s;
   if ((s = sh.querySelector('#g_cat'))) { var g = subsG().concat([{ sub: '', ic: '💸', c: '#5E6B7E' }]).filter(function(x){ return x.sub === s.value; })[0]; if (g) { ic = g.ic; c = g.c; } }
   else if ((s = sh.querySelector('#f_tipus')) && window.FRM && FRM.k !== 'activitats') { ic = FRM.k === 'transports' ? tIcon(s.value) : aIcon(s.value); c = TIPUS_COL[FRM.k === 'transports' ? 'T' : 'A']; }
   else FORMA_IC.some(function(x){ if (!x[0].test(tx)) return false; ic = x[1]; c = x[2]; return true; });
