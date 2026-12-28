@@ -94,18 +94,15 @@ function mitjaD(k, o, ok){ var cl = ok ? ' ok" title="' + txOk() : '', f = k ===
   if (k === 'allotjaments') return '<span class="dx-ic dx-fo' + cl + '" aria-hidden="true"><span class="ho-f' + (f ? ' ve' : '') + '" data-ho="' + esc(o.id) + '">' + (f ? imgHotel(f) : '') + '<i>' + icE(aIcon(o.tipus)) + '</i></span></span>';
   return '<span class="dx-ic' + cl + '" aria-hidden="true"><span>' + (k === 'transports' ? icTram({ t: o }) : icE(k === 'despeses' ? icDespesa(o) : icActiv(o.nom))) + '</span></span>'; }
 function txOk(){ return SOC ? 'Ja està pagat' : 'Tothom ha pagat'; }
-/* Al mòbil, una línia per sentit. Si no sabem el codi, conservem el lloc. */
+/* Al mòbil, una línia per sentit. Cada nom es pot escurçar sense perdre la fletxa ni l'altre lloc. */
 function titolFilaD(k, o){
   var nom = esc(titolDe(k, o));
   if (k !== 'transports' || modeDe(o.tipus) !== 'avio') return '<b>' + nom + '</b>';
-  var linia = function(torn){
-    var v = torn ? o.tornada : o, a = torn ? v.origen || o.desti : o.origen, b = torn ? v.desti || o.origen : o.desti;
-    var L = { t: o, torn: torn, o: a, de: b, num: textNumsVol(v) }, delVol = aerDelNum(L);
-    var curt = function(c, i){ var k = (v.aer || [])[i]; return esc((/^[A-Z]{3}$/.test(k) && k) || delVol[i ? escalesDe(L).length + 1 : 0] || codiVol(c) || nomCurt(c || '?')); };
-    return curt(a, 0) + ' → ' + curt(b, 1);
+  var r = o.tornada, linia = function(a, b){
+    return '<span class="dx-sentit"><span>' + esc(a) + '</span> → <span>' + esc(b) + '</span></span>';
   };
-  return '<b class="dx-vol"><span class="dx-noms">' + nom + '</span><span class="dx-codis" aria-hidden="true">' +
-    linia(false) + (o.tornada && o.tornada.activa ? '<br>' + linia(true) : '') + '</span></b>';
+  return '<b class="dx-vol"><span class="dx-noms">' + nom + '</span><span class="dx-rutes" aria-hidden="true">' +
+    linia(o.origen, o.desti) + (r && r.activa ? linia(r.origen || o.desti, r.desti || o.origen) : '') + '</span></b>';
 }
 /* una despesa, del tipus que sigui. dia = ja surt a sota del seu dia */
 function filaD(k, o, dia){
