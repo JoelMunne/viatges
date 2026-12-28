@@ -2986,6 +2986,61 @@ body.tancat #main{view-transition-name:requadre}
 }
 @media (max-width:380px){.dx-t small,.dx-q small{font-size:13.5px}.dx-cap{grid-template-columns:44px minmax(0,1fr) auto;gap:7px 11px;padding:12px}.dx-ic{width:44px;height:44px}.dx+.dx::before{left:67px}.tk-a>b{font-size:28px}.tk-b>b{font-size:19px}}
 @media (prefers-reduced-motion:reduce){.dx.flash{animation:none}.tt button{transition:none}}
+
+/* =================== NOTES: les fitxes que es fan soles, la icona de cada nota =================== */
+.no-h{display:flex;align-items:center;gap:9px;margin:2px 4px 12px;color:var(--muted);font:500 16.5px/1.35 var(--body)}.no-b .no-h{margin:2px 4px 12px}
+.gu{margin:0 0 28px}.gu-b{display:flex}.gu-b .flag{width:21px;height:21px;box-shadow:0 0 0 2px var(--paper)}.gu-b .flag+.flag{margin-left:-6px}
+.gu-t{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
+.gu-t button{display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-width:0;margin:0;padding:16px 15px 17px;border:0;border-radius:20px;background:color-mix(in srgb,var(--c) 11%,#fff);color:color-mix(in srgb,var(--c) 26%,#1B2640);text-align:left;cursor:pointer}
+.gu-t i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--c) 90%,#1B2640);color:#fff;font-style:normal;box-shadow:0 8px 16px -9px color-mix(in srgb,var(--c) 80%,#1B2640)}.gu-t .gl{width:25px;height:25px}
+.gu-t b{font:700 16.5px/1.22 var(--display);letter-spacing:-.012em;overflow-wrap:anywhere}
+.gu-t button:focus-visible,.gu-f button:focus-visible,.gu-f a:focus-visible{outline:3px solid var(--jade);outline-offset:2px}
+@media (hover:hover){.gu-t button{transition:transform .18s,box-shadow .18s}.gu-t button:hover{transform:translateY(-2px);box-shadow:0 18px 28px -22px color-mix(in srgb,var(--c) 70%,#1B2640)}}
+.no-re{margin:22px 0 0;text-align:center}.no-re .linkbtn{min-height:44px;color:var(--muted);font-weight:600;font-size:15px}
+/* la finestra d'una fitxa */
+.sheet.gu-f{width:min(620px,100%)}.gu-f>.foot,.gu-f>.err:empty{display:none}.gu-f>header{border-bottom:0}.gu-f>header .fo-ic{background:color-mix(in srgb,var(--c) 14%,#fff);color:color-mix(in srgb,var(--c) 86%,#1B2640);border-radius:13px}.gu-f>header .fo-ic .gl{width:23px;height:23px}
+.sheet .gu-s{padding:2px 22px 10px}.gu-f .rp-fl{grid-auto-columns:minmax(84px,1fr);margin-bottom:14px}.gu-f .rp-fl button{flex-direction:column;gap:5px;padding:9px 4px 8px;font-size:13.5px}.gu-f .rp-fl .flag{width:28px;height:28px}.gu-f .rp-fl button span{max-width:100%}.gu-c{min-height:120px}
+.gu-es{display:grid;gap:10px}.gu-es i{height:92px;border-radius:16px;background:linear-gradient(100deg,#E7ECE8 30%,#F2F5F2 50%,#E7ECE8 70%) 0 0/220% 100%;animation:esq 1.3s linear infinite}
+.gu-tr{margin:18px 0 6px;text-align:center}.gu-tr .linkbtn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 12px;color:var(--muted);font-weight:600;font-size:14.5px}.gu-tr svg{width:16px;height:16px}
+.n-text a[href^='tel:'],.gu-tel b{white-space:nowrap}
+.gu-n{margin:14px 2px 0;font-size:13.5px;line-height:1.45;color:var(--muted)}.gu-n a{color:#0A6B5D;font-weight:600}
+.sheet .gu-h{margin:20px 2px 9px;font:700 16px/1.3 var(--display)}
+.gu-x{display:flex;flex-wrap:wrap;gap:8px}.gu-f .chipbtn{text-decoration:none}
+.gu-of{margin:14px 0 0;padding:15px 15px 8px!important;border-radius:18px;background:#F4F7F4}.sheet .gu-of h4{margin:0 2px 10px;font:700 17.5px/1.25 var(--display);letter-spacing:-.012em}.gu-of h4 small{display:block;margin-top:2px;font:500 14px/1.35 var(--body);letter-spacing:0;color:var(--muted)}
+.gu-tel{display:flex;align-items:center;gap:13px;min-height:58px;padding:9px 14px 9px 10px;border-radius:15px;background:#fff;color:var(--ink);text-decoration:none;box-shadow:0 1px 2px rgba(27,38,64,.08)}.gu-tel+.gu-tel{margin-top:8px}
+.gu-tel .gl{flex:none;width:40px;height:40px;padding:9px;border-radius:50%;background:var(--jade);fill:#fff}.gu-tel.of .gl{background:#E3EAE5;fill:#4B5970}
+.gu-tel b{display:block;font:700 17.5px/1.25 var(--display);font-variant-numeric:tabular-nums}.gu-tel small{display:block;font-size:14px;line-height:1.35;color:var(--muted)}
+.gu-c>.gu-tel{box-shadow:inset 0 0 0 1px var(--line)}
+.gu-of ul{margin:6px 0 0;padding:0;list-style:none}.gu-of li{display:flex;align-items:center;gap:12px;min-height:44px;padding:5px 4px 5px 10px;font-size:15px;line-height:1.35}.gu-of li+li{border-top:1px solid #E2E8E3}.gu-of li .gl{flex:none;width:20px;height:20px;fill:#7C8898}.gu-of li a{min-width:0;padding:6px 0;color:#0A6B5D;font-weight:600;text-decoration:none;overflow-wrap:anywhere}
+/* si passa alguna cosa */
+.gu-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.gu-g button{display:flex;align-items:center;gap:10px;min-width:0;min-height:52px;margin:0;padding:7px 10px 7px 8px;border:0;border-radius:15px;background:#F4F7F4;color:var(--ink);text-align:left;cursor:pointer}
+.gu-g i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:color-mix(in srgb,var(--c) 15%,#fff);color:color-mix(in srgb,var(--c) 86%,#1B2640);font-style:normal}.gu-g .gl{width:21px;height:21px}.gu-g b{min-width:0;font-weight:600;font-size:14.5px;line-height:1.2;overflow-wrap:anywhere}
+.gu-g [aria-selected=true]{background:#fff;box-shadow:inset 0 0 0 2px var(--c)}.gu-g [aria-selected=true] i{background:color-mix(in srgb,var(--c) 90%,#1B2640);color:#fff}
+.gu-d{margin-top:12px;padding:17px 18px 18px;border-radius:18px;background:color-mix(in srgb,var(--c) 8%,#fff)}.sheet .gu-d h4{margin:0 0 12px;font:700 20px/1.22 var(--display);letter-spacing:-.015em}
+.gu-d ol{margin:0;padding:0;list-style:none;counter-reset:p}.gu-d li{display:flex;gap:12px;padding:7px 0;font-size:16px;line-height:1.42;counter-increment:p}.gu-d li::before{content:counter(p);flex:none;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:color-mix(in srgb,var(--c) 90%,#1B2640);color:#fff;font:700 13.5px/1 var(--display)}
+.gu-d .chipbtn{margin-top:12px;background:#fff}
+.gu-e{padding:0;list-style:none}.gu-e li{padding:12px 0}.gu-e li:first-child{padding-top:2px}.gu-e .gl{width:38px;height:38px;margin:0;padding:8px;border-radius:12px;background:#FBEBD7;fill:#B25E06}.gu-e b{font-size:16px;font-weight:650;line-height:1.3}.gu-e span{color:#3C4A60}.gu-e b{color:var(--ink)}
+/* què heu de tastar */
+.gu-pl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px;margin:0;padding:0;list-style:none}.gu-pl li{display:flex;flex-direction:column;min-width:0}
+.gu-fo{position:relative;display:grid;place-items:center;aspect-ratio:4/3;margin-bottom:9px;border-radius:15px;background:#F6E6EF;color:#C98BAF;overflow:hidden}.gu-fo>.gl{width:34px;height:34px}.gu-fo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}.gu-fo.ok img{opacity:1}.gu-fo .rv-cred{top:auto;bottom:6px;right:6px}.gu-fo:not(.ok) .rv-cred{display:none}
+.gu-pl b{font:700 16.5px/1.25 var(--display);letter-spacing:-.012em}.gu-pl small{margin-top:2px;font-size:14px;line-height:1.38;color:var(--muted)}.gu-pl em{display:inline-flex;align-items:center;gap:3px;margin-top:5px;font-style:normal;font-weight:600;font-size:13.5px;color:#A62F7C}.gu-pl em .gl{width:14px;height:14px}
+/* codis i adreces */
+.gu-k{margin:0;padding:0;list-style:none}.gu-k li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:0 14px;padding:14px 0}.gu-k li+li{border-top:1px solid #EAEFEB}.gu-k li:first-child{padding-top:2px}.gu-k li>div{display:flex;flex-direction:column;min-width:0}.gu-k li>div>b{font-weight:650;font-size:16.5px;line-height:1.28;overflow-wrap:anywhere}.gu-k li>div>small{font-size:14px;color:var(--muted)}.gu-k .pas{opacity:.55}
+.gu-k .gu-x{margin-top:9px}.gu-co{display:inline-flex;align-items:center;gap:12px;min-height:44px;margin:0;padding:6px 12px 6px 14px;border:0;border-radius:13px;background:#EEF3FC;color:#1D3E7F;text-align:left;cursor:pointer}.gu-co small{display:block;font-size:12.5px;line-height:1.2;color:#4D6592}.gu-co b{font:700 17px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.05em}.gu-co .gl,.gu-ad .gl{flex:none;width:17px;height:17px;opacity:.75}
+.gu-ad{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:9px}.gu-ad>button{display:inline;flex:1 1 100%;min-height:36px;margin:0;padding:3px 0;border:0;background:none;color:var(--ink);font:500 15px/1.4 var(--body);text-align:left;cursor:pointer;overflow-wrap:anywhere}.gu-ad>button .gl{display:inline-block;margin-left:7px;vertical-align:-3px;color:var(--muted)}.gu-ad .chipbtn .gl{opacity:1}
+/* la icona, al costat del títol de la nota */
+.sheet section:has(>.nt-cap){padding-top:4px}.nt-cap{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:end;gap:14px;margin-bottom:14px}.nt-ic{position:relative;width:54px;height:54px;margin:0;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}.nt-ic .no-ic{width:54px;height:54px}.nt-ic .no-ic .gl{width:28px;height:28px}
+.nt-ic>span{position:absolute;right:-4px;bottom:-3px;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(27,38,64,.28)}.nt-ic>span svg{width:12px;height:12px}.nt-ic:focus-visible{outline:3px solid var(--jade);outline-offset:3px}
+.nt-ic .pop{animation:icPop .3s cubic-bezier(.3,1.5,.5,1)}@keyframes icPop{0%{transform:scale(.72)}100%{transform:none}}
+.nt-tria{margin:0 0 16px;padding:12px;border-radius:18px;background:#F1F4F2}.nt-tria[hidden]{display:none}.nt-tria .au{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin:0 0 10px;padding:0 14px;border:0;border-radius:13px;background:#fff;color:var(--ink);font:650 15px/1 var(--body);cursor:pointer}.nt-tria .au svg{width:19px;height:19px}
+.nt-tria>div{position:relative;display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;max-height:246px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.nt-tria>div button{display:grid;place-items:center;aspect-ratio:1;min-width:0;margin:0;padding:0;border:0;border-radius:13px;background:color-mix(in srgb,var(--c) 13%,#fff);color:color-mix(in srgb,var(--c) 86%,#1B2640);cursor:pointer}.nt-tria>div .gl{width:24px;height:24px}
+.nt-tria [aria-checked=true]{box-shadow:inset 0 0 0 2px var(--jade)}.nt-tria>div [aria-checked=true]{background:color-mix(in srgb,var(--c) 90%,#1B2640);color:#fff;box-shadow:none}.nt-tria button:focus-visible{outline:3px solid var(--jade);outline-offset:-3px}
+@media (max-width:640px){
+  .gu-t{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.no-g{gap:10px}.no-i:first-child:nth-last-child(odd){grid-column:1/-1}.no-i:first-child:nth-last-child(odd) .no-id{display:grid;grid-template-columns:46px minmax(0,1fr);column-gap:14px;align-items:center;padding:14px 46px 14px 14px}.no-i:first-child:nth-last-child(odd) .no-ic{grid-row:1/3;margin:0}.no-i:first-child:nth-last-child(odd) b{align-self:end}.no-i:first-child:nth-last-child(odd) small{align-self:start}.gu-t button{gap:12px;padding:14px}.gu-t button:first-child:nth-last-child(odd){grid-column:1/-1;flex-direction:row;align-items:center;gap:14px}.gu-t button:first-child:nth-last-child(odd) b{font-size:18px}
+  .sheet .gu-s{padding:2px 16px 12px}.gu-pl{grid-template-columns:repeat(2,minmax(0,1fr))}.gu-g button{flex-direction:column;justify-content:center;gap:6px;min-height:88px;padding:10px 4px 9px;text-align:center}.gu-g b{font-size:13.5px}
+}
+@media (min-width:641px){.gu~.no-b .no-g{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (min-width:1025px){.gu~.no-b{max-width:none}.gu~.no-b .no-g{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.nt-ic .pop,.gu-es i{animation:none}.gu-t button,.gu-fo img{transition:none}}
 </style>
 </head>
 <body class="obrint">
@@ -3022,11 +3077,11 @@ try { var _id = decodeURIComponent(location.hash.slice(1)).toLowerCase(), _s = (
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
-<script src="js/comu.js?v=1798458625"></script>
-<script src="js/icones.js?v=1798458625"></script>
-<script src="js/monedes.js?v=1798458625"></script>
-<script src="js/portada.js?v=1798458625"></script>
-<script src="js/servidor.js?v=1798458625"></script>
+<script src="js/comu.js?v=1798461454"></script>
+<script src="js/icones.js?v=1798461454"></script>
+<script src="js/monedes.js?v=1798461454"></script>
+<script src="js/portada.js?v=1798461454"></script>
+<script src="js/servidor.js?v=1798461454"></script>
 <script>
 /* =================== dades i utilitats =================== */
 var D = null, VER = '', TAB = 'mapa', OBERT = false, DTRANS = true;
@@ -3468,42 +3523,43 @@ function eliminarJa(){
 }
 
 </script>
-<script src="js/passos.js?v=1798458625"></script>
-<script src="js/app-viatge.js?v=1798458625"></script>
-<script src="js/extres.js?v=1798458625"></script>
-<script src="js/llocs.js?v=1798458625"></script>
-<script src="js/diners.js?v=1798458625"></script>
-<script src="js/fotos.js?v=1798458625"></script>
-<script src="js/itinerari.js?v=1798458625"></script>
-<script src="js/idees.js?v=1798458625"></script>
-<script src="js/calendari.js?v=1798458625"></script>
-<script src="js/formes.js?v=1798458625"></script>
-<script src="js/preus.js?v=1798458625"></script>
-<script src="js/fer.js?v=1798458625"></script>
-<script src="js/escales.js?v=1798458625"></script>
-<script src="js/detalls.js?v=1798458625"></script>
-<script src="js/lloguer.js?v=1798458625"></script>
-<script src="js/fusos.js?v=1798458625"></script>
-<script src="js/paisos.js?v=1798458625"></script>
-<script src="js/aerolinies.js?v=1798458625"></script>
-<script src="js/companyies.js?v=1798458625"></script>
-<script src="js/solapa.js?v=1798458625"></script>
-<script src="js/fitxa.js?v=1798458625"></script>
-<script src="js/fitxers.js?v=1798458625"></script>
-<script src="js/cancellar.js?v=1798458625"></script>
-<script src="js/paperera.js?v=1798458625"></script>
-<script src="js/ajustos.js?v=1798458625"></script>
-<script src="js/cobertes.js?v=1798458625"></script>
-<script src="js/despeses.js?v=1798458625"></script>
-<script src="js/resum.js?v=1798458625"></script>
-<script src="js/globus.js?v=1798458625"></script>
-<script src="js/pais.js?v=1798458625"></script>
-<script src="js/targetes.js?v=1798458625"></script>
-<script src="js/omplir.js?v=1798458625"></script>
-<script src="js/avui.js?v=1798458625"></script>
-<script src="js/galeria.js?v=1798458625"></script>
-<script src="js/camins.js?v=1798458625"></script>
-<script src="js/mapa.js?v=1798458625"></script>
-<script src="js/pell.js?v=1798458625"></script>
+<script src="js/passos.js?v=1798461454"></script>
+<script src="js/app-viatge.js?v=1798461454"></script>
+<script src="js/extres.js?v=1798461454"></script>
+<script src="js/llocs.js?v=1798461454"></script>
+<script src="js/diners.js?v=1798461454"></script>
+<script src="js/fotos.js?v=1798461454"></script>
+<script src="js/itinerari.js?v=1798461454"></script>
+<script src="js/idees.js?v=1798461454"></script>
+<script src="js/calendari.js?v=1798461454"></script>
+<script src="js/formes.js?v=1798461454"></script>
+<script src="js/notes.js?v=1798461454"></script>
+<script src="js/preus.js?v=1798461454"></script>
+<script src="js/fer.js?v=1798461454"></script>
+<script src="js/escales.js?v=1798461454"></script>
+<script src="js/detalls.js?v=1798461454"></script>
+<script src="js/lloguer.js?v=1798461454"></script>
+<script src="js/fusos.js?v=1798461454"></script>
+<script src="js/paisos.js?v=1798461454"></script>
+<script src="js/aerolinies.js?v=1798461454"></script>
+<script src="js/companyies.js?v=1798461454"></script>
+<script src="js/solapa.js?v=1798461454"></script>
+<script src="js/fitxa.js?v=1798461454"></script>
+<script src="js/fitxers.js?v=1798461454"></script>
+<script src="js/cancellar.js?v=1798461454"></script>
+<script src="js/paperera.js?v=1798461454"></script>
+<script src="js/ajustos.js?v=1798461454"></script>
+<script src="js/cobertes.js?v=1798461454"></script>
+<script src="js/despeses.js?v=1798461454"></script>
+<script src="js/resum.js?v=1798461454"></script>
+<script src="js/globus.js?v=1798461454"></script>
+<script src="js/pais.js?v=1798461454"></script>
+<script src="js/targetes.js?v=1798461454"></script>
+<script src="js/omplir.js?v=1798461454"></script>
+<script src="js/avui.js?v=1798461454"></script>
+<script src="js/galeria.js?v=1798461454"></script>
+<script src="js/camins.js?v=1798461454"></script>
+<script src="js/mapa.js?v=1798461454"></script>
+<script src="js/pell.js?v=1798461454"></script>
 </body>
 </html>

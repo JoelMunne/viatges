@@ -14,7 +14,7 @@ function logoCamp(sol){ var e = $('#f_companyia'), w = e && e.closest('label'), 
 var LOGO_T = 0;   // mentre s'escriu no es busca a cada lletra: s'espera que s'hagi acabat
 ['input', 'change'].forEach(function(t){ $('#modal').addEventListener(t, function(e){ if (!/^f_(companyia|num|tipus|plataforma)$/.test(e.target.id || '')) return; clearTimeout(LOGO_T); setTimeout(function(){ logoCamp(t === 'input'); }, 0); if (t === 'input') LOGO_T = setTimeout(logoCamp, 900); }); });
 $('#modal').addEventListener('click', function(e){ if (!e.target.closest('[data-treulogo]') || !window.FRM) return; e.preventDefault(); delete FRM.o.logo; FRM.senseLogo = true; logoCamp(); });
-function capForma(sh){ var h = sh.querySelector(':scope > header'), t = h && h.querySelector('h2'); if (!t || sh.matches('.idees,.cfg')) return; var tx = t.textContent.replace(/i$/, '').trim(), ic = '', c = '', s;
+function capForma(sh){ var h = sh.querySelector(':scope > header'), t = h && h.querySelector('h2'); if (!t || sh.matches('.idees,.cfg,.gu-f') || sh.querySelector('.nt-cap')) return; var tx = t.textContent.replace(/i$/, '').trim(), ic = '', c = '', s;
   if ((s = sh.querySelector('#g_cat'))) { var g = subsG().concat([{ sub: '', ic: '💸', c: '#5E6B7E' }]).filter(function(x){ return x.sub === s.value; })[0]; if (g) { ic = g.ic; c = g.c; } }
   else if ((s = sh.querySelector('#f_tipus')) && window.FRM && FRM.k !== 'activitats') { ic = FRM.k === 'transports' ? tIcon(s.value) : aIcon(s.value); c = TIPUS_COL[FRM.k === 'transports' ? 'T' : 'A']; }
   else FORMA_IC.some(function(x){ if (!x[0].test(tx)) return false; ic = x[1]; c = x[2]; return true; });
@@ -50,8 +50,3 @@ function guarneix(){ var sh = $('#modal .sheet'); if (!sh || !D) return; logoCam
 
 /* qui paga a qui, a dalt de «Marcar com a pagat» */
 function capPagat(de, a, q, sota){ return '<div class="pg-cap"><span>' + cara(de) + '<b>' + esc(de) + '</b></span><span class="pg-q"><b id="pg_q">' + eur(q) + '</b><i aria-hidden="true"></i></span>' + (a ? '<span>' + cara(a) + '<b>' + esc(a) + '</b></span>' : '<span><i class="cara" aria-hidden="true">' + icE('🏨') + '</i><b>' + esc(sota || '') + '</b></span>') + '</div>'; }
-
-/* ---------- notes: una icona segons de què parlen, i els telèfons es poden tocar per trucar ---------- */
-var NOTA_IC = [[/asseguran|seguro|p[oòó]lissa|insur/i, '🛡️', '#2E8B57'], [/visat|passaport|visado|pasaporte|e-?visa/i, '🛂', '#3B6FD1'], [/emerg[eè]n|hospital|metge|farm[aà]cia|vacun/i, '🩺', '#C8364F'], [/tel[eè]fon|contacte|whatsapp/i, '☎️', '#0E8C7A'], [/^idea/i, '💡', '#8A4FD6'], [/maleta|equipatge|portar|adaptador|roba/i, '🎒', '#E58E1A'], [/banc|targeta|diners|canvi|revolut|efectiu/i, '💳', '#5E6B7E'], [/\bsim\b|wifi|internet|dades/i, '📶', '#3B6FD1'], [/vol\b|vols|aeroport|avi[oó]/i, '✈️', '#E58E1A'], [/hotel|allotjament|hostal|airbnb/i, '🏨', '#0E8C7A'], [/menjar|restaurant|sopar/i, '🍜', '#C8364F']];
-function icNota(n){ var x = NOTA_IC.filter(function(y){ return y[0].test(n.titol || ''); })[0] || NOTA_IC.filter(function(y){ return y[0].test(n.text || ''); })[0] || ((n.arxius || []).length ? [0, '📄', '#5E6B7E'] : [0, '📝', '#C9A227']); return '<i class="no-ic" style="--c:' + x[2] + '" aria-hidden="true">' + icE(x[1]) + '</i>'; }
-function ambTelefons(h){ return h.replace(/(^|[\s>:(])(\+\d[\d\s.\-]{7,17}\d)(?=$|[\s<.,;)])/g, function(t, a, n){ return a + '<a href="tel:' + n.replace(/[^\d+]/g, '') + '">' + n + '</a>'; }); }

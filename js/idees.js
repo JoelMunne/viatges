@@ -187,5 +187,5 @@ document.addEventListener('click', function(e){ var t = e.target.closest('[data-
   if (d.idees != null) { e.preventDefault(); obreIdees(d.idees); }
   else if (d.idf) obreIdees(d.idf);
   else if (d.idposa && f) posaIdea(f, IDEES[f.clau].R[+d.idposa]);
-  else if (d.idnota && f) { o = IDEES[f.clau].R[+d.idnota]; desarAmb(call('webNota', { titol: 'Idea: ' + o.titol + ' (' + rangCurt(f.de, f.a) + ')', text: textIdea(f, o), url: '', fitxersNous: [], treure: [] }), 'Desat a Notes').catch(function(){}); }
+  else if (d.idnota && f) { o = IDEES[f.clau].R[+d.idnota]; desarAmb(call('webNota', { icona: 'lightbulb', titol: 'Idea: ' + o.titol + ' (' + rangCurt(f.de, f.a) + ')', text: textIdea(f, o), url: '', fitxersNous: [], treure: [] }), 'Desat a Notes').catch(function(){}); }
   else if (d.treupla) confirmar('Treure-ho de l’itinerari? Encara no està reservat.', 'Treure', function(){ desarAmb(call('webPlans', [], [d.treupla]), 'Tret de l’itinerari').catch(function(){}); }); });

@@ -61,8 +61,6 @@ var PI_FORM = {
 };
 /* recomanacions del Ministeri d'Exteriors: com es diu cada país a la seva web */
 var PI_TRC = { VN: 'Vietnam', ID: 'Indonesia', SG: 'Singapur', MY: 'Malasia', AF: 'Afganist%c3%a1n', AL: 'Albania', DE: 'Alemania', AD: 'Andorra', AO: 'Angola', SA: 'Arabia+Saud%c3%ad', DZ: 'Argelia', AR: 'Argentina', AM: 'Armenia', AU: 'Australia', AT: 'Austria', AZ: 'Azerbaiy%c3%a1n', BH: 'Bahr%c3%a9in', BD: 'Bangladesh', BB: 'Barbados', BE: 'B%c3%a9lgica', BZ: 'Belice', BJ: 'Ben%c3%adn', BY: 'Bielorrusia', BO: 'Bolivia', BA: 'Bosnia+y+Herzegovina', BW: 'Botsuana', BR: 'Brasil', BN: 'Brun%c3%a9i', BG: 'Bulgaria' };
-/* telèfon d'emergència consular (Ministeri d'Exteriors) */
-var PI_CON = { SG: '+65 9787 0732', VN: '+84 936 333 130', ID: '+62 813 8001 3988', MY: '+60 12 389 3744' };
 /* emergències, quan la web oficial en diu una altra cosa que la taula */
 var PI_EMC = { ID: '110/118/113', SG: '999/995/995', VN: '113/115/114', MY: '999', VA: '112' };
 /* salut: el que no es dedueix de la taula */
