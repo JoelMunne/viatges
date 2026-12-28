@@ -22,7 +22,17 @@ function campsT(tipus){ return TR_GRUP[grupT(tipus)].L.map(function(x){ var a = 
 
 /* ---------- al formulari ---------- */
 function pintaMes(){ var w = $('#mes_f'); if (!w || !FRM) return; llegeixMes(); var tip = val('f_tipus'), G = TR_GRUP[grupT(tip)], V = FRM.mes, nom = function(id, t, ph){ var e = $('#' + id), l = e && e.closest('label'), s = l && l.querySelector('span'); if (!s) return; if (s.textContent !== t) s.textContent = t; if (ph != null) e.placeholder = ph; }, veu = function(id, si){ var e = $('#' + id), l = e && e.closest('label'); if (l) l.classList.toggle('hide', !si && !e.value.trim()); };
-  nom('f_companyia', G.cia[0], G.cia[1]); if (G.num) { nom('f_num', G.num[0], G.num[1]); nom('t_num', G.num[0], ''); } veu('f_num', !!G.num); veu('t_num', !!G.num); veu('f_equipatge', !!G.eq);
+  var av = G === TR_GRUP.avio;
+  $('#f_companyia').closest('label').classList.toggle('hide', av);
+  nom('f_companyia', G.cia[0], G.cia[1]);
+  ['f', 't'].forEach(function(k){
+    var id = k + '_num', camp = $('#' + id).closest('label'), desti = av ? $('#esc_' + k) : k === 'f' ? w : null;
+    if (desti) desti.before(camp);
+    else $('#t_desti').closest('.fg').appendChild(camp);
+    camp.classList.toggle('vol-num', av);
+    if (G.num) nom(id, av && ESC_F[k].length ? 'Vol 1 · Núm. de vol' : G.num[0], av || k === 'f' ? G.num[1] : '');
+  });
+  veu('f_num', !!G.num); veu('t_num', !!G.num); veu('f_equipatge', !!G.eq);
   /* d'un lloguer no se'n surt ni s'hi arriba: es recull i es torna */
   var L = G.ll; nom('f_origen', L ? 'On es recull' : 'Origen', L ? 'Ciutat o oficina' : 'D’on sortiu'); nom('f_desti', L ? 'On es torna' : 'Destinació', L ? 'Al mateix lloc o en un altre' : 'On aneu'); nom('f_dataSortida', L ? 'Recollida' : 'Surt'); nom('f_dataArribada', L ? 'Devolució' : 'Arriba');
   var pt = w.closest('.sheet').querySelector('.pas[data-n="Trajecte"] .pas-t'); if (pt) pt.textContent = L ? 'On i quan llogueu ' + L + '?' : 'Quin trajecte feu?'; var to = $('#f_torn'), lo = to && to.closest('label'); if (lo) lo.classList.toggle('hide', !!L && !to.checked);

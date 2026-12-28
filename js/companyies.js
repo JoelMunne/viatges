@@ -148,7 +148,7 @@ var LDOC = (function(){ try { return JSON.parse(localStorage.getItem('vw-ldoc') 
 function deLdoc(t){ var r = null; (t && t.arxius || []).some(function(f){ var x = LDOC[f.id]; if (x && x.u) r = x; return !!r; }); return r; }
 function logoDocu(t){ var g = t && (t.logo || deLdoc(t)); return g && !g.no && /^data:image\/(png|webp|jpeg);base64,[A-Za-z0-9+\/=]+$/.test(g.u || '') ? '<img class="aer cia doc' + (g.a ? ' ample' : '') + '" src="' + g.u + '" alt="' + esc(t.companyia || '') + '" decoding="async">' : ''; }
 /* el logo d'un trajecte: el de l'aerolínia, el de la companyia o el del bitllet ('' si no se sap) */
-function logoTram(l){ var t = l && l.t; if (!t) return ''; if (modeDe(t.tipus) === 'avio') return logoAer(aerTram(l)) || logoDocu(t); return logoCia(t) || logoDocu(t); }
+function logoTram(l){ var t = l && l.t; if (!t) return ''; if (modeDe(t.tipus) === 'avio') return logosVol(codisVol(numsReserva(t, l.torn), t.companyia)) || logoDocu(t); return logoCia(t) || logoDocu(t); }
 function ambLogo(ic, logo){ return logo ? '<span class="vl">' + ic + logo + '</span>' : ic; }
 /* la icona d'un trajecte: la del transport i, al costat, el logo de la companyia */
 function icTram(l, ic){ return l && l.t ? ambLogo(ic || icTrans(l.t.tipus), logoTram(l)) : ''; }

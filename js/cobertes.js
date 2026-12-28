@@ -80,7 +80,7 @@ function hotelLliure(nom, ciutat){ var W = motsHotel(nom, ciutat); if (W.length 
 
 /* de quina reserva és i com se'n busca la foto: { k: la clau, fer: la cerca, tria: la de reserva, n: quina de les trobades } */
 function cobDe(r){ var o = r.o, id = r.k + ':' + o.id + (r.torn ? ':t' : '');
-  if (r.k === 'T') { var md = modeDe(o.tipus), g = grupT(o.tipus), c, e, nom; if (md === 'avio') { c = codiAer(o.companyia, r.num || o.num); return { k: c ? 'v|' + c : '', fer: function(){ return buscaAvio(c); }, tria: cobTriada('avio', id), n: sumaT(id) }; }
+  if (r.k === 'T') { var md = modeDe(o.tipus), g = grupT(o.tipus), c, e, nom; if (md === 'avio') { c = aerTram(r.l || { t: o, torn: r.torn }); return { k: c ? 'v|' + c : '', fer: function(){ return buscaAvio(c); }, tria: cobTriada('avio', id), n: sumaT(id) }; }
     var cc = window.paisDe ? paisDe(o.origen) || paisDe(o.desti) : ''; if (/^(cotxe|moto|transfer|altres)$/.test(g) || !o.companyia) return { tria: cobTriada(g, id, cc) }; e = CIES.troba(o.companyia, cc); nom = e && !e.ag ? e.n : String(o.companyia).split(/\s*[+\/]\s*/)[0].trim();
     return { k: 't|' + md + '|' + pla(nom), fer: function(){ return buscaVehicle(md, nom); }, tria: cobTriada(g, id, cc), n: sumaT(id) }; }
   if (r.k === 'A') { var l = o.adreca && llocDe('@' + o.adreca); var ll = l ? [l.lat, l.lon] : null; return { k: o.nom ? 'a|' + pla(o.nom) + '|' + pla(nomCurt(o.ciutat || '')) : '', fer: function(){ return buscaHotel(o.nom, o.ciutat, ll); }, mapa: ll, lloc: o.ciutat }; }

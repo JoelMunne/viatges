@@ -101,7 +101,12 @@ function alFinal(k, o){ return k === 'despeses' ? o.pagament !== 'comprovant' : 
 function despesesDia(){ return llista('despeses').filter(function(g){ return g.tipus !== 'liquidacio'; }); }
 function dataDe(k, o){ return dn(k === 'despeses' ? o.data : k === 'transports' ? o.dataSortida : k === 'allotjaments' ? o.entrada : o.data); }
 function importDe(k, o){ return k === 'despeses' ? +o.eur || 0 : totalItem(o); }
-function titolDe(k, o){ return k === 'despeses' ? o.concepte || 'Despesa' : titolItem(k, o); }
+function titolDe(k, o){
+  if (k === 'transports' && modeDe(o.tipus) === 'avio' && o.tornada && o.tornada.activa) {
+    var a = o.origen || '', b = o.desti || '', c = o.tornada.origen || b, d = o.tornada.desti || a;
+    return c === b && d === a ? a + ' ↔ ' + b : a + ' → ' + b + ' · ' + c + ' → ' + d;
+  }
+  return k === 'despeses' ? o.concepte || 'Despesa' : titolItem(k, o); }
 function tipusInfo(k, o){ if (k === 'despeses') return subDe(o);
   var c = CATS_RES.filter(function(x){ return x.k === k; })[0]; return { ic: k === 'transports' ? tIcon(o.tipus) : k === 'allotjaments' ? aIcon(o.tipus) : icActiv(o.nom), c: c.c, n: c.n }; }
 /* qui hi participa i qui ho ha avançat */

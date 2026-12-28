@@ -1628,10 +1628,13 @@ label.oblig>span:first-child::after,.ob-h::after,b.oblig::after{content:'\00a0*'
 .esc-i>i::before{content:'';position:absolute;left:6px;top:-12px;bottom:-12px;border-left:2.5px dashed #C4D0C9}
 .esc-i>i::after{content:'';position:absolute;left:0;top:38px;width:15px;height:15px;border:3px solid var(--ink);border-radius:50%;background:#fff}
 .esc-i>.f{margin:0}
-.esc-i .fo-tr{margin-top:27px}
-.esc-d{grid-column:2/4;grid-row:2;margin-top:-4px;color:var(--muted);font-size:13.5px}.esc-d:empty{display:none}.esc-d::before{content:'Hi sou '}
+.esc-i .fo-tr{grid-column:-2;grid-row:1;margin-top:27px}
+.esc-i .esc-num{grid-column:1/-1}
+.f.vol-num{margin:14px 0 0}
+.dx-t>b.dx-vol{display:block;-webkit-line-clamp:unset}
+.esc-d{grid-column:1/-1;grid-row:2;margin-top:-4px;color:var(--muted);font-size:13.5px}.esc-d:empty{display:none}.esc-d::before{content:'Hi sou '}
 .esc .chipbtn.nou{margin-top:2px}
-@media (max-width:640px){.esc-i{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:9px}.esc-i .esc-c{grid-column:1/-1}.esc-d{grid-column:1/3;grid-row:3}}
+@media (max-width:640px){.esc-i{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:9px}.esc-i .esc-c{grid-column:1/3}.esc-i .esc-num{grid-row:4}.esc-i .fo-tr{grid-row:1}.esc-d{grid-column:1/3;grid-row:3}}
 /* al mapa: un punt petit, i el nom més discret que el d'una parada */
 .mp-e>span:first-child{display:block;width:13px;height:13px;border:3px solid var(--ink);border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #fff,0 1px 5px rgba(15,24,42,.35)}
 .mp-e .mp-t{padding:2px 8px;font-weight:600;font-size:12px;color:#46546A}
@@ -2159,6 +2162,13 @@ i.emo{font-style:normal;line-height:1}
 :is(.mf-tr,.dx-ic,.av-ic,.fo-ic,.rv-ic):has(.vl){position:relative;overflow:visible;background:#fff}
 :is(.mf-tr,.dx-ic,.av-ic,.fo-ic,.rv-ic) .vl{display:contents}
 :is(.mf-tr,.dx-ic,.av-ic,.fo-ic,.rv-ic) .aer{position:absolute;inset:0;width:100%;height:100%;border-radius:var(--br,50%);box-shadow:0 0 0 1px rgba(20,30,60,.14)}
+.aer-grup{display:inline-flex;align-items:center;isolation:isolate}
+.aer-grup .aer+.aer,.aer-grup small{margin-left:-.32em;outline:1.5px solid white}
+.aer-grup small{display:grid;place-items:center;background:var(--ink);color:white;border-radius:50%;font:700 10px/1 var(--body);width:20px;height:20px}
+:is(.ca-bt,.ca-f,.rl-t) .aer-grup .aer:nth-child(n+3),:is(.ca-bt,.ca-f,.rl-t) .aer-grup small{display:none}
+:is(.mf-tr,.dx-ic,.av-ic,.fo-ic,.rv-ic) .aer-grup{position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,1fr);align-content:center;justify-items:center;gap:1px}
+:is(.mf-tr,.dx-ic,.av-ic,.fo-ic,.rv-ic) .aer-grup :is(.aer,small){position:static;width:100%;height:auto;aspect-ratio:1;margin:0;border-radius:50%;outline:0;object-fit:contain}
+:is(.mf-tr,.dx-ic,.av-ic,.fo-ic,.rv-ic) .aer-grup .aer:only-child{grid-column:1/-1}
 .dx-ic{--br:12px}.av-ic{--br:14px}.rv-ic{--br:10px}.mf-tr:has(.cia),.fo-ic:has(.cia){--br:27%}
 :is(.mf-tr,.dx-ic,.av-ic,.fo-ic,.rv-ic) .vl>:first-child{position:absolute;z-index:1;right:-7px;bottom:-6px;width:20px;height:20px;padding:3.5px;border-radius:50%;background:var(--mc,var(--t,#27457F));color:#fff;box-shadow:0 0 0 2px #fff;font-size:12px;line-height:13px}
 .dx-ic .vl>:first-child{width:21px;height:21px}.av-ic .vl>:first-child{width:22px;height:22px}.rv-ic .vl>:first-child{right:-6px;bottom:-5px;width:18px;height:18px;padding:3px}.dx-ic.ok:has(.vl)::after{bottom:auto;top:-7px}
@@ -3203,9 +3213,9 @@ function trams(){ // cada tram de transport (anada i, si n'hi ha, tornada)
   llista('transports').forEach(function(t){
     var d0 = dn(t.dataSortida); if (d0 == null) return;
     if (esLloguer(t)) { out = out.concat(tramsLloguer(t)); return; }   // un cotxe o una moto de lloguer: lloguer.js
-    out.push({ t: t, o: t.origen, de: t.desti, d0: d0, h0: t.horaSortida, d1: dn(t.dataArribada) != null ? dn(t.dataArribada) : d0, h1: t.horaArribada, num: t.num, torn: false });
+    out.push({ t: t, o: t.origen, de: t.desti, d0: d0, h0: t.horaSortida, d1: dn(t.dataArribada) != null ? dn(t.dataArribada) : d0, h1: t.horaArribada, num: modeDe(t.tipus) === 'avio' ? textNumsVol(t) : t.num, torn: false });
     var r = t.tornada; if (r && r.activa && dn(r.dataSortida) != null)
-      out.push({ t: t, o: r.origen || t.desti, de: r.desti || t.origen, d0: dn(r.dataSortida), h0: r.horaSortida, d1: dn(r.dataArribada) != null ? dn(r.dataArribada) : dn(r.dataSortida), h1: r.horaArribada, num: r.num, torn: true });
+      out.push({ t: t, o: r.origen || t.desti, de: r.desti || t.origen, d0: dn(r.dataSortida), h0: r.horaSortida, d1: dn(r.dataArribada) != null ? dn(r.dataArribada) : dn(r.dataSortida), h1: r.horaArribada, num: modeDe(t.tipus) === 'avio' ? textNumsVol(r) : r.num, torn: true });
   });
   // un trajecte sense hora va abans del que surt d'on arriba aquell mateix dia (o després del que arriba d'on surt)
   var ig = function(a, b){ return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); };
@@ -3506,6 +3516,10 @@ function desar(tard){
       Object.assign(o, { tipus: g('tipus'), companyia: g('companyia'), origen: g('origen'), desti: g('desti'), num: g('num'), dataSortida: g('dataSortida'), horaSortida: g('horaSortida'), dataArribada: g('dataArribada') || g('dataSortida'), horaArribada: g('horaArribada'),
         plataforma: g('plataforma'), equipatge: g('equipatge'), cancelFins: g('cancelFins'), notes: g('notes'), mes: mesForm(), escales: escalesForm('f'), aer: aerForm('f'),
         tornada: { activa: val('f_torn'), dataSortida: val('t_dataSortida'), horaSortida: val('t_horaSortida'), dataArribada: val('t_dataArribada') || val('t_dataSortida'), horaArribada: val('t_horaArribada'), num: val('t_num'), origen: val('t_origen'), desti: val('t_desti'), escales: escalesForm('t'), aer: aerForm('t') } });
+      if (modeDe(o.tipus) === 'avio') {
+        var codis = codisVol(numsReserva(o));
+        if (codis.length) o.companyia = codis.length === 1 ? nomAer(codis[0]) : '';
+      }
       falten([['f_origen', 'l’origen'], ['f_desti', 'la destinació'], ['f_dataSortida', 'la data de sortida']]);
       if (o.dataArribada < o.dataSortida) throw malament('L’arribada no pot ser abans de la sortida.', ['f_dataArribada']);
       if (o.tornada.activa) falten([['t_dataSortida', 'la data de la tornada']]);
@@ -3556,43 +3570,43 @@ function eliminarJa(){
 </script>
 <script src="js/passos.js?v=1798480737"></script>
 <script src="js/app-viatge.js?v=1798480737"></script>
-<script src="js/extres.js?v=1798480737"></script>
+<script src="js/extres.js?v=vols-20261228"></script>
 <script src="js/llocs.js?v=1798480737"></script>
-<script src="js/diners.js?v=1798480737"></script>
+<script src="js/diners.js?v=vols-20261228"></script>
 <script src="js/fotos.js?v=1798480737"></script>
 <script src="js/itinerari.js?v=1798480737"></script>
 <script src="js/idees.js?v=1798480737"></script>
 <script src="js/calendari.js?v=1798480737"></script>
-<script src="js/formes.js?v=1798480737"></script>
+<script src="js/formes.js?v=vols-20261228"></script>
 <script src="js/notes.js?v=1798480737"></script>
 <script src="js/preus.js?v=1798480737"></script>
 <script src="js/fer.js?v=1798480737"></script>
-<script src="js/escales.js?v=1798480737"></script>
+<script src="js/escales.js?v=vols-20261228"></script>
 <script src="js/punts.js?v=1798480737"></script>
-<script src="js/detalls.js?v=1798480737"></script>
+<script src="js/detalls.js?v=vols-20261228"></script>
 <script src="js/lloguer.js?v=1798480737"></script>
 <script src="js/fusos.js?v=1798480737"></script>
 <script src="js/paisos.js?v=1798480737"></script>
-<script src="js/aerolinies.js?v=1798480737"></script>
-<script src="js/companyies.js?v=1798480737"></script>
+<script src="js/aerolinies.js?v=vols-20261228"></script>
+<script src="js/companyies.js?v=vols-20261228"></script>
 <script src="js/solapa.js?v=1798480737"></script>
 <script src="js/fitxa.js?v=1798480737"></script>
 <script src="js/fitxers.js?v=1798480737"></script>
 <script src="js/cancellar.js?v=1798480737"></script>
 <script src="js/paperera.js?v=1798480737"></script>
 <script src="js/ajustos.js?v=1798480737"></script>
-<script src="js/cobertes.js?v=1798480737"></script>
-<script src="js/despeses.js?v=1798480737"></script>
+<script src="js/cobertes.js?v=vols-20261228"></script>
+<script src="js/despeses.js?v=vols-20261228"></script>
 <script src="js/resum.js?v=1798480737"></script>
 <script src="js/globus.js?v=1798480737"></script>
 <script src="js/pais.js?v=1798480737"></script>
 <script src="js/seguretat.js?v=1798480737"></script>
 <script src="js/targetes.js?v=1798480737"></script>
-<script src="js/omplir.js?v=1798480737"></script>
-<script src="js/avui.js?v=1798480737"></script>
+<script src="js/omplir.js?v=vols-20261228"></script>
+<script src="js/avui.js?v=vols-20261228"></script>
 <script src="js/galeria.js?v=1798480737"></script>
 <script src="js/camins.js?v=1798480737"></script>
-<script src="js/mapa.js?v=1798480737"></script>
+<script src="js/mapa.js?v=vols-20261228"></script>
 <script src="js/pell.js?v=1798480737"></script>
 </body>
 </html>

@@ -12,7 +12,7 @@ function filtrat(){ return !!(FIL.q.trim() || FIL.t); }
 /* per ensenyar-ne unes de concretes: si no van amb qui s'ha triat, es torna a tothom */
 function calVeure(L){ FIL.q = FIL.t = ''; if (SOC && L.some(function(x){ return !passaFil(x.k, x.o); })) SOC = ''; }
 function tipusId(k, o){ return k === 'despeses' ? subDe(o).sub : k === 'activitats' ? 'entrades' : k; }
-function textCerca(k, o){ var n = dataDe(k, o), P = k === 'despeses' ? [subDe(o).n, o.ciutat, o.moneda] : k === 'transports' ? [o.tipus, 'transport', o.companyia, o.num, o.plataforma, o.notes, (o.tornada || {}).num] : [o.tipus, k === 'allotjaments' ? 'allotjament' : 'activitat', o.ciutat, o.adreca, o.plataforma, o.notes];
+function textCerca(k, o){ var n = dataDe(k, o), P = k === 'despeses' ? [subDe(o).n, o.ciutat, o.moneda] : k === 'transports' ? [o.tipus, 'transport', o.companyia, textNumsVol(o), o.plataforma, o.notes, o.tornada && o.tornada.activa && textNumsVol(o.tornada)] : [o.tipus, k === 'allotjaments' ? 'allotjament' : 'activitat', o.ciutat, o.adreca, o.plataforma, o.notes];
   return pla([titolDe(k, o)].concat(P, pagadorsDe(k, o), (o.reserves || []).map(function(r){ return r.localitzador; }), n == null ? [] : [curtDia(n), llarga(n)]).filter(Boolean).join(' ').replace(/[’'·]/g, ' ')); }
 /* tots = sense mirar quin tipus hi ha triat */
 function passaFil(k, o, tots){ if (!tots && FIL.t && (FIL.t === 'sense' ? !faltaPag(k, o) : tipusId(k, o) !== FIL.t)) return false;
@@ -102,7 +102,7 @@ function filaD(k, o, dia){
   if (sub.length) sub[0] = String(sub[0]).replace(/^./, function(x){ return x.toUpperCase(); });
   var E = estatD(k, o, pend);
   return '<div class="dx" id="' + idD(k, o) + '" style="--c:' + t.c + '"><button type="button" class="dx-cap" data-dx="' + esc(k + ':' + o.id) + '" aria-haspopup="dialog">' + mitjaD(k, o, E.ok) +
-    '<span class="dx-t"><b>' + esc(titolDe(k, o)) + '</b><small>' + punts(sub) + '</small>' + (E.ok ? '<span class="sr">' + txOk() + '</span>' : '') + '</span>' +
+    '<span class="dx-t"><b' + (k === 'transports' && modeDe(o.tipus) === 'avio' && o.tornada && o.tornada.activa ? ' class="dx-vol"' : '') + '>' + esc(titolDe(k, o)) + '</b><small>' + punts(sub) + '</small>' + (E.ok ? '<span class="sr">' + txOk() + '</span>' : '') + '</span>' +
     '<span class="dx-q">' + (tot || !fp ? '<b>' + (tot ? eur(SOC ? meu : tot) : 'Gratis') + '</b>' : '') + (tot && SOC ? Math.abs(tot - meu) > .004 ? '<small>de ' + eur(tot) + '</small>' : '' : tot && gent.length > 1 ? '<small>' + (cad != null ? eur(cad) + ' cadascú' : 'imports diferents') + '</small>' : '') + '</span>' + CHEV + (E.h ? '<span class="dx-e">' + E.h + '</span>' : '') + '</button></div>'; }
 /* l'estat en un cop d'ull: si tothom ha pagat, un ✓ al dibuix; si no, les cares de qui falta. El que és «al final» en una despesa del dia a dia és el normal i no es diu.
    Si s'ha dit qui ets, només compta el teu: el que has de pagar i el que et deuen */
