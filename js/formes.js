@@ -5,14 +5,31 @@
 var FORMA_IC = [[/^Ajustos/, '⚙️', '#5E6B7E'], [/nota$/i, '📝', '#C9A227'], [/^(Tornar diners|Diners tornats)/, '🤝', '#0E8C7A'], [/^Marcar com a pagad?/, '✓', '#2E8B57'], [/^On és /, '📍', '#C8364F'], [/activitat$/, '🎟️', '#8A4FD6'], [/^(Compartir|Enllaç)/i, '🔗', '#0E8C7A']];
 var TIPUS_COL = { T: '#E58E1A', A: '#0E8C7A' };
 /* al formulari d'un transport, el logo de la companyia surt a la capçalera i al costat del nom tan bon punt se sap quina és. sol = només si ja se sap: mentre s'escriu no es busca a fora */
-function codiForma(tipus){ return modeDe(tipus) === 'avio' && $('#f_num') ? codiAer(val('f_companyia'), val('f_num')) : ''; }
-function logoForma(tipus, sol){ if (!$('#f_companyia')) return ''; var o = window.FRM && FRM.o || {}, t = { tipus: tipus, companyia: val('f_companyia'), plataforma: val('f_plataforma'), origen: val('f_origen'), desti: val('f_desti'), web: o.web, logo: o.logo, arxius: window.FRM && FRM.senseLogo ? [] : o.arxius }; return (modeDe(tipus) === 'avio' ? logoAer(codiForma(tipus)) : logoCia(t, sol)) || logoDocu(t); }
+function campsVol(){ return $$('#f_num,#esc_f .esc-num input,#t_num,#esc_t .esc-num input').filter(function(e){ return val('f_torn') || !e.closest('#sec_torn'); }); }
+function logosFormaVol(){
+  var N = campsVol().map(function(e){ return e.value; });
+  return logosVol(codisVol(N, val('f_companyia')));
+}
+function marcaVols(av){
+  $$('.vol-num input,.esc-num input,#f_num,#t_num').forEach(function(e){
+    var w = e.closest('label'), i = w.querySelector('.aer-c'), c = av && codiAer('', e.value);
+    if (w._vol === c) return;
+    w._vol = c;
+    if (i) i.remove();
+    var h = c && logoAer(c);
+    if (h) w.insertAdjacentHTML('beforeend', '<i class="aer-c" aria-hidden="true">' + h + '</i>');
+  });
+}
+function logoForma(tipus, sol){ if (!$('#f_companyia')) return ''; var o = window.FRM && FRM.o || {}, t = { tipus: tipus, companyia: val('f_companyia'), plataforma: val('f_plataforma'), origen: val('f_origen'), desti: val('f_desti'), web: o.web, logo: o.logo, arxius: window.FRM && FRM.senseLogo ? [] : o.arxius }; return (modeDe(tipus) === 'avio' ? logosFormaVol() : logoCia(t, sol)) || logoDocu(t); }
 function icForma(tipus){ return ambLogo(icTrans(tipus), logoForma(tipus, true)); }
-function logoCamp(sol){ var e = $('#f_companyia'), w = e && e.closest('label'), i = w && w.querySelector('.aer-c'); if (!w || !$('#f_tipus')) return; suggereixCies(); var h = logoForma($('#f_tipus').value, sol === true); if (!e.value.trim() && modeDe($('#f_tipus').value) !== 'avio' && !/ doc[ "]/.test(h)) h = '';   // sense nom, el camp es queda buit (el logo només surt a dalt)
+function logoCamp(sol){ var e = $('#f_companyia'), w = e && e.closest('label'), i = w && w.querySelector('.aer-c'); if (!w || !$('#f_tipus')) return; var av = modeDe(val('f_tipus')) === 'avio';
+  marcaVols(av);
+  if (av) { if (i) i.remove(); w._logo = ''; capForma($('#modal .sheet')); return; }
+  suggereixCies(); var h = logoForma($('#f_tipus').value, sol === true); if (!e.value.trim() && modeDe($('#f_tipus').value) !== 'avio' && !/ doc[ "]/.test(h)) h = '';   // sense nom, el camp es queda buit (el logo només surt a dalt)
   if ((w._logo || '') === h) return; w._logo = h; if (i) i.remove(); if (h) { var doc = / doc[ "]/.test(h); i = document.createElement('i'); i.className = 'aer-c' + (/ ample"/.test(h) ? ' ample' : '') + (doc ? ' doc' : ''); if (!doc) i.setAttribute('aria-hidden', 'true');
     i.innerHTML = h + (doc ? '<button type="button" data-treulogo="1" title="Treure aquest logo" aria-label="Treure el logo retallat del bitllet">✕</button>' : ''); w.appendChild(i); } capForma($('#modal .sheet')); }
 var LOGO_T = 0;   // mentre s'escriu no es busca a cada lletra: s'espera que s'hagi acabat
-['input', 'change'].forEach(function(t){ $('#modal').addEventListener(t, function(e){ if (!/^f_(companyia|num|tipus|plataforma)$/.test(e.target.id || '')) return; clearTimeout(LOGO_T); setTimeout(function(){ logoCamp(t === 'input'); }, 0); if (t === 'input') LOGO_T = setTimeout(logoCamp, 900); }); });
+['input', 'change'].forEach(function(t){ $('#modal').addEventListener(t, function(e){ if (!/^(?:f_(companyia|num|tipus|plataforma|torn)|t_num|e_[ft]\d+_num)$/.test(e.target.id || '')) return; clearTimeout(LOGO_T); setTimeout(function(){ logoCamp(t === 'input'); }, 0); if (t === 'input') LOGO_T = setTimeout(logoCamp, 900); }); });
 $('#modal').addEventListener('click', function(e){ if (!e.target.closest('[data-treulogo]') || !window.FRM) return; e.preventDefault(); delete FRM.o.logo; FRM.senseLogo = true; logoCamp(); });
 function capForma(sh){ var h = sh.querySelector(':scope > header'), t = h && h.querySelector('h2'); if (!t || sh.matches('.idees,.cfg,.gu-f') || sh.querySelector('.nt-cap')) return; var tx = t.textContent.replace(/i$/, '').trim(), ic = '', c = '', s;
   if ((s = sh.querySelector('#g_cat'))) { var g = subsG().concat([{ sub: '', ic: '💸', c: '#5E6B7E' }]).filter(function(x){ return x.sub === s.value; })[0]; if (g) { ic = g.ic; c = g.c; } }

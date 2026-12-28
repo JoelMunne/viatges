@@ -26,13 +26,41 @@ function codiAer(nom, num){ nom = String(nom || '').trim(); num = String(num || 
   if (!c) L.some(function(t){ var k = nucliAer(t), mx = k.length > 6 ? 2 : k.length > 3 ? 1 : 0, mi = mx + 1; if (!mx) return false; Object.keys(AER_CURT).forEach(function(x){ if (x.length < 4) return; var d = k.length > 4 && x.length > 4 && (x.indexOf(k) === 0 || k.indexOf(x) === 0) ? .5 : lletres(k, x, mx); if (d < mi) { mi = d; c = AER_CURT[x]; } }); return c; });
   if (!c && nom.length > 2) { var g = AER_IA[netAer(nom)]; if (g) c = g === '-' ? '' : g; else demanaAer(nom); }
   if (c) AER_VIST[q] = c; return c; }
-/* la d'un trajecte: la tornada pot tenir un altre número */
-function aerTram(l){ return l && l.t && modeDe(l.t.tipus) === 'avio' ? codiAer(l.t.companyia, l.num || l.t.num) : ''; }
-function logoAer(c){ if (!c || AER_KO[c]) return ''; if (!AER_N) preparaAer(); var n = AER_C[c] || c; return '<img class="aer" data-aer="' + c + '" src="' + AER_LOGO[0](c) + '" alt="' + esc(n.replace(/(^| )[a-z]/g, function(x){ return x.toUpperCase(); })) + '" referrerpolicy="no-referrer" decoding="async">'; }
+/* Els números manen sobre la companyia comuna de les reserves antigues.
+   Sense sentit concret (Despeses) es combinen l'anada i la tornada activa. */
+function codisVol(N, antiga){
+  var C = [];
+  N.forEach(function(n){ var c = codiAer('', n); if (c && C.indexOf(c) < 0) C.push(c); });
+  if (!C.length && antiga) { var c = codiAer(antiga, ''); if (c) C.push(c); }
+  return C;
+}
+function numsReserva(t, torn){
+  var N = torn ? [] : numerosTrams(t);
+  return torn !== false && t.tornada && t.tornada.activa ? N.concat(numerosTrams(t.tornada)) : N;
+}
+function aerTram(l, i){
+  if (!l || !l.t || modeDe(l.t.tipus) !== 'avio') return '';
+  var N = numsReserva(l.t, !!l.torn);
+  return codisVol(i == null ? N : [N[i]], l.t.companyia)[0] || '';
+}
+function nomAer(c){ if (!AER_N) preparaAer(); return (AER_C[c] || c).replace(/(^| )[a-z]/g, function(x){ return x.toUpperCase(); }); }
+function logosVol(C){
+  var L = C.map(logoAer).filter(Boolean);
+  if (L.length < 2) return L[0] || '';
+  var mes = L.length > 4 ? '<small>+' + (L.length - 3) + '</small>' : '';
+  return '<span class="aer-grup" title="' + esc(C.map(nomAer).join(' · ')) + '">' + L.slice(0, mes ? 3 : 4).join('') + mes + '</span>';
+}
+function logoAer(c){ if (!c || AER_KO[c]) return ''; return '<img class="aer" data-aer="' + c + '" src="' + AER_LOGO[0](c) + '" alt="' + esc(nomAer(c)) + '" referrerpolicy="no-referrer" decoding="async">'; }
 /* l'avió i, al costat, el logo de la companyia (si se sap quina és) */
 function volAmbLogo(c, avio){ var x = logoAer(c); avio = avio || ICO_VOLA; return x ? '<span class="vl">' + avio + x + '</span>' : avio; }
 /* si un logo no carrega, es prova l'altra web i, si tampoc, hi torna l'avió */
-document.addEventListener('error', function(e){ var i = e.target; if (!i || !i.dataset || !i.dataset.aer) return; var n = +(i.dataset.n || 0) + 1, c = i.dataset.aer; if (n < AER_LOGO.length) { i.dataset.n = n; i.src = AER_LOGO[n](c); return; } if (navigator.onLine !== false) AER_KO[c] = 1; if (i.isConnected) i.remove(); }, true);
+document.addEventListener('error', function(e){ var i = e.target; if (!i || !i.dataset || !i.dataset.aer) return; var n = +(i.dataset.n || 0) + 1, c = i.dataset.aer; if (n < AER_LOGO.length) { i.dataset.n = n; i.src = AER_LOGO[n](c); return; } if (navigator.onLine !== false) AER_KO[c] = 1; if (i.isConnected) {
+    var g = i.closest('.aer-grup'), v = i.closest('.vl'), camp = i.closest('.aer-c');
+    i.remove();
+    if (g && !g.querySelector('img')) g.remove();
+    if (camp && !camp.querySelector('img')) camp.remove();
+    if (v && !v.querySelector('img')) v.replaceWith(v.firstElementChild);
+  } }, true);
 /* un nom que no és a la taula: es pregunta un sol cop i es recorda en aquest dispositiu */
 function demanaAer(nom){ var k = netAer(nom); if (!k || AER_IA[k] || AER_PREG || !window.iaPregunta) return; AER_PREG = k;
   iaPregunta([{ role: 'system', content: 'You identify airlines. Reply only with JSON.' }, { role: 'user', content: 'Which airline is meant by "' + String(nom).slice(0, 60).replace(/["\n]/g, ' ') + '"? It may be misspelled, incomplete or in another language. Reply {"iata":"two-character IATA code"} or {"iata":""} if it is not an airline or you are not sure.' }],
