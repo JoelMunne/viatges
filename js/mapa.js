@@ -352,8 +352,8 @@ function dibuixarMapa(){
       // el que encara no se sap per on passa: es busca, i surt tan bon punt se sap
       cerc.forEach(function(x){ buscaCami(x[0], x[1], x[2], function(r){ if (viu()) camins.forEach(function(c){ if (c.k === x[3]) arriba(c, r); }); }); });
       };
-    /* els quilòmetres són els mateixos que al Resum: kmViatge() */
-    var compta = ara.compta = function(){ var st = $('#mg_st'), T = N.T || []; ara.km = kmPendent(T) ? 0 : kmRod(kmViatge(T)); if (st) st.innerHTML = '<b>' + plural(P.length, 'parada', 'parades') + '</b>' + (ara.km ? '<span>≈ ' + kmText(ara.km) + ' km</span>' : ''); };
+    /* els quilòmetres són els mateixos que al Resum: kmViatge(). S'ha de cridar encara que falti algun lloc: és qui el busca, i en trobar-lo es torna a comptar */
+    var compta = ara.compta = function(){ var st = $('#mg_st'), T = N.T || [], k = kmRod(kmViatge(T)); ara.km = kmPendent(T) ? 0 : k; if (st) st.innerHTML = '<b>' + plural(P.length, 'parada', 'parades') + '</b>' + (ara.km ? '<span>≈ ' + kmText(ara.km) + ' km</span>' : ''); };
     var arriba = function(c, r){ c.P = r.P; c.lin = r.lin; c.cos = r.cos; c.km = r.km; c.prov = !!r.prov; c.sense = r.sense; if (!r.sense) recordaKm(c.l, r.km); var t = c.T && c.T[0]; if (t) { t.lin = r.cos; t.f = null; } else if (r.km >= 3) posaVehicle(c);
       dibuixa(); compta(); if (V) return; if (!ara.mogut && !ara.volant && visible() && r.lin.some(function(p){ var q = m.project(p); return q.x < 4 || q.y < 4 || q.x > cos.clientWidth - 4 || q.y > cos.clientHeight - 4; })) enquadra(700); endreca(); };
     /* un punt petit a cada escala. Tocant-lo surt de quin vol és i quanta estona hi sou */
