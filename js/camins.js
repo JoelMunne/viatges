@@ -35,6 +35,18 @@ function camiDibuixos(p){ if (!p.N) { var c = Math.cos(p.lin[0][1] * Math.PI / 1
 /* quan no hi ha manera de saber per on passa: una corba suau, que no sembli una carretera */
 function camiCorba(A, B){ var k = Math.cos((A[1] + B[1]) / 2 * Math.PI / 180) || 1, dx = (B[0] - A[0]) * k, dy = B[1] - A[1], c = [(A[0] + B[0]) / 2 + dy * .16 / k, (A[1] + B[1]) / 2 - dx * .16], L = []; for (var i = 0; i <= 24; i++) { var t = i / 24, u = 1 - t; L.push([u * u * A[0] + 2 * u * t * c[0] + t * t * B[0], u * u * A[1] + 2 * u * t * c[1] + t * t * B[1]]); } return L; }
 
+/* ---- quants quilòmetres fa el viatge ----
+   Un sol càlcul per a tota la web (el mapa i el Resum), i només dels trajectes apuntats. En avió, en línia recta passant per les escales. Per terra i per mar, el que fa el camí de debò, si el mapa ja l'ha trobat (es recorda en aquest dispositiu); si no, un 25 % més que en línia recta */
+var KM_FETS = (function(){ try { return JSON.parse(localStorage.getItem('vw-km') || '{}') || {}; } catch (e) { return {}; } })();
+function clauKm(l){ return modeDe(l.t.tipus).charAt(0) + '|' + pla(l.o || '') + '|' + pla(l.de || ''); }
+function recordaKm(l, k){ var c = clauKm(l); k = Math.round(k * 10) / 10; if (!(k > 0) || KM_FETS[c] === k) return; KM_FETS[c] = k; try { localStorage.setItem('vw-km', JSON.stringify(KM_FETS)); } catch (e) { } }
+function kmTram(l){ var av = modeDe(l.t.tipus) === 'avio', k = !av && KM_FETS[clauKm(l)], Q, i; if (k) return k; Q = puntsTram(l); k = 0; for (i = 1; i < Q.length; i++) k += km(Q[i - 1], Q[i]); return av ? k : k * 1.25; }
+function kmViatge(T){ return T.reduce(function(a, l){ return a + kmTram(l); }, 0); }
+/* encara s'està buscant on és algun dels llocs: el total encara no se sap */
+function kmPendent(T){ return T.some(function(l){ var av = modeDe(l.t.tipus) === 'avio'; return (av || !KM_FETS[clauKm(l)]) && [l.o, l.de].concat(av ? escalesDe(l).map(function(e){ return e.c; }) : []).some(puntPendent); }); }
+function kmRod(k){ return k >= 1000 ? Math.round(k / 100) * 100 : k >= 100 ? Math.round(k / 10) * 10 : Math.round(k); }
+function kmText(k){ return kmRod(k).toLocaleString('ca-ES', { useGrouping: 'always' }); }
+
 /* ---- el que ja se sap ---- */
 function clauCami(md, A, B){ return md.charAt(0) + [A[0], A[1], B[0], B[1]].map(function(x){ return x.toFixed(4); }).join(','); }
 /* P: els trossos, cadascun amb el seu mitjà (carretera, tren, vaixell, o «peu» si és per terra fins al port) · PL i lin: el mateix amb menys punts (a trossos i tot seguit), per calcular-hi coses · cos: el trajecte sense l'anada al port o a l'estació · prov: encara se'n busca un de millor */

@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798446492';   // la posa build.py
+var VW_VERSIO = '1798455369';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -82,19 +82,21 @@ $('#fab').onclick = function(){
 
 /* =================== NOTES I DOCUMENTS =================== */
 var ICO_LLAPIS = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4a2.100 2.100 0 0 1 3 0l.5.5a2.100 2.100 0 0 1 0 3L8.500 19 4 20zM14.500 6l3.500 3.500"/></svg>';
+/* per començar: el que sol fer falta tenir a mà */
+var NOTES_IDEES = [['Assegurança de viatge', 'shield', '#2E8B57', 'Número i telèfon 24 h', 'Número de pòlissa, telèfon d’assistència 24 h…'], ['Telèfons d’emergència', 'call', '#C8364F', 'Consolat, hospital…', 'Consolat, hospital, algú de casa…'], ['Enllaços del grup', 'link', '#3A6BD6', 'WhatsApp, fotos…', 'Grup de WhatsApp, àlbum de fotos, carpeta compartida…'], ['Coses per no oblidar', 'lightbulb', '#C9A227', 'Consells i recomanacions', 'On menjar, què no perdre’s, trucs que us han explicat…']];
 function pintarNotes(){
   var N = llista('notes').slice().sort(function(a, b){ return (b.actualitzat || '').localeCompare(a.actualitzat || ''); });
   var h = '<div class="bar"><h2>Notes i documents</h2></div>';
-  if (!N.length) return h + '<div class="empty">Guarda aquí la informació útil del viatge: l’assegurança, telèfons d’emergència, adreces, enllaços, PDF o fotos. Toca el botó verd per crear la primera nota.</div>';
+  if (!N.length) return h + (potEditar() ? '<div class="no-b"><h3>Què us aniria bé tenir a mà?</h3><div class="no-g">' + NOTES_IDEES.map(function(x, i){ return '<button type="button" data-notai="' + i + '"><i class="no-ic" style="--c:' + x[2] + '" aria-hidden="true">' + ico(x[1]) + '</i><b>' + x[0] + '</b><small>' + x[3] + '</small></button>'; }).join('') + '</div></div>' : '<div class="empty">Encara no hi ha cap nota.</div>');
   return h + '<div class="notes">' + N.map(function(n){ var F = n.arxius || [];
     return '<article class="nota"><header>' + icNota(n) + '<span><h3>' + esc(n.titol || 'Nota') + '</h3><small>' + esc(fdC(dn((n.actualitzat || '').slice(0, 10)))) + '</small></span><button class="no-ed" data-nedit="' + esc(n.id) + '" title="Editar la nota" aria-label="Editar «' + esc(n.titol || 'Nota') + '»">' + ICO_LLAPIS + '</button></header>' +
       (n.text ? '<div class="n-text">' + ambTelefons(enllacos(n.text)) + '</div>' : '') +
-      (F.length ? '<div class="files">' + F.map(function(a){ return '<button class="no-ar" data-fitxer="' + esc(a.id) + '"><i aria-hidden="true">' + ico(/\.(jpe?g|png|gif|webp|heic)$/i.test(a.nom) ? 'image' : 'description') + '</i><span>' + esc(a.nom) + '</span></button>'; }).join('') + '</div>' : '') + '</article>'; }).join('') + '</div>';
+      (F.length ? '<div class="no-fs">' + F.map(function(a){ return '<button class="no-ar" data-fitxer="' + esc(a.id) + '" title="' + esc(a.nom) + '"><i aria-hidden="true">' + ico(/\.(jpe?g|png|gif|webp|heic)$/i.test(a.nom) ? 'image' : 'description') + '</i><span>' + esc(String(a.nom).replace(/\.\w{2,4}$/, '')) + '</span>' + CHEV + '</button>'; }).join('') + '</div>' : '') + '</article>'; }).join('') + '</div>';
 }
-function formNota(n){
+function formNota(n, idea){
   var treure = [], nous = [];
-  obrirFull(n ? 'Nota' : 'Nova nota', '<section><div class="fg">' + F('n_tit', 'Títol', { v: n ? n.titol : '', ph: 'Assegurança de viatge', full: 1 }) +
-    '<label class="f full"><span>Text</span><textarea id="n_text" rows="7" placeholder="Número de pòlissa, telèfon d’assistència 24 h, enllaços…">' + esc(n ? n.text : '') + '</textarea></label></div>' +
+  obrirFull(n ? 'Nota' : 'Nova nota', '<section><div class="fg">' + F('n_tit', 'Títol', { v: n ? n.titol : idea ? idea[0] : '', ph: 'Assegurança de viatge', full: 1 }) +
+    '<label class="f full"><span>Text</span><textarea id="n_text" rows="7" placeholder="' + (idea ? idea[4] : 'Número de pòlissa, telèfon d’assistència 24 h, enllaços…') + '">' + esc(n ? n.text : '') + '</textarea></label></div>' +
     '<h3>Arxius <small class="opc">opcional</small></h3><div class="files" id="n_arx"></div><label class="drop mini" style="margin-top:8px"><span class="gran">' + CLIP + '</span><span>Afegir un PDF o una foto</span><input type="file" id="n_file" multiple></label></section>',
     (n ? '<button class="btn del" id="n_del">' + ICO_PAPERERA + 'Eliminar</button>' : '') + '<span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button><button class="btn pri" id="save">Desar</button>');
   var arx = function(){ var vells = ((n && n.arxius) || []).filter(function(a){ return treure.indexOf(a.id) < 0; });
@@ -103,7 +105,7 @@ function formNota(n){
   arx();
   $('#n_file').onchange = function(){ Array.prototype.forEach.call(this.files || [], function(f){ if (f.size > 15 * 1024 * 1024) { $('#err').textContent = f.name + ' és massa gran (màxim 15 MB).'; return; } nous.push(f); }); this.value = ''; arx(); };
   $('#n_arx').onclick = function(e){ var t = e.target.closest('[data-ntreu]'); if (t) { treure.push(t.dataset.ntreu); arx(); return; } var u = e.target.closest('[data-nnou]'); if (u) { nous.splice(+u.dataset.nnou, 1); arx(); } };
-  if (!n && !petita()) setTimeout(function(){ var c = $('#n_tit'); c && c.focus(); }, 30);
+  if (!n && !petita()) setTimeout(function(){ var c = $(idea ? '#n_text' : '#n_tit'); c && c.focus(); }, 30);
   $('#save').onclick = function(){ var b = this; b.disabled = true; b.textContent = nous.length ? 'Pujant arxius…' : 'Desant…';
     Promise.all(nous.map(function(f){ return reduirImatge(f); })).then(function(fx){
       return desarAmb(call('webNota', { id: n ? n.id : '', titol: val('n_tit'), text: $('#n_text').value, fitxersNous: fx, treure: treure }), 'Nota desada'); })
@@ -111,7 +113,7 @@ function formNota(n){
   if (n) $('#n_del').onclick = function(){ confirmar('Eliminar aquesta nota' + ((n.arxius || []).length ? ' i els seus arxius' : '') + '? ' + papAvis(true), 'Eliminar', function(){ desarAmb(call('webEliminarNota', n.id), papFet('Nota eliminada')).catch(function(){}); }); };
 }
 
-document.addEventListener('click', function(ev){ var t = ev.target.closest('[data-nedit]'); if (!t || !D) return;
+document.addEventListener('click', function(ev){ var t = ev.target.closest('[data-nedit],[data-notai]'); if (!t || !D) return; if (t.dataset.notai) { formNota(null, NOTES_IDEES[+t.dataset.notai]); return; }
   var n = llista('notes').filter(function(x){ return x.id === t.dataset.nedit; })[0]; if (n) formNota(n); });
 
 /* =================== ON ÉS CADA LLOC I QUINES PARADES HI HA (el mapa es dibuixa a mapa.js) =================== */
@@ -305,10 +307,10 @@ function infoitza(arrel){
 var AJUDES = {
   'Calendari': 'Cada fila és una setmana i cada foto, un lloc on ja teniu allotjament. Els trajectes són els bitllets petits del dia que surten, amb les inicials d’on sortiu i d’on arribeu i l’hora. Si hi passeu la nit, ocupen el lloc d’aquella nit, de color de nit.<br><br><b>Toca un dia</b> per veure’n el pla i afegir-hi coses. Si toques <b>un bitllet, un allotjament o una activitat</b>, s’obre només aquella reserva. Els graus i les gotes són el que hi sol fer aquells mateixos dies (mitjana de 5 anys): 7/10 vol dir que hi plou 7 de cada 10 dies. Quan faltin menys de 15 dies, la previsió. Ho dona <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.<br><br>Amb <b>Què fer</b>, una IA us proposa coses per veure en aquell lloc.',
   'Itinerari': 'La ruta sencera, parada per parada i amb els mateixos números que el mapa: on dormiu, què hi feu i com aneu d’un lloc a l’altre.<br><br>A dalt teniu tot el viatge d’una ullada: el cercle verd vol dir que ja hi teniu on dormir i, a ratlles, el que encara falta. Toca una parada per anar-hi.<br><br><b>Toca qualsevol fila</b> per veure’n el localitzador, els bitllets i les notes, o per editar-la. Les caixes a ratlles són el que encara falta: tocant-les busqueu idees o preus.<br><br>La foto d’un lloc surt quan ja hi teniu alguna nit reservada. <b>Toca-la</b> per buscar què fer-hi o veure’l al mapa.<br><br>Els diners són a «Despeses»: si en una reserva hi ha gent que encara ha de pagar, surt en taronja i t’hi porta.<br><br>A la foto de cada lloc hi ha els graus de dia i, amb la gota, quants dies de cada 10 hi sol ploure en aquelles dates (mitjana de 5 anys; quan faltin menys de 15 dies, la previsió).<br><br>Les fotos són de Wikimedia Commons i el temps, d’<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.',
-  'Despeses': 'Tot el que costa el viatge. Toca una despesa per veure qui ha pagat, marcar un pagament o editar-la.<br><br>Sempre hi ha algú que avança els diners. La resta li torna la seva part de dues maneres:<br><b>Ara</b>: cadascú li paga i ho marca (i, si vol, hi penja el comprovant). És el normal en hotels i vols.<br><b>Al final del viatge</b>: queda apuntat i es passen comptes al final. És el normal en menjars, taxis i compres.<br><br>Cada cercle és una persona: <b>taronja</b> si ha de pagar ara, <b>blau</b> si ho farà al final i <b>verd</b> si ja ha pagat o és qui ha avançat els diners.<br><br>A <b>Qui deu a qui</b> hi ha tot el que falta per pagar.<br><br>Una reserva que es cancel·la queda a baix de tot, a <b>Cancel·lades</b>, amb el que s’ha de tornar. Es pot recuperar.<br><br>Quan algú ja ha pagat, només el <b>propietari</b> pot desfer el pagament, cancel·lar la reserva o eliminar-la.<br><br>Un vol, un tren o un bus entre ciutats s’afegeix com a reserva, i així surt al calendari i al mapa. Un taxi o un tuk-tuk per la ciutat, com a «Taxis i desplaçaments».',
+  'Despeses': 'Tot el que costa el viatge. <b>Toca un quadre</b> (transports, menjar…) per veure’n només les despeses, i <b>una despesa</b> per veure qui ha pagat, marcar un pagament, editar-la o repetir-la.<br><br>Sempre hi ha algú que avança els diners. La resta li torna la seva part de dues maneres:<br><b>Ara</b>: cadascú li paga i ho marca (i, si vol, hi penja el comprovant). És el normal en hotels i vols.<br><b>Al final del viatge</b>: queda apuntat i es passen comptes al final. És el normal en menjars, taxis i compres.<br><br>Cada cercle és una persona: <b>taronja</b> si ha de pagar ara, <b>blau</b> si ho farà al final i <b>verd</b> si ja ha pagat o és qui ha avançat els diners.<br><br>A <b>Qui deu a qui</b> hi ha tot el que falta per pagar.<br><br>Una reserva que es cancel·la queda a baix de tot, a <b>Cancel·lades</b>, amb el que s’ha de tornar. Es pot recuperar.<br><br>Quan algú ja ha pagat, només el <b>propietari</b> pot desfer el pagament, cancel·lar la reserva o eliminar-la.<br><br>Un vol, un tren o un bus entre ciutats s’afegeix com a reserva, i així surt al calendari i al mapa. Un taxi o un tuk-tuk per la ciutat, com a «Taxis i desplaçaments».',
   'Per pagar ara': 'Les parts que cadascú encara ha de tornar a qui va avançar els diners. Toca la persona quan hagi fet el bizum o la transferència. Si voleu, hi podeu penjar el comprovant. Si una persona en deu més d’una a la mateixa, es paguen totes juntes.',
   'Al final del viatge': 'Les despeses apuntades per passar comptes al final (menjars, taxis, compres…). En lloc de tornar-les una per una, la web calcula els mínims pagaments perquè tothom quedi en paus. Canvia sol cada cop que s’apunta una despesa. Toca la persona quan ho hagi pagat.',
-  'Resum': '<b>El viatge</b>: els països, el que encara falta, què heu de fer abans de marxar i quan, i el que cal saber de cada lloc.<br><br><b>Els diners</b>: quant costa a cadascú i en què se’n va.<br><br>A dalt hi ha el més important; toca una fila per veure’n el detall. Surt sol del que hi ha apuntat al viatge i, amb <b>Excel</b>, us ho baixeu tot.',
+  'Resum': '<b>El viatge</b>: els països, el que encara falta, què heu de fer abans de marxar i quan, i el que cal saber de cada lloc.<br><br><b>Els diners</b>: quant costa a cadascú i en què se’n va.<br><br>A dalt hi ha el més important; toca una fila per veure’n el detall. Surt sol del que hi ha apuntat al viatge i, amb <b>Excel</b>, a dalt a la dreta, us ho baixeu tot.',
   'Què falta': 'El que encara no està reservat, el que se solapa i el que queda per pagar. Toca una fila per arreglar-ho.<br><br>Els anells diuen quina part de les nits i dels trajectes ja està reservada, i quina part dels diners ja us heu passat.',
   'Abans de marxar': 'Què ha de fer cadascú i quan, segons els països on aneu, i les dates de les vostres reserves.<br><br>Toca el cercle quan ho hagis fet. Les marques es guarden només en aquest dispositiu: cadascú té les seves.',
   'Durant el viatge': 'El que encara us queda per fer. Toca el cercle quan ho hagis fet: la marca es guarda només en aquest dispositiu.',
@@ -367,13 +369,13 @@ function textReserva(o){ var R = (o.reserves || []).filter(function(r){ return r
   return !R.length ? '' : !P ? (R.every(function(r){ return r.pagada; }) ? 'Pagada' : '') : P.d == null ? 'Per pagar' : (P.tard ? 'Per pagar · el termini era el ' : 'Per pagar · fins al ') + fdM(P.d); }
 function argb(hex){ return 'FF' + String(hex || '#000000').replace('#', '').toUpperCase(); }
 function descarregarExcel(boto){
-  var txt = boto ? boto.innerHTML : ''; if (boto) { boto.disabled = true; var lt = boto.querySelector('.lt'); if (lt) lt.textContent = 'Preparant '; }
+  var t = boto && boto.querySelector('span'), txt = t && t.textContent; if (t) { boto.disabled = true; t.textContent = 'Preparant…'; }
   carregarExcelJS().then(function(XL){ return ferExcel(XL); }).then(function(r){
     var url = URL.createObjectURL(new Blob([r.buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
     var a = document.createElement('a'); a.href = url; a.download = r.nom; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
     toast('Excel descarregat'); })
     .catch(function(e){ toast('No s’ha pogut fer l’Excel: ' + e.message); })
-    .then(function(){ if (boto) { boto.disabled = false; boto.innerHTML = txt; } });
+    .then(function(){ if (t) { boto.disabled = false; t.textContent = txt; } });
 }
 function ferExcel(XL){
   var c = D.config || {}, M = membres(), nM = M.length || 1, X = deutes(), CP = comptesPersona(X), T = trams(), total = totalViatge(), sym = opc('moneda') || '€';

@@ -17,6 +17,8 @@ function nitsBuides(a, b, T){ var out = [];
 /* tenir-hi el vol d'arribada i el de tornada no vol dir dormir-hi: una parada surt amb foto (al calendari, a l'itinerari i al mapa) quan ja hi ha alguna nit amb allotjament. «llit»: quantes en té */
 function nitsLlit(de, a){ var n = 0; for (var k = de; k < a; k++) if (hotelNit(k)) n++; return n; }
 /* aquell dia se sap del cert que s'hi és: s'hi arriba, se'n surt, s'hi dorm o hi ha un pla */
+/* les primeres nits que encara no tenen on dormir: [entrada, sortida]. Si no se sap on sereu, només la primera */
+function primerForat(){ var r = null; try { rutaIti().some(function(x){ if (x.t === 'parada' && x.B && x.B.length) r = [x.B[0].de, x.B[0].a]; else if (x.t === 'falta' && x.nits) r = [x.B[0].de, x.B[0].de + 1]; return !!r; }); } catch (e) {} return r; }
 function hiEs(x, n){ return x.de <= n && n <= x.a && (n === x.de || n === x.a || !!hotelNit(n) || !!hotelNit(n - 1) || x.X.some(function(o){ return dn(o.data) === n; })); }
 function quantesNits(B){ return B.reduce(function(s, x){ return s + x.a - x.de; }, 0); }
 /* dos llocs a menys de 60 km (de l'aeroport al poble, per exemple): no cal avisar que falta el transport */
@@ -259,7 +261,7 @@ document.addEventListener('click', function(e){
   if (d.nit) { if (TAB === 'iti') ressalta(document.getElementById(d.nit), true); else anarA(d.nit); }
   else if (d.lloc) obreLloc(+d.lloc);
   else if (d.paramapa) { if (OBERT) tancar(); MAPA_OBRE = +d.paramapa; anarPestanya('mapa'); window.scrollTo(0, 0); }
-  else if (d.andesp) { var g = trobaD('despeses', d.andesp); if (!g) return; posaVista('llista'); delete TG_TANC[subDe(g).sub]; TG_TOT[subDe(g).sub] = 1; DX_OB['despeses:' + g.id] = 1; anarPestanya('desp'); p = document.getElementById(idD('despeses', g)); if (p) { p.scrollIntoView({ block: 'center', behavior: 'smooth' }); p.classList.add('flash'); } } });
+  else if (d.andesp) { p = trobaD('despeses', d.andesp); if (p) anarDespesa('despeses', p); } });
 /* el formulari de reserva, amb el que ja se sap posat */
 function omple(p){ var v = function(id, x){ var e = $('#' + id); if (e && x) e.value = x; };
   if (p[0] === 'A') { v('f_ciutat', p[1]); v('f_entrada', p[3]); v('f_sortida', p[4]); } else { v('f_origen', p[1]); v('f_desti', p[2]); v('f_dataSortida', p[3]); v('f_dataArribada', p[3]); }

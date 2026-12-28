@@ -10,8 +10,10 @@
   function dd(n){ return new Date(n * 864e5); }
   function curt(n){ var d = dd(n); return d.getUTCDate() + ' ' + MESOS[d.getUTCMonth()]; }
   function avui(){ var d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); }
+  /* «13 – 22 jul» o «13 jul – 3 ag» */
+  function dates(i, f){ return i === f ? curt(i) : (dd(i).getUTCMonth() === dd(f).getUTCMonth() && dd(i).getUTCFullYear() === dd(f).getUTCFullYear() ? dd(i).getUTCDate() : curt(i)) + ' – ' + curt(f); }
   function periode(ini, fi){ var i = dn(ini), f = dn(fi); if (i == null || f == null) return '';
-    return curt(i) + (i === f ? '' : ' – ' + curt(f)) + ' ' + dd(f).getUTCFullYear() + ' · ' + (f - i + 1) + (f === i ? ' dia' : ' dies'); }
+    return dates(i, f) + ' ' + dd(f).getUTCFullYear() + ' · ' + (f - i + 1) + (f === i ? ' dia' : ' dies'); }
   /* quant falta, quin dia és o quant fa: { c: estat, n: el número gros, t: què vol dir } */
   function compte(ini, fi){ var i = dn(ini), f = dn(fi), a = avui(); if (i == null) return null;
     if (a < i) { var n = i - a; return { c: '', n: n === 1 ? 'Demà' : n, t: n === 1 ? 'marxeu!' : 'dies per marxar' }; }
@@ -19,7 +21,7 @@
     var m = Math.round((a - (f != null ? f : i)) / 30.4); return { c: 'fet', n: m < 1 ? 'Fa poc' : m === 1 ? 'Fa 1 mes' : m < 12 ? 'Fa ' + m + ' mesos' : 'Fa més d’un any', t: '' }; }
   /* el taló del bitllet: les dates i el que falta */
   function talo(ini, fi, nom){ var i = dn(ini), f = dn(fi), c = compte(ini, fi), n = i != null && f != null ? f - i + 1 : 0;
-    return '<i></i><i></i>' + (nom ? '<b class="tv-n">' + esc(nom) + '</b>' : '') + '<span class="tv-d">' + (n > 0 ? '<b>' + curt(i) + (i === f ? '' : ' – ' + curt(f)) + '</b><small>' + dd(f).getUTCFullYear() + ', ' + n + (n === 1 ? ' dia' : ' dies') + '</small>' : '<b>Sense dates</b>') + '</span>' +
+    return '<i></i><i></i>' + (nom ? '<b class="tv-n">' + esc(nom) + '</b>' : '') + '<span class="tv-d">' + (n > 0 ? '<b>' + dates(i, f) + '</b><small>' + dd(f).getUTCFullYear() + ', ' + n + (n === 1 ? ' dia' : ' dies') + '</small>' : '<b>Sense dates</b>') + '</span>' +
       (c ? '<span class="tv-c"><b>' + c.n + '</b>' + (c.t ? '<small>' + c.t + '</small>' : '') + '</span>' : ''); }
 
   var GRAD_HERO = 'linear-gradient(180deg,rgba(13,20,38,.34) 0%,rgba(13,20,38,.08) 34%,rgba(13,20,38,.6) 66%,rgba(13,20,38,.9) 100%)';
