@@ -25,10 +25,10 @@ function pintaEscales(w){ var x = $('#esc_' + w); if (!x) return; var L = ESC_F[
     (L.length < ESC_MAX ? '<button type="button" class="chipbtn nou" data-escmes="' + w + '">＋ ' + (L.length ? 'Una altra escala' : 'Afegir una escala') + '</button>' : '');
   L.forEach(function(e, i){ var c = $('#e_' + w + i + '_c'); if (e._ll) c._ll = e._ll; if (e._res) c._res = e._res; cercadorLloc(c, 'ciutat'); }); if (window.datesBuides) datesBuides(x); }
 /* el que hi ha escrit ara mateix, sense perdre on és cada lloc si ja s'ha triat */
-function llegeixEscales(w){ return ESC_F[w].map(function(e, i){ var id = 'e_' + w + i + '_', c = $('#' + id + 'c'); return c ? { c: val(id + 'c'), h0: val(id + 'h0'), h1: val(id + 'h1'), _ll: c._ll, _res: c._res } : e; }); }
+function llegeixEscales(w){ return ESC_F[w].map(function(e, i){ var id = 'e_' + w + i + '_', c = $('#' + id + 'c'); return c ? { c: val(id + 'c'), k: val(id + 'c') === e.c ? e.k : '', h0: val(id + 'h0'), h1: val(id + 'h1'), _ll: c._ll, _res: c._res } : e; }); }   // k: el codi de l'aeroport, si el diu el bitllet
 /* per desar: les que no diuen res es descarten; si hi ha hores però no el lloc, es demana */
 function escalesForm(w){ if (!ESC_F || modeDe(val('f_tipus')) !== 'avio' || (w === 't' && !val('f_torn'))) return []; var out = [];
-  llegeixEscales(w).forEach(function(e, i){ if (!e.c && !e.h0 && !e.h1) return; if (!e.c) throw malament('Falta on feu l’escala.', ['e_' + w + i + '_c']); out.push({ c: e.c.slice(0, 80), h0: e.h0, h1: e.h1 }); }); return out; }
+  llegeixEscales(w).forEach(function(e, i){ if (!e.c && !e.h0 && !e.h1) return; if (!e.c) throw malament('Falta on feu l’escala.', ['e_' + w + i + '_c']); var x = { c: e.c.slice(0, 80), h0: e.h0, h1: e.h1 }; if (e.k) x.k = e.k; out.push(x); }); return out; }
 function muntaEscales(o){ ESC_F = { f: (o.escales || []).map(function(e){ return Object.assign({}, e); }), t: ((o.tornada || {}).escales || []).map(function(e){ return Object.assign({}, e); }) };
   [['f', '#f_horaArribada'], ['t', '#t_horaArribada']].forEach(function(p){ var g = $(p[1]); g = g && g.closest('.fg'); if (g) g.insertAdjacentHTML('afterend', '<div class="esc" id="esc_' + p[0] + '"></div>'); pintaEscales(p[0]); });
   var tip = $('#f_tipus'), mira = function(){ var av = modeDe(tip.value) === 'avio'; $$('.esc').forEach(function(x){ x.hidden = !av; }); }; tip.addEventListener('change', mira); mira(); }

@@ -50,7 +50,7 @@ function llFitxa(G, q, prop){ var L = G.L, qn = pla(q), N = [].concat.apply([], 
   var o = { nom: nom.n, noms: N.map(function(x){ return x.n; }), en: de('en'), t: t, adm: adm, pais: pais, lat: p.lat, lon: p.lon, pob: L.some(function(x){ return x.pob || x.gran; }), pt: pt, ciutat: '', o: osm && L.length === 1 ? osm.o : null };
   o.alt = cat && pla(cat) !== pla(o.nom) ? cat : ''; if (!pais && vq) o.d = vq.d.length > 64 ? vq.d.slice(0, 62).replace(/\s+\S*$/, '') + '…' : vq.d; return o; }
 /* els llocs que ja hi ha al viatge */
-function llPunts(prop){ if (prop) return [prop]; var L = (D && D.llocs) || {}; return Object.keys(L).filter(function(k){ return k[0] !== '@'; }).map(function(k){ return L[k]; }); }
+function llPunts(prop){ if (prop) return [prop]; var L = (D && D.llocs) || {}; return Object.keys(L).filter(function(k){ return !/^[@~]/.test(k); }).map(function(k){ return L[k]; }); }
 /* la línia de sota: com se'n diu en català, què és i on és */
 function llSub(x, amb){ if (x.o) return x.o.sub; var k = pla(x.nom); return [x.alt, x.d ? x.d.charAt(0).toLowerCase() + x.d.slice(1) : x.t, !x.d && amb && x.adm && pla(x.adm) !== k ? x.adm : '', !x.d && x.pais && pla(x.pais) !== k ? x.pais : ''].filter(Boolean).join(', '); }
 function llOrdena(L, q, prop){ var R = llAjunta(L).map(function(g){ return llFitxa(g, q, prop); }).sort(function(a, b){ return b.pt - a.pt; }), n = {};

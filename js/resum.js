@@ -31,7 +31,8 @@ function visatDe(cc){ var p = passaport(), F, i, l; if (cc === p) return { k: 'c
 var VIS_T = { casa: 'A casa', dni: 'Amb el DNI', no: 'No en cal', arribar: 'En arribar', web: 'Per internet', permis: 'Permís en línia', visat: 'En cal', tancat: 'No s’hi entra', '?': 'Comprova-ho', '…': '…' };
 /* l'estada més llarga, en dies (el d'entrada i el de sortida hi compten) */
 function mesLlarga(P){ return P.dies.reduce(function(a, d){ return Math.max(a, d[1] - d[0] + 1); }, 0); }
-function trcDe(cc){ var b = 'https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/'; return PI_TRC[cc] ? b + 'Detalle-recomendaciones-de-viaje.aspx?trc=' + PI_TRC[cc] : b + 'Recomendaciones-de-viaje.aspx'; }
+function piText(T, cc){ return (T.match(new RegExp('(?:^| )' + cc + ':(\\S+)')) || [])[1] || ''; }
+function trcDe(cc){ var b = 'https://www.exteriores.gob.es/es/ServiciosAlCiudadano/Paginas/', t = piText(PI_TRC, cc); return t ? b + 'Detalle-recomendaciones-de-viaje.aspx?trc=' + t : b + 'Recomendaciones-de-viaje.aspx'; }
 var URL_CVI = 'https://www.sanidad.gob.es/areas/sanidadExterior/laSaludTambienViaja/centrosVacunacionInternacional/centrosvacu.htm', URL_REG = 'https://registroviajeros.exteriores.gob.es/';
 /* vacunes i avisos de salut, a partir de les lletres del CDC */
 function salutDe(cc){ var c = (PI_M[cc] || {}).c || '', h = function(x){ return c.indexOf(x) >= 0; }, V = [], S = [];
@@ -65,7 +66,7 @@ var RG_VA = {};
 function puntRuta(c, ref){ var p = puntDe(c), k = String(c || '').trim().toLowerCase(), g = GEO[k]; if (p || !k) return p; if (g) return g.length ? ref ? triaLloc(g, ref, 14000) : g[0] : null; if (!RG_VA[k]) { RG_VA[k] = 1; geocodifica(c).then(function(){ RG_VA[k] = 2; refaBanda(); if (MON && MON.compta) MON.compta(); }); } return null; }
 function puntPendent(c){ var k = String(c || '').trim().toLowerCase(); return !!k && !puntDe(c) && !GEO[k] && RG_VA[k] !== 2; }
 /* per on passa un trajecte, amb les escales si és un vol */
-function puntsTram(l){ var a = puntRuta(l.o), b = puntRuta(l.de), mig = a && b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : a || b; return [a].concat(modeDe(l.t.tipus) === 'avio' ? escalesDe(l).map(function(e){ return puntRuta(e.c, mig); }) : [], [b]).filter(Boolean); }
+function puntsTram(l){ var av = modeDe(l.t.tipus) === 'avio', X = av ? puntsDe(l) : { E: [] }, a = X.o ? X.o.ll : puntRuta(l.o), b = X.d ? X.d.ll : puntRuta(l.de), mig = a && b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : a || b; return [a].concat(av ? escalesDe(l).map(function(e, i){ return X.E[i] ? X.E[i].ll : puntRuta(e.c, mig); }) : [], [b]).filter(Boolean); }
 function refaBanda(){ var e = $('.bd'); if (!e || TAB !== 'din' || RSV !== 'viatge') return; var N = rutaIti(); e.outerHTML = bandaViatge(N, paisosViatge()); GLOBUS.posa($('#bd_g'), rutaGlobus(N)); }
 
 /* ---------- el viatge en xifres ---------- */
@@ -115,6 +116,7 @@ function tasques(P, N){ var r = rang(), av = dn(SV.avui()), L = [], casa = paisC
     var llog = llista('transports').filter(function(o){ return /moto|cotxe|furgo/i.test(o.tipus || '') && !/taxi|transfer/i.test(o.tipus || ''); })[0], cl = llog && paisDe(llog.origen || llog.desti); if (cl && cl !== casa && !piHi(PI_TSE, cl)) posa({ id: 'permis', n: Math.max(av, d0 - 30), fins: 1, ic: 'badge', t: 'Permís de conduir internacional', c: 'permís de conduir', s: /no hi val|no accepta/.test(PI_CON2[cl] || '') ? PI_CON2[cl] : 'Es demana a la DGT, costa uns 10 € i val un any', u: /no hi val|no accepta/.test(PI_CON2[cl] || '') ? '' : 'https://sede.dgt.gob.es/ca/permisos-de-conducir/permiso-internacional/', ut: 'DGT', go: 'conduir', cc: cl });
     if (noTse.length) posa({ id: 'registre', n: Math.max(av, d0 - 14), fins: 1, ic: 'how_to_reg', t: 'Registre de viatgers', s: 'Si passa res, el consolat sabrà que hi sou', u: URL_REG, ut: 'Apuntar-s’hi' });
   }
+  F.forEach(function(p){ var s = seguretatDe(p.cc); if (s && s.n < 2 && p.a >= av) posa({ ic: 'gpp_bad', g: 1, t: nomPais(p.cc) + ': ' + SEG_T[s.n].charAt(0).toLowerCase() + SEG_T[s.n].slice(1), s: 'Mireu els avisos oficials abans de reservar res més', go: 'seguretat', cc: p.cc, u: trcDe(p.cc), ut: 'Ministeri' }); });
   V.forEach(function(x){ var cc = x.p.cc, i = PI_VIS[cc] || {}, k = x.v.k, n = dv(x.p), nom = nomPais(cc), llarg = mesLlarga(x.p); if (n < av) return;
     if (k === 'no' && x.v.d && llarg > x.v.d) posa({ id: 'visat-' + cc, n: Math.max(av, n - 30), fins: 1, ic: 'warning', g: 1, t: 'Visat ' + dePais(cc), s: 'Hi sou ' + llarg + ' dies i sense visat només n’hi podeu fer ' + x.v.d, u: i.u, ut: 'Demanar', go: 'visat', cc: cc });
     else if (k === 'web' || k === 'permis' || k === 'visat') posa({ id: 'visat-' + cc, n: Math.max(av, n - (k === 'visat' ? 45 : 21)), fins: 1, ic: 'passport', t: (k === 'permis' ? 'Permís d’entrada ' : 'Visat ') + dePais(cc), s: k === 'visat' ? 'S’ha de demanar al consolat abans de sortir' : 'Es demana per internet abans de sortir', u: i.u, ut: 'Demanar', go: 'visat', cc: cc });
@@ -136,7 +138,8 @@ function llistaTasques(L, av){ var ult = '';
       '<span class="ag-t"' + (x.at ? ' role="button" tabindex="0" ' + x.at : x.go ? ' role="button" tabindex="0" data-rpgo="' + x.cc + '|' + x.go + '"' : '') + '><b>' + esc(x.t) + '</b>' + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + '</span>' + (x.u && !ok ? '<a class="ag-u" target="_blank" rel="noopener" href="' + esc(x.u) + '" aria-label="' + esc((x.ut || 'Obrir') + ': ' + x.t) + '"><span>' + esc(x.ut || 'Obrir') + '</span>' + ico('open_in_new') + '</a>' : '') + '</li>'; }).join('') + '</ol>'; }
 
 /* ---------- cada país ---------- */
-function fitxesPais(P){ var cc = P.cc, I = PI_M[cc] || {}, v = visatDe(cc), f = PI_FORM[cc], s = salutDe(cc), e = endollDe(cc), h = difHora(P), ll = (PI_LL.match(new RegExp('(?:^| )' + cc + ':([a-z,]+)')) || [])[1], m = MDA.pais(cc)[0], base = monedaBase(), em = PI_EMC[cc] || I.em, L = [];
+function fitxesPais(P){ var cc = P.cc, I = PI_M[cc] || {}, v = visatDe(cc), f = PI_FORM[cc], s = salutDe(cc), e = endollDe(cc), h = difHora(P), ll = (PI_LL.match(new RegExp('(?:^| )' + cc + ':([a-z,]+)')) || [])[1], m = MDA.pais(cc)[0], base = monedaBase(), em = PI_EMC[cc] || I.em, sg = seguretatDe(cc), L = [];
+  if (sg) L.push(['seguretat', SEG_IC[sg.n], 'Seguretat', SEG_T[sg.n], 'g' + SEG_C[sg.n]]);
   var llarg = mesLlarga(P), passa = v.k === 'no' && v.d && llarg > v.d; L.push(['visat', 'passport', 'Visat', passa ? 'En cal' : VIS_T[v.k], passa || /^(visat|tancat)$/.test(v.k) ? 'g2' : /^(web|permis|arribar)$/.test(v.k) ? 'g1' : /^(no|dni|casa)$/.test(v.k) ? 'g0' : '']);
   if (f) L.push(['formulari', 'checklist', 'Formulari', f.o ? 'Obligatori' : 'Voluntari', f.o ? 'g1' : '']);
   L.push(['salut', 'vaccines', 'Salut', s.v.length ? s.v.length === 1 ? '1 vacuna' : s.v.length + ' vacunes' : 'Res d’especial', s.v.length ? 'g1' : 'g0']);
@@ -193,7 +196,7 @@ function llistaConsells(L){ return '<ul class="rp-cs">' + L.map(function(x){ ret
 function paisosFora(P){ var casa = paisCasa(); return P.filter(function(p){ return p.cc !== casa; }); }
 function paisAra(F){ var n = dn(SV.avui()); return F.filter(function(x){ return x.dies.some(function(d){ return n >= d[0] && n <= d[1]; }); })[0]; }
 function cosPaisos(P){ var F = paisosFora(P), p = F.filter(function(x){ return x.cc === RP_CC; })[0] || paisAra(F) || F[0]; if (!p) return ''; RP_CC = p.cc;
-  var L = fitxesPais(p); if (!L.some(function(x){ return x[0] === RP_F; })) RP_F = L[0][0]; var a = L.filter(function(x){ return x[0] === RP_F; })[0];
+  var L = fitxesPais(p); if (!L.some(function(x){ return x[0] === RP_F; })) RP_F = (L.filter(function(x){ return x[4] === 'g2'; })[0] || L[0])[0]; var a = L.filter(function(x){ return x[0] === RP_F; })[0];
   return '<div id="rp">' + (F.length > 1 ? '<div class="rp-fl" role="tablist" aria-label="Països">' + F.map(function(x){ return '<button type="button" role="tab" aria-selected="' + (x === p) + '" data-rpcc="' + x.cc + '">' + bandera(x.cc) + '<span>' + esc(nomPais(x.cc)) + '</span></button>'; }).join('') + '</div>' : '') +
     '<div class="rp"><div class="rp-g">' + L.map(function(x){ return '<button type="button" class="' + x[4] + '" data-rpf="' + x[0] + '" aria-pressed="' + (x[0] === RP_F) + '">' + ico(x[1]) + '<small>' + x[2] + '</small><b>' + esc(x[3]) + '</b></button>'; }).join('') + '</div><div class="rp-d" id="rp_d" role="region" aria-live="polite" aria-label="' + esc(a[2]) + '"><h4>' + ico(a[1]) + a[2] + '<em>' + esc(nomPais(p.cc)) + '</em></h4>' + FITXA[RP_F](p) + '</div></div></div>'; }
 

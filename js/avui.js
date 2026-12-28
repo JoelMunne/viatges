@@ -24,7 +24,7 @@ function filesAvui(n, Q){ var ara = SV.ara(), L = [], ult = null, copia = functi
   else if (!nit && n < ul) { var b = P && P.B.filter(function(y){ return y.de <= n && n < y.a; })[0], j = Q.N.map(function(x, i){ return x.t === 'falta' && x.B.some(function(y){ return y.de <= n && n < y.a; }) ? i : -1; }).filter(function(i){ return i >= 0; })[0];
     L.push({ h: 1400, ic: '🌙', cl: 'sense', t: 'Encara no sabeu on dormiu', s: [], b: b ? '<button type="button" class="chipbtn cer" ' + cercaLlit(P.c, n, b.a) + '>' + ICO_LUPA + 'Buscar</button>' : j != null ? botoIdees('f-' + j) : '' }); }
   L.sort(function(x, y){ return x.h - y.h; }); return L; }
-function botoAnar(q){ return '<a class="chipbtn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q) + '">' + ICO_ANAR + ' Com arribar-hi</a>'; }
+function botoAnar(q){ return '<a class="chipbtn" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(q) + '">' + icoGM('anar') + ' Com arribar-hi</a>'; }
 /* demà, en una línia: el primer que toca (sortir, arribar d'un trajecte de nit o fer un pla) */
 function demaT(n, Q){ if (n > rang()[1]) return null; var E = [], L = llocDia(n, Q), min = function(s){ return s.charAt(0).toLowerCase() + s.slice(1); };
   Q.T.forEach(function(l){ var a = nomCurt(l.de || '?'); if (l.d0 === n) E.push([l.h0 ? hm(l.h0) : 1, l.h0, min(nomTipus(l.t.tipus)) + ' a ' + a, 'més']); else if (l.d1 === n && l.d0 < n) E.push([l.h1 ? hm(l.h1) : 0, l.h1, 'arribeu a ' + a, 'cosa més']); });

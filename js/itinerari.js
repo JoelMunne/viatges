@@ -167,7 +167,7 @@ function filaHotel(o, p, avui){
   var e = dn(o.entrada), s = dn(o.sortida), sencer = p && e === p.de && s === p.a, nom = o.nom || 'Allotjament', sol = avisSol('A', o);
   if (o.pla) return filaIti({ id: cardId('A', o.id), cl: 'k-A c-A pla', n: e, ic: ico('bedtime'), tit: o.nom || 'Allotjament per reservar', avui: false, sub: punts([sencer || e == null ? '' : rangCurt(e, s) + ' · ' + nitsT(s - e), o.nota ? estrella(o.nota) : '', o.est ? (o.url ? diners(o.est) : aprox(o.est)) + ' per persona i nit' : '', o.preu ? diners(o.preu) + ' en total' + (o.plataforma ? ' a ' + esc(o.plataforma) : '') : ''], true),
     peu: sol + peuPla('A', o, cercaLlit(o.ciutat, e, s, o.id, o.pais)), fets: fet('Habitacions', o.hab) + ((o.fer || []).length ? fet('Què s’hi pot fer', o.fer.join(', ')) : ''), arx: '',
-    acc: jaReservat('A', o) + (o.nom ? '<a class="chipbtn" target="_blank" rel="noopener" href="' + mapaUrl(o.adreca || o.nom) + '">Google Maps</a>' : '') + (o.url ? '<button class="chipbtn" ' + cercaLlit(o.ciutat, e, s, o.id, o.pais) + '>Buscar-ne un altre</button>' : '') + treuPla(o) });
+    acc: jaReservat('A', o) + (o.nom ? '<a class="chipbtn" target="_blank" rel="noopener" href="' + mapaUrl(o.adreca || o.nom) + '">' + icoGM() + 'Google Maps</a>' : '') + (o.url ? '<button class="chipbtn" ' + cercaLlit(o.ciutat, e, s, o.id, o.pais) + '>Buscar-ne un altre</button>' : '') + treuPla(o) });
   return filaIti({ id: cardId('A', o.id), cl: 'k-A c-A hot' + (sol ? ' sola' : ''), n: e, tit: nom, avui: avui === e,
     cap: capHotel(o, nom, punts([sencer || e == null || s == null ? '' : nitsT(s - e) + ', fins al ' + curtDia(s), !p ? o.ciutat : ''])),
     peu: sol + avisPagament('allotjaments', o),

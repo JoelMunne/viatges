@@ -65,11 +65,12 @@ function guardaCami(k, P, prov, sense){ var tot = P.reduce(function(a, p){ retur
 /* busca per on passa i avisa cada cop que en sap alguna cosa més: primer un camí aproximat i després el bo */
 function buscaCami(md, A, B, avisa){ var k = clauCami(md, A, B), c = camiSabut(md, A, B); if (c && !c.prov) return; if (CAMINS_EN[k]) { CAMINS_EN[k].push(avisa); return; } if ((CAMI_COPS[k] = (CAMI_COPS[k] || 0) + 1) > 4) return;   // si no hi ha manera, no s'hi insisteix
   CAMINS_EN[k] = [avisa];
-  var diu = function(c){ if (c) CAMINS_EN[k].forEach(function(f){ try { f(c); } catch (e) { if (window.console) console.error(e); } }); }, fi = function(){ clearTimeout(espera); delete CAMINS_EN[k]; }, corba = function(){ if (!CAMINS_FETS[k]) diu(obreCami(k, [{ m: md, lin: camiCorba(A, B) }], 1)); }, espera = setTimeout(corba, 5000), cap = false;   // si triga, mentrestant surt una corba
+  var diu = function(c){ if (c) CAMINS_EN[k].forEach(function(f){ try { f(c); } catch (e) { if (window.console) console.error(e); } }); }, fi = function(){ clearTimeout(espera); delete CAMINS_EN[k]; }, corba = function(){ if (md !== 'peu' && !CAMINS_FETS[k]) diu(obreCami(k, [{ m: md, lin: camiCorba(A, B) }], 1)); }, espera = setTimeout(corba, 5000), cap = false;   // si triga, mentrestant surt una corba
   var aprox = function(P){ if (P && !(CAMINS_FETS[k] && !CAMINS_FETS[k].prov)) diu(guardaCami(k, P, 1)); return P; }, bo = function(P){ if (!P) return; if (md === 'carretera' || !P.some(function(p){ return p.m === 'peu' && camiKm(p.lin) >= .8; })) { diu(guardaCami(k, P)); return; } aprox(P); return camiCarrers(P).then(function(P){ diu(guardaCami(k, P)); }); };
   var via = md === 'tren' ? camiVia(A, B).then(function(P){ if (P) aprox(P); else corba(); return P; }).catch(function(){}) : null;
   (md === 'vaixell' ? camiAigua(A, B).then(function(r){ aprox(r.P); return camiVaixell(A, B, r).then(function(P){ return bo(P || r.P); }); }) :
     md === 'tren' ? camiTren(A, B).catch(function(e){ cap = !!(e && e.cap); }).then(function(P){ return P || via.then(function(V){ return camiVies(A, B, V); }); }).then(function(P){ if (P || !cap) return bo(P); diu(guardaCami(k, [{ m: md, lin: camiCorba(A, B) }], 0, 1)); }) :
+    md === 'peu' ? camiCarrers([{ m: 'peu', lin: [A, B] }]).then(function(P){ diu(guardaCami(k, P)); }) :
     camiCarretera(A, B).then(bo)).catch(function(){}).then(function(){ corba(); fi(); }, fi); }
 
 /* ---- el camí bo, amb les peces del mapa de debò: en un fil a part i d'un en un ---- */

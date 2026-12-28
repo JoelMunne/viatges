@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798461454';   // la posa build.py
+var VW_VERSIO = '1798471115';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -137,14 +137,14 @@ var TIPUS_LLOC = { city: 'ciutat', town: 'poble', village: 'poble', hamlet: 'pob
   suburb: 'barri', neighbourhood: 'barri', quarter: 'barri', hotel: 'hotel', hostel: 'alberg', guest_house: 'pensió', motel: 'motel', apartment: 'apartament', resort: 'resort',
   aerodrome: 'aeroport', airport: 'aeroport', station: 'estació', bus_station: 'estació de bus', ferry_terminal: 'port', bay: 'badia', beach: 'platja', peak: 'muntanya', volcano: 'volcà',
   national_park: 'parc nacional', country: 'país', attraction: 'lloc d’interès', museum: 'museu', house: 'adreça', residential: 'carrer', primary: 'carrer', secondary: 'carrer', tertiary: 'carrer' };
-function centreViatge(){ var L = (D && D.llocs) || {}, pts = Object.keys(L).filter(function(k){ return k[0] !== '@'; }).map(function(k){ return L[k]; });
+function centreViatge(){ var L = (D && D.llocs) || {}, pts = Object.keys(L).filter(function(k){ return !/^[@~]/.test(k); }).map(function(k){ return L[k]; });
   if (!pts.length && window.__MAPA_PUNTS) pts = window.__MAPA_PUNTS.filter(Boolean).map(function(p){ return { lat: p[1], lon: p[0] }; });
   if (!pts.length) return null;
   return { lat: pts.reduce(function(a, p){ return a + p.lat; }, 0) / pts.length, lon: pts.reduce(function(a, p){ return a + p.lon; }, 0) / pts.length }; }
 /* Photon (OpenStreetMap) és gratuït i sense garanties: si en 5 segons no contesta, durant un minut no se li torna a preguntar i tot segueix sense ell */
 var CERCA_CACHE = {}, PHO_KO = 0;
-function cercaPhoton(q, prop){ q = String(q || '').trim(); if (q.length < 2) return Promise.resolve([]);
-  var c = prop || centreViatge(), url = 'https://photon.komoot.io/api/?limit=8&lang=en&q=' + encodeURIComponent(q) + (c ? '&lat=' + c.lat.toFixed(3) + '&lon=' + c.lon.toFixed(3) + '&zoom=5&location_bias_scale=0.3' : '');
+function cercaPhoton(q, prop, tag){ q = String(q || '').trim(); if (q.length < 2) return Promise.resolve([]);
+  var c = prop || centreViatge(), url = 'https://photon.komoot.io/api/?limit=8&lang=en&q=' + encodeURIComponent(q) + (c ? '&lat=' + c.lat.toFixed(3) + '&lon=' + c.lon.toFixed(3) + '&zoom=5&location_bias_scale=0.3' : '') + (tag ? '&osm_tag=' + tag : '');   // tag: només estacions, ports…
   if (CERCA_CACHE[url]) return Promise.resolve(CERCA_CACHE[url]);
   if (Date.now() < PHO_KO) return Promise.reject(new Error('Photon no contesta'));
   var ct = window.AbortController ? new AbortController() : null, tm = null;
@@ -167,8 +167,8 @@ function cercadorLloc(inp, mode, onTria){
   var marca = document.createElement('small'); marca.className = 'loc-ok'; marca.hidden = true;
   inp.insertAdjacentElement('afterend', caixa); caixa.insertAdjacentElement('afterend', marca);
   var t = null, sel = -1, items = [], ultim = '';
-  var posaMarca = function(){ var ll = inp._ll; marca.hidden = !ll || (mode === 'ciutat' && pla(ll.nom || '') === pla(inp.value)); if (ll) marca.innerHTML = ico('location_on') + '<span>' + esc(ll.nom || 'Ubicació triada') + '</span>'; };   // si diu el mateix que ja hi ha escrit, no cal
-  if (mode === 'ciutat' && inp.value && llocDe(inp.value)) { inp._ll = llocDe(inp.value); posaMarca(); }
+  var posaMarca = function(){ var ll = inp._ll; marca.hidden = !ll || (mode !== 'adreca' && pla(ll.nom || '') === pla(inp.value)); if (ll) marca.innerHTML = ico('location_on') + '<span>' + esc(ll.nom || 'Ubicació triada') + '</span>'; };   // si diu el mateix que ja hi ha escrit, no cal
+  var ja = mode !== 'adreca' && inp.value && llocDe(mode === 'parada' ? clauParada(inp.value, val(inp._de)) : inp.value); if (ja) { inp._ll = ja; posaMarca(); }
   var pinta = function(){
     caixa.hidden = !items.length;
     caixa.innerHTML = items.map(function(x, i){ return '<button type="button" role="option" class="sug-i' + (i === sel ? ' act' : '') + (x.busca ? ' sug-b' : '') + '" data-i="' + i + '"' + (x.res ? ' disabled' : '') + '><b>' + (x.busca ? ICO_LUPA : '') + esc(x.nom) + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</button>'; }).join(''); };
@@ -183,7 +183,7 @@ function cercadorLloc(inp, mode, onTria){
       .map(function(c){ var l = llocDe(c); return { nom: c, sub: 'Ja és al viatge' + (l && l.nom ? ' · ' + l.nom : ''), lat: l ? l.lat : null, lon: l ? l.lon : null, etiqueta: l && l.nom }; }) : [];
     items = ja; pinta();
     var posa = function(R){ if (inp.value.trim() !== q) return; inp._res = R; var J = ja.map(function(x){ return pla(x.nom); }), a = sel >= 0 && items[sel]; items = ja.concat(R.filter(function(x){ return J.indexOf(pla(x.nom)) < 0; })).slice(0, 8); sel = a ? items.map(function(x){ return pla(x.nom) + x.lat; }).indexOf(pla(a.nom) + a.lat) : -1; pinta(); };
-    t = setTimeout(function(){ (mode === 'ciutat' ? cercaLloc(q, null, posa) : cercaPhoton(q)).then(posa).catch(function(){ if (mode !== 'ciutat' && inp.value.trim() === q && document.activeElement === inp) { sel = -1; items = [{ busca: 1, nom: 'Buscar «' + q + '»' }]; pinta(); } }); }, 240); });
+    t = setTimeout(function(){ (mode === 'ciutat' ? cercaLloc(q, null, posa) : mode === 'parada' ? cercaParada(q, inp) : cercaPhoton(q)).then(posa).catch(function(){ if (mode !== 'ciutat' && inp.value.trim() === q && document.activeElement === inp) { sel = -1; items = [{ busca: 1, nom: 'Buscar «' + q + '»' }]; pinta(); } }); }, 240); });
   inp.addEventListener('keydown', function(e){ if (caixa.hidden) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; pinta(); }
     else if (e.key === 'Enter' && sel >= 0) { e.preventDefault(); tria(items[sel]); } else if (e.key === 'Escape') { e.stopPropagation(); items = []; pinta(); } });
@@ -199,34 +199,34 @@ formulari = function(k, o){
   cercadorLloc($('#f_adreca'), 'adreca', function(x){ var c = $('#f_ciutat'); if (c && !c.value.trim() && x.ciutat) { c.value = x.ciutat; c.dispatchEvent(new Event('input')); } });
   var sv = $('#save'); if (sv) { var desarOrig = sv.onclick;
     sv.onclick = function(){ var b = this, L = [];
-      ['f_origen', 'f_desti', 't_origen', 't_desti', 'f_ciutat', 'f_adreca'].concat($$('.esc:not([hidden]) .esc-c input').map(function(x){ return x.id; })).forEach(function(id){ var e = $('#' + id); if (!e || !e.value.trim()) return;
+      ['f_origen', 'f_desti', 't_origen', 't_desti', 'f_ciutat', 'f_adreca', 'm_sortida', 'm_arribada'].concat($$('.esc:not([hidden]) .esc-c input').map(function(x){ return x.id; })).forEach(function(id){ var e = $('#' + id); if (!e || !e.value.trim()) return;
         // escrit sense tocar cap proposta: si n'hi ha una que es diu igual, és aquella (així el mapa no l'ha de buscar cada cop)
-        if (!e._ll && id !== 'f_adreca' && !llocDe(e.value)) { var x = (e._res || []).filter(function(r){ return (r.noms || [r.nom]).some(function(n){ return pla(n) === pla(e.value); }); })[0]; if (x) e._ll = { lat: x.lat, lon: x.lon, nom: x.etiqueta || x.sub, en: x.en }; }
+        if (!e._ll && !/^(f_adreca|m_)/.test(id) && !llocDe(e.value)) { var x = (e._res || []).filter(function(r){ return (r.noms || [r.nom]).some(function(n){ return pla(n) === pla(e.value); }); })[0]; if (x) e._ll = { lat: x.lat, lon: x.lon, nom: x.etiqueta || x.sub, en: x.en }; }
         if (!e._ll) return;
-        var cl = (id === 'f_adreca' ? '@' : '') + e.value.trim().toLowerCase(), v = llocDe(cl);
+        var cl = /^m_/.test(id) ? clauParada(e.value, val(e._de)) : (id === 'f_adreca' ? '@' : '') + e.value.trim().toLowerCase(), v = llocDe(cl);
         if (!v || v.lat !== e._ll.lat || v.lon !== e._ll.lon) L.push({ clau: cl, lat: e._ll.lat, lon: e._ll.lon, nom: e._ll.nom, en: e._ll.en }); });
       if (!L.length || !potEditar()) return desarOrig.call(b);
       b.disabled = true; SENSE_PREVIS++; call('webLlocs', L).then(function(d){ D = d; VER = JSON.stringify(d); }).catch(function(){}).then(function(){ SENSE_PREVIS--; b.disabled = false; desarOrig.call(b); }); }; }
   return r;
 };
 /* al mapa: tocar un lloc per dir on és de veritat */
-function formLloc(nom, hotel){
-  var clau = hotel ? '@' + hotel.adreca : nom, ara = llocDe(clau), P = paradesRuta(), i = P.map(function(p){ return p.c.toLowerCase(); }).indexOf(nom.toLowerCase()), pts = window.__MAPA_PUNTS || [];
+function formLloc(nom, hotel, punt){
+  var clau = punt ? punt.claus[0] : hotel ? '@' + hotel.adreca : nom, ara = llocDe(clau), P = paradesRuta(), i = P.map(function(p){ return p.c.toLowerCase(); }).indexOf(nom.toLowerCase()), pts = window.__MAPA_PUNTS || [];
   var veí = null; for (var j = i - 1; j >= 0 && !veí; j--) veí = pts[j]; for (j = i + 1; j < pts.length && !veí; j++) veí = pts[j];
-  obrirFull('On és ' + (hotel ? hotel.nom || 'l’allotjament' : nom) + '?', '<section><p class="hint" style="margin-top:0">' + (hotel ? 'A ' + esc(nom) + ' el mapa marca directament l’allotjament. ' : '') + (ara ? 'Ara surt a <b>' + esc(ara.nom || nom) + '</b>.' : 'Ara el mapa l’ha col·locat automàticament.') + ' Busca el lloc correcte i toca’l.</p>' +
-    '<label class="f full"><span>' + (hotel ? 'Adreça o nom de l’allotjament' : 'Ciutat, poble, illa o adreça') + '</span><input id="l_q" value="' + esc(hotel ? hotel.adreca : nom) + '" autocomplete="off"></label><div class="sug sug-fix" id="l_res"><p class="hint">Buscant…</p></div></section>',
+  obrirFull(punt ? 'D’on surt?' : 'On és ' + (hotel ? hotel.nom || 'l’allotjament' : nom) + '?', '<section><p class="hint" style="margin-top:0">' + (hotel ? 'A ' + esc(nom) + ' el mapa marca directament l’allotjament. ' : '') + (ara ? 'Ara surt a <b>' + esc(ara.nom || nom) + '</b>.' : 'Ara el mapa l’ha col·locat automàticament.') + ' Busca el lloc correcte i toca’l.</p>' +
+    '<label class="f full"><span>' + (punt ? 'Aeroport, estació, port o adreça' : hotel ? 'Adreça o nom de l’allotjament' : 'Ciutat, poble, illa o adreça') + '</span><input id="l_q" value="' + esc(hotel ? hotel.adreca : punt ? nom.replace(/ ?\(.*$/, '') : nom) + '" autocomplete="off"></label><div class="sug sug-fix" id="l_res"><p class="hint">Buscant…</p></div></section>',
     '<span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button>');
-  var t = null, R = [], prop = veí ? { lat: veí[1], lon: veí[0] } : null;
+  var t = null, R = [], prop = punt ? { lat: punt.ref[0], lon: punt.ref[1] } : veí ? { lat: veí[1], lon: veí[0] } : null;
   var mostra = function(q){ return function(x){ if (!$('#l_q') || $('#l_q').value.trim() !== q) return; R = x;
       $('#l_res').innerHTML = R.length ? R.map(function(x, i){ return '<button type="button" class="sug-i" data-li="' + i + '"><b>' + esc(x.nom) + '</b>' + (x.sub ? '<small>' + esc(x.sub) + '</small>' : '') + '</button>'; }).join('') : '<p class="hint" data-noinfo="1">No s’ha trobat res. Prova amb un altre nom o afegeix-hi el país.</p>'; }; },
     noVa = function(){ if ($('#l_res')) $('#l_res').innerHTML = '<p class="hint" data-noinfo="1">No s’ha pogut buscar. Comprova la connexió.</p>'; };
   /* «ara»: ho ha demanat la persona (en obrir-ho, amb Intro o amb el botó), i si Photon no va es pot preguntar a Nominatim */
   var busca = function(ara){ clearTimeout(t); var q = $('#l_q').value.trim(), posa = mostra(q); if (q.length < 2) { $('#l_res').innerHTML = ''; return; }
-    if (!hotel) { cercaLloc(q, prop, posa).then(posa, noVa); return; }
+    if (!hotel && !punt) { cercaLloc(q, prop, posa).then(posa, noVa); return; }
     cercaPhoton(q, prop).then(function(x){ if (x.length || ara !== true) return posa(x); return cercaNomina(q).then(posa); }).catch(function(){ if (ara === true) return cercaNomina(q).then(posa).catch(noVa); if ($('#l_q') && $('#l_q').value.trim() === q) $('#l_res').innerHTML = '<button type="button" class="sug-i sug-b" data-lb="1"><b>' + ICO_LUPA + 'Buscar «' + esc(q) + '»</b></button>'; }); };
   $('#l_q').oninput = function(){ clearTimeout(t); t = setTimeout(busca, 280); }; $('#l_q').onkeydown = function(e){ if (e.key === 'Enter') { e.preventDefault(); busca(true); } };
   $('#l_res').onclick = function(e){ if (e.target.closest('[data-lb]')) { $('#l_res').innerHTML = '<p class="hint" data-noinfo="1">Buscant…</p>'; busca(true); return; } var b = e.target.closest('[data-li]'); if (!b) return; var x = R[+b.dataset.li];
-    desarAmb(call('webLlocs', [{ clau: clau, lat: x.lat, lon: x.lon, nom: x.etiqueta || x.sub, en: x.en }]), nom + ': ubicació desada').catch(function(){}); };
+    desarAmb(call('webLlocs', (punt ? punt.claus : [clau]).map(function(c){ return { clau: c, lat: x.lat, lon: x.lon, nom: punt ? x.nom : x.etiqueta || x.sub, en: x.en }; })), (punt ? x.nom : nom) + ': ubicació desada').catch(function(){}); };
   busca(true); setTimeout(function(){ var q = $('#l_q'); if (q) { q.focus(); q.select(); } }, 30);
 }
 
@@ -259,7 +259,7 @@ var AJUDES = {
   'Què falta': 'El que encara no està reservat, el que se solapa i el que queda per pagar. Toca una fila per arreglar-ho.<br><br>Els anells diuen quina part de les nits i dels trajectes ja està reservada, i quina part dels diners ja us heu passat.',
   'Abans de marxar': 'Què ha de fer cadascú i quan, segons els països on aneu, i les dates de les vostres reserves.<br><br>Toca el cercle quan ho hagis fet. Les marques es guarden només en aquest dispositiu: cadascú té les seves.',
   'Durant el viatge': 'El que encara us queda per fer. Toca el cercle quan ho hagis fet: la marca es guarda només en aquest dispositiu.',
-  'Cada país': 'Toca una casella per veure’n el detall.<br><br>Els visats surten de Passport Index; la salut, del CDC i del Ministeri d’Exteriors; els endolls i les emergències, de la Viquipèdia. Revisat el desembre del 2026.<br><br><b>Les normes canvien</b>: abans de marxar, mireu sempre la web oficial.',
+  'Cada país': 'Toca una casella per veure’n el detall.<br><br><b>Seguretat</b>: el nivell surt del que recomana el Ministeri d’Exteriors, contrastat amb els avisos del Govern del Canadà i amb l’Índex de pau global del 2026. Cada dia es mira, a més, si el Regne Unit ha demanat de no anar-hi.<br><br>Els visats surten de Passport Index; la salut, del CDC i del Ministeri d’Exteriors; els endolls i les emergències, de la Viquipèdia. Revisat el desembre del 2026.<br><br><b>Les normes canvien</b>: abans de marxar, mireu sempre la web oficial.',
   'El temps que hi farà': 'La temperatura de nit i de dia, i quants dies de cada 10 hi plou, en aquelles mateixes dates (mitjana dels últims 5 anys). Ho dona <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.',
   'La maleta': 'El que us farà falta segons el temps que hi farà, els endolls i els països on aneu. Marca el que ja hi tens: es guarda només en aquest dispositiu.',
   'En què se’n va': 'El que costa el viatge a cada persona, de mitjana, i en què se’n va. Toca una cara per veure el cost real d’aquella persona, i un tipus de despesa per veure’l al cercle.',
