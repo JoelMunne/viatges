@@ -2037,6 +2037,7 @@ i.emo{font-style:normal;line-height:1}
 .om-bs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:9px}
 .om-p,.om-q{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;flex:1 1 auto;min-height:46px;padding:0 17px;border:0;border-radius:99px;font:700 15.5px/1.2 var(--body);cursor:pointer;overflow:hidden}
 .om-p{background:#7A45C4;color:#fff}.om-q{background:#fff;color:#5B2FA0}.om-q[aria-expanded=true]{background:#E4D8F8}
+@media (max-width:420px){.om-g:not(.om-1) .om-bs>*{padding-inline:8px}}
 .om-p input,.fm-esc input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer}
 .om-p:focus-within,.om-q:focus-visible{outline:2.5px solid #7A45C4;outline-offset:2.5px}
 @media (hover:hover){.om-p:hover{background:#6A38B2}.om-q:hover{background:#EBE1FA}}
@@ -2999,7 +3000,7 @@ body.tancat #main{view-transition-name:requadre}
 .dx-fo .ho-f.ok i{inset:auto -6px -5px auto;width:21px;height:21px;background:var(--c);color:#fff;box-shadow:0 0 0 2px #fff;font-size:12px}.dx-fo .ho-f.ok i .gl{width:14px;height:14px}
 .dx-t{display:flex;flex-direction:column;gap:2px;min-width:0}.dx-t>b{font-size:16.5px;font-weight:650;line-height:1.28;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .dx-t>b.dx-vol{display:block;-webkit-line-clamp:unset}
-.dx-codis{display:none}
+.dx-rutes{display:none}
 .dx-t small,.dx-q small{color:var(--muted);font-size:14px;line-height:1.35}.dx-q{display:flex;flex-direction:column;gap:2px;text-align:right;white-space:nowrap}.dx-q b{font:700 17px/1.28 var(--display);letter-spacing:-.01em;font-variant-numeric:tabular-nums}.dx-q b.sp{color:var(--muted);font-weight:600;font-size:15px}
 .dx-e{grid-column:2/5;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:14px;line-height:1.35}.dx-f{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 9px;color:#8F4C00;font-weight:600}.dx-f>span{white-space:nowrap}
 .dx-n{color:var(--muted)}.dx-l{display:inline-flex;align-items:center;gap:6px;color:#735000}.dx-l svg{flex:none}.dx-l.ko{color:#A3243B;font-weight:600}.dx-l.fp{color:#94530A;font-weight:600}.dx-l.fp svg{width:16px;height:16px}
@@ -3021,7 +3022,9 @@ body.tancat #main{view-transition-name:requadre}
   .tk-a,.tk-b{padding:14px 17px 12px}.tk-b{padding-left:0}.tk-a>b{font-size:32px}.tk-b>b{font-size:21px}.tk-c{flex-wrap:wrap;justify-content:space-between;padding:13px 17px 12px}.tk-f .tk-c{padding:9px 17px 10px}.tk-p{flex:1 1 100%;height:7px}
   .tt button{flex-basis:114px;padding-left:13px;padding-right:13px}.tt button::after{left:13px;right:13px}
   .dx-noms{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  .dx-codis{display:block;font-variant-numeric:tabular-nums}
+  .dx-rutes{display:block;font-size:clamp(13.5px,3.6vw,16px);line-height:1.35;letter-spacing:-.015em}
+  .dx-sentit{display:grid;grid-template-columns:minmax(0,max-content) max-content minmax(0,max-content);gap:.2em}
+  .dx-sentit>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dx-cap{grid-template-columns:48px minmax(0,1fr) auto;gap:7px 13px;padding:13px 14px}.dx-cap>.chv{display:none}.dx-e{grid-column:2/4}.dx+.dx::before{left:75px;right:14px}.ds-dia{padding-left:15px;padding-right:15px}
 }
 @media (max-width:380px){.dx-t small,.dx-q small{font-size:13.5px}.dx-cap{grid-template-columns:44px minmax(0,1fr) auto;gap:7px 11px;padding:12px}.dx-ic{width:44px;height:44px}.dx+.dx::before{left:67px}.tk-a>b{font-size:28px}.tk-b>b{font-size:19px}}
@@ -3599,13 +3602,13 @@ function eliminarJa(){
 <script src="js/paperera.js?v=1798480737"></script>
 <script src="js/ajustos.js?v=1798480737"></script>
 <script src="js/cobertes.js?v=vols-20261228"></script>
-<script src="js/despeses.js?v=vols-mobil-20261228"></script>
+<script src="js/despeses.js?v=vols-ciutats-20261228"></script>
 <script src="js/resum.js?v=1798480737"></script>
 <script src="js/globus.js?v=1798480737"></script>
 <script src="js/pais.js?v=1798480737"></script>
 <script src="js/seguretat.js?v=1798480737"></script>
 <script src="js/targetes.js?v=1798480737"></script>
-<script src="js/omplir.js?v=vols-20261228"></script>
+<script src="js/omplir.js?v=enganxa-20261228"></script>
 <script src="js/avui.js?v=vols-20261228"></script>
 <script src="js/galeria.js?v=1798480737"></script>
 <script src="js/camins.js?v=1798480737"></script>
