@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798457857';   // la posa build.py
+var VW_VERSIO = '1798458625';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -27,12 +27,12 @@ SERV.webNota = function(o){
       .catch(function(e){ VIATGE.esborrar(pujats.map(function(p){ return p.id; })); throw e; });
   });
 };
-SERV.webEliminarNota = function(id){ var fora = [];
+SERV.webEliminarNota = function(id){ var fora = []; if (!CREADOR) throw new Error('Només el propietari del viatge pot eliminar notes.');
   return VIATGE.canviar(function(S){ var o = elementG(S, 'notes', id); fora = SV.guarda(S, 'notes', o); S.notes.splice(S.notes.indexOf(o), 1); })
     .then(function(){ VIATGE.esborrar(fora); return SV.copia(VIATGE.estat); }); };
 
 /* una idea per a la primera nota que no interessa: fora, per a tot el grup */
-SERV.webTreuIdea = function(i){ return VIATGE.canviar(function(S){ potEditarS(S); var c = S.config, L = c.notesFora = c.notesFora || []; if (L.indexOf(i) < 0) L.push(i); }).then(function(){ return SV.copia(VIATGE.estat); }); };
+SERV.webTreuIdea = function(i){ if (!CREADOR) throw new Error('Només el propietari del viatge la pot treure.'); return VIATGE.canviar(function(S){ potEditarS(S); var c = S.config, L = c.notesFora = c.notesFora || []; if (L.indexOf(i) < 0) L.push(i); }).then(function(){ return SV.copia(VIATGE.estat); }); };
 
 /* =================== utilitats de la pàgina =================== */
 function dataLlarga(n){ return fdL(n).replace(/^./, function(c){ return c.toUpperCase(); }); }
@@ -92,7 +92,7 @@ function ideaNota(i){ return NOTES_IDEES.filter(function(x){ return x[5] === i; 
 function pintarNotes(){
   var N = llista('notes').slice().sort(function(a, b){ return (b.actualitzat || '').localeCompare(a.actualitzat || ''); });
   var h = '<div class="bar"><h2>Notes i documents</h2></div>';
-  if (!N.length) { var I = ideesNotes(); return h + (I.length ? '<div class="no-b"><h3>Què us aniria bé tenir a mà?</h3><div class="no-g">' + I.map(function(x){ return '<div class="no-i"><button type="button" class="no-id" data-notai="' + x[5] + '"><i class="no-ic" style="--c:' + x[2] + '" aria-hidden="true">' + ico(x[1]) + '</i><b>' + x[0] + '</b><small>' + x[3] + '</small></button><button type="button" class="no-tr" data-notra="' + x[5] + '" title="Treure-la" aria-label="Treure «' + x[0] + '»">✕</button></div>'; }).join('') + '</div></div>' : '<div class="empty">Encara no hi ha cap nota.' + (potEditar() ? ' Toca el botó verd per afegir-ne una.' : '') + '</div>'); }
+  if (!N.length) { var I = ideesNotes(); return h + (I.length ? '<div class="no-b"><h3>Què us aniria bé tenir a mà?</h3><div class="no-g">' + I.map(function(x){ return '<div class="no-i"><button type="button" class="no-id" data-notai="' + x[5] + '"><i class="no-ic" style="--c:' + x[2] + '" aria-hidden="true">' + ico(x[1]) + '</i><b>' + x[0] + '</b><small>' + x[3] + '</small></button><button type="button" class="no-tr" data-notra="' + x[5] + '" title="Treure-la' + (CREADOR ? '' : ' (només el propietari)') + '" aria-label="Treure «' + x[0] + '»">✕</button></div>'; }).join('') + '</div></div>' : '<div class="empty">Encara no hi ha cap nota.' + (potEditar() ? ' Toca el botó verd per afegir-ne una.' : '') + '</div>'); }
   return h + '<div class="notes">' + N.map(function(n){ var F = n.arxius || [];
     return '<article class="nota"><header>' + icNota(n) + '<span><h3>' + esc(n.titol || 'Nota') + '</h3><small>' + esc(fdC(dn((n.actualitzat || '').slice(0, 10)))) + '</small></span><button class="no-ed" data-nedit="' + esc(n.id) + '" title="Editar la nota" aria-label="Editar «' + esc(n.titol || 'Nota') + '»">' + ICO_LLAPIS + '</button></header>' +
       (n.text ? '<div class="n-text">' + ambTelefons(enllacos(n.text)) + '</div>' : '') +
@@ -103,7 +103,7 @@ function formNota(n, idea){
   obrirFull(n ? 'Nota' : 'Nova nota', '<section><div class="fg">' + F('n_tit', 'Títol', { v: n ? n.titol : idea ? idea[0] : '', ph: 'Assegurança de viatge', full: 1 }) +
     '<label class="f full"><span>Text</span><textarea id="n_text" rows="7" placeholder="' + (idea ? idea[4] : 'Número de pòlissa, telèfon d’assistència 24 h, enllaços…') + '">' + esc(n ? n.text : '') + '</textarea></label></div>' +
     '<h3>Arxius <small class="opc">opcional</small></h3><div class="files" id="n_arx"></div><label class="drop mini" style="margin-top:8px"><span class="gran">' + CLIP + '</span><span>Afegir un PDF o una foto</span><input type="file" id="n_file" multiple></label></section>',
-    (n ? '<button class="btn del" id="n_del">' + ICO_PAPERERA + 'Eliminar</button>' : '') + '<span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button><button class="btn pri" id="save">Desar</button>');
+    (n ? '<button class="btn del' + (CREADOR ? '' : ' amb-clau" title="Només el propietari') + '" id="n_del">' + (CREADOR ? ICO_PAPERERA : ICO_CADENAT) + 'Eliminar</button>' : '') + '<span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button><button class="btn pri" id="save">Desar</button>');
   var arx = function(){ var vells = ((n && n.arxius) || []).filter(function(a){ return treure.indexOf(a.id) < 0; });
     $('#n_arx').innerHTML = vells.map(function(a){ return '<span class="chipbtn">' + ico('description') + '<span>' + esc(a.nom) + '</span>' + ' <button class="xs" data-ntreu="' + esc(a.id) + '" aria-label="Treure ' + esc(a.nom) + '">✕</button></span>'; }).join('') +
       nous.map(function(f, i){ return '<span class="chipbtn nou">' + ico('description') + '<span>' + esc(f.name) + '</span>' + ' <button class="xs" data-nnou="' + i + '" aria-label="Treure ' + esc(f.name) + '">✕</button></span>'; }).join(''); };
@@ -115,11 +115,12 @@ function formNota(n, idea){
     Promise.all(nous.map(function(f){ return reduirImatge(f); })).then(function(fx){
       return desarAmb(call('webNota', { id: n ? n.id : '', titol: val('n_tit'), text: $('#n_text').value, fitxersNous: fx, treure: treure }), 'Nota desada'); })
       .catch(function(){ b.disabled = false; b.textContent = 'Desar'; }); };
-  if (n) $('#n_del').onclick = function(){ confirmar('Eliminar aquesta nota' + ((n.arxius || []).length ? ' i els seus arxius' : '') + '? ' + papAvis(true), 'Eliminar', function(){ desarAmb(call('webEliminarNota', n.id), papFet('Nota eliminada')).catch(function(){}); }); };
+  if (n) $('#n_del').onclick = function(){ if (nomesPropietari('Eliminar la nota', function(){ var x = llista('notes').filter(function(y){ return y.id === n.id; })[0]; if (!x) { tancar(); return; } formNota(x); $('#n_del').click(); })) return; confirmar('Eliminar aquesta nota' + ((n.arxius || []).length ? ' i els seus arxius' : '') + '? ' + papAvis(true), 'Eliminar', function(){ desarAmb(call('webEliminarNota', n.id), papFet('Nota eliminada')).catch(function(){}); }); };
 }
 
+function treuIdea(i){ if (nomesPropietari('Treure la targeta', function(){ tancar(); treuIdea(i); })) return; call('webTreuIdea', i).then(function(d){ D = d; VER = JSON.stringify(d); if (TAB === 'notes' && !OBERT) repinta(); }, function(){}); }
 document.addEventListener('click', function(ev){ var t = ev.target.closest('[data-nedit],[data-notai],[data-notra]'); if (!t || !D) return; if (t.dataset.notai) { formNota(null, ideaNota(t.dataset.notai)); return; }
-  if (t.dataset.notra) { call('webTreuIdea', t.dataset.notra).then(function(d){ D = d; VER = JSON.stringify(d); if (TAB === 'notes' && !OBERT) repinta(); }, function(){}); return; }
+  if (t.dataset.notra) { treuIdea(t.dataset.notra); return; }
   var n = llista('notes').filter(function(x){ return x.id === t.dataset.nedit; })[0]; if (n) formNota(n); });
 
 /* =================== ON ÉS CADA LLOC I QUINES PARADES HI HA (el mapa es dibuixa a mapa.js) =================== */
@@ -331,7 +332,7 @@ var AJUDES = {
   'Idees': 'Una IA gratuïta proposa rutes per omplir el que encara falta, i la web en busca els preus de debò per a les vostres dates i per a tots: vols a Kiwi.com, busos, trens i ferris a 12Go, i on dormir a trivago (que compara Booking, Trip.com, Agoda, Airbnb…).<br><br>Toca un pas per veure totes les opcions i triar-ne una altra. El que porta ≈ és aproximat.<br><br>Si en poses una a l’itinerari queda com a «per reservar», amb l’enllaç, i no compta als diners fins que hi apunteu la reserva.<br><br>Només s’hi envia la ruta (llocs i dates) i quants sou: cap nom, cap reserva i cap adreça.',
   'On dormir': 'Preus reals d’ara mateix, per a les vostres dates i per a tots. Els busca trivago, que compara Booking, Trip.com, Agoda, Airbnb i més.<br><br>El preu gran és per persona i nit. «Qualitat-preu» té en compte el preu, la nota i si queda lluny del centre.<br><br>Toca’n un per obrir la web on s’ha trobat. En tornar, pots apuntar que ja està reservat o desar-lo a l’itinerari com a «per reservar».',
   'Com anar-hi': 'Preus reals d’ara mateix: els vols, de Kiwi.com, i els busos, trens i ferris, de 12Go. Els vols es miren com a molt per a 9 persones, que és el màxim que deixen.<br><br>«Recomanats» té en compte el preu, les hores, les escales i no haver de matinar gaire. Toca’n un per obrir la web on es compra. En tornar, pots apuntar que ja el teniu o desar-lo a l’itinerari com a «per reservar».',
-  'Notes i documents': 'Informació útil per a tothom: l’assegurança, telèfons, adreces, enllaços… Hi pots adjuntar PDF o fotos. Tot es desa xifrat amb la contrasenya del viatge.',
+  'Notes i documents': 'Informació útil per a tothom: l’assegurança, telèfons, adreces, enllaços… Hi pots adjuntar PDF o fotos. Tot es desa xifrat amb la contrasenya del viatge.<br><br>Tothom en pot afegir i editar, però només el <b>propietari</b> les pot eliminar.',
   'Quan paga la resta': '<b>Ara</b>: cadascú torna la seva part a qui ho ha pagat i ho marca. Si vol, hi pot penjar el comprovant. Va bé per a hotels i vols.<br><b>Al final del viatge</b>: ningú paga res encara; es descompta quan passeu comptes. Va bé per a menjars, taxis i compres.<br><br>Ho pots canviar sempre que vulguis: els pagaments ja fets no es perden.',
   'Arxius': 'Bitllets, confirmacions, factures… en PDF o foto. Es desen xifrats i tothom del viatge els pot obrir.<br><br>D’un bitllet, si a internet no hi és, també se n’aprofita el logo de la companyia. Es retalla aquí, al teu dispositiu.',
   'Tornada': 'Si el bitllet inclou la tornada, posa-la aquí i sortirà també al calendari, a l’itinerari i al mapa.',

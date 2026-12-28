@@ -175,6 +175,8 @@ function tancarSessio(){ var rec = !!VW.sessio(ID);
 /* amb algun pagament ja marcat, només el propietari pot eliminar (o cancel·lar) una reserva o una despesa. Si qui ho toca no ho és, se li demana que hi entri; després, continua on era */
 function demanaProp(k, o, que, seguent){ var P = !CREADOR && SV.pagats(k, o); if (!P) return false;
   demanarCreador(seguent, { tit: que, txt: (P.length === 1 ? esc(P[0]) + ' ja ha pagat' : 'Ja han pagat ' + P.length + ' persones') + (que === 'Eliminar' ? ', i si s’elimina es perden els pagaments.' : ', i cancel·lar-la canvia el que deu cadascú.') }); return true; }
+/* el que només fa el propietari encara que no hi hagi cap pagament (treure notes): el botó surt a tothom i, a qui no ho és, li demana que hi entri. Després, continua */
+function nomesPropietari(que, seguent){ if (CREADOR) return false; demanarCreador(seguent, { tit: que, txt: 'Així ningú n’esborra cap per error.' }); return true; }
 function botoElimina(id, k, o){ var P = !CREADOR && SV.pagats(k, o); return '<button class="btn del' + (P ? ' amb-clau" title="Només el propietari: ja hi ha pagaments fets' : '') + '" id="' + id + '">' + (P ? ICO_CADENAT : ICO_PAPERERA) + 'Eliminar</button>'; }
 var ICO_CADENAT = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3"/></svg>';
 /* la configuració només s'obre amb el compte de Google del propietari del viatge */
