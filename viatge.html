@@ -1631,7 +1631,6 @@ label.oblig>span:first-child::after,.ob-h::after,b.oblig::after{content:'\00a0*'
 .esc-i .fo-tr{grid-column:-2;grid-row:1;margin-top:27px}
 .esc-i .esc-num{grid-column:1/-1}
 .f.vol-num{margin:14px 0 0}
-.dx-t>b.dx-vol{display:block;-webkit-line-clamp:unset}
 .esc-d{grid-column:1/-1;grid-row:2;margin-top:-4px;color:var(--muted);font-size:13.5px}.esc-d:empty{display:none}.esc-d::before{content:'Hi sou '}
 .esc .chipbtn.nou{margin-top:2px}
 @media (max-width:640px){.esc-i{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:9px}.esc-i .esc-c{grid-column:1/3}.esc-i .esc-num{grid-row:4}.esc-i .fo-tr{grid-row:1}.esc-d{grid-column:1/3;grid-row:3}}
@@ -2999,6 +2998,8 @@ body.tancat #main{view-transition-name:requadre}
 .dx-fo .ho-f{inset:0;width:auto;overflow:visible;border-radius:14px;background:none}.dx-fo .ho-f img{border-radius:14px}.dx-fo .ho-f i{color:inherit;font-size:21px}.dx-fo .ho-f i .gl{width:24px;height:24px}
 .dx-fo .ho-f.ok i{inset:auto -6px -5px auto;width:21px;height:21px;background:var(--c);color:#fff;box-shadow:0 0 0 2px #fff;font-size:12px}.dx-fo .ho-f.ok i .gl{width:14px;height:14px}
 .dx-t{display:flex;flex-direction:column;gap:2px;min-width:0}.dx-t>b{font-size:16.5px;font-weight:650;line-height:1.28;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.dx-t>b.dx-vol{display:block;-webkit-line-clamp:unset}
+.dx-codis{display:none}
 .dx-t small,.dx-q small{color:var(--muted);font-size:14px;line-height:1.35}.dx-q{display:flex;flex-direction:column;gap:2px;text-align:right;white-space:nowrap}.dx-q b{font:700 17px/1.28 var(--display);letter-spacing:-.01em;font-variant-numeric:tabular-nums}.dx-q b.sp{color:var(--muted);font-weight:600;font-size:15px}
 .dx-e{grid-column:2/5;display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;font-size:14px;line-height:1.35}.dx-f{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 9px;color:#8F4C00;font-weight:600}.dx-f>span{white-space:nowrap}
 .dx-n{color:var(--muted)}.dx-l{display:inline-flex;align-items:center;gap:6px;color:#735000}.dx-l svg{flex:none}.dx-l.ko{color:#A3243B;font-weight:600}.dx-l.fp{color:#94530A;font-weight:600}.dx-l.fp svg{width:16px;height:16px}
@@ -3019,6 +3020,8 @@ body.tancat #main{view-transition-name:requadre}
 @media (max-width:640px){
   .tk-a,.tk-b{padding:14px 17px 12px}.tk-b{padding-left:0}.tk-a>b{font-size:32px}.tk-b>b{font-size:21px}.tk-c{flex-wrap:wrap;justify-content:space-between;padding:13px 17px 12px}.tk-f .tk-c{padding:9px 17px 10px}.tk-p{flex:1 1 100%;height:7px}
   .tt button{flex-basis:114px;padding-left:13px;padding-right:13px}.tt button::after{left:13px;right:13px}
+  .dx-noms{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .dx-codis{display:block;font-variant-numeric:tabular-nums}
   .dx-cap{grid-template-columns:48px minmax(0,1fr) auto;gap:7px 13px;padding:13px 14px}.dx-cap>.chv{display:none}.dx-e{grid-column:2/4}.dx+.dx::before{left:75px;right:14px}.ds-dia{padding-left:15px;padding-right:15px}
 }
 @media (max-width:380px){.dx-t small,.dx-q small{font-size:13.5px}.dx-cap{grid-template-columns:44px minmax(0,1fr) auto;gap:7px 11px;padding:12px}.dx-ic{width:44px;height:44px}.dx+.dx::before{left:67px}.tk-a>b{font-size:28px}.tk-b>b{font-size:19px}}
@@ -3596,7 +3599,7 @@ function eliminarJa(){
 <script src="js/paperera.js?v=1798480737"></script>
 <script src="js/ajustos.js?v=1798480737"></script>
 <script src="js/cobertes.js?v=vols-20261228"></script>
-<script src="js/despeses.js?v=vols-20261228"></script>
+<script src="js/despeses.js?v=vols-mobil-20261228"></script>
 <script src="js/resum.js?v=1798480737"></script>
 <script src="js/globus.js?v=1798480737"></script>
 <script src="js/pais.js?v=1798480737"></script>
