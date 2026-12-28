@@ -2,7 +2,7 @@
    Les dades van, com tota la resta, xifrades dins de l'estat del viatge. */
 
 /* si el navegador tenia guardada la pàgina d'abans i aquests scripts ja són els nous, es torna a demanar (un sol cop per versió) */
-var VW_VERSIO = '1798471335';   // la posa build.py
+var VW_VERSIO = '1798473610';   // la posa build.py
 (function(){ var sc = document.currentScript, v = sc && (/[?&]v=(\w+)/.exec(sc.src) || [])[1]; if (!v || v === VW_VERSIO) return;
   try { if (sessionStorage.getItem('vw-recarregat') === VW_VERSIO) return; sessionStorage.setItem('vw-recarregat', VW_VERSIO); location.reload(); } catch (e) { } })();
 
@@ -259,7 +259,7 @@ var AJUDES = {
   'Què falta': 'El que encara no està reservat, el que se solapa i el que queda per pagar. Toca una fila per arreglar-ho.<br><br>Els anells diuen quina part de les nits i dels trajectes ja està reservada, i quina part dels diners ja us heu passat.',
   'Abans de marxar': 'Què ha de fer cadascú i quan, segons els països on aneu, i les dates de les vostres reserves.<br><br>Toca el cercle quan ho hagis fet. Les marques es guarden només en aquest dispositiu: cadascú té les seves.',
   'Durant el viatge': 'El que encara us queda per fer. Toca el cercle quan ho hagis fet: la marca es guarda només en aquest dispositiu.',
-  'Cada país': 'Toca una casella per veure’n el detall.<br><br><b>Seguretat</b>: el nivell surt del que recomana el Ministeri d’Exteriors, contrastat amb els avisos del Govern del Canadà i amb l’Índex de pau global del 2026. Cada dia es mira, a més, si el Regne Unit ha demanat de no anar-hi.<br><br>Els visats surten de Passport Index; la salut, del CDC i del Ministeri d’Exteriors; els endolls i les emergències, de la Viquipèdia. Revisat el desembre del 2026.<br><br><b>Les normes canvien</b>: abans de marxar, mireu sempre la web oficial.',
+  'Cada país': 'Toca una casella per veure’n el detall.<br><br><b>Seguretat</b>: el número és el lloc que té el país, de més a menys segur, entre els 163 del Global Peace Index 2026 (delinqüència, violència, terrorisme i estabilitat). El color surt del que recomanen els governs d’Espanya i del Canadà. Si demanen de no anar-hi, hi surt escrit; el Regne Unit es mira cada dia.<br><br>Els visats surten de Passport Index; la salut, del CDC i del Ministeri d’Exteriors; els endolls i les emergències, de la Viquipèdia. Revisat el desembre del 2026.<br><br><b>Les normes canvien</b>: abans de marxar, mireu sempre la web oficial.',
   'El temps que hi farà': 'La temperatura de nit i de dia, i quants dies de cada 10 hi plou, en aquelles mateixes dates (mitjana dels últims 5 anys). Ho dona <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.',
   'La maleta': 'El que us farà falta segons el temps que hi farà, els endolls i els països on aneu. Marca el que ja hi tens: es guarda només en aquest dispositiu.',
   'En què se’n va': 'El que costa el viatge a cada persona, de mitjana, i en què se’n va. Toca una cara per veure el cost real d’aquella persona, i un tipus de despesa per veure’l al cercle.',

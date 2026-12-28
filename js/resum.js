@@ -139,7 +139,7 @@ function llistaTasques(L, av){ var ult = '';
 
 /* ---------- cada país ---------- */
 function fitxesPais(P){ var cc = P.cc, I = PI_M[cc] || {}, v = visatDe(cc), f = PI_FORM[cc], s = salutDe(cc), e = endollDe(cc), h = difHora(P), ll = (PI_LL.match(new RegExp('(?:^| )' + cc + ':([a-z,]+)')) || [])[1], m = MDA.pais(cc)[0], base = monedaBase(), em = PI_EMC[cc] || I.em, sg = seguretatDe(cc), L = [];
-  if (sg) L.push(['seguretat', SEG_IC[sg.n], 'Seguretat', SEG_T[sg.n], 'g' + SEG_C[sg.n]]);
+  if (sg) L.push(['seguretat', SEG_IC[sg.n], 'Seguretat', segDit(sg), 'g' + SEG_C[sg.n]]);
   var llarg = mesLlarga(P), passa = v.k === 'no' && v.d && llarg > v.d; L.push(['visat', 'passport', 'Visat', passa ? 'En cal' : VIS_T[v.k], passa || /^(visat|tancat)$/.test(v.k) ? 'g2' : /^(web|permis|arribar)$/.test(v.k) ? 'g1' : /^(no|dni|casa)$/.test(v.k) ? 'g0' : '']);
   if (f) L.push(['formulari', 'checklist', 'Formulari', f.o ? 'Obligatori' : 'Voluntari', f.o ? 'g1' : '']);
   L.push(['salut', 'vaccines', 'Salut', s.v.length ? s.v.length === 1 ? '1 vacuna' : s.v.length + ' vacunes' : 'Res d’especial', s.v.length ? 'g1' : 'g0']);
@@ -150,7 +150,6 @@ function fitxesPais(P){ var cc = P.cc, I = PI_M[cc] || {}, v = visatDe(cc), f = 
   if (ll) L.push(['llengua', 'translate', 'Llengua', nomLlengua(ll.split(',')[0]), ll === 'es' || ll === 'ca' ? 'g0' : '']);
   if (em) L.push(['emerg', 'sos', 'Emergències', em.split('/').filter(Boolean)[0], '']);
   L.push(['conduir', 'directions_car', 'Conduir', piHi(PI_ESQ, cc) ? 'Per l’esquerra' : 'Per la dreta', piHi(PI_ESQ, cc) ? 'g1' : '']);
-  L.push(['mobil', 'wifi', 'Mòbil', piHi(PI_ROA, cc) ? 'Com a casa' : 'Cal una eSIM', piHi(PI_ROA, cc) ? 'g0' : 'g1']);
   L.push(['consells', 'lightbulb', 'Bo de saber', PI_SAB[cc] ? PI_SAB[cc].length + ' consells' : 'Consells', '']);
   return L; }
 /* «1 € = 30.810 ₫», quan ja s'han baixat els canvis d'avui */
@@ -189,7 +188,6 @@ var FITXA = {
     if (O === 0) guiaDades().then(function(){ if (TJ_OB === 'pa' && RP_F === 'emerg') refaFitxaTj(); }, function(){ });
     return telsEmerg(cc) + (O === 0 ? '' : O ? r(O.t, nomOficina(O) + ', només emergències') : r(GU_MAD, 'Emergència consular, a Madrid')) + (t ? rpFila('call', 'Els telèfons d’allà comencen per <b>+' + t + '</b>. Per trucar a casa, <b>+34</b>.') : '') + (notesFora().indexOf('emerg') < 0 ? '<div class="rp-p"><button type="button" class="chipbtn rp-w" data-guiava="' + cc + '">Adreça i més telèfons' + CHEV + '</button></div>' : ''); },
   conduir: function(P){ var cc = P.cc, eu = piHi(PI_TSE, cc); return rpFila('directions_car', 'Es condueix per <b>' + (piHi(PI_ESQ, cc) ? 'l’esquerra' : 'la dreta') + '</b>.' + (piHi(PI_ESQ, cc) ? ' Vigileu en creuar: els cotxes venen per l’altre costat.' : '')) + rpFila(PI_CON2[cc] && /no hi val|no accepta/.test(PI_CON2[cc]) ? 'warning' : 'badge', eu ? 'El permís de casa hi val.' : esc(PI_CON2[cc] || 'Porteu també el permís internacional.')) + (eu || /no hi val|no accepta/.test(PI_CON2[cc] || '') ? '' : '<div class="rp-p">' + rpWeb('https://sede.dgt.gob.es/ca/permisos-de-conducir/permiso-internacional/', 'Demanar-lo a la DGT') + '</div>'); },
-  mobil: function(P){ return piHi(PI_ROA, P.cc) ? rpFila('check_circle', 'Teniu la mateixa tarifa que a casa: no cal fer res.') : rpFila('sim_card', 'La tarifa de casa hi surt molt cara. Compreu una <b>eSIM</b> abans de marxar o una targeta a l’aeroport.') + rpFila('wifi', 'I desactiveu la itinerància abans d’aterrar.'); },
   consells: function(P){ var L = PI_SAB[P.cc]; return L ? llistaConsells(L) : '<div data-iac="' + P.cc + '"></div>'; }
 };
 function llistaConsells(L){ return '<ul class="rp-cs">' + L.map(function(x){ return '<li>' + ico(ICO_D[x[0]] ? x[0] : 'lightbulb') + '<span><b>' + esc(x[1]) + '</b> ' + esc(x[2]) + '</span></li>'; }).join('') + '</ul>'; }
