@@ -94,6 +94,19 @@ function mitjaD(k, o, ok){ var cl = ok ? ' ok" title="' + txOk() : '', f = k ===
   if (k === 'allotjaments') return '<span class="dx-ic dx-fo' + cl + '" aria-hidden="true"><span class="ho-f' + (f ? ' ve' : '') + '" data-ho="' + esc(o.id) + '">' + (f ? imgHotel(f) : '') + '<i>' + icE(aIcon(o.tipus)) + '</i></span></span>';
   return '<span class="dx-ic' + cl + '" aria-hidden="true"><span>' + (k === 'transports' ? icTram({ t: o }) : icE(k === 'despeses' ? icDespesa(o) : icActiv(o.nom))) + '</span></span>'; }
 function txOk(){ return SOC ? 'Ja està pagat' : 'Tothom ha pagat'; }
+/* Al mòbil, una línia per sentit. Si no sabem el codi, conservem el lloc. */
+function titolFilaD(k, o){
+  var nom = esc(titolDe(k, o));
+  if (k !== 'transports' || modeDe(o.tipus) !== 'avio') return '<b>' + nom + '</b>';
+  var linia = function(torn){
+    var v = torn ? o.tornada : o, a = torn ? v.origen || o.desti : o.origen, b = torn ? v.desti || o.origen : o.desti;
+    var L = { t: o, torn: torn, o: a, de: b, num: textNumsVol(v) }, delVol = aerDelNum(L);
+    var curt = function(c, i){ var k = (v.aer || [])[i]; return esc((/^[A-Z]{3}$/.test(k) && k) || delVol[i ? escalesDe(L).length + 1 : 0] || codiVol(c) || nomCurt(c || '?')); };
+    return curt(a, 0) + ' → ' + curt(b, 1);
+  };
+  return '<b class="dx-vol"><span class="dx-noms">' + nom + '</span><span class="dx-codis" aria-hidden="true">' +
+    linia(false) + (o.tornada && o.tornada.activa ? '<br>' + linia(true) : '') + '</span></b>';
+}
 /* una despesa, del tipus que sigui. dia = ja surt a sota del seu dia */
 function filaD(k, o, dia){
   var t = tipusInfo(k, o), n = dataDe(k, o), tot = importDe(k, o), meu = SOC ? partDe(k, o, SOC) : 0, cad = cadascu(k, o), gent = gentDe(k, o), pg = pagadorsDe(k, o), parcial = gent.length && gent.length < membres().length, pend = k !== 'despeses' && resPendent(o), nits = k === 'allotjaments' ? dn(o.sortida) - dn(o.entrada) : 0;
@@ -102,7 +115,7 @@ function filaD(k, o, dia){
   if (sub.length) sub[0] = String(sub[0]).replace(/^./, function(x){ return x.toUpperCase(); });
   var E = estatD(k, o, pend);
   return '<div class="dx" id="' + idD(k, o) + '" style="--c:' + t.c + '"><button type="button" class="dx-cap" data-dx="' + esc(k + ':' + o.id) + '" aria-haspopup="dialog">' + mitjaD(k, o, E.ok) +
-    '<span class="dx-t"><b' + (k === 'transports' && modeDe(o.tipus) === 'avio' && o.tornada && o.tornada.activa ? ' class="dx-vol"' : '') + '>' + esc(titolDe(k, o)) + '</b><small>' + punts(sub) + '</small>' + (E.ok ? '<span class="sr">' + txOk() + '</span>' : '') + '</span>' +
+    '<span class="dx-t">' + titolFilaD(k, o) + '<small>' + punts(sub) + '</small>' + (E.ok ? '<span class="sr">' + txOk() + '</span>' : '') + '</span>' +
     '<span class="dx-q">' + (tot || !fp ? '<b>' + (tot ? eur(SOC ? meu : tot) : 'Gratis') + '</b>' : '') + (tot && SOC ? Math.abs(tot - meu) > .004 ? '<small>de ' + eur(tot) + '</small>' : '' : tot && gent.length > 1 ? '<small>' + (cad != null ? eur(cad) + ' cadascú' : 'imports diferents') + '</small>' : '') + '</span>' + CHEV + (E.h ? '<span class="dx-e">' + E.h + '</span>' : '') + '</button></div>'; }
 /* l'estat en un cop d'ull: si tothom ha pagat, un ✓ al dibuix; si no, les cares de qui falta. El que és «al final» en una despesa del dia a dia és el normal i no es diu.
    Si s'ha dit qui ets, només compta el teu: el que has de pagar i el que et deuen */
