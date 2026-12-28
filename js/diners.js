@@ -180,7 +180,7 @@ function trobaD(k, id){ return llista(k).filter(function(x){ return x.id === id;
 
 /* =================== PESTANYA «DESPESES» =================== */
 /* dues vistes: totes les despeses (la llista és a despeses.js) i qui deu a qui (tot el que falta per pagar, en un sol lloc, aquí) */
-var VISTA_M = memo('vistaM') === 'deutes' ? 'deutes' : 'llista', SOC = '';   // qui ets: només mentre la pàgina és oberta (en recarregar es torna a triar)
+var VISTA_M = memo('vistaM') === 'deutes' ? 'deutes' : 'llista', SOC = '';   // qui ets («» = tothom): val per a tota la pestanya, i només mentre la pàgina és oberta (en recarregar es torna a triar)
 try { ['soc', 'soc-jo', 'quiR', 'tgT', 'ordreM'].forEach(function(k){ localStorage.removeItem('vw-' + k + '-' + ID); }); } catch (e) { }
 var TG_TOT = {}, QD_FETS = false;   // TG_TOT: les llistes llargues que s'han desplegat senceres
 var CHEV = '<svg class="chv" viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
@@ -191,21 +191,23 @@ function iY(L){ return L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + '
 function partDe(k, o, m){ return k === 'despeses' ? partEur(o, m) : (o.reserves || []).reduce(function(a, r){ return a + (partics(r).indexOf(m) >= 0 ? quota(o, r) : 0); }, 0); }
 function avancat(k, o, m){ return k === 'despeses' ? o.pagador === m ? +o.eur || 0 : 0 : (o.reserves || []).reduce(function(a, r){ return a + (r.pagador === m ? num(r.preu) : 0); }, 0); }
 
-/* «Qui ets?»: una targeta amb les inicials de qui mira la web i el que li toca. És la mateixa a la llista (on porta al detall) i a «Qui deu a qui» (on filtra) */
 var CARA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.3" r="3.8"/><path d="M4.7 19.8c.8-3.7 3.7-5.6 7.3-5.6s6.5 1.9 7.3 5.6"/></svg>';
 /* cada persona és un cercle amb les inicials; el color diu com està: per pagar ara, pagat, al final… */
 function cara(n, cl){ return '<i class="cara' + (cl ? ' ' + cl : '') + '" aria-hidden="true">' + esc(inicials(n)) + '</i>'; }
 function inicials(n){ return String(n).trim().split(/\s+/).slice(0, 2).map(function(x){ return x.charAt(0).toUpperCase(); }).join(''); }
-function quiEts(X, enLlista){
-  var M = membres(), jo = M.indexOf(SOC) >= 0 ? SOC : ''; if (M.length < 2) return '';
-  var sel = '<select id="' + (enLlista ? 'jo_qui' : 'qd_qui') + '" aria-label="Qui ets?"><option value="">' + (jo ? 'Tothom' : 'Qui ets?') + '</option>' + M.map(function(m){ return '<option' + (m === jo ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select>';
-  if (!jo) return '<div class="jo"><div class="jo-n">' + sel + '<i class="jo-c">' + CARA + '</i><span class="jo-t"><b>Qui ets?</b><small>Tria el teu nom i veuràs què deus</small></span><i class="jo-v">' + CHEV + '</i></div></div>';
-  var r = comptesPersona(X)[jo], A = X.ara.filter(function(d){ return d.de === jo; }), c = [];
-  if (r.paga > .004) c.push(['neg', 'Has de pagar' + (A.length === 1 ? ' a ' + esc(A[0].a) : ''), r.paga]);
-  if (r.rep > .004) c.push(['pos', 'T’han de pagar', r.rep]);
-  if (!enLlista || !c.length) { if (r.fi >= RES_ES) c.push(['pos', 'Al final et tornaran', r.fi]); if (r.fi <= -RES_ES) c.push(['neg', 'Al final hauràs de tornar', -r.fi]); }
-  var q = c.map(function(x){ return '<span class="' + x[0] + '"><small>' + x[1] + '</small><b>' + eur(x[2]) + '</b></span>'; }).join('') || '<span class="pos"><b class="jo-ok">✓ Estàs al dia</b></span>', cl = 'jo-q' + (c.some(function(x){ return x[0] === 'neg'; }) ? '' : ' ok');
-  return '<div class="jo te"><div class="jo-n">' + sel + '<i class="jo-c">' + esc(inicials(jo)) + '</i><b>' + esc(jo) + '</b>' + CHEV + '</div>' + (enLlista ? '<button class="' + cl + '" data-vm="deutes">' + q + CHEV + '</button>' : '<div class="' + cl + '">' + q + '</div>') + '</div>'; }
+/* «Qui ets?»: un sol lloc, al costat del títol, per a tota la pestanya. En triar-se, tot es veu des del seu costat: el que li costa, la llista i què deu */
+function quiEts(){ var M = membres(); if (M.length < 2) return '';
+  return '<div class="qe' + (SOC ? ' te' : '') + '"><label class="qe-n" title="' + (SOC ? 'Triar algú altre' : 'Tria el teu nom i ho veuràs tot des del teu costat') + '">' + (SOC ? cara(SOC) : '<i class="cara" aria-hidden="true">' + CARA + '</i>') + '<span>' + esc(SOC || 'Qui ets?') + '</span>' + (SOC ? '' : CHEV) +
+    '<select id="qui_ets" aria-label="Qui ets?"><option value="">' + (SOC ? 'Tothom' : 'Qui ets?') + '</option>' + M.map(function(m){ return '<option' + (m === SOC ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select></label>' + (SOC ? '<button type="button" class="qe-x" data-tothom="1" aria-label="Tornar a veure-ho de tothom" title="Tornar a veure-ho de tothom">✕</button>' : '') + '</div>'; }
+/* com està una persona amb les altres: [signe, què, quant, a qui] */
+function saldoDe(X, m, r){ var A = X.ara.filter(function(d){ return d.de === m; }), c = []; r = r || comptesPersona(X)[m];
+  if (r.paga > .004) c.push(['neg', 'Has de pagar', r.paga, A.length === 1 ? ' a ' + esc(A[0].a) : '']);
+  if (r.rep > .004) c.push(['pos', 'T’han de pagar', r.rep, '']);
+  if (r.fi >= RES_ES) c.push(['pos', 'Al final et tornaran', r.fi, '']);
+  if (r.fi <= -RES_ES) c.push(['neg', 'Al final hauràs de tornar', -r.fi, '']);
+  return c; }
+/* al mòbil, a dalt de «Qui deu a qui» (a l'ordinador ja ho diu el bitllet, que és al costat) */
+function tiraSaldo(X){ var c = saldoDe(X, SOC); return '<div class="jo-q' + (c.some(function(x){ return x[0] === 'neg'; }) ? '' : ' ok') + '">' + (c.map(function(x){ return '<span class="' + x[0] + '"><small>' + x[1] + x[3] + '</small><b>' + eur(x[2]) + '</b></span>'; }).join('') || '<span class="pos"><b class="jo-ok">✓ Estàs al dia</b></span>') + '</div>'; }
 
 function idNet(id){ return String(id).replace(/[^\w-]/g, ''); }
 function idD(k, o){ return k === 'despeses' ? 'g-' + idNet(o.id) : 'r-' + KIND[k] + '-' + idNet(o.id); }
@@ -234,7 +236,7 @@ function vistaDeutes(X){
   var M = membres(), soc = M.indexOf(SOC) >= 0 ? SOC : '', meu = function(d){ return !soc || d.de === soc || d.a === soc; }, primer = function(a, b){ return soc ? (b.de === soc) - (a.de === soc) : 0; };
   var A = QD.a = X.ara.filter(meu).sort(primer), F = QD.f = X.fi.filter(meu).sort(primer), P = X.fets.filter(meu).sort(function(a, b){ return (b.n || 0) - (a.n || 0); });
   var tot = function(L){ return L.reduce(function(a, d){ return a + d.q; }, 0); };
-  var h = quiEts(X, false);
+  var h = soc ? tiraSaldo(X) : '';
   // d'una persona: primer el que ha de pagar ella, i després, agrupats, els que li han de pagar
   var nd = function(L){ return L.filter(function(d){ return d.de === soc; }).length; }, files = function(L, q){ var n = soc ? nd(L) : 0; return (n ? '<ul>' + L.slice(0, n).map(function(x, i){ return filaDeute(x, q + i); }).join('') + '</ul>' : '') + (n < L.length ? grupsDeute(L.slice(n), q, n) : ''); };
   var bloc = function(cl, t, L, q, buit){ return '<section class="qd-p ' + cl + '"><header><div><h3>' + t + '</h3></div>' + (L.length && !soc ? '<b>' + eur(tot(L)) + '</b>' : '') + '</header>' + (!L.length ? '<p class="qd-ok">✓ ' + buit + '</p>' : files(L, q) + (!soc || nd(L) < L.length ? '<p class="qd-h">Toca qui ja hagi pagat</p>' : '')) + '</section>'; };
@@ -530,7 +532,7 @@ function formDespesa(g, liq, sub0, pla0, com){ var b0 = g || com;
       if (!(sm2 > 0)) { $('#err').textContent = 'Posa l’import de cada persona.'; pasDe($('#g_parts')); b.disabled = false; b.textContent = 'Desar'; return; } }
     if (!liqM) memo('jo', o.pagador);
     var hiEren = {}; despesesDia().forEach(function(x){ hiEren[x.id] = 1; });
-    if (TAB === 'desp') { posaVista(liqM ? 'deutes' : 'llista'); if (!liqM) { FIL.q = FIL.p = ''; if (FIL.t && FIL.t !== o.categoria) FIL.t = ''; TG_TOT.dia = 1; } }
+    if (TAB === 'desp') { posaVista(liqM ? 'deutes' : 'llista'); if (!liqM) { FIL.q = ''; if (SOC && o.pagador !== SOC && o.entre.indexOf(SOC) < 0) SOC = ''; if (FIL.t && FIL.t !== o.categoria) FIL.t = ''; TG_TOT.dia = 1; } }
     Promise.all(nous.map(function(f){ return reduirImatge(f); })).then(function(fx){ o.fitxersNous = fx;
       return desarAmb(call('webDespesa', o), liqM ? 'Apuntat: diners tornats' : 'Despesa desada'); }).then(function(){ if (TAB !== 'desp' || liqM) return; var n = g || despesesDia().filter(function(x){ return !hiEren[x.id]; })[0], e = n && document.getElementById(idD('despeses', n)); if (e) { e.scrollIntoView({ block: 'center', behavior: 'smooth' }); e.classList.add('flash'); } }, function(){ b.disabled = false; b.textContent = 'Desar'; }); };   // en desar es veu on ha quedat
   if (g) $('#g_del').onclick = function(){ if (demanaProp('despeses', g, 'Eliminar', function(){ var x = trobaD('despeses', g.id); if (x) formDespesa(x); })) return; confirmar('Eliminar aquesta despesa' + ((g.arxius || []).length ? ' i el seu tiquet' : '') + '? Els comptes es tornaran a calcular. ' + papAvis(true), 'Eliminar', function(){ desarAmb(call('webEliminarDespesa', g.id), papFet('Despesa eliminada')).catch(function(){}); }); };
@@ -560,8 +562,9 @@ document.addEventListener('click', function(e){
   else if (d.desp) { o = trobaD('despeses', d.desp); if (o) formDespesa(o); }
   else if (d.anartab) { if (d.vmset) posaVista(d.vmset); anarPestanya(d.anartab); aDalt(); }
   else if (d.anarres) { p = d.anarres.split('|'); var k = KIND_INV[p[0]]; o = llista(k).filter(function(y){ return idNet(y.id) === p[1]; })[0]; if (o) anarDespesa(k, o); } });
-document.addEventListener('change', function(e){
-  if (e.target.id === 'qd_qui' || e.target.id === 'jo_qui') { SOC = e.target.value; repinta(); } });
+function triaSoc(m){ var tecla = !!document.activeElement && document.activeElement.matches('.qe :focus-visible, .df-res :focus-visible'); SOC = m; repinta(); var e = tecla && $('#qui_ets'); if (e) e.focus({ preventScroll: true }); }   // amb el teclat, el focus es queda on era
+document.addEventListener('change', function(e){ if (e.target.id === 'qui_ets') triaSoc(e.target.value); });
+document.addEventListener('click', function(e){ if (e.target.closest && e.target.closest('[data-tothom]')) triaSoc(''); });
 /* =================== EL BOTÓ VERD S'APARTA ===================
    En baixar per una llista s'amaga, perquè no tapi res, i torna a sortir en pujar o en arribar al final.
    És al mateix lloc a totes les pestanyes. A les despeses, a l'ordinador, n'hi ha un a dalt, al costat de «Qui deu a qui»: mentre es vegi, el de sota no cal */
