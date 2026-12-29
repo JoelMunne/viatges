@@ -3175,6 +3175,47 @@ body.tancat #main{view-transition-name:requadre}
 .mp-x{z-index:1;--mc:#27457F}.mp-x.m-tren,.mp-x.m-carretera{--mc:#3A4866}.mp-x.m-vaixell{--mc:#17679C}.mp-x:hover,.mp-x:focus-visible{z-index:4}
 .mp-x>span:first-child{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:var(--mc);color:#fff;box-shadow:0 0 0 2px #fff,0 1px 6px rgba(15,24,42,.35)}.mp-x>span:first-child .gl{width:16px;height:16px}.mp-x::before{content:'';position:absolute;inset:-8px}
 .mp-x .mp-t{padding:2px 7px;border-radius:7px;font-weight:700;font-size:12.25px;color:var(--mc)}
+.av-eines,.av-ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.av-eines button,.av-ctrl button,.ar-f button,.av-vol summary{border:0;background:none;font:700 14px/1.3 var(--body);color:var(--jade);cursor:pointer}
+.av-eines button{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #d5e6df;background:white;border-radius:14px;min-height:44px;flex:1}
+.av-eines svg,.av-vol svg{width:18px;height:18px;vertical-align:middle}
+.av-ctrl{padding:10px;background:#edf6f3;justify-content:center;gap:4px}
+.av-ctrl input,.av-es input{min-width:0;background:white;color:var(--ink);border:1px solid #cdded8;border-radius:9px;padding:5px;font:600 16px var(--body);width:auto;height:38px}
+.av-ctrl button{min-width:32px;min-height:36px;font-size:22px}
+.av-ctrl button:disabled{opacity:.35}
+.av-ctrl button:last-child{flex-basis:100%;font-size:14px}
+.av-f.ara{background:#edf8f4}
+.av-prop{font:800 12px var(--body);color:#106451;display:block;margin-bottom:3px}
+.av-b .av-vol{flex-basis:100%;min-width:0}
+.av-vol{background:#f3f7fa;border-radius:14px;padding:0 12px;color:var(--ink);text-align:left;font:500 14px/1.4 var(--body);overflow-wrap:anywhere}
+.av-vol summary{padding:12px 0;color:#265576}
+.av-vol p{font-size:13px;margin:0 0 8px;color:#516477}
+.av-tr,.av-es{display:grid;gap:4px;padding:12px 0;border-top:1px solid #d8e3ea}
+.av-tr b,.ar-f b{font:750 16px/1.3 var(--display)}
+.av-tr a{color:#145d84;font-weight:700;padding:5px 0}
+.av-es{background:#e5edf5;margin:0 -12px;padding:12px}
+.av-es label{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:6px}
+.av-es input{width:72px;margin:0}
+.av-es output{font-weight:700;color:#116552}
+.av-es output.ar-alt,.ar-f.ar-alt small{color:#ac3043}
+.ar-ll{display:grid;gap:10px;padding:12px 18px 22px;overflow:auto;min-height:0}
+.ar-f{display:flex;flex-direction:column;align-items:start;gap:4px;background:#f4f7f6;border-radius:14px;padding:12px 14px}
+.ar-f button:first-child{width:100%;text-align:left;color:var(--ink);display:grid;gap:4px;padding:0;overflow-wrap:anywhere}
+.ar-f button+button{padding:9px 0 0;font-size:13px}
+.ar-f span{font-weight:500}.ar-f small{font-size:13px;color:#706035}
+.ar-ll details summary{cursor:pointer;margin:8px 0}
+@media(max-width:480px){.av-b:has(.av-vol){grid-column:1/-1}.av-ctrl input{font-size:14px;padding:3px}.av-ctrl button{padding:2px}.av-eines button{font-size:13px;padding:4px}}
+.av-vol summary{display:flex;align-items:center;gap:6px;list-style:none}
+.av-vol summary::-webkit-details-marker{display:none}
+.av-vol summary:after{content:'⌄';margin-left:auto}
+.av-vol[open] summary:after{transform:rotate(180deg)}
+.av-vol summary svg{display:inline-block;flex:none}
+.av-vol summary{font-size:13px}
+.av-vol{width:100%;box-sizing:border-box}
+.av-tr a{display:block;min-height:34px}
+.av-eines button:hover,.ar-f button:hover{color:#084d40;background:#e4f2ee}
+.av-vol[open] ~ a[href*="flightradar24"]{display:none}
+.av-eines{margin-bottom:5px}
 </style>
 </head>
 <body class="obrint">
@@ -3662,7 +3703,7 @@ function eliminarJa(){
 
 </script>
 <script src="js/passos.js?v=1798480737"></script>
-<script src="js/app-viatge.js?v=1798480737"></script>
+<script src="js/app-viatge.js?v=dia-20261229"></script>
 <script src="js/extres.js?v=vols-20261228"></script>
 <script src="js/llocs.js?v=1798480737"></script>
 <script src="js/diners.js?v=vols-20261228"></script>
@@ -3696,7 +3737,7 @@ function eliminarJa(){
 <script src="js/seguretat.js?v=risc-20261229"></script>
 <script src="js/targetes.js?v=1798480737"></script>
 <script src="js/omplir.js?v=enganxa-20261228"></script>
-<script src="js/avui.js?v=vols-20261228"></script>
+<script src="js/avui.js?v=dia-20261229"></script>
 <script src="js/galeria.js?v=1798480737"></script>
 <script src="js/camins.js?v=1798480737"></script>
 <script src="js/mapa.js?v=vols-20261228"></script>
