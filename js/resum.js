@@ -146,7 +146,7 @@ function fitxesPais(P){ var cc = P.cc, I = PI_M[cc] || {}, v = visatDe(cc), f = 
   L.push(['salut', 'vaccines', 'Salut', s.v.length ? s.v.length === 1 ? '1 vacuna' : s.v.length + ' vacunes' : 'Res d’especial', s.v.length ? 'g1' : 'g0']);
   L.push(['aigua', 'water_drop', 'Aigua', piHi(PI_AIG, cc) ? 'De l’aixeta' : 'Embotellada', piHi(PI_AIG, cc) ? 'g0' : 'g1']);
   if (m) L.push(['diners', 'currency_exchange', 'Moneda', m === base ? 'La mateixa' : canviT(m) || (MDA.simbol(m) === m ? m : m + ' ' + MDA.simbol(m)), m === base ? 'g0' : '']);
-  L.push(['endolls', 'power', 'Endolls', !e ? 'Sense dades' : e.ok === 2 ? 'Com a casa' : e.ok ? 'Només el prim' : 'Adaptador ' + e.t, !e ? '' : e.ok === 2 ? 'g0' : e.ok ? '' : 'g1']);
+  L.push(['endolls', 'power', 'Endolls', !e ? 'Sense dades' : e.ok === 2 ? 'No cal adaptador' : e.ok ? 'Només el prim' : 'Adaptador ' + e.t, !e ? '' : e.ok === 2 ? 'g0' : e.ok ? '' : 'g1']);
   if (h) L.push(['hora', 'schedule', 'Hora', difT(difAra(h)), difAra(h) ? '' : 'g0']);
   if (ll) L.push(['llengua', 'translate', 'Llengua', nomLlengua(ll.split(',')[0]), ll === 'es' || ll === 'ca' ? 'g0' : '']);
   if (em) L.push(['emerg', 'sos', 'Emergències', em.split('/').filter(Boolean)[0], '']);
@@ -183,7 +183,7 @@ var FITXA = {
       e.ok === 2 ? 'Els endolls de casa encaixen a les preses <b>' + e.t.split('').join(' i ') + '</b>.' :
       'El carregador de dues potes rodones fines sol encaixar. Per als endolls grossos i rodons, porteu un <b>adaptador</b>.';
     if (e.ok === 2 && tipus.includes('C')) consell = 'Per al carregador de dues potes fines, feu servir una presa <b>C</b>. Per a l’endoll gros i rodó, busqueu una presa <b>' + e.t.replace('C', '').split('').join(' o ') + '</b>.';
-    var titol = e.ok === 2 ? 'Com a casa' : e.ok ? 'Depèn de l’endoll' : 'Cal adaptador ' + e.t;
+    var titol = e.ok === 2 ? 'No cal adaptador' : e.ok ? 'Depèn de l’endoll' : 'Cal adaptador ' + e.t;
     return '<div class="rp-pl' + (e.ok === 2 ? ' igual' : '') + '"><div><i>' + ico(e.ok === 2 ? 'check_circle' : 'power') + '</i><strong>' + titol + '</strong></div>' +
       (e.ok || cc === 'VN' ? '<p>' + consell + '</p>' : '') + '</div>' +
       '<div class="rp-preses"><div><strong>' + (tipus.length > 1 ? 'Preses possibles' : 'Presa habitual') + '</strong>' +
@@ -239,7 +239,7 @@ function pintarViatge(){ var N = rutaIti(), P = paisosViatge(), h = bandaViatge(
 function refaResum(){ if (TAB !== 'din' || !D || !$('#rs_p')) return; var y = window.scrollY; $('#rs_p').innerHTML = RSV === 'diners' ? pintarDiners() : pintarViatge(); if (window.scrollY !== y) window.scrollTo(0, y); despresResum(); refaFitxaTj(); }
 function despresResum(){ if (TAB !== 'din' || !D) return; ajudesTitols($('#main')); if (RSV !== 'viatge') { vidaDiners(); return; } GLOBUS.posa($('#bd_g'), rutaGlobus(rutaIti())); vidaFitxa(); vidaPais();
   /* el temps arriba quan arriba: només es tornen a pintar el temps i la maleta (el que hi va depèn de la calor, la pluja…) */
-  var P = llocsTemps(rutaIti()).filter(function(p){ return clauTemps(p) && !TEMPS[clauTemps(p)]; }), era = TW_FET, fi = function(){ var p = paisVist(), e = $('.tj-pa .gt'), v = p && vistaDe(p, vistes(p)); TW_FET = true; refaTj('tw'); refaTj('ml'); if (e && v) e.outerHTML = gTemps(v); }; if (!P.length) { TW_FET = true; if (!era && $('.tj-w .es')) refaTj('tw'); return; }
+  var P = llocsTemps(rutaIti()).filter(function(p){ return clauTemps(p) && !TEMPS[clauTemps(p)]; }), era = TW_FET, fi = function(){ TW_FET = true; refaTj('tw'); refaTj('ml'); }; if (!P.length) { TW_FET = true; if (!era && $('.tj-w .es')) refaTj('tw'); return; }
   TW_FET = false; Promise.all(P.map(function(p){ return solFer(p).catch(function(){ }); })).then(fi, fi); }
 /* el que es posa a la fitxa quan ja es veu: el canvi d'avui, l'hora, la veu i, si no n'hi ha d'escrits, els consells */
 var RP_REL = 0, VEUS = null;
