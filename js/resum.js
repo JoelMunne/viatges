@@ -146,7 +146,7 @@ function fitxesPais(P){ var cc = P.cc, I = PI_M[cc] || {}, v = visatDe(cc), f = 
   L.push(['salut', 'vaccines', 'Salut', s.v.length ? s.v.length === 1 ? '1 vacuna' : s.v.length + ' vacunes' : 'Res d’especial', s.v.length ? 'g1' : 'g0']);
   L.push(['aigua', 'water_drop', 'Aigua', piHi(PI_AIG, cc) ? 'De l’aixeta' : 'Embotellada', piHi(PI_AIG, cc) ? 'g0' : 'g1']);
   if (m) L.push(['diners', 'currency_exchange', 'Moneda', m === base ? 'La mateixa' : canviT(m) || (MDA.simbol(m) === m ? m : m + ' ' + MDA.simbol(m)), m === base ? 'g0' : '']);
-  if (e) L.push(['endolls', 'power', 'Endolls', e.ok === 2 ? 'Com a casa' : e.ok ? 'Només el prim' : 'Adaptador ' + e.t, e.ok === 2 ? 'g0' : e.ok ? '' : 'g1']);
+  L.push(['endolls', 'power', 'Endolls', !e ? 'Sense dades' : e.ok === 2 ? 'Com a casa' : e.ok ? 'Només el prim' : 'Adaptador ' + e.t, !e ? '' : e.ok === 2 ? 'g0' : e.ok ? '' : 'g1']);
   if (h) L.push(['hora', 'schedule', 'Hora', difT(difAra(h)), difAra(h) ? '' : 'g0']);
   if (ll) L.push(['llengua', 'translate', 'Llengua', nomLlengua(ll.split(',')[0]), ll === 'es' || ll === 'ca' ? 'g0' : '']);
   if (em) L.push(['emerg', 'sos', 'Emergències', em.split('/').filter(Boolean)[0], '']);
@@ -177,7 +177,8 @@ var FITXA = {
   diners: function(P){ var m = MDA.pais(P.cc)[0], o = MDA.L[m] || {}, base = monedaBase(); if (m === base) return rpFila('check_circle', 'Es paga en <b>' + esc(o.n.toLowerCase()) + '</b>, com a casa.');
     return '<div class="rp-c" data-cv="' + m + '"><p class="rp-cv"><b>' + esc(o.n.charAt(0).toUpperCase() + o.n.slice(1)) + '</b><small>Buscant el canvi d’avui…</small></p></div>' + rpFila('credit_card', 'Pagueu sempre en <b>' + m + '</b>: si el datàfon o el caixer us ofereix euros, digueu que no.') ; },
   endolls: function(P){
-    var cc = P.cc, I = PI_M[cc], e = endollDe(cc), tipus = tipusPreses(cc), baix = I.v && I.v < 200;
+    var cc = P.cc, I = PI_M[cc] || {}, e = endollDe(cc), tipus = tipusPreses(cc), baix = I.v && I.v < 200;
+    if (!e) return '<div class="rp-pl"><div><i>' + ico('power') + '</i><strong>Sense dades confirmades</strong></div><p>Consulteu amb l’allotjament quin tipus de presa hi ha i quin voltatge utilitzen abans de triar l’adaptador.</p></div>';
     var consell = cc === 'VN' ? 'El carregador de dues potes rodones fines encaixa a les preses <b>C</b>. Per a les preses <b>A o B</b>, porteu un adaptador compatible.' :
       e.ok === 2 ? 'Els endolls de casa encaixen a les preses <b>' + e.t.split('').join(' i ') + '</b>.' :
       'El carregador de dues potes rodones fines sol encaixar. Per als endolls grossos i rodons, porteu un <b>adaptador</b>.';
