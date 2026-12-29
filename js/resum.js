@@ -243,7 +243,12 @@ function despresResum(){ if (TAB !== 'din' || !D) return; ajudesTitols($('#main'
   TW_FET = false; Promise.all(P.map(function(p){ return solFer(p).catch(function(){ }); })).then(fi, fi); }
 /* el que es posa a la fitxa quan ja es veu: el canvi d'avui, l'hora, la veu i, si no n'hi ha d'escrits, els consells */
 var RP_REL = 0, VEUS = null;
-function vidaFitxa(){ clearInterval(RP_REL); var d = $('#rp_d'), base = monedaBase(), canvi = function(){ var gm = $('.tj-pa .gm'), pv = gm && paisVist(); if (pv) gm.outerHTML = gMoneda(pv); var tc = $('[data-rpf="diners"] b'), mc = MDA.pais(RP_CC)[0]; if (tc && mc !== base && canviT(mc)) tc.textContent = canviT(mc); };
+function vidaFitxa(){ clearInterval(RP_REL); var d = $('#rp_d'), base = monedaBase(), canvi = function(){ var gm = $('.tj-pa .gm'), pv = gm && paisVist(); if (pv) {
+    var m = MDA.pais(pv.cc)[0], r = CANVIS_R.R[m];
+    if (gm.dataset.parella === base + '-' + m && r > 0) {
+      if (+gm.dataset.taxa !== +r) { gm.dataset.taxa = r; calculaCanvi(gm.querySelector('input[data-local="' + (gm.dataset.origen || '0') + '"]')); }
+    } else gm.outerHTML = gMoneda(pv);
+  } var tc = $('[data-rpf="diners"] b'), mc = MDA.pais(RP_CC)[0]; if (tc && mc !== base && canviT(mc)) tc.textContent = canviT(mc); };
   if ($('[data-hz]')) RP_REL = setInterval(function(){ var H = $$('[data-hz]'); if (!H.length) { clearInterval(RP_REL); return; } H.forEach(function(e){ var t = horaA(e.dataset.hz); if (e.textContent !== t) e.textContent = t; }); $$('[data-hr]').forEach(function(e){ var t = horaA(e.dataset.hr); e.setAttribute('style', posAgulles(t)); e.parentNode.classList.toggle('nit', esNit(t)); }); }, 5000);
   if (!d && !$('[data-rpgo$="|diners"]')) return; var c = d && d.querySelector('[data-cv]'), q = d && d.querySelector('[data-eq]'); canvisWeb().then(function(R){ CANVIS_R = { b: base, R: R }; canvi();
       if (q && q.isConnected) { var x = q.dataset.eq.split('|'), k = R[x[1]]; if (k && x[1] !== base) q.textContent = ' (uns ' + eur(Math.round(x[0] / k)) + ')'; }

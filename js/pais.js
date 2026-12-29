@@ -38,8 +38,30 @@ function dibuixTemps(p){ var sol = '<g class="so"><circle cx="24" cy="24" r="9.5
 function gTemps(v){ if (!v.x) return ''; var s = TEMPS[clauTemps(v.x)], f = s && fraccio(s.p); if (!s) return TW_FET ? '' : '<span class="g gt es" aria-hidden="true"></span>';
   return '<button type="button" class="g gt" data-cw="' + v.x.i + '" style="--a:' + colorT(s.x + 2) + ';--b:' + colorT(s.i - 2) + '" aria-label="' + esc(nomCurt(v.c)) + ': ' + s.x + '° de dia, ' + s.i + '° de nit, ' + (f[0] ? f[1] + ' hi plou' : 'gairebé mai hi plou') + '">' + dibuixTemps(s.p) + '<em>' + gota(f[0] > 0) + f[0] + '/10</em><span><b>' + s.x + '°</b><small>' + s.i + '°</small></span></button>'; }
 /* el canvi: quant val un euro i, a l'inrevés, quant és un bitllet dels d'allà */
-function gMoneda(p){ var m = MDA.pais(p.cc)[0], b = monedaBase(); if (!m) return ''; var o = MDA.L[m] || {}, sb = MDA.simbol(b), sm = MDA.simbol(m), nom = o.n ? o.n.charAt(0).toUpperCase() + o.n.slice(1) : m; if (m === b) return giny(p, 'diners', 'gm', '<i aria-hidden="true">' + esc(sm) + '</i><span><small>' + esc(nom) + '</small><b>Com a casa</b></span>', 'La mateixa moneda que a casa');
-  var r = CANVIS_R && CANVIS_R.b === b && CANVIS_R.R[m], bt = r ? Math.pow(10, Math.max(1, Math.ceil(Math.log(r) / Math.LN10 - .02))) : 0; return giny(p, 'diners', 'gm', '<i aria-hidden="true">' + esc(sm) + '</i>' + (r ? '<em>' + junt(bt.toLocaleString('ca-ES') + ' ' + sm + ' = ' + eur(bt / r)) + '</em>' : '') + '<span><small>' + (!r ? esc(nom) : '') + '</small><b>' + (r ? '1 ' + esc(sb) + ' = ' + esc(numC(r) + '\u00a0' + sm) : m) + '</b></span>', r ? '1 ' + sb + ' són ' + numC(r) + ' ' + sm + ' (' + nom + ')' : 'Moneda: ' + nom); }
+function gMoneda(p){ var m = MDA.pais(p.cc)[0], b = monedaBase(); if (!m) return ''; var o = MDA.L[m] || {}, sm = MDA.simbol(m), nom = o.n ? o.n.charAt(0).toUpperCase() + o.n.slice(1) : m; if (m === b) return giny(p, 'diners', 'gm', '<i aria-hidden="true">' + esc(sm) + '</i><span><small>' + esc(nom) + '</small><b>Com a casa</b></span>', 'La mateixa moneda que a casa');
+  var r = CANVIS_R && CANVIS_R.b === b && CANVIS_R.R[m];
+  if (!(r > 0) || !isFinite(r)) return giny(p, 'diners', 'gm', '<span><small>' + esc(nom) + '</small><b>' + esc(m) + '</b></span>', 'Moneda: ' + nom);
+  function camp(codi, valor, local){
+    return '<label><input type="text" inputmode="decimal" autocomplete="off" maxlength="24" aria-label="Import en ' + esc(codi) + '" data-local="' + local + '" value="' + valor + '" placeholder="0"><strong>' + esc(codi) + '</strong></label>';
+  }
+  return '<div class="g gm gm-cv" role="group" aria-label="Convertidor de moneda" data-taxa="' + r + '" data-parella="' + b + '-' + m + '">' +
+    camp(b, '1', 0) + camp(m, formatCanvi(r), 1) + '<button type="button" data-rpgo="' + p.cc + '|diners" aria-label="Veure la taula de canvi" title="Veure la taula de canvi">' + CHEV + '</button></div>';
+}
+function formatCanvi(n){
+  return n.toLocaleString('ca-ES', { maximumFractionDigits: n > 0 && n < 1 ? Math.min(12, 2 - Math.floor(Math.log10(n))) : 2 });
+}
+function calculaCanvi(camp){
+  var box = camp.closest('.gm-cv'), altre = box.querySelector('input[data-local="' + (1 - camp.dataset.local) + '"]');
+  var t = camp.value.replace(/\s/g, '');
+  if (/^\d{1,3}(?:\.\d{3})+(?:,\d*)?$/.test(t)) t = t.replace(/\./g, '');
+  var n = /^(?:\d+[.,]?\d*|[.,]\d+)$/.test(t) ? Number(t.replace(',', '.')) : NaN;
+  var r = +box.dataset.taxa;
+  altre.value = isFinite(n) ? formatCanvi(camp.dataset.local === '1' ? n / r : n * r) : '';
+  camp.setAttribute('aria-invalid', t && !isFinite(n) ? 'true' : 'false');
+  box.dataset.origen = camp.dataset.local;
+}
+document.addEventListener('input', function(e){ if (e.target.matches('.gm-cv input')) calculaCanvi(e.target); });
+document.addEventListener('focusin', function(e){ if (e.target.matches('.gm-cv input')) e.target.select(); });
 /* les coses que es miren d'un cop d'ull. El color de la icona diu si s'ha de fer res: verd, no; groc, compte; vermell, imprescindible */
 var CARRER = function(esq){ return '<svg class="crr" viewBox="0 0 28 28" aria-hidden="true"><path class="l" d="M4.500 3v22M23.500 3v22"/><path class="d" d="M14 3v4.500M14 11.750v4.500M14 20.500V25"/><rect x="' + (esq ? 6.200 : 15.800) + '" y="8.500" width="6" height="11" rx="2.200"/></svg>'; };
 function gPetits(p){ var cc = p.cc, I = PI_M[cc] || {}, s = salutDe(cc), e = endollDe(cc), em = String(PI_EMC[cc] || I.em || '').split('/').filter(Boolean)[0], ai = piHi(PI_AIG, cc), es = piHi(PI_ESQ, cc);
