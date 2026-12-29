@@ -9,7 +9,7 @@
 var COB = (function(){ try { ['vw-cob', 'vw-cob2'].forEach(function(k){ localStorage.removeItem(k); }); var C = JSON.parse(localStorage.getItem('vw-cob3') || '{}') || {}; Object.keys(C).forEach(function(k){ var f = /^a\|/.test(k) && C[k].F[0]; if (f && f.w === 'trivago' && f.st == null) delete C[k]; }); return C; } catch (e) { return {}; } })(), COB_ARA = {}, COB_PROPIA = {};
 function desaCob(k, F){ COB[k] = { t: Date.now(), F: F }; var K = Object.keys(COB); if (K.length > 140) K.sort(function(a, b){ return COB[a].t - COB[b].t; }).slice(0, 30).forEach(function(x){ delete COB[x]; }); try { localStorage.setItem('vw-cob3', JSON.stringify(COB)); } catch (e) { } return F; }
 /* les que es van trobar valen mig any; si no se'n va trobar cap, es torna a mirar al cap de dues setmanes */
-function sabuda(k){ var c = COB[k]; return c && Date.now() - c.t < (c.F.length ? 15552e6 : 12096e5) ? c.F : null; }
+function sabuda(k){ var c = COB[k]; return c && Date.now() - c.t < (c.F.length ? 15552e6 : k.startsWith('a2|') ? 3600000 : 12096e5) ? c.F : null; }
 
 /* ---------- les triades a mà ---------- */
 var COB_PX = { avio: '33110743 36863382 14482714', tren: '18463818 37622229 543223', 'tren:VN': '28448335', 'tren:CH': '2031758', 'tren:CN': '40180390', bus: '41679367 39612394 31988790', transfer: '28897042 17702304', vaixell: '41675927 15047915 38602955 32408246', cotxe: '31881091 4577585 2036544', moto: '31582427 36528026', altres: '17702304',
@@ -61,29 +61,87 @@ function buscaCosa(nom, ciutat, sols){ var nu = cobNucli(nom), N = [String(nom |
   return ['ca', 'es', 'en'].map(exacte).concat(['ca', 'es', 'en'].map(cerca)).reduce(function(z, f){ return z.then(function(x){ return x || f().catch(function(){ ko++; return ''; }); }); }, Promise.resolve('')).then(function(t){
     return t ? galInfo([{ t: t, e: nu, v: 0 }], 600).then(function(L){ return L.length ? [L[0].f] : sols ? [] : lliure(); }) : sols ? [] : lliure(); }, null).catch(function(e){ if (ko > 3) throw e; return []; }); }
 /* ---------- els allotjaments ----------
-   La foto de l'hotel mateix, la que surt a trivago (que compara Booking, Trip.com, Agoda, Airbnb…): es busca pel nom i la ciutat, amb unes dates qualsevol, que només és per la foto.
-   Si se'n sap l'adreça i pel nom no surt, es mira quins hi ha just allà. I si no hi és, la Viquipèdia o Commons, per als més coneguts */
+   Primer les fonts oficials verificades, després trivago i Commons. */
 var COB_HOTEL = /^(hotels?|hostels?|hostal|hostels|resorts?|villas?|the|and|&|spa|residences?|residence|residencia|apartaments?|apartments?|apartamentos?|aparthotel|guest|guesthouse|house|homestay|suites?|inn|casa|boutique|rooms?|by|del?|els?|les|los|las|la|le|di|da|i|y|en|al|a|bed|breakfast|bnb|b|lodge|pension|pensio)$/;
 function motsHotel(nom, ciutat){ var c = cobMots(ciutat || ''), W = cobMots(nom), D = W.filter(function(w){ return !COB_HOTEL.test(w) && c.indexOf(w) < 0; }); return D.length ? D : W.filter(function(w){ return !/^(the|and|by|del?|la|el)$/.test(w); }); }
-/* és el mateix hotel? Totes les paraules que el distingeixen han de ser a l'altre nom. Si a més és al mateix punt del mapa, n'hi ha prou amb una */
-function mateixHotel(a, b, ciutat, prop){ var A = motsHotel(a, ciutat), B = motsHotel(b, ciutat), te = function(X, Y){ return X.filter(function(w){ return Y.some(function(z){ return z === w || w.length > 4 && z.length > 4 && lletres(w, z, 1) < 2; }); }).length; }; if (!A.length || !B.length) return false;
-  if (prop) return te(A, B) > 0; return te(A, B) === A.length && te(B, A) >= Math.min(B.length, Math.max(1, A.length)); }
+/* Per acceptar una foto han de coincidir nom i ubicació. La proximitat sola no identifica un hotel. */
+function nomHotelNet(nom, ciutat){
+  var mots=function(t){return pla(t).match(/[\p{L}\p{N}]+/gu)||[];}, c=mots(ciutat);
+  return mots(nom).filter(function(w){return !/^(the|and)$/.test(w) && !c.includes(w);})
+    .map(function(w){return w.replace(/^(hotel|villa|suite|apartment|resort)s$/, '$1');}).join(' ');
+}
+function mateixHotel(a,b,ciutat,prop){
+  var A=nomHotelNet(a,ciutat), B=nomHotelNet(b,ciutat);
+  if (!A || !B || !A.split(' ').some(function(w){return !COB_HOTEL.test(w);})) return false;
+  if (A===B) return true;
+  if (!prop) return false;
+  var curt=function(t){return t.split(' ').filter(function(w){return !/^(hotel|suite|spa|boutique)$/.test(w);}).join(' ');};
+  return curt(A)===curt(B) && curt(A).length>=5;
+}
+function hotelOficial(nom,ciutat){
+  var c=pla(ciutat).replace(/[^\p{L}\p{N}]+/gu,' ').trim(), n=nomHotelNet(nom,'');
+  if (/^ubud( bali)?( indonesia)?$/.test(c) && /^kakul villa suite( ubud)?$/.test(n))
+    return {u:'https://kakulvillasandsuites.com/wp-content/uploads/2026/06/1-kakul-rasa-11062026-1536x1152.webp',p:'https://kakulvillasandsuites.com/',w:'oficial',a:'Kakul Villas & Suites'};
+}
+function provaHotel(f){
+  return new Promise(function(ok){
+    var i=new Image(), fi=function(bo){clearTimeout(t);i.onload=i.onerror=null;ok(bo?[f]:[]);},t=setTimeout(function(){fi(false);},8000);
+    i.referrerPolicy='no-referrer';
+    i.onload=function(){fi(i.naturalWidth>=280 && i.naturalHeight>=150);};
+    i.onerror=function(){fi(false);};i.src=f.u;
+  });
+}
 function fotoTrivago(h){ var u = urlBona(h.main_image, /(^|\.)trivago\.[a-z.]{2,6}$/); return u ? { u: u.replace(/\/h_\d+,/, '/h_640,').replace(/([/,])h_\d+/, '$1h_640').replace(/([/,])w_\d+/, '$1w_1000').replace(/([/,])q_\d+/, '$1q_60'), p: 'https://www.trivago.es/', w: 'trivago' } : null; }
 function buscaHotel(nom, ciutat, ll){ var avui = dn(SV.avui()), cc = window.paisDe ? paisDe(ciutat) : '', pa = cc ? nomPais(cc) : '', on = ll || (ciutat && puntDe(ciutat)), ko = 0;
   var llista2 = function(eina, x, d){ return pregunta(PR_LLITS, eina, Object.assign(x, { arrival: ds(avui + d), departure: ds(avui + d + 2), adults: 2, rooms: 1, country: 'ES', currency: 'EUR', language: 'ES_ES' })).then(function(s){ var L = s.accommodations || s.output || []; if (typeof L === 'string') try { L = JSON.parse(L); } catch (e) { L = []; } return Array.isArray(L) ? L : []; }).catch(function(){ ko++; return []; }); };
-  var tria = function(L, prop){ return L.map(function(h, i){ var d = on && +h.latitude ? km(on, [+h.latitude, +h.longitude]) : null; return { h: h, d: d, i: i }; }).filter(function(x){ return x.h.accommodation_name && x.h.main_image && (x.d == null || x.d < (ll ? 25 : 70)) && mateixHotel(nom, x.h.accommodation_name, ciutat, !!ll && x.d != null && x.d < (prop ? .15 : .4)); }).sort(function(a, b){ return (ll ? (a.d || 0) - (b.d || 0) : 0) || a.i - b.i; }).map(function(x){ var f = fotoTrivago(x.h); if (f) f.st = Math.max(0, Math.min(5, +x.h.hotel_rating || 0)); return f; }).filter(Boolean).slice(0, 1); };
-  var q = [nom, nomCurt(ciutat || '')].filter(Boolean).join(', '), P = [function(){ return llista2('trivago-accommodation-search', { query: q }, 45).then(tria); }, function(){ return on && q !== nom ? llista2('trivago-accommodation-search', { query: nom }, 45).then(tria) : []; }, function(){ return llista2('trivago-accommodation-search', { query: q + (pa ? ', ' + pa : '') }, 120).then(tria); }, function(){ return ll ? llista2('trivago-accommodation-radius-search', { latitude: ll[0], longitude: ll[1], radius: 1000 }, 45).then(function(L){ return tria(L, true); }) : []; }, function(){ return hotelLliure(nom, ciutat); }];
+  var ciutatN=nomCurt(ciutat || ''), curt=motsHotel(nom,ciutatN).join(' '), oficial=hotelOficial(nom,ciutat), ambigu=false;
+  var tria=function(L){
+    var R=[];
+    L.forEach(function(h){
+      if(!h || !h.accommodation_name || !on || !Number.isFinite(parseFloat(h.latitude)) || !Number.isFinite(parseFloat(h.longitude))) return;
+      var d=km(on,[+h.latitude,+h.longitude]);
+      if(!(d <= (ll ? 0.45 : 15)) || !mateixHotel(nom,h.accommodation_name,ciutatN,!!ll && d<0.15)) return;
+      if(!ll && (!ciutatN || !curt))return;
+      if(!ll && curt.split(' ').length===1 && !diuNom(h.accommodation_name,ciutatN) && d>2) return;
+      R.push(h);
+    });
+    if(R.length>1)ambigu=true;
+    if(ambigu || R.length!==1 || !R[0].main_image) return [];
+    var f=fotoTrivago(R[0]); if(!f)return [];
+    f.st=Math.max(0,Math.min(5,+R[0].hotel_rating||0));return provaHotel(f);
+  };
+  var q=[nom,diuNom(nom,ciutatN)?'':ciutatN].filter(Boolean).join(', '), P=[];
+  if(oficial)P.push(function(){return provaHotel(oficial);});
+  if(on){
+    P.push(function(){return llista2('trivago-accommodation-search',{query:q},45).then(tria);});
+    if(ll)P.push(function(){return llista2('trivago-accommodation-radius-search',{latitude:ll[0],longitude:ll[1],radius:500},45).then(tria);});
+    if(curt.length>=4 && ciutatN)P.push(function(){return llista2('trivago-accommodation-search',{query:curt+', '+ciutatN},90).then(tria);});
+    P.push(function(){return llista2('trivago-accommodation-search',{query:q+(pa?', '+pa:'')},120).then(tria);});
+  }
+  P.push(function(){return ambigu ? [] : hotelLliure(nom,ciutatN);});
   return P.reduce(function(z, f){ return z.then(function(F){ return F.length ? F : Promise.resolve(f()).catch(function(){ ko++; return []; }); }); }, Promise.resolve([])).then(function(F){ if (!F.length && ko > 1) throw new Error('sense connexió'); return F; }); }
-/* un hotel prou conegut per tenir fotos lliures: ha de sortir amb el nom sencer */
-function hotelLliure(nom, ciutat){ var W = motsHotel(nom, ciutat); if (W.length < 2 && !(W[0] && W[0].length > 7)) return Promise.resolve([]);
-  return buscaCosa(nom, ciutat, true).then(function(F){ return F.length ? F : cobMoltes(['intitle:"' + String(nom).replace(/["()]/g, ' ').trim() + '"']).then(function(L){ return cobMillors(L.map(function(x){ x.v = cobPunts(x) + (diuNom(x.t, nom) ? 2 : -9) + (/exterior|facade|fa[cç]ana|pool|view|night/i.test(x.t) ? .6 : 0) - (/\bmaps?\b|logo|sign\b|menu|food|breakfast|lift|elevator|toilet|corridor|plaque|shopp|\bmall\b|casino|interior|station|construction/i.test(x.t) ? 5 : 0); return x; }), 2.4, 1); }); }); }
+/* Cerca sense dates. Cal que el títol identifiqui el nom complet i la localitat. */
+function hotelLliure(nom,ciutat){
+  var W=motsHotel(nom,ciutat), net=nomHotelNet(nom,ciutat);
+  if(!ciutat || !net || !W.some(function(w){return w.length>=4 && !COB_HOTEL.test(w);})) return Promise.resolve([]);
+  var q=[nom,ciutat].map(function(v){return 'intitle:"'+String(v).replace(/["()]/g,' ').trim()+'"';}).join(' ');
+  return cobCerca(q,12).then(function(L){
+    var bons=L.filter(function(x){
+      if(!diuNom(x.t,nom)||!diuNom(x.t,ciutat))return false;
+      var t=nomHotelNet(x.t,ciutat).replace(/ (?:exterior|facade|pool|view|night|entrance|panorama|20\d\d|0\d)\b/g,'');
+      return t===net;
+    });
+    bons.forEach(function(x){x.v=cobPunts(x)+2;});
+    return cobMillors(bons,2.4,1);
+  }).then(function(F){return F.length?provaHotel(F[0]):[];});
+}
 
 /* de quina reserva és i com se'n busca la foto: { k: la clau, fer: la cerca, tria: la de reserva, n: quina de les trobades } */
 function cobDe(r){ var o = r.o, id = r.k + ':' + o.id + (r.torn ? ':t' : '');
   if (r.k === 'T') { var md = modeDe(o.tipus), g = grupT(o.tipus), c, e, nom; if (md === 'avio') { c = aerTram(r.l || { t: o, torn: r.torn }); return { k: c ? 'v|' + c : '', fer: function(){ return buscaAvio(c); }, tria: cobTriada('avio', id), n: sumaT(id) }; }
     var cc = window.paisDe ? paisDe(o.origen) || paisDe(o.desti) : ''; if (/^(cotxe|moto|transfer|altres)$/.test(g) || !o.companyia) return { tria: cobTriada(g, id, cc) }; e = CIES.troba(o.companyia, cc); nom = e && !e.ag ? e.n : String(o.companyia).split(/\s*[+\/]\s*/)[0].trim();
     return { k: 't|' + md + '|' + pla(nom), fer: function(){ return buscaVehicle(md, nom); }, tria: cobTriada(g, id, cc), n: sumaT(id) }; }
-  if (r.k === 'A') { var l = o.adreca && llocDe('@' + o.adreca); var ll = l ? [l.lat, l.lon] : null; return { k: o.nom ? 'a|' + pla(o.nom) + '|' + pla(nomCurt(o.ciutat || '')) : '', fer: function(){ return buscaHotel(o.nom, o.ciutat, ll); }, mapa: ll, lloc: o.ciutat }; }
+  if (r.k === 'A') { var l = o.adreca && llocDe('@' + o.adreca); var ll = l ? [l.lat, l.lon] : null; return { k: o.nom ? 'a2|' + pla(o.nom) + '|' + pla(o.ciutat || '') + '|' + sumaT(pla(o.adreca || '')) + (ll ? '|' + ll.join(',') : '') : '', fer: function(){ return buscaHotel(o.nom, o.ciutat, ll); }, mapa: ll, lloc: o.ciutat }; }
   var ic = icActiv(o.nom || o.concepte || ''), f = o.foto && /^https:\/\/[\w.-]+\.wikimedia\.org\//.test(o.foto.u || '') ? o.foto : null, nm = o.nom || o.concepte || '', ciu = o.ciutat || r.foto || ''; if (f) return { foto: { u: String(f.u).replace(/\/\d{2,3}px-/, '/960px-'), p: f.p, a: f.a, l: f.l } };
   return { k: 'x|' + pla(nm) + '|' + pla(nomCurt(ciu)), fer: function(){ return buscaCosa(nm, ciu); }, tria: cobTriada(ic, id), lloc: ciu }; }
 /* les fotos trobades (o que es troben ara) d'una reserva */
@@ -94,7 +152,7 @@ function cobFotos(c){ if (!c.k) return Promise.resolve([]); var F = sabuda(c.k);
 /* n'hi posa una i, quan ja s'ha carregat, treu la que hi havia. Si no es pot obrir, crida ko */
 function cobPosa(w, f, ko){ if (!w.isConnected || !f) return; var i = document.createElement('img'), cr = w.parentNode.querySelector('.cob-cr'); i.className = 'cob-i'; i.alt = ''; i.decoding = 'async'; i.referrerPolicy = 'no-referrer';
   i.onload = function(){ if (!w.isConnected || w.dataset.v > (f.v || 1)) return; w.dataset.v = f.v || 1; w.appendChild(i); void i.offsetWidth; i.classList.add('hi'); setTimeout(function(){ Array.prototype.slice.call(w.children).forEach(function(x){ if (x !== i && x.compareDocumentPosition(i) & 4) x.remove(); }); }, 500); w.classList.remove('mapa'); w.parentNode.classList.remove('cob-m');
-    if (cr) { cr.hidden = !f.p; if (f.p) { cr.href = f.p; cr.title = f.w === 'trivago' ? 'Foto: trivago' : f.g ? 'Foto: Pexels' : 'Foto: ' + [f.a, f.l, 'Wikimedia Commons'].filter(Boolean).join(' · '); } } };
+    if (cr) { cr.hidden = !f.p; if (f.p) { cr.href = f.p; cr.title = f.w === 'oficial' ? 'Foto: ' + f.a : f.w === 'trivago' ? 'Foto: trivago' : f.g ? 'Foto: Pexels' : 'Foto: ' + [f.a, f.l, 'Wikimedia Commons'].filter(Boolean).join(' · '); } } };
   i.onerror = function(){ if (ko) ko(); }; i.src = f.u; }
 /* el mapa del punt on és un allotjament. Només n'hi ha un, i passa d'una finestra a l'altra */
 var COB_MAPA = null;
