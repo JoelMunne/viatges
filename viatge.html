@@ -2672,7 +2672,11 @@ button.g:active{transform:scale(.965)}@media (hover:hover){button.g:hover{filter
 .nf span,.nf em{position:relative;min-width:0;font-style:normal}.nf b{display:block;font:800 19px/1.15 var(--display);letter-spacing:-.02em}.nf small{display:block;margin-top:2px;font-size:13.5px;opacity:.9}.nf em{flex:none;text-align:right}.nf em b{font-size:21px;font-variant-numeric:tabular-nums;white-space:nowrap}
 /* a sota dels dies, on es dorm */
 .dies-ll{display:grid;height:24px;margin:9px 5px 0;padding:0}
-.dies-ll span{display:grid;place-items:center;min-width:0;margin:0 1.500px;border-radius:8px;background:color-mix(in srgb,var(--c) 24%,#fff);color:var(--f);overflow:hidden}.dies-ll b{font-weight:600;font-size:12.5px;line-height:1;white-space:nowrap}.dies-ll .curt b{visibility:hidden}
+.dies-ll span{display:grid;place-items:center;min-width:0;margin:0 1.500px;border-radius:8px;background:color-mix(in srgb,var(--c) 24%,#fff);color:var(--f);overflow:hidden}.dies-ll b{font-weight:600;font-size:12.5px;line-height:1;white-space:nowrap}.dies-ll span{grid-template-columns:minmax(0,1fr)}
+.dies-ll .curt b{width:calc(100% - 4px);text-align:center;white-space:normal;font-size:11.5px;line-height:1;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;text-overflow:ellipsis}
+.fet-plat{display:inline-flex;align-items:center;gap:7px;min-width:0;font-style:normal;overflow-wrap:anywhere}
+.fet-plat .cf-pl{width:21px;height:21px;border-radius:5px;font-size:12px}
+.fet-plat .cf-pl svg{width:14px;height:14px}
 /* «Els diners» */
 .tj .br{padding:10px 14px 14px!important}.tj .rs-di .tg-cos{padding:0 16px 18px}.tj .segp{margin:10px 0 2px}.rs-di .dies-wrap{overflow-y:hidden}
 @container tj (min-width:560px){.tj .segp{display:flex;width:max-content;margin:-37px 3px 8px auto}}
@@ -3390,7 +3394,18 @@ function cardId(k, id, torn){ return 'c-' + k + '-' + String(id).replace(/[^\w-]
 var anarA;
 function habit(o){ var p = []; if (+o.habitacions) p.push(o.habitacions + ' hab.'); if (+o.dobles) p.push(o.dobles + ' dobles'); if (+o.individuals) p.push(o.individuals + ' indiv.'); if (+o.sofas) p.push(o.sofas + ' sofà llit'); if (+o.supletoris) p.push(o.supletoris + ' supletoris'); return p.join(', '); }
 function locs(o){ return (o.reserves || []).map(function(r){ return r.localitzador; }).filter(Boolean).join(' · '); }
-function fet(lbl, v){ return v ? '<span><b>' + esc(lbl) + '</b>' + esc(v) + '</span>' : ''; }
+function fet(lbl, v){
+  if (!v) return '';
+  var valor = esc(v);
+  if (lbl === 'Reservat a' && typeof logoPlat === 'function') {
+    valor = '<em class="fet-plat">' + logoPlat(v) + valor + '</em>';
+    queueMicrotask(logosPlat);
+  }
+  return '<span><b>' + esc(lbl) + '</b>' + valor + '</span>';
+}
+document.addEventListener('error',function(e){
+  if(e.target.matches && e.target.matches('.fet-plat .cf-pl img')) e.target.parentNode.style.display='none';
+},true);
 /* clip dibuixat (l'emoji 📎 es veu diferent a cada ordinador) */
 var CLIP = '<svg class="ico-clip" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l9.2-9.2a3.7 3.7 0 0 1 5.2 5.2l-9.2 9.2a1.8 1.8 0 0 1-2.6-2.6l8.5-8.5"/></svg>';
 function parella(e){ var o = e.o, l = e.l, r = o.tornada; if (e.k !== 'T' || !l || !r || !r.activa || dn(r.dataSortida) == null) return '';
@@ -3699,7 +3714,7 @@ function eliminarJa(){
 <script src="js/app-viatge.js?v=dia-20261229"></script>
 <script src="js/extres.js?v=vols-20261228"></script>
 <script src="js/llocs.js?v=1798480737"></script>
-<script src="js/diners.js?v=vols-20261228"></script>
+<script src="js/diners.js?v=allot-20261229"></script>
 <script src="js/fotos.js?v=1798480737"></script>
 <script src="js/itinerari.js?v=1798480737"></script>
 <script src="js/idees.js?v=1798480737"></script>
@@ -3728,7 +3743,7 @@ function eliminarJa(){
 <script src="js/globus.js?v=1798480737"></script>
 <script src="js/pais.js?v=temperatura-20261229"></script>
 <script src="js/seguretat.js?v=risc-20261229"></script>
-<script src="js/targetes.js?v=1798480737"></script>
+<script src="js/targetes.js?v=allot-20261229"></script>
 <script src="js/omplir.js?v=enganxa-20261228"></script>
 <script src="js/avui.js?v=revisio-20261229"></script>
 <script src="js/galeria.js?v=1798480737"></script>

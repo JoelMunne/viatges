@@ -75,7 +75,40 @@ function comptesDe(m, X, r){ var v = Math.round(r.saldo * 100) / 100, c = v >= R
 /* de qui es veu el cost: la fila de cares es queda on era */
 function triaQui(m){ var w = $('.mo-p'), x = w ? w.scrollLeft : 0; if (m === QUI_R) m = ''; QUI_R = m; repinta(); if ((w = $('.mo-p'))) { w.scrollLeft = x; var b = w.querySelector('[aria-pressed=true]'); if (b) { aLaVista(b); b.focus({ preventScroll: true }); } } }
 /* quan ja es veu: les fotos dels llocs i, al gràfic, fora els noms que no hi caben sencers */
-function vidaDiners(){ posaFotos(); $$('.dies-ll span').forEach(function(s){ s.classList.toggle('curt', s.firstChild.offsetWidth > s.clientWidth - 6); }); }
+/* Cost per nit agrupa per ciutat. Prioritzem la portada pròpia i després l'estada més llarga. */
+function fotosCostNit(){
+  var dies = function(o){ return dn(o.sortida) - dn(o.entrada); };
+  var propia = function(o){ return o.portada && o.portada.id; };
+  var hotels = llista('allotjaments').filter(function(o){ return !o.pla && dies(o)>0; })
+    .sort(function(a,b){ return Number(!!propia(b))-Number(!!propia(a)) || dies(b)-dies(a); });
+  $$('.tj-ni [data-fotoc]').forEach(function(el){
+    var ciutat = el.dataset.fotoc.toLowerCase();
+    var L = hotels.filter(function(o){return String(o.ciutat||'').trim().toLowerCase()===ciutat;});
+    function prova(i){
+      if(!el.isConnected || i>=L.length)return;
+      var o=L[i], id=propia(o), f=fotoHotel(o);
+      function seguent(){prova(i+1);}
+      function mostra(foto){
+        if(!el.isConnected)return;
+        if(!foto)return seguent();
+        var img=new Image();
+        img.alt='';img.referrerPolicy='no-referrer';img.decoding='async';
+        img.onload=function(){if(el.isConnected){el.removeAttribute('data-fotoc');el.replaceChildren(img);el.title=o.nom||'';}};
+        img.onerror=seguent;img.src=foto.u;
+      }
+      if(f)return mostra(f);
+      (id ? cobPropia(id).then(function(u){return {u:u};}) : cobFotos(cobDe({o:o,k:'A'})).then(function(F){return F[0];})).then(mostra,seguent);
+    }
+    prova(0);
+  });
+}
+function vidaDiners(){ fotosCostNit(); posaFotos(); $$('.dies-ll span').forEach(function(s){ var b=s.firstChild;
+    b.style.fontSize='';
+    s.classList.remove('curt');
+    if(b.scrollWidth>s.clientWidth-4){
+      s.classList.add('curt');
+      for(var m=11;m>=9 && (b.scrollWidth>b.clientWidth || b.scrollHeight>23);m-=.5)b.style.fontSize=m+'px';
+    } }); }
 
 /* ---------- els clics ---------- */
 document.addEventListener('click', function(e){ if (TAB !== 'din' || !D || !e.target.closest) return; var q = e.target.closest('[data-rhq]'), b = e.target.closest('[data-tjob],[data-tjcc],[data-tjv]'); if (q) { triaQui(q.dataset.rhq); return; } if (!b) return; if (Date.now() - TP.sw < 400) return; if (b.dataset.tjob) obreTj(b.dataset.tjob); else if (b.dataset.tjcc) passaPais(b.dataset.tjcc, true); else { passaPais(RP_CC, true); passaVista(+b.dataset.tjv); } });
