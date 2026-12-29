@@ -239,7 +239,7 @@ function pintarViatge(){ var N = rutaIti(), P = paisosViatge(), h = bandaViatge(
 function refaResum(){ if (TAB !== 'din' || !D || !$('#rs_p')) return; var y = window.scrollY; $('#rs_p').innerHTML = RSV === 'diners' ? pintarDiners() : pintarViatge(); if (window.scrollY !== y) window.scrollTo(0, y); despresResum(); refaFitxaTj(); }
 function despresResum(){ if (TAB !== 'din' || !D) return; ajudesTitols($('#main')); if (RSV !== 'viatge') { vidaDiners(); return; } GLOBUS.posa($('#bd_g'), rutaGlobus(rutaIti())); vidaFitxa(); vidaPais();
   /* el temps arriba quan arriba: només es tornen a pintar el temps i la maleta (el que hi va depèn de la calor, la pluja…) */
-  var P = llocsTemps(rutaIti()).filter(function(p){ return clauTemps(p) && !TEMPS[clauTemps(p)]; }), era = TW_FET, fi = function(){ TW_FET = true; refaTj('tw'); refaTj('ml'); }; if (!P.length) { TW_FET = true; if (!era && $('.tj-w .es')) refaTj('tw'); return; }
+  var P = llocsTemps(rutaIti()).filter(function(p){ return clauTemps(p) && !TEMPS[clauTemps(p)]; }), era = TW_FET, fi = function(){ TW_FET = true; actualitzaTempsPais(); refaTj('tw'); refaTj('ml'); }; if (!P.length) { TW_FET = true; actualitzaTempsPais(); if (!era && $('.tj-w .es')) refaTj('tw'); return; }
   TW_FET = false; Promise.all(P.map(function(p){ return solFer(p).catch(function(){ }); })).then(fi, fi); }
 /* el que es posa a la fitxa quan ja es veu: el canvi d'avui, l'hora, la veu i, si no n'hi ha d'escrits, els consells */
 var RP_REL = 0, VEUS = null;

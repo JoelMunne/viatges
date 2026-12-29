@@ -26,7 +26,7 @@ function nomHp(p, V, v){ var q = p.de == null ? '' : (p.dies.length === 2 ? p.di
 
 /* ---------- els ginys: cadascun diu una cosa, i amb un dibuix ---------- */
 function giny(p, k, cl, cos, t){ return '<button type="button" class="g ' + cl + '" data-rpgo="' + p.cc + '|' + k + '" aria-label="' + esc(t) + '">' + cos + '</button>'; }
-function ginys(p, v){ return '<div class="g-d">' + gGrans(p) + '</div><div class="g-b">' + gPetits(p) + gFrase(p) + '</div><div class="g-a">' + gMoneda(p) + gHora(p) + '</div><div class="g-c">' + gConsell(p) + '</div>'; }
+function ginys(p, v){ return '<div class="g-d">' + gGrans(p) + '</div><div class="g-b">' + gPetits(p) + gFrase(p) + '</div><div class="g-a">' + gMoneda(p) + gHora(p) + gTemps(v) + '</div><div class="g-c">' + gConsell(p) + '</div>'; }
 /* l'hora: un rellotge que va a l'hora d'allà, clar de dia i fosc de nit */
 function posAgulles(t){ var q = String(t).split(':'), H = +q[0] + q[1] / 60; return '--h:' + (H % 12 * 30).toFixed(1) + 'deg;--m:' + (+q[1] * 6) + 'deg'; }
 function esNit(t){ var H = +String(t).split(':')[0]; return H < 6 || H > 18; }
@@ -94,7 +94,14 @@ function passaPais(cc, ma){ var s = $('.tj-pa'), F = paisosFora(paisosViatge()),
   [['.hp-n', nomHp(p, V, v)], ['.hp-w', ginys(p, v)]].forEach(function(x){ var e = s.querySelector(x[0]); e.innerHTML = x[1]; if (!QUIET) { e.classList.remove('nou'); void e.offsetWidth; e.classList.add('nou'); } }); reiniciaVolta(s); vidaFitxa(); vidaPais(); }
 /* un altre lloc del mateix país: la foto, el temps que hi fa, una altra frase i un altre consell */
 function passaVista(i){ var s = $('.tj-pa'), p = paisVist(); if (!s || !p) return; var V = vistes(p); TP.n[p.cc] = i == null ? (TP.n[p.cc] || 0) + 1 : i; TP.k++; var v = vistaDe(p, V), refa = function(q, h){ var e = s.querySelector(q); if (!e || !h || e.outerHTML === h) return; e.outerHTML = h; e = s.querySelector(q); if (e && !QUIET) e.classList.add('canvi'); };
-  canviaFotoPais(s, p, v); $$('.hp-ll button', s).forEach(function(b, j){ var si = V[j] === v; b.setAttribute('aria-pressed', si); if (si) aLaVista(b); }); if (i == null) { refa('.g-fr', gFrase(p)); refa('.g-co', gConsell(p)); } }
+  canviaFotoPais(s, p, v); actualitzaTempsPais(v); $$('.hp-ll button', s).forEach(function(b, j){ var si = V[j] === v; b.setAttribute('aria-pressed', si); if (si) aLaVista(b); }); if (i == null) { refa('.g-fr', gFrase(p)); refa('.g-co', gConsell(p)); } }
+function actualitzaTempsPais(v){
+  var fila = $('.tj-pa .g-a'); if (!fila) return;
+  if (!v) { var p = paisVist(); if (!p) return; v = vistaDe(p, vistes(p)); }
+  var anterior = fila.querySelector('.gt'), html = gTemps(v);
+  if (anterior) anterior.outerHTML = html;
+  else if (html) fila.insertAdjacentHTML('beforeend', html);
+}
 function paisVist(){ return paisosFora(paisosViatge()).filter(function(x){ return x.cc === RP_CC; })[0]; }
 function aLaVista(b){ var w = b.parentNode; if (w.scrollWidth > w.clientWidth + 2) w.scrollTo({ left: b.offsetLeft - w.offsetLeft - (w.clientWidth - b.offsetWidth) / 2, behavior: QUIET ? 'auto' : 'smooth' }); }
 function canviaFotoPais(s, p, v){ var w = s.querySelector('.tj-fo'), f = fotoVista(p, v || vistaDe(p, vistes(p))), era = w.lastElementChild, cr = s.querySelector('.tj-cr'), i; if (!f || era && era.getAttribute('src') === f.u) return; i = new Image(); i.alt = ''; i.decoding = 'async'; i.onerror = function(){ i.remove(); };
