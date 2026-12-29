@@ -130,11 +130,13 @@ function partsDe(k, o){
   var d = diferencia(o); if (d) part({ de: d.de, a: d.a, q: d.q, fet: d.fet, dif: true, ref: k + '|' + o.id + '|0|~' }, d.comp || {});
   return L; }
 /* tot el que falta per pagar, de reserves i despeses juntes:
-   ara = parts pendents agrupades per parella · fi = mínims pagaments dels comptes del final · saldo = saldo de cadascú als comptes del final · fets = el que ja s'ha pagat */
+   ara = parts pendents agrupades per parella i, als allotjaments, per fitxa · fi = mínims pagaments dels comptes del final · saldo = saldo de cadascú als comptes del final · fets = el que ja s'ha pagat */
 function deutes(){
   var b = {}, P = {}, fets = []; membres().forEach(function(m){ b[m] = 0; });
   var suma = function(de, a, q){ if (de in b) b[de] += q; if (a in b) b[a] -= q; };   // «de» dona diners a «a»
-  var falta = function(k, o, p, fi){ if (fi) { suma(p.a, p.de, p.q); return; } var c = p.de + '→' + p.a, x = P[c] = P[c] || { de: p.de, a: p.a, q: 0, L: [] }; x.q += p.q; x.L.push({ k: k, o: o, p: p }); };
+  var falta = function(k, o, p, fi){ if (fi) { suma(p.a, p.de, p.q); return; }
+    var allotjament = k === 'allotjaments' && !o.cancellada ? o.id : null;
+    var c = JSON.stringify([p.de, p.a, allotjament]), x = P[c] = P[c] || { de: p.de, a: p.a, allotjament: allotjament, q: 0, L: [] }; x.q += p.q; x.L.push({ k: k, o: o, p: p }); };
   KS_RES.concat(['despeses']).forEach(function(k){ llista(k).forEach(function(o){
     if (k === 'despeses' && o.tipus === 'liquidacio') { var v = +o.eur || 0, a = (o.entre || [])[0]; suma(o.pagador, a, v); fets.push({ de: o.pagador, a: a, q: v, liq: o, n: dn(o.data) }); return; }
     var fi = alFinal(k, o);
@@ -257,7 +259,10 @@ function filaDeute(d, i){ return '<li class="qd">' + cara(d.a, 'paga') + '<span 
 function esTorna(d){ return !!d.L && d.L.length > 0 && d.L.every(function(y){ return y.p.torna; }); }
 /* de tothom: per qui cobra. A dalt, a qui es paga, per què i quant; a sota, les cares de qui encara no ho ha fet */
 function grupsDeute(L, q, n0){
-  var G = [], de = {}, T = []; L.forEach(function(d, i){ if (esTorna(d)) { T.push({ d: d, i: q + (i + (n0 || 0)) }); return; } if (!de['$' + d.a]) G.push(de['$' + d.a] = { a: d.a, F: [], t: 0 }); de['$' + d.a].F.push({ d: d, i: q + (i + (n0 || 0)) }); de['$' + d.a].t += d.q; });
+  var G = [], de = {}, T = []; L.forEach(function(d, i){ if (esTorna(d)) { T.push({ d: d, i: q + (i + (n0 || 0)) }); return; }
+    var clau = JSON.stringify([d.a, d.allotjament]);
+    if (!de[clau]) G.push(de[clau] = { a: d.a, F: [], t: 0 });
+    de[clau].F.push({ d: d, i: q + (i + (n0 || 0)) }); de[clau].t += d.q; });
   return grupsTorna(T) + G.map(function(g){
     var n = g.F.length, igual = g.F.every(function(x){ return Math.abs(x.d.q - g.F[0].d.q) < .011; }), per = [];
     g.F.forEach(function(x){ (x.d.L || []).forEach(function(y){ var t = titolDe(y.k, y.o); if (per.indexOf(t) < 0) per.push(t); }); });
