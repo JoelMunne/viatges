@@ -2489,7 +2489,11 @@ button.g:active{transform:scale(.965)}@media (hover:hover){button.g:hover{filter
 /* les dues grans: la seguretat i l'entrada */
 .g-d{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.g-d .g{height:96px}.g-d i{flex:none;font-style:normal}.gs-t>i,.gv>i{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--gc);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}.gs-t .gl,.gv .gl{width:19px;height:19px;fill:#fff}.g-d small{display:block;font-size:12.5px;line-height:1.2;opacity:.8}
 .gs{padding:12px 13px 15px 12px}.gs-t{display:flex;align-items:center;gap:10px}.gs-t>i{width:38px;height:38px;border-radius:13px}.gs-t .gl{width:24px;height:24px}.gs-t>span{min-width:0}.gs b{display:block;margin-top:2px;font:800 24px/1 var(--display);letter-spacing:-.035em;white-space:nowrap}.gs em{font:600 14px/1 var(--body);letter-spacing:0;opacity:.84}
-.gs{container-type:inline-size}.gs:not(:has(.sg-l)){justify-content:center}
+.g-d .g.gs,.g-d .g.ge{height:auto;min-height:100px}
+.gs{container-type:inline-size;gap:12px}
+.gs .gs-t em{display:block;margin-top:3px}
+.gs .gs-t b{font-size:clamp(18px,9.5cqi,25px)}
+.gs:not(:has(.sg-l)){justify-content:center}
 .gs .gs-t b{white-space:normal;overflow-wrap:anywhere;line-height:1.08}
 @container (max-width:180px){
   .gs .gs-t{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center}
@@ -2497,7 +2501,7 @@ button.g:active{transform:scale(.965)}@media (hover:hover){button.g:hover{filter
   .gs .gs-t>i{width:26px;height:26px;border-radius:9px}
   .gs .gs-t .gl{width:17px;height:17px}
   .gs .gs-t b{grid-column:1/-1;margin:0;font-size:clamp(16px,13cqi,18px)}
-  .gs .gs-t em{font-size:12px}
+  .gs .gs-t em{grid-column:1/-1;margin:0;font-size:12.5px}
 }
 .sg-f{margin:12px 0;padding:13px 15px;border-radius:14px;background:#fff;color:var(--ink);font-size:14.5px;line-height:1.4}
 .sg-f>b{font:700 17px/1.2 var(--display)}
@@ -3619,7 +3623,7 @@ function eliminarJa(){
 <script src="js/despeses.js?v=vols-ciutats-20261228"></script>
 <script src="js/resum.js?v=1798480737"></script>
 <script src="js/globus.js?v=1798480737"></script>
-<script src="js/pais.js?v=1798480737"></script>
+<script src="js/pais.js?v=nivell-20261229"></script>
 <script src="js/seguretat.js?v=risc-20261229"></script>
 <script src="js/targetes.js?v=1798480737"></script>
 <script src="js/omplir.js?v=enganxa-20261228"></script>
