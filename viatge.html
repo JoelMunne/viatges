@@ -2382,10 +2382,22 @@ i.ag-m{background:#EDF1F6;box-shadow:0 0 0 4px #fff;color:#43516B}
 .rp-v>b{padding:5px 11px;border-radius:999px;background:#FDF1DE;color:#7E4603;font-weight:600;font-size:14px}
 .rp-v.al{gap:3px;margin-top:11px}.rp-v.al span{flex:1 0 100%;font-size:14.5px;line-height:1.38}
 .rp-n{margin:12px 0 0;font-size:13px;line-height:1.4;color:var(--muted)}
-.rp-e{display:flex;flex-wrap:wrap;gap:8px 12px;margin:2px 0 10px}
-.rp-e span{width:min(58px,calc((100% - 36px)/4));display:flex;flex-direction:column;align-items:center;gap:4px}
-.rp-e small{font-weight:600;font-size:13px;color:var(--muted)}
-.rp-e .rp-en{width:100%;height:auto}.rp-en{width:58px;height:58px;fill:#2C3850;stroke:#2C3850;stroke-width:2.6;stroke-linecap:round}.rp-en path{fill:none}.rp-en circle{stroke:none}.rp-en .b{fill:#fff;stroke:#C9D2CC;stroke-width:1.4}
+.rp-pl,.rp-preses{padding:13px 14px;border-radius:15px;background:#fff;color:var(--ink)}
+.rp-pl{background:#fff0d6;--accent:#924700}.rp-pl.igual{background:#dcf4ea;--accent:#096951}
+.rp-pl>div,.rp-preses>div:first-child,.rp-volts{display:flex;align-items:center;gap:9px}
+.rp-pl strong{font:800 18px/1.15 var(--display);letter-spacing:-.02em;color:var(--accent)}
+.rp-pl i{flex:none;display:grid;place-items:center;background:#fff;border-radius:10px;width:32px;height:32px}
+.rp-pl .gl{fill:var(--accent);width:21px;height:21px}
+.rp-pl p,.rp-preses p{margin:8px 0 0;font-size:14px;line-height:1.4}
+.rp-preses{margin:9px 0}.rp-preses>div:first-child{justify-content:space-between;font-size:15px;flex-wrap:wrap}
+.rp-volts{font-size:13px;font-weight:700;gap:3px;background:#eef2fa;color:#354c79;border-radius:20px;padding:4px 9px 4px 6px}
+.rp-volts.baix{background:#fff0d6;color:#924700}.rp-volts .gl{width:16px;height:16px;fill:currentColor}
+.rp-preses p{font-size:13px;color:var(--muted)}
+.rp-e{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.rp-e span{flex:1 0 calc(25% - 5px);max-width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;background:#f4f6f9;border-radius:11px}
+.rp-e:has(span:nth-child(5)){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.rp-e span:only-child{flex-direction:row;justify-content:center;gap:12px}
+.rp-e small{font-weight:700;font-size:14px}
+.rp-e .rp-en{width:min(100%,46px);height:auto}.rp-en{width:58px;height:58px;fill:#2C3850;stroke:#2C3850;stroke-width:2.6;stroke-linecap:round}.rp-en path{fill:none}.rp-en circle{stroke:none}.rp-en .b{fill:#fff;stroke:#C9D2CC;stroke-width:1.4}
 .rp-h{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .rp-h span{padding:10px 14px 11px;border-radius:13px;background:#fff}.rp-h span+span{background:var(--ink);color:#fff}
 .rp-h small{display:block;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rp-h span+span small{color:rgba(255,255,255,.72)}
@@ -3620,9 +3632,9 @@ function eliminarJa(){
 <script src="js/ajustos.js?v=1798480737"></script>
 <script src="js/cobertes.js?v=vols-20261228"></script>
 <script src="js/despeses.js?v=vols-ciutats-20261228"></script>
-<script src="js/resum.js?v=preses-20261229"></script>
+<script src="js/resum.js?v=preses-disseny-20261229"></script>
 <script src="js/globus.js?v=1798480737"></script>
-<script src="js/pais.js?v=barra-20261229"></script>
+<script src="js/pais.js?v=preses-20261229"></script>
 <script src="js/seguretat.js?v=risc-20261229"></script>
 <script src="js/targetes.js?v=1798480737"></script>
 <script src="js/omplir.js?v=enganxa-20261228"></script>
