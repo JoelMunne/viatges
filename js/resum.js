@@ -180,13 +180,16 @@ var FITXA = {
     var cc = P.cc, I = PI_M[cc], e = endollDe(cc), tipus = tipusPreses(cc), baix = I.v && I.v < 200;
     var consell = cc === 'VN' ? 'El carregador de dues potes rodones fines encaixa a les preses <b>C</b>. Per a les preses <b>A o B</b>, porteu un adaptador compatible.' :
       e.ok === 2 ? 'Els endolls de casa encaixen a les preses <b>' + e.t.split('').join(' i ') + '</b>.' :
-      e.ok ? 'El carregador de dues potes rodones fines sol encaixar. Per als endolls grossos i rodons, porteu un <b>adaptador</b>.' :
-      'Per als endolls de casa, porteu un <b>adaptador de tipus ' + e.t + '</b>.';
+      'El carregador de dues potes rodones fines sol encaixar. Per als endolls grossos i rodons, porteu un <b>adaptador</b>.';
     if (e.ok === 2 && tipus.includes('C')) consell = 'Per al carregador de dues potes fines, feu servir una presa <b>C</b>. Per a l’endoll gros i rodó, busqueu una presa <b>' + e.t.replace('C', '').split('').join(' o ') + '</b>.';
-    return rpFila(e.ok === 2 ? 'check_circle' : 'power', consell) +
-      '<p class="rp-n">' + (tipus.length > 1 ? 'Preses possibles. No cal un adaptador per a cadascuna.' : 'Tipus de presa habitual') + '</p><div class="rp-e">' +
-      tipus.split('').map(function(t){ return '<span>' + endoll(t) + '<small>' + t + '</small></span>'; }).join('') + '</div>' +
-      (I.v ? rpFila(baix ? 'warning' : 'bolt', baix ? 'Van a <b>' + I.v + ' V</b>: només hi podeu endollar aparells que diguin «100–240 V». Els carregadors ho solen dir.' : I.v + ' V, com a casa.') : ''); },
+    var titol = e.ok === 2 ? 'Com a casa' : e.ok ? 'Depèn de l’endoll' : 'Cal adaptador ' + e.t;
+    return '<div class="rp-pl' + (e.ok === 2 ? ' igual' : '') + '"><div><i>' + ico(e.ok === 2 ? 'check_circle' : 'power') + '</i><strong>' + titol + '</strong></div>' +
+      (e.ok ? '<p>' + consell + '</p>' : '') + '</div>' +
+      '<div class="rp-preses"><div><strong>' + (tipus.length > 1 ? 'Preses possibles' : 'Presa habitual') + '</strong>' +
+      (I.v ? '<span class="rp-volts' + (baix ? ' baix' : '') + '">' + ico('bolt') + I.v + ' V</span>' : '') + '</div><div class="rp-e">' +
+      tipus.split('').map(function(t){ return '<span>' + endoll(t) + '<small>' + (tipus.length === 1 ? 'Tipus ' : '') + t + '</small></span>'; }).join('') + '</div>' +
+      (tipus.length > 1 ? '<p>No cal un adaptador per a cada tipus de presa.</p>' : '') + '</div>' +
+      (baix ? rpFila('warning', 'Comproveu que l’aparell admeti <b>' + I.v + ' V</b>. Un adaptador no canvia el voltatge.') : ''); },
   hora: function(P){ var h = difHora(P); h.ca = difAra({ z: h.z, z0: h.z0, m: h.m, casa: 1 }); var c = P.llocs.filter(function(x){ return fusDe(x) && puntDe(x); })[0], p = c && puntDe(c), n = P.de == null ? dn(SV.avui()) : Math.round((P.de + P.a) / 2), s = p && solDia(p[0], p[1], n, h.z);
     return '<div class="rp-h"><span><small>A casa</small><b data-hz="' + h.z0 + '">' + horaA(h.z0) + '</b></span><span><small>' + esc(nomPais(P.cc)) + '</small><b data-hz="' + h.z + '">' + horaA(h.z) + '</b></span></div>' + rpFila('schedule', h.m ? (h.m > 0 ? 'Quan hi sigueu, hi seran <b>' + difT(h.m).slice(1) + ' més</b> que a casa.' : 'Quan hi sigueu, hi seran <b>' + difT(h.m).slice(1) + ' menys</b> que a casa.') : 'La mateixa hora que a casa.') + (h.ca !== h.m ? rpFila('info', (h.ca ? 'Ara en són <b>' + difT(h.ca).slice(1) + (h.ca > 0 ? ' més' : ' menys') + '</b>' : 'Ara hi són <b>les mateixes</b>') + ', pel canvi d’hora d’estiu.') : '') + (s ? rpFila('wb_twilight', 'Es fa de dia a les <b>' + s[0] + '</b> i fosc a les <b>' + s[1] + '</b>' + (P.llocs.length > 1 ? ' (a ' + esc(nomCurt(c)) + ')' : '') + '.') : ''); },
   llengua: function(P){ var L = ((PI_LL.match(new RegExp('(?:^| )' + P.cc + ':([a-z,]+)')) || [])[1] || '').split(','), l = L[0], F = PI_FR[l]; if (l === 'ca' || l === 'es') return rpFila('check_circle', l === 'ca' ? 'S’hi parla <b>català</b>.' : 'S’hi parla <b>castellà</b>.');
