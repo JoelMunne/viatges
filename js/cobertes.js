@@ -9,7 +9,7 @@
 var COB = (function(){ try { ['vw-cob', 'vw-cob2'].forEach(function(k){ localStorage.removeItem(k); }); var C = JSON.parse(localStorage.getItem('vw-cob3') || '{}') || {}; Object.keys(C).forEach(function(k){ var f = /^a\|/.test(k) && C[k].F[0]; if (f && f.w === 'trivago' && f.st == null) delete C[k]; }); return C; } catch (e) { return {}; } })(), COB_ARA = {}, COB_PROPIA = {};
 function desaCob(k, F){ COB[k] = { t: Date.now(), F: F }; var K = Object.keys(COB); if (K.length > 140) K.sort(function(a, b){ return COB[a].t - COB[b].t; }).slice(0, 30).forEach(function(x){ delete COB[x]; }); try { localStorage.setItem('vw-cob3', JSON.stringify(COB)); } catch (e) { } return F; }
 /* les que es van trobar valen mig any; si no se'n va trobar cap, es torna a mirar al cap de dues setmanes */
-function sabuda(k){ var c = COB[k]; return c && Date.now() - c.t < (c.F.length ? 15552e6 : k.startsWith('a2|') ? 3600000 : 12096e5) ? c.F : null; }
+function sabuda(k){ var c = COB[k]; return c && Date.now() - c.t < (c.F.length ? 15552e6 : k.startsWith('a3|') ? 3600000 : 12096e5) ? c.F : null; }
 
 /* ---------- les triades a mà ---------- */
 var COB_PX = { avio: '33110743 36863382 14482714', tren: '18463818 37622229 543223', 'tren:VN': '28448335', 'tren:CH': '2031758', 'tren:CN': '40180390', bus: '41679367 39612394 31988790', transfer: '28897042 17702304', vaixell: '41675927 15047915 38602955 32408246', cotxe: '31881091 4577585 2036544', moto: '31582427 36528026', altres: '17702304',
@@ -68,7 +68,7 @@ function motsHotel(nom, ciutat){ var c = cobMots(ciutat || ''), W = cobMots(nom)
 function nomHotelNet(nom, ciutat){
   var mots=function(t){return pla(t).match(/[\p{L}\p{N}]+/gu)||[];}, c=mots(ciutat);
   return mots(nom).filter(function(w){return !/^(the|and)$/.test(w) && !c.includes(w);})
-    .map(function(w){return w.replace(/^(hotel|villa|suite|apartment|resort)s$/, '$1');}).join(' ');
+    .map(function(w){return w.replace(/^(hotel|villa|suite|apartment|resort|bungalow)s$/, '$1');}).join(' ');
 }
 function mateixHotel(a,b,ciutat,prop){
   var A=nomHotelNet(a,ciutat), B=nomHotelNet(b,ciutat);
@@ -77,6 +77,29 @@ function mateixHotel(a,b,ciutat,prop){
   if (!prop) return false;
   var curt=function(t){return t.split(' ').filter(function(w){return !/^(hotel|suite|spa|boutique)$/.test(w);}).join(' ');};
   return curt(A)===curt(B) && curt(A).length>=5;
+}
+/* L'adreça es compara al dispositiu. No s'envia al cercador. */
+function carrerHotel(t){
+  return pla(t).replace(/\b(jl|jln|jalan|street|st|road|rd|carrer|calle|rue|via|avenue|ave|no|num)\b/g,' ')
+    .replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+}
+function adrecaHotel(h,adreca,ciutat){
+  var a=h.address || h.accommodation_address || h.street;
+  if(!adreca || !a || typeof a!=='string' || !ciutat)return false;
+  var c=pla(ciutat), lloc=pla([h.city_name,h.city,h.accommodation_name,a].filter(Boolean).join(' '));
+  if(!diuNom(lloc,c))return false;
+  var carrer=function(t){return carrerHotel(t.split(',')[0]).split(' ').filter(function(w){return !cobMots(c).includes(w);}).join(' ');};
+  var x=carrer(adreca),y=carrer(a);
+  return x===y && x.length>=5 && /\d/.test(x) && /\p{L}/u.test(x);
+}
+function hotelVerificat(nom,ciutat,adreca){
+  var n=nomHotelNet(nom,''), c=pla(ciutat), a=carrerHotel(adreca||'');
+  var gili=/\bgili (trawangan|t)\b/;
+  if(/^inti bungalows?( gili trawangan)?$/.test(n) && !/\bgili (meno|air)\b/.test(c+' '+a) &&
+    (gili.test(c+' '+a) && (!a || /\bikan hiu\b/.test(a) || a.startsWith('gili trawangan')) ||
+      /\bikan hiu\b/.test(a) && /\b(83352|lombok|gili)\b/.test(c+' '+a)))
+    return {u:'https://q-xx.bstatic.com/xdata/images/hotel/max1280/848665966.jpg?k=002e91c164406c145d4ef3aed3036ca65025b6afeabb1245ec7ba0878209515f&o=&a=328129',p:'https://www.laterooms.com/en-us/hotel/gili-trawangan/inti-bungalows/',w:'fitxa',a:'Inti Bungalows · LateRooms'};
+  return hotelOficial(nom,ciutat);
 }
 function hotelOficial(nom,ciutat){
   var c=pla(ciutat).replace(/[^\p{L}\p{N}]+/gu,' ').trim(), n=nomHotelNet(nom,'');
@@ -92,17 +115,20 @@ function provaHotel(f){
   });
 }
 function fotoTrivago(h){ var u = urlBona(h.main_image, /(^|\.)trivago\.[a-z.]{2,6}$/); return u ? { u: u.replace(/\/h_\d+,/, '/h_640,').replace(/([/,])h_\d+/, '$1h_640').replace(/([/,])w_\d+/, '$1w_1000').replace(/([/,])q_\d+/, '$1q_60'), p: 'https://www.trivago.es/', w: 'trivago' } : null; }
-function buscaHotel(nom, ciutat, ll){ var avui = dn(SV.avui()), cc = window.paisDe ? paisDe(ciutat) : '', pa = cc ? nomPais(cc) : '', on = ll || (ciutat && puntDe(ciutat)), ko = 0;
+function buscaHotel(nom, ciutat, ll, adreca){ var avui = dn(SV.avui()), cc = window.paisDe ? paisDe(ciutat) : '', pa = cc ? nomPais(cc) : '', on = ll || (ciutat && puntDe(ciutat)), ko = 0;
   var llista2 = function(eina, x, d){ return pregunta(PR_LLITS, eina, Object.assign(x, { arrival: ds(avui + d), departure: ds(avui + d + 2), adults: 2, rooms: 1, country: 'ES', currency: 'EUR', language: 'ES_ES' })).then(function(s){ var L = s.accommodations || s.output || []; if (typeof L === 'string') try { L = JSON.parse(L); } catch (e) { L = []; } return Array.isArray(L) ? L : []; }).catch(function(){ ko++; return []; }); };
-  var ciutatN=nomCurt(ciutat || ''), curt=motsHotel(nom,ciutatN).join(' '), oficial=hotelOficial(nom,ciutat), ambigu=false;
+  var ciutatN=nomCurt(ciutat || ''), curt=motsHotel(nom,ciutatN).join(' '), oficial=hotelVerificat(nom,ciutat,adreca), ambigu=false;
   var tria=function(L){
     var R=[];
     L.forEach(function(h){
-      if(!h || !h.accommodation_name || !on || !Number.isFinite(parseFloat(h.latitude)) || !Number.isFinite(parseFloat(h.longitude))) return;
-      var d=km(on,[+h.latitude,+h.longitude]);
-      if(!(d <= (ll ? 0.45 : 15)) || !mateixHotel(nom,h.accommodation_name,ciutatN,!!ll && d<0.15)) return;
+      if(!h || !h.accommodation_name)return;
+      var carrer=adrecaHotel(h,adreca,ciutatN);
+      var ubicat=on && Number.isFinite(parseFloat(h.latitude)) && Number.isFinite(parseFloat(h.longitude));
+      var d=ubicat ? km(on,[+h.latitude,+h.longitude]) : null;
+      if(ubicat ? !(d <= (ll ? (carrer ? 1 : 0.45) : 15)) : !carrer)return;
+      if(!mateixHotel(nom,h.accommodation_name,ciutatN,!!ll && ubicat && d<0.15))return;
       if(!ll && (!ciutatN || !curt))return;
-      if(!ll && curt.split(' ').length===1 && !diuNom(h.accommodation_name,ciutatN) && d>2) return;
+      if(!ll && !carrer && curt.split(' ').length===1 && !diuNom(h.accommodation_name,ciutatN) && d>2)return;
       R.push(h);
     });
     if(R.length>1)ambigu=true;
@@ -112,7 +138,7 @@ function buscaHotel(nom, ciutat, ll){ var avui = dn(SV.avui()), cc = window.pais
   };
   var q=[nom,diuNom(nom,ciutatN)?'':ciutatN].filter(Boolean).join(', '), P=[];
   if(oficial)P.push(function(){return provaHotel(oficial);});
-  if(on){
+  if(on || (ciutatN && adreca)){
     P.push(function(){return llista2('trivago-accommodation-search',{query:q},45).then(tria);});
     if(ll)P.push(function(){return llista2('trivago-accommodation-radius-search',{latitude:ll[0],longitude:ll[1],radius:500},45).then(tria);});
     if(curt.length>=4 && ciutatN)P.push(function(){return llista2('trivago-accommodation-search',{query:curt+', '+ciutatN},90).then(tria);});
@@ -141,7 +167,7 @@ function cobDe(r){ var o = r.o, id = r.k + ':' + o.id + (r.torn ? ':t' : '');
   if (r.k === 'T') { var md = modeDe(o.tipus), g = grupT(o.tipus), c, e, nom; if (md === 'avio') { c = aerTram(r.l || { t: o, torn: r.torn }); return { k: c ? 'v|' + c : '', fer: function(){ return buscaAvio(c); }, tria: cobTriada('avio', id), n: sumaT(id) }; }
     var cc = window.paisDe ? paisDe(o.origen) || paisDe(o.desti) : ''; if (/^(cotxe|moto|transfer|altres)$/.test(g) || !o.companyia) return { tria: cobTriada(g, id, cc) }; e = CIES.troba(o.companyia, cc); nom = e && !e.ag ? e.n : String(o.companyia).split(/\s*[+\/]\s*/)[0].trim();
     return { k: 't|' + md + '|' + pla(nom), fer: function(){ return buscaVehicle(md, nom); }, tria: cobTriada(g, id, cc), n: sumaT(id) }; }
-  if (r.k === 'A') { var l = o.adreca && llocDe('@' + o.adreca); var ll = l ? [l.lat, l.lon] : null; return { k: o.nom ? 'a2|' + pla(o.nom) + '|' + pla(o.ciutat || '') + '|' + sumaT(pla(o.adreca || '')) + (ll ? '|' + ll.join(',') : '') : '', fer: function(){ return buscaHotel(o.nom, o.ciutat, ll); }, mapa: ll, lloc: o.ciutat }; }
+  if (r.k === 'A') { var l = o.adreca && llocDe('@' + o.adreca); var ll = l ? [l.lat, l.lon] : null; return { k: o.nom ? 'a3|' + pla(o.nom) + '|' + pla(o.ciutat || '') + '|' + sumaT(pla(o.adreca || '')) + (ll ? '|' + ll.join(',') : '') : '', fer: function(){ return buscaHotel(o.nom, o.ciutat, ll, o.adreca); }, mapa: ll, lloc: o.ciutat }; }
   var ic = icActiv(o.nom || o.concepte || ''), f = o.foto && /^https:\/\/[\w.-]+\.wikimedia\.org\//.test(o.foto.u || '') ? o.foto : null, nm = o.nom || o.concepte || '', ciu = o.ciutat || r.foto || ''; if (f) return { foto: { u: String(f.u).replace(/\/\d{2,3}px-/, '/960px-'), p: f.p, a: f.a, l: f.l } };
   return { k: 'x|' + pla(nm) + '|' + pla(nomCurt(ciu)), fer: function(){ return buscaCosa(nm, ciu); }, tria: cobTriada(ic, id), lloc: ciu }; }
 /* les fotos trobades (o que es troben ara) d'una reserva */
@@ -152,7 +178,7 @@ function cobFotos(c){ if (!c.k) return Promise.resolve([]); var F = sabuda(c.k);
 /* n'hi posa una i, quan ja s'ha carregat, treu la que hi havia. Si no es pot obrir, crida ko */
 function cobPosa(w, f, ko){ if (!w.isConnected || !f) return; var i = document.createElement('img'), cr = w.parentNode.querySelector('.cob-cr'); i.className = 'cob-i'; i.alt = ''; i.decoding = 'async'; i.referrerPolicy = 'no-referrer';
   i.onload = function(){ if (!w.isConnected || w.dataset.v > (f.v || 1)) return; w.dataset.v = f.v || 1; w.appendChild(i); void i.offsetWidth; i.classList.add('hi'); setTimeout(function(){ Array.prototype.slice.call(w.children).forEach(function(x){ if (x !== i && x.compareDocumentPosition(i) & 4) x.remove(); }); }, 500); w.classList.remove('mapa'); w.parentNode.classList.remove('cob-m');
-    if (cr) { cr.hidden = !f.p; if (f.p) { cr.href = f.p; cr.title = f.w === 'oficial' ? 'Foto: ' + f.a : f.w === 'trivago' ? 'Foto: trivago' : f.g ? 'Foto: Pexels' : 'Foto: ' + [f.a, f.l, 'Wikimedia Commons'].filter(Boolean).join(' · '); } } };
+    if (cr) { cr.hidden = !f.p; if (f.p) { cr.href = f.p; cr.title = (f.w === 'oficial' || f.w === 'fitxa') ? 'Foto: ' + f.a : f.w === 'trivago' ? 'Foto: trivago' : f.g ? 'Foto: Pexels' : 'Foto: ' + [f.a, f.l, 'Wikimedia Commons'].filter(Boolean).join(' · '); } } };
   i.onerror = function(){ if (ko) ko(); }; i.src = f.u; }
 /* el mapa del punt on és un allotjament. Només n'hi ha un, i passa d'una finestra a l'altra */
 var COB_MAPA = null;
