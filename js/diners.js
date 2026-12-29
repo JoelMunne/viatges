@@ -394,8 +394,8 @@ function pagarParts(de, a, L){
       '<p class="pdesc">Tria un concepte. Cada pagament té el seu propi comprovant.</p>' +
       L.map(function(x,i){
         var dia=dataDe(x.k,x.o), nom=titolDe(x.k,x.o)+(x.o.cancellada?txCanc(x.k):x.p.dif?' (diferència)':'');
-        return '<button type="button" class="qd-s" data-part-pag="'+i+'"><span class="qd-gt"><b>'+esc(nom)+'</b>'+
-          (dia!=null?'<small>'+esc(llarga(dia))+'</small>':'')+'</span><b class="qd-q">'+eur(x.p.q)+'</b>'+CHEV+'</button>';
+        return '<button type="button" class="qd-s" data-part-pag="'+i+'"><span class="qd-gt" style="overflow-wrap:anywhere"><b>'+esc(nom)+'</b>'+
+          (dia!=null?'<small>'+esc(llarga(dia))+'</small>':'')+'</span><b class="qd-q">'+eur(x.p.q)+'</b><span class="btn pri" style="flex:none;padding:9px 14px;font-size:14px">Pagar</span></button>';
       }).join('')+'</section>', '<span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button>');
     $$('[data-part-pag]').forEach(function(b){b.onclick=function(){var part=L[+b.dataset.partPag];tancar();pagarParts(de,a,[part]);};});
     return;
