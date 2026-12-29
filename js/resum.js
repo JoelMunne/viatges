@@ -42,7 +42,7 @@ function salutDe(cc){ var c = (PI_M[cc] || {}).c || '', h = function(x){ return 
   return { v: V, s: S, dengue: h('D'), mosq: [h('D') && 'dengue', h('Z') && 'Zika', h('K') && 'chikungunya'].filter(Boolean), mal: h('M') ? 2 : h('m') ? 1 : 0, groga: h('Q') ? 2 : h('q') ? 1 : 0, llac: h('S') }; }
 /* l'endoll de casa hi entra? 2: sí · 1: només el prim · 0: cal adaptador (i de quin tipus) */
 function tipusPreses(cc){ return ({ VN: 'ABC', MY: 'G', SG: 'G' })[cc] || (PI_M[cc] || {}).e || ''; }
-function endollDe(cc){ var e = tipusPreses(cc); if (cc === 'VN') return { ok: 1, t: 'C' }; if (!e) return null; var t = e.replace(/[CEF]/g, ''), x = function(L){ return L.split('').some(function(y){ return t.indexOf(y) >= 0; }); };
+function endollDe(cc){ var e = tipusPreses(cc); if (!e) return null; var t = e.replace(/[CEF]/g, ''), x = function(L){ return L.split('').some(function(y){ return t.indexOf(y) >= 0; }); };
   if (/[EF]/.test(e)) return { ok: 2, t: e.replace(/[^CEF]/g, '') }; if (/C/.test(e) && !x('GIM') && !/^AB?C$/.test(e) || piHi('TH KH CN IN NP BR CH LI IT DK GL FO IL PS PE BO UY PY CL', cc)) return { ok: 1, t: 'C' };
   return { ok: 0, t: t.indexOf('G') >= 0 ? 'G' : t.indexOf('I') >= 0 ? 'I' : t.indexOf('N') >= 0 ? 'N' : t.indexOf('M') >= 0 ? 'M' : t.indexOf('D') >= 0 ? 'D' : t.indexOf('J') >= 0 ? 'J' : t.indexOf('L') >= 0 ? 'L' : t.indexOf('A') >= 0 ? 'A' : t.charAt(0) }; }
 /* el dibuix de cada endoll, tal com es veu a la paret */
@@ -179,13 +179,13 @@ var FITXA = {
   endolls: function(P){
     var cc = P.cc, I = PI_M[cc] || {}, e = endollDe(cc), tipus = tipusPreses(cc), baix = I.v && I.v < 200;
     if (!e) return '<div class="rp-pl"><div><i>' + ico('power') + '</i><strong>Sense dades confirmades</strong></div><p>Consulteu amb l’allotjament quin tipus de presa hi ha i quin voltatge utilitzen abans de triar l’adaptador.</p></div>';
-    var consell = cc === 'VN' ? 'El carregador de dues potes rodones fines encaixa a les preses <b>C</b>. Per a les preses <b>A o B</b>, porteu un adaptador compatible.' :
+    var consell = cc === 'VN' ? 'Porteu un adaptador per a les preses <b>A i B</b>. El carregador de dues potes rodones fines només encaixa directament a les preses <b>C</b> o mixtes compatibles.' :
       e.ok === 2 ? 'Els endolls de casa encaixen a les preses <b>' + e.t.split('').join(' i ') + '</b>.' :
       'El carregador de dues potes rodones fines sol encaixar. Per als endolls grossos i rodons, porteu un <b>adaptador</b>.';
     if (e.ok === 2 && tipus.includes('C')) consell = 'Per al carregador de dues potes fines, feu servir una presa <b>C</b>. Per a l’endoll gros i rodó, busqueu una presa <b>' + e.t.replace('C', '').split('').join(' o ') + '</b>.';
     var titol = e.ok === 2 ? 'Com a casa' : e.ok ? 'Depèn de l’endoll' : 'Cal adaptador ' + e.t;
     return '<div class="rp-pl' + (e.ok === 2 ? ' igual' : '') + '"><div><i>' + ico(e.ok === 2 ? 'check_circle' : 'power') + '</i><strong>' + titol + '</strong></div>' +
-      (e.ok ? '<p>' + consell + '</p>' : '') + '</div>' +
+      (e.ok || cc === 'VN' ? '<p>' + consell + '</p>' : '') + '</div>' +
       '<div class="rp-preses"><div><strong>' + (tipus.length > 1 ? 'Preses possibles' : 'Presa habitual') + '</strong>' +
       (I.v ? '<span class="rp-volts' + (baix ? ' baix' : '') + '">' + ico('bolt') + I.v + ' V</span>' : '') + '</div><div class="rp-e">' +
       tipus.split('').map(function(t){ return '<span>' + endoll(t) + '<small>' + (tipus.length === 1 ? 'Tipus ' : '') + t + '</small></span>'; }).join('') + '</div>' +
