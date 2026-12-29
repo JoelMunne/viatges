@@ -51,9 +51,10 @@ function entrar(v){
   var c = (v.estat.config || {});
   /* des del missatge que recorda un pagament s'obre directament «Qui deu a qui» (només aquest cop: en recarregar, torna a obrir-se com sempre) */
   var deu = !D && /[?&]deutes\b/.test(location.search); if (deu) { VISTA_M = 'deutes'; try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } }
-  if (!D) { TAB = deu ? 'desp' : pestInicial(); $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.tab === TAB); }); }
+  var primerAcces = !D; D = SV.copia(v.estat);
+  if (primerAcces) { TAB = deu ? 'desp' : enViatge() != null ? 'iti' : pestInicial(); $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.tab === TAB); }); }
   if (VW.sessio(ID)) VW.recordar(ID, v.auth, v.dekB64, c.nom, extraSessio(c));
-  D = SV.copia(v.estat); VER = JSON.stringify(D); pintar(); v.publicar(); assegurarCustodia();
+  VER = JSON.stringify(D); pintar(); v.publicar(); assegurarCustodia();
   // obert amb la còpia local: es mira de seguida si hi ha res de nou al servidor
   if (v.deCache) { v.deCache = false; v.carregar().then(function(canvi){ if (!canvi || VIATGE !== v) return; D = SV.copia(v.estat); VER = JSON.stringify(D); if (!OBERT) { var y = window.scrollY; pintar(); window.scrollTo(0, y); } })
     .catch(function(e){ if (/incorrecta|No existeix/.test(e.message)) { VW.oblidar(ID); location.reload(); } }); }
