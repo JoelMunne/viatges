@@ -107,6 +107,12 @@
   /* la que va millor en un requadre de w × h: la panoràmica si és allargat, la normal si és més alt */
   function pera(c, w, h){ c = c || { id: 'cala' }; var d = Math.min(2, window.devicePixelRatio || 1);
     if (c.id) { var f = VW.foto(c.id); return { u: VW.fotoUrl(f.id, Math.min(2400, Math.ceil(Math.max(w, h * 1.5) * d / 200) * 200)), pos: f.pos || 'center', t: 'Foto: ' + f.nom + ' · Pexels', p: 'https://www.pexels.com' }; }
+    // La panoràmica automàtica de Gili Trawangan només mostra siluetes al capvespre.
+    if (/^gili trawangan$/.test(net((c.c || '').split(/[,(\/]/)[0]))) {
+      var nom = 'Gili_Trawangan_aerial_2026_04.jpg';
+      return { u: w * d <= 1280 ? 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/' + nom + '/1280px-' + nom : 'https://upload.wikimedia.org/wikipedia/commons/b/b3/' + nom,
+        pos: '50% ' + (w / h > 4 ? '74%' : '82%'), t: 'Foto: FBilula · CC BY 4.0 · Wikimedia Commons (retallada)', p: 'https://commons.wikimedia.org/wiki/File:' + nom };
+    }
     var im = c.b && (w / Math.max(1, h) > 3.2 || !c.g) ? c.b : c.g || c.b;
     return { u: url(im, Math.min(1920, Math.max(w, h * im.w / im.h) * d)), pos: 'center', t: 'Foto: ' + [im.a, im.l, 'Wikimedia Commons'].filter(Boolean).join(' · '), p: /^https:\/\/commons\.wikimedia\.org\//.test(im.p) ? im.p : 'https://commons.wikimedia.org/' }; }
   /* com a fons d'un requadre, amb un degradat al damunt perquè el text es llegeixi; la canvia quan ja s'ha baixat */
