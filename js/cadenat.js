@@ -1,10 +1,11 @@
 /* =================== AMB UN PAGAMENT CONFIRMAT ===================
-   Quan algú ja ha pagat, el que mou els diners de tots queda tancat: el preu, les nits i qui hi va només els pot canviar el propietari del viatge.
-   La resta (hores, adreça, codis, notes, arxius, quan es paga…) la pot seguir editant tothom. Qui té el pagament confirmat ho diu SV.pagats, a servidor.js */
+   Quan algú ja ha pagat, el que mou els diners de tots queda tancat: el preu, les nits, qui hi va i si la resta paga ara o al final només ho pot canviar el propietari del viatge.
+   La resta (hores, adreça, codis, notes, arxius…) la pot seguir editant tothom. Qui té el pagament confirmat ho diu SV.pagats, a servidor.js */
 
 /* =================== «servidor» =================== */
 SV.cadenat = function(k, vell){ return !CREADOR && vell && !vell.pla ? SV.pagats(k, vell) : null; };
 SV.tancat = function(S, k, vell, o){ if (!SV.cadenat(k, vell)) return; var no = function(que){ throw new Error('Ja hi ha un pagament confirmat: només el propietari del viatge pot canviar ' + que + '.'); }, M = S.config.membres || [], n = function(v){ return parseFloat(v) || 0; }, mateix = function(A, B){ return M.every(function(m){ return (A.indexOf(m) >= 0) === (B.indexOf(m) >= 0); }); };
+  if (!(k === 'despeses' && vell.tipus === 'liquidacio') && alFinal(k, vell) !== alFinal(k, o)) no('quan paga la resta');
   if (k === 'despeses') { if (vell.tipus === 'liquidacio') return; if (Math.abs(n(vell.quant) - n(o.quant)) > .006 || vell.moneda !== String(o.moneda || monedaBase(S)).toUpperCase() || vell.moneda !== monedaBase(S) && Math.abs(n(vell.canvi) - n(o.canvi)) > 1e-6) no('l’import'); if (vell.pagador !== o.pagador) no('qui ho ha pagat');
     if (!mateix(vell.entre || [], o.entre || []) || !!vell.parts !== !!o.parts || vell.parts && M.some(function(m){ return Math.abs(n(vell.parts[m]) - n(o.parts[m])) > .006; })) no('com es reparteix'); return; }
   if (k === 'allotjaments' && (vell.entrada !== o.entrada || vell.sortida !== o.sortida)) no('els dies');
@@ -17,9 +18,9 @@ SV.tancat = function(S, k, vell, o){ if (!SV.cadenat(k, vell)) return; var no = 
 /* el que està tancat es veu, però no es pot tocar; al costat, qui ho pot canviar. En tocar-ho, si és el propietari, hi entra i continua on era */
 function cadenats(){ var sh = $('.sheet'), k, v; if (!sh) return; if ($('#g_q')) { k = 'despeses'; v = CAD_G; } else if (FRM && FRM.o && FRM.o.id) { k = FRM.k; v = trobaD(k, FRM.o.id); } if (!v || !SV.cadenat(k, v) || k !== 'despeses' && faltaPag(k, v)) return;
   sh.classList.add('cad'); var tanca = function(q){ $$(q, sh).forEach(function(e){ e.inert = true; }); }, nota = function(on, t){ var e = $(on, sh); if (!e || sh.querySelector('[data-cadenat="' + on + '"]')) return; e.insertAdjacentHTML('beforebegin', '<button type="button" class="cd-n" data-cadenat="' + on + '">' + ICO_CADENAT + '<span><b>Ja hi ha un pagament</b><small>' + t + '</small></span><em>Entrar</em></button>'); };
-  if (k === 'despeses') { if (v.tipus === 'liquidacio') return; tanca('.fo-tk'); tanca('label.f:has(#g_pag)'); tanca('.gmode'); tanca('#g_entre'); tanca('#g_parts'); tanca('#g_pp'); nota('.fo-tk', 'L’import només el canvia el propietari'); nota('.pas[data-n=Qui]>section', 'El repartiment només el canvia el propietari'); return; }
+  if (k === 'despeses') { if (v.tipus === 'liquidacio') return; tanca('.fo-tk'); tanca('label.f:has(#g_pag)'); tanca('.gmode'); tanca('#g_entre'); tanca('#g_parts'); tanca('#g_pp'); nota('.fo-tk', 'L’import només el canvia el propietari'); nota('.pas[data-n=Qui]>section', 'El repartiment només el canvia el propietari'); tanca('.quan'); nota('.quan', 'Si es paga ara o al final, només ho canvia el propietari'); return; }
   if (k === 'allotjaments') { tanca('.fg-nits'); nota('.fg-nits', 'Les nits només les canvia el propietari'); }
-  tanca('#res_tk'); tanca('.fg-pag label.f:has(select)'); tanca('.res .rh .linkbtn'); tanca('.fg-pag label.f:has([id$=_preu])'); tanca('.mchips'); tanca('.qh'); tanca('.r-ig'); if ($('#addres')) $('#addres').hidden = true; nota('#res_tk', 'El preu i qui hi va només ho canvia el propietari'); }
+  tanca('#res_tk'); tanca('.fg-pag label.f:has(select)'); tanca('.res .rh .linkbtn'); tanca('.fg-pag label.f:has([id$=_preu])'); tanca('.mchips'); tanca('.qh'); tanca('.r-ig'); tanca('.quan'); if ($('#addres')) $('#addres').hidden = true; nota('#res_tk', 'El preu, qui hi va i quan paga la resta només ho canvia el propietari'); }
 var CAD_G = null, pintarReservesCad = pintarReserves; pintarReserves = function(){ pintarReservesCad.apply(this, arguments); cadenats(); };
 var formDespesaCad = formDespesa; formDespesa = function(g){ CAD_G = g && g.id ? trobaD('despeses', g.id) : null; var r = formDespesaCad.apply(this, arguments); if (CAD_G) cadenats(); return r; };
 /* entra com a propietari i torna al mateix formulari, amb el que s'hi hagués escrit */
