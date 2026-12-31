@@ -30,7 +30,7 @@ function pintaMes(){ var w = $('#mes_f'); if (!w || !FRM) return; llegeixMes(); 
     if (desti) desti.before(camp);
     else $('#t_desti').closest('.fg').appendChild(camp);
     camp.classList.toggle('vol-num', av);
-    if (G.num) nom(id, av && ESC_F[k].length ? 'Vol 1 · Núm. de vol' : G.num[0], av || k === 'f' ? G.num[1] : '');
+    if (G.num) nom(id, av && ESC_F[k].length ? 'Número del vol 1' : G.num[0], av || k === 'f' ? G.num[1] : '');
   });
   veu('f_num', !!G.num); veu('t_num', !!G.num); veu('f_equipatge', !!G.eq);
   /* d'un lloguer no se'n surt ni s'hi arriba: es recull i es torna */

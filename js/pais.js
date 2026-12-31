@@ -45,7 +45,7 @@ function gMoneda(p){ var m = MDA.pais(p.cc)[0], b = monedaBase(); if (!m) return
     return '<label><input type="text" inputmode="decimal" autocomplete="off" maxlength="24" aria-label="Import en ' + esc(codi) + '" data-local="' + local + '" value="' + valor + '" placeholder="0"><strong>' + esc(codi) + '</strong></label>';
   }
   return '<div class="g gm gm-cv" role="group" aria-label="Convertidor de moneda" data-taxa="' + r + '" data-parella="' + b + '-' + m + '">' +
-    camp(b, '1', 0) + camp(m, formatCanvi(r), 1) + '<button type="button" data-rpgo="' + p.cc + '|diners" aria-label="Veure la taula de canvi" title="Veure la taula de canvi">' + CHEV + '</button></div>';
+    '<button type="button" class="gm-n" data-rpgo="' + p.cc + '|diners" aria-label="' + esc(nom) + ': veure la taula de canvi" title="Veure la taula de canvi"><span>' + esc(nom).replace(/^((?:Nou )?\S+)( .+)$/, '$1<u>$2</u>') + '</span>' + CHEV + '</button>' + camp(b, '1', 0) + camp(m, formatCanvi(r), 1) + '</div>';
 }
 function formatCanvi(n){
   return n.toLocaleString('ca-ES', { maximumFractionDigits: n > 0 && n < 1 ? Math.min(12, 2 - Math.floor(Math.log10(n))) : 2 });
@@ -59,6 +59,7 @@ function calculaCanvi(camp){
   altre.value = isFinite(n) ? formatCanvi(camp.dataset.local === '1' ? n / r : n * r) : '';
   camp.setAttribute('aria-invalid', t && !isFinite(n) ? 'true' : 'false');
   box.dataset.origen = camp.dataset.local;
+  [camp, altre].forEach(function(x){ x.classList.toggle('ll', x.value.length > 7); x.classList.toggle('lll', x.value.length > 10); });   // els números llargs, més petits: hi han de cabre sencers
 }
 document.addEventListener('input', function(e){ if (e.target.matches('.gm-cv input')) calculaCanvi(e.target); });
 document.addEventListener('focusin', function(e){ if (e.target.matches('.gm-cv input')) e.target.select(); });

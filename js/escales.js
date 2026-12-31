@@ -28,17 +28,18 @@ function diesTrossos(l){ var E = escalesDe(l), R = [l.d0], d = l.d0, h = hm(l.h0
   E.forEach(function(e){ var a = hm(e.h0), b = hm(e.h1), ze = fusDe(e.c); if (d != null && h < 1441 && a < 1441) { d += pas(a, ze); h = a; z = ze || z; } else if (a < 1441 || l.d1 !== l.d0) { if (l.d1 !== l.d0) d = null; h = a; z = ze || z; }
     if (d != null && b < 1441 && h < 1441) { d += pas(b, ze); h = b; z = ze || z; } else { h = b; if (l.d1 !== l.d0) d = null; } if (d != null && l.d1 != null && d > l.d1 + 1) d = null; R.push(d == null && l.d1 === l.d0 ? l.d0 : d); if (d == null && l.d1 === l.d0) d = l.d0; }); return R; }
 /* el detall, a la reserva oberta de l'itinerari */
-function fetsEscales(l){ var N = numerosTrams(l.torn ? l.t.tornada : l.t); return escalesDe(l).map(function(e, i, A){ return fet(A.length > 1 ? 'Escala ' + (i + 1) : 'Escala', (e.h0 && e.h1 ? e.c + ', ' + e.h0 + ' – ' + e.h1 + ' (' + estonaT((hm(e.h1) - hm(e.h0) + 1440) % 1440) + ')' : [e.c, e.h0 ? 'arriba ' + e.h0 : '', e.h1 ? 'surt ' + e.h1 : ''].filter(Boolean).join(', ')) + (N[i + 1] ? ' · Vol ' + N[i + 1] : '')); }).join(''); }
+function fetsEscales(l){ var N = numerosTrams(l.torn ? l.t.tornada : l.t); return escalesDe(l).map(function(e, i, A){ var q = estonaEscala(e), h = e.h0 && e.h1 ? e.h0 + ' – ' + e.h1 : [e.h0 ? 'arriba ' + e.h0 : '', e.h1 ? 'surt ' + e.h1 : ''].filter(Boolean).join(', '), v = N[i + 1] ? 'després ' + N[i + 1] : '';
+  return '<span><b>' + (A.length > 1 ? 'Escala ' + (i + 1) : 'Escala') + '</b><span class="fet-es">' + esc(e.c) + (q ? ' <em>' + q + '</em>' : '') + (h || v ? '<small>' + esc([h, v].filter(Boolean).join(', ')) + '</small>' : '') + '</span></span>'; }).join(''); }
 
 /* ---------- al formulari: només als vols, i sense cap fins que se n'afegeix una ---------- */
 var ESC_F = null;   // { f: escales de l'anada, t: de la tornada } mentre el formulari és obert
 function pintaEscales(w){ var x = $('#esc_' + w); if (!x) return; var L = ESC_F[w];
   x.innerHTML = L.map(function(e, i){ var id = 'e_' + w + i + '_'; return '<div class="esc-i"><i aria-hidden="true"></i>' + F(id + 'c', L.length > 1 ? 'Escala ' + (i + 1) : 'Escala a', { v: e.c, ph: 'Ciutat o aeroport', cl: 'esc-c' }) + F(id + 'h0', 'Hi arriba', { t: 'time', v: e.h0 }) + F(id + 'h1', 'En surt', { t: 'time', v: e.h1 }) +
-      F(id + 'num', 'Vol ' + (i + 2) + ' · Núm. de vol', { v: e.num, ph: 'QR830', cl: 'esc-num' }) +
+      F(id + 'num', 'Número del vol ' + (i + 2), { v: e.num, ph: 'QR830', cl: 'esc-num' }) +
       '<button type="button" class="fo-tr" data-escno="' + w + i + '" title="Treure l’escala" aria-label="Treure l’escala' + (e.c ? ' a ' + esc(e.c) : '') + '">' + ICO_PAPERERA + '</button><small class="esc-d" id="' + id + 'd">' + esc(durEscala(e)) + '</small></div>'; }).join('') +
     (L.length < ESC_MAX ? '<button type="button" class="chipbtn nou" data-escmes="' + w + '">＋ ' + (L.length ? 'Una altra escala' : 'Afegir una escala') + '</button>' : '');
   var primer = $('#' + w + '_num');
-  if (primer && modeDe(val('f_tipus')) === 'avio') primer.closest('label').querySelector('span').textContent = L.length ? 'Vol 1 · Núm. de vol' : 'Núm. de vol';
+  if (primer && modeDe(val('f_tipus')) === 'avio') primer.closest('label').querySelector('span').textContent = L.length ? 'Número del vol 1' : 'Núm. de vol';
   L.forEach(function(e, i){ var c = $('#e_' + w + i + '_c'); if (e._ll) c._ll = e._ll; if (e._res) c._res = e._res; cercadorLloc(c, 'ciutat'); }); if (window.datesBuides) datesBuides(x); }
 /* el que hi ha escrit ara mateix, sense perdre on és cada lloc si ja s'ha triat */
 function llegeixEscales(w){ return ESC_F[w].map(function(e, i){ var id = 'e_' + w + i + '_', c = $('#' + id + 'c'); return c ? { c: val(id + 'c'), k: val(id + 'c') === e.c ? e.k : '', h0: val(id + 'h0'), h1: val(id + 'h1'), num: val(id + 'num'), _ll: c._ll, _res: c._res } : e; }); }   // k: el codi de l'aeroport, si el diu el bitllet

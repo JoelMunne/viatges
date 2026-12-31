@@ -390,13 +390,9 @@ var NOTA_PAG = 'Un cop marcat, només el propietari del viatge ho pot desfer.';
 function pagarParts(de, a, L){
   if (L.length > 1) {
     var total = L.reduce(function(s,x){return s+x.p.q;},0);
-    obrirFull('Quin pagament vols marcar?', '<section>' + capPagat(de,a,total) +
-      '<p class="pdesc">Tria un concepte. Cada pagament té el seu propi comprovant.</p>' +
-      L.map(function(x,i){
-        var dia=dataDe(x.k,x.o), nom=titolDe(x.k,x.o)+(x.o.cancellada?txCanc(x.k):x.p.dif?' (diferència)':'');
-        return '<button type="button" class="qd-s" data-part-pag="'+i+'"><span class="qd-gt" style="overflow-wrap:anywhere"><b>'+esc(nom)+'</b>'+
-          (dia!=null?'<small>'+esc(llarga(dia))+'</small>':'')+'</span><b class="qd-q">'+eur(x.p.q)+'</b><span class="btn pri" style="flex:none;padding:9px 14px;font-size:14px">Pagar</span></button>';
-      }).join('')+'</section>', '<span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button>');
+    obrirFull('Quin pagament vols marcar?', '<section>' + capPagat(de, a, total) + '<div class="pg-tria">' + L.map(function(x, i){ var dia = dataDe(x.k, x.o), nom = titolDe(x.k, x.o) + (x.o.cancellada ? txCanc(x.k) : x.p.dif ? ' (diferència)' : '');
+      return '<button type="button" class="qd-s" data-part-pag="' + i + '" style="--c:' + tipusInfo(x.k, x.o).c + '" aria-label="Marcar pagat: ' + esc(nom) + ', ' + esc(eur(x.p.q)) + '">' + mitjaD(x.k, x.o) + '<span class="qd-gt"><b>' + esc(nom) + '</b>' + (dia != null ? '<small>' + esc(curtDia(dia)) + '</small>' : '') + '</span><b class="qd-q">' + eur(x.p.q) + '</b>' + CHEV + '</button>'; }).join('') + '</div></section>', '<span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button>');
+    $('.sheet header h2').insertAdjacentHTML('beforeend', ' ' + infoBtn('Es marquen d’un en un: cada pagament porta el seu comprovant.'));
     $$('[data-part-pag]').forEach(function(b){b.onclick=function(){var part=L[+b.dataset.partPag];tancar();pagarParts(de,a,[part]);};});
     return;
   }

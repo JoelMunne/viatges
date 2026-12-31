@@ -47,8 +47,9 @@ function nomAer(c){ if (!AER_N) preparaAer(); return (AER_C[c] || c).replace(/(^
 function logosVol(C){
   var L = C.map(logoAer).filter(Boolean);
   if (L.length < 2) return L[0] || '';
-  var mes = L.length > 4 ? '<small>+' + (L.length - 3) + '</small>' : '';
-  return '<span class="aer-grup" title="' + esc(C.map(nomAer).join(' · ')) + '">' + L.slice(0, mes ? 3 : 4).join('') + mes + '</span>';
+  /* fins a quatre companyies, un mosaic; si en són dues o tres, l'avió hi omple el que queda */
+  var mes = L.length > 4 ? '<small>+' + (L.length - 3) + '</small>' : L.length < 4 ? '<span class="aer-av" aria-hidden="true">' + ICO_VOLA + '</span>' : '';
+  return '<span class="aer-grup" title="' + esc(C.map(nomAer).join(', ')) + '">' + L.slice(0, L.length > 4 ? 3 : 4).join('') + mes + '</span>';
 }
 function logoAer(c){ if (!c || AER_KO[c]) return ''; return '<img class="aer" data-aer="' + c + '" src="' + AER_LOGO[0](c) + '" alt="' + esc(nomAer(c)) + '" referrerpolicy="no-referrer" decoding="async">'; }
 /* l'avió i, al costat, el logo de la companyia (si se sap quina és) */
