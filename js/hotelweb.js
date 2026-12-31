@@ -82,12 +82,8 @@ function hwAvanca(){ while (HW_N < 3 && HW_CUA.length) { HW_N++; HW_CUA.shift().
 /* ---------- a l'itinerari i a la finestra ---------- */
 function hwNom(x){ return x.w ? 'Veure’l a ' + x.w : 'La seva web'; }
 function hwLogo(x){ return x.w ? logoPlat(x.w) : ico('public'); }
-/* Al mòbil, l'app de Booking es queda totes les adreces «booking.com/hotel/…» que es toquen (també si s'hi arriba de rebot) i, si no hi ha dates, ensenya una llista en comptes de l'allotjament.
-   Per això s'hi va per «obre.html», que obre la web de Booking sense el dit: així l'app no l'agafa. La majúscula, l'idioma i keep_landing fan que Booking no canviï l'adreça per una de les que l'app vol */
-function hwObre(u){ var m = /^https:\/\/www\.booking\.com\/hotel\/([a-z]{2})\/([a-z0-9-]+)\.html$/.exec(u); if (!m) return u; var l = String(navigator.language || '').slice(0, 2).toLowerCase(), b = 'https://www.booking.com/Hotel/' + m[1] + '/' + m[2] + '.' + (l === 'ca' || l === 'es' ? l : 'es') + '.html?keep_landing=1';
-  return window.matchMedia && matchMedia('(pointer:coarse)').matches ? 'obre.html#' + encodeURIComponent(b) : b; }
 /* gran: la fila de la finestra; si no, el botó petit de la targeta */
-function hwHtml(o, gran){ if (o.pla && o.url || !o.nom) return ''; var x = hwSap(o); if (!x) return '<span class="hw-e" data-hw="' + esc(o.id) + '"' + (gran ? ' data-gran="1"' : '') + ' hidden></span>'; var at = ' target="_blank" rel="noopener noreferrer" href="' + esc(hwObre(x.u)) + '"';
+function hwHtml(o, gran){ if (o.pla && o.url || !o.nom) return ''; var x = hwSap(o); if (!x) return '<span class="hw-e" data-hw="' + esc(o.id) + '"' + (gran ? ' data-gran="1"' : '') + ' hidden></span>'; var at = ' target="_blank" rel="noopener noreferrer" href="' + esc(x.u) + '"';
   return gran ? '<a class="fr-on hw-g"' + at + '><i aria-hidden="true">' + hwLogo(x) + '</i><span>' + esc(hwNom(x)) + '</span>' + ICO_FORA + '</a>' : '<a class="hw-b"' + at + ' title="' + esc(hwNom(x)) + '" aria-label="' + esc(o.nom + ': ' + hwNom(x).toLowerCase()) + '">' + hwLogo(x) + '<span>' + esc(x.w || 'La seva web') + '</span>' + ICO_FORA + '</a>'; }
 /* els que encara no se saben: es busquen quan ja es veu la pantalla, i l'enllaç hi entra */
 function hwOmple(arrel){ $$('[data-hw]', arrel || document).forEach(function(e){ var id = e.dataset.hw; if (e._hw) return; e._hw = 1; var o = llista('allotjaments').filter(function(x){ return x.id === id; })[0]; if (!o) return; hwDemana(o, !!e.dataset.gran).then(function(x){ if (!x || !e.isConnected) return; var d = document.createElement('div'); d.innerHTML = hwHtml(o, e.dataset.gran); var a = d.firstChild; a.classList.add('nou'); e.replaceWith(a); logosPlat(); }); }); logosPlat(); }
