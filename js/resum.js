@@ -134,6 +134,13 @@ function tasques(P, N){ var r = rang(), av = dn(SV.avui()), L = [], casa = paisC
   if (!marxat) { var t0 = (N.T || [])[0]; posa({ n: d0, ic: 'flight_takeoff', t: 'Marxeu!', s: t0 && t0.d0 === d0 ? nomTipus(t0.t.tipus) + (t0.h0 ? ' a les ' + t0.h0 : '') + ' des ' + deN(nomCurt(t0.o)) : '', fi: 1, at: 'data-anartab="iti"', v: 1 }); }
   L.forEach(function(x, i){ x.i0 = i; }); return L.sort(function(a, b){ return (a.n == null ? -1 : a.n) - (b.n == null ? -1 : b.n) || (a.n2 || a.n || 0) - (b.n2 || b.n || 0) || (a.fi ? -1 : 0) - (b.fi ? -1 : 0) || a.i0 - b.i0; }); }
 
+function quanTasca(x, av){ if (x.n == null) return '<b>Ara</b>'; if (x.n <= av && !x.fi && !x.v) return '<b>Ara</b>' + (x.n2 ? '<small>fins ' + curtDia(x.n2) + '</small>' : ''); return (x.fins ? '<small>abans</small>' : x.n2 && x.n2 !== x.n ? '<small>des del</small>' : '') + '<b>' + dd(x.n).getUTCDate() + '</b><small>' + MO[dd(x.n).getUTCMonth()] + '</small>'; }
+function llistaTasques(L, av){ var ult = '';
+  return '<ol class="ag">' + L.map(function(x){ var ok = x.id && FETS[x.id];
+    var q = quanTasca(x, av), rep = q === ult; ult = q;   // el mateix dia que l'anterior: no es repeteix
+    return '<li class="' + [ok ? 'fet' : '', x.fi ? 'fi' : '', x.g ? 'g2' : ''].join(' ') + '"><span class="ag-q">' + (rep ? '<span class="sr">' + q + '</span>' : q) + '</span>' + (x.id ? '<button type="button" class="ag-m" role="checkbox" aria-checked="' + !!ok + '" data-fetx="' + esc(x.id) + '" aria-label="' + esc(x.t) + ': ja ho he fet">' + ico(ok ? 'check' : x.ic) + '</button>' : '<i class="ag-m" aria-hidden="true">' + ico(x.ic) + '</i>') +
+      '<span class="ag-t"' + (x.at ? ' role="button" tabindex="0" ' + x.at : x.go ? ' role="button" tabindex="0" data-rpgo="' + x.cc + '|' + x.go + '"' : '') + '><b>' + esc(x.t) + '</b>' + (x.s ? '<small>' + esc(x.s) + '</small>' : '') + '</span>' + (x.u && !ok ? '<a class="ag-u" target="_blank" rel="noopener" href="' + esc(x.u) + '" aria-label="' + esc((x.ut || 'Obrir') + ': ' + x.t) + '"><span>' + esc(x.ut || 'Obrir') + '</span>' + ico('open_in_new') + '</a>' : '') + '</li>'; }).join('') + '</ol>'; }
+
 /* què cal per portar cada vehicle: el cotxe, la moto, les que es poden dur sense carnet (si n'hi ha) i la bici, només on en demanen alguna cosa */
 function vehiclesT(cc, n){ var es = passaport() === 'ES', M = PI_MOTO[cc], i = n.k === 'int' || n.k === 'dub' ? '+ internacional' : '', no = n.k === 'no', eu = n.k === 'casa' || n.eu, L = [], posa = function(ic, t, s, c, v, w){ L.push('<li class="r' + c + '"><i aria-hidden="true">' + ico(ic) + '</i><span><b>' + t + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</span><em>' + (c === 0 && !w && /^Sense/.test(v) ? ico('check') : '') + '<b>' + v + '</b>' + (w ? '<small>' + w + '</small>' : '') + '</em></li>'); };
   posa('directions_car', 'Cotxe', '', no ? 2 : i ? 1 : 0, no ? 'No podeu' : es ? 'Carnet B' : 'Carnet de cotxe', no ? '' : i);
@@ -239,11 +246,11 @@ var pintarDiners = pintarDin;
 pintarDin = function(){ var xls = hiHaExcel() ? '<button type="button" class="xlsbtn" data-xlsx="1" title="Descarregar-ho tot en un Excel">' + ICO_XLS + '<span>Excel</span></button>' : '', b = function(v, t){ return '<button type="button" data-rsv="' + v + '" aria-pressed="' + (RSV === v) + '">' + t + '</button>'; };
   var h = '<div class="col rsm v-' + RSV + '"><div class="bar bar-xl"><h2>Resum</h2><div class="seg segv" role="group" aria-label="Què vols veure">' + b('viatge', 'El viatge') + b('diners', 'Els diners') + '</div>' + xls + '</div>';
   return h + '<div id="rs_p">' + (RSV === 'diners' ? pintarDiners() : pintarViatge()) + '</div></div>'; };
-function pintarViatge(){ var N = rutaIti(), P = paisosViatge(), h = bandaViatge(N, P), falta = targetaPerFer(P, N); if (falta) falta = '<div class="tjs">' + falta + '</div>';
+function pintarViatge(){ var N = rutaIti(), P = paisosViatge(), h = bandaViatge(N, P), falta = targetaPerFer(N); if (falta) falta = '<div class="tjs">' + falta + '</div>';
   if (!h && !N.length) return '<div class="empty">Encara no hi ha res. Quan poseu el primer vol o allotjament, aquí sortirà el que cal saber de cada país: visats, vacunes, moneda, endolls…</div>';
   if (!P.length) return h + falta; if (!PI_M) { piCarrega().then(refaResum, function(){ var e = $('#rs_p .rp-es'); if (e) e.innerHTML = '<div class="empty">No s’ha pogut baixar la informació dels països. Comprova la connexió.</div>'; }); return h + '<div class="tjs rp-es" aria-hidden="true"><i></i></div>' + falta; }
   if (passaport() !== 'ES' && !window.VISATS) posaScript('js/visats.js').then(refaResum, function(){ });
-  var pais = tjPaisos(P); return h + (pais ? '<div class="tjs">' + pais + '</div>' : '') + falta + taulell([[tjTemps(N)]]); }
+  var pais = tjPaisos(P); return h + (pais ? '<div class="tjs">' + pais + '</div>' : '') + falta + taulell([[tjTasques(P, N), tjTemps(N)]]); }
 /* només es torna a pintar el que hi ha sota el títol, sense moure la pàgina */
 function refaResum(){ if (TAB !== 'din' || !D || !$('#rs_p')) return; var y = window.scrollY; $('#rs_p').innerHTML = RSV === 'diners' ? pintarDiners() : pintarViatge(); if (window.scrollY !== y) window.scrollTo(0, y); despresResum(); refaFitxaTj(); }
 function despresResum(){ if (TAB !== 'din' || !D) return; ajudesTitols($('#main')); if (RSV !== 'viatge') { vidaDiners(); return; } GLOBUS.posa($('#bd_g'), rutaGlobus(rutaIti())); vidaFitxa(); vidaPais();
