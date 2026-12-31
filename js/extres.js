@@ -29,7 +29,7 @@ function memo(k, v){ try { if (v === undefined) return localStorage.getItem('vw-
 
 /* el botó «Afegir» també obre les despeses del dia a dia (data-new="dia:menjar"…) */
 var formulariAnt = formulari;
-formulari = function(k, o){ if (String(k).indexOf('dia:') === 0) return formDespesa(null, null, String(k).slice(4)); return formulariAnt(k, o); };
+formulari = function(k, o){ if (k === 'notes') return formNota(o || null); if (String(k).indexOf('dia:') === 0) return formDespesa(null, null, String(k).slice(4)); return formulariAnt(k, o); };
 
 /* =================== pestanyes =================== */
 var NOUS_TABS = { mapa: function(){ return pintarMapa(); }, desp: function(){ return pintarDespeses(); }, notes: function(){ return pintarNotes(); } };

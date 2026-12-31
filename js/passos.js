@@ -19,7 +19,7 @@ function vaPas(i, dir){ if (!FP) return; i = Math.max(0, Math.min(FP.P.length - 
   sh.classList.toggle('fp-0', i === 0); sh.classList.toggle('fp-fi', fi); sh.dataset.pas = p.dataset.n;
   $$('.fp-n button', sh).forEach(function(b, j){ b.classList.toggle('fet', j < i); b.setAttribute('aria-current', j === i ? 'step' : 'false'); b.disabled = FP.nou && j > FP.max; b.setAttribute('aria-label', FP.nou ? 'Pas ' + (j + 1) + ' de ' + FP.P.length + ': ' + FP.P[j].dataset.n : FP.P[j].dataset.n); });
   if ($('#fp_b')) $('#fp_b').hidden = i === 0; if ($('#fp_s')) $('#fp_s').hidden = fi; if ($('#err')) $('#err').textContent = '';
-  resumPas(); miraPas(); if (abans >= 0) sh.scrollTop = 0; var o = FP.P[0].querySelector('.om'), q = $('#om'); if (q && !o) { }
+  resumPas(); miraPas(); quadra(sh); if (abans >= 0) sh.scrollTop = 0; var o = FP.P[0].querySelector('.om'), q = $('#om'); if (q && !o) { }
   if (abans < 0 && petita()) return;   // al mòbil, en obrir-lo no surt el teclat
   var c = petita() ? null : $$('input:not([type=checkbox]):not([type=file]):not([readonly]),select,textarea', p).filter(function(e){ return e.offsetParent && !e.closest('.ft-sel') && !e.closest('.om') && !e.value; })[0]; if (c && !/^(date|time)$/.test(c.type)) c.focus({ preventScroll: true }); else if (abans >= 0) { var t = p.querySelector('.pas-t'); if (t) t.focus({ preventScroll: true }); } }
 /* el pas on hi ha aquest camp, a la vista */
