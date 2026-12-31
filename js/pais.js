@@ -52,8 +52,9 @@ function gMoneda(p){ var m = MDA.pais(p.cc)[0], b = monedaBase(); if (!m) return
   return '<div class="g gm gm-cv" role="group" aria-label="Convertidor de moneda" data-taxa="' + r + '" data-parella="' + b + '-' + m + '">' +
     camp(b, '1', 0, bandera(b === 'EUR' ? 'EU' : paisCasa() || 'EU')) + '<button type="button" class="gm-n" data-rpgo="' + p.cc + '|diners" aria-label="' + esc(nom) + ': veure la taula de canvi" title="' + esc(nom) + ': veure la taula de canvi">' + ico('currency_exchange') + '</button>' + camp(m, formatCanvi(r), 1, bandera(p.cc)) + '</div>';
 }
+/* a partir de 10.000 els cèntims no diuen res */
 function formatCanvi(n){
-  return n.toLocaleString('ca-ES', { maximumFractionDigits: n > 0 && n < 1 ? Math.min(12, 2 - Math.floor(Math.log10(n))) : 2 });
+  return n.toLocaleString('ca-ES', { maximumFractionDigits: n > 0 && n < 1 ? Math.min(12, 2 - Math.floor(Math.log10(n))) : n < 1e4 ? 2 : 0 });
 }
 function calculaCanvi(camp){
   var box = camp.closest('.gm-cv'), altre = box.querySelector('input[data-local="' + (1 - camp.dataset.local) + '"]');
@@ -64,10 +65,24 @@ function calculaCanvi(camp){
   altre.value = isFinite(n) ? formatCanvi(camp.dataset.local === '1' ? n / r : n * r) : '';
   camp.setAttribute('aria-invalid', t && !isFinite(n) ? 'true' : 'false');
   box.dataset.origen = camp.dataset.local;
-  [camp, altre].forEach(function(x){ var n = x.value.length; x.classList.toggle('ll', n > 7 && n < 9); x.classList.toggle('lll', n > 8 && n < 12); x.classList.toggle('mini', n > 11); });   // els números llargs, més petits: hi han de cabre sencers
+  cabCanvi(box);
+}
+/* els imports sempre es veuen sencers: es mesura el que ocupen i, si no hi caben, la lletra es fa més petita just el que cal */
+var CAB_RO = window.ResizeObserver ? new ResizeObserver(function(L){ L.forEach(function(x){ cabCanvi(x.target); }); }) : null;
+function cabCanvi(box){
+  if (!box || !box.isConnected || !box.classList.contains('gm-cv')) return;
+  if (CAB_RO && !box._cab) { box._cab = 1; CAB_RO.observe(box); }
+  var r = document.createElement('span'); r.setAttribute('aria-hidden', 'true'); r.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;white-space:pre;pointer-events:none'; document.body.appendChild(r);
+  box.querySelectorAll('input').forEach(function(x){
+    x.style.fontSize = ''; var lloc = x.clientWidth - 2; if (lloc < 10) return;
+    var s = getComputedStyle(x), base = parseFloat(s.fontSize); ['fontFamily', 'fontWeight', 'fontSize', 'fontStretch', 'fontVariantNumeric', 'letterSpacing'].forEach(function(k){ r.style[k] = s[k]; });
+    r.textContent = x.value || x.placeholder; var w = r.getBoundingClientRect().width; if (w > lloc) x.style.fontSize = Math.max(7, Math.floor(base * lloc / w * 10) / 10) + 'px';
+  });
+  r.remove();
 }
 document.addEventListener('input', function(e){ if (e.target.matches('.gm-cv input')) calculaCanvi(e.target); });
 document.addEventListener('focusin', function(e){ if (e.target.matches('.gm-cv input')) e.target.select(); });
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ document.querySelectorAll('.gm-cv').forEach(cabCanvi); });
 /* les coses que es miren d'un cop d'ull. El color de la icona diu si s'ha de fer res: verd, no; groc, compte; vermell, imprescindible */
 var CARRER = function(esq){ return '<svg class="crr" viewBox="0 0 28 28" aria-hidden="true"><path class="l" d="M4.500 3v22M23.500 3v22"/><path class="d" d="M14 3v4.500M14 11.750v4.500M14 20.500V25"/><rect x="' + (esq ? 6.200 : 15.800) + '" y="8.500" width="6" height="11" rx="2.200"/></svg>'; };
 function gPetits(p){ var cc = p.cc, I = PI_M[cc] || {}, s = salutDe(cc), e = endollDe(cc), em = String(PI_EMC[cc] || I.em || '').split('/').filter(Boolean)[0], ai = piHi(PI_AIG, cc), es = piHi(PI_ESQ, cc);
