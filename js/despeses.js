@@ -99,7 +99,7 @@ function titolFilaD(k, o){
   var nom = esc(titolDe(k, o));
   if (k !== 'transports' || modeDe(o.tipus) !== 'avio') return '<b>' + nom + '</b>';
   var r = o.tornada, linia = function(a, b){
-    return '<span class="dx-sentit"><span>' + esc(a) + '</span> → <span>' + esc(b) + '</span></span>';
+    return '<span class="dx-sentit"><span>' + esc(a) + '</span> →\u00a0<span>' + esc(b) + '</span></span>';
   };
   return '<b class="dx-vol"><span class="dx-noms">' + nom + '</span><span class="dx-rutes" aria-hidden="true">' +
     linia(o.origen, o.desti) + (r && r.activa ? linia(r.origen || o.desti, r.desti || o.origen) : '') + '</span></b>';
