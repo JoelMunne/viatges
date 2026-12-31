@@ -98,13 +98,13 @@ function hotelVerificat(nom,ciutat,adreca){
   if(/^inti bungalows?( gili trawangan)?$/.test(n) && !/\bgili (meno|air)\b/.test(c+' '+a) &&
     (gili.test(c+' '+a) && (!a || /\bikan hiu\b/.test(a) || a.startsWith('gili trawangan')) ||
       /\bikan hiu\b/.test(a) && /\b(83352|lombok|gili)\b/.test(c+' '+a)))
-    return {u:'https://q-xx.bstatic.com/xdata/images/hotel/max1280/848665966.jpg?k=002e91c164406c145d4ef3aed3036ca65025b6afeabb1245ec7ba0878209515f&o=&a=328129',p:'https://www.laterooms.com/en-us/hotel/gili-trawangan/inti-bungalows/',w:'fitxa',a:'Inti Bungalows · LateRooms'};
+    return {u:'https://q-xx.bstatic.com/xdata/images/hotel/max1280/848665966.jpg?k=002e91c164406c145d4ef3aed3036ca65025b6afeabb1245ec7ba0878209515f&o=&a=328129',p:'https://www.laterooms.com/en-us/hotel/gili-trawangan/inti-bungalows/',w:'fitxa',a:'Inti Bungalows · LateRooms',b:'https://www.booking.com/hotel/id/inti-bungalows.html'};
   return hotelOficial(nom,ciutat);
 }
 function hotelOficial(nom,ciutat){
   var c=pla(ciutat).replace(/[^\p{L}\p{N}]+/gu,' ').trim(), n=nomHotelNet(nom,'');
   if (/^ubud( bali)?( indonesia)?$/.test(c) && /^kakul villa suite( ubud)?$/.test(n))
-    return {u:'https://kakulvillasandsuites.com/wp-content/uploads/2026/06/1-kakul-rasa-11062026-1536x1152.webp',p:'https://kakulvillasandsuites.com/',w:'oficial',a:'Kakul Villas & Suites'};
+    return {u:'https://kakulvillasandsuites.com/wp-content/uploads/2026/06/1-kakul-rasa-11062026-1536x1152.webp',p:'https://kakulvillasandsuites.com/',w:'oficial',a:'Kakul Villas & Suites',b:'https://www.booking.com/hotel/id/kakul-villa-ubud.html'};
 }
 function provaHotel(f){
   return new Promise(function(ok){
