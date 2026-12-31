@@ -47,7 +47,7 @@ function filaTipus(s, ic){ var w = s.closest('label'); if (!w || s.dataset.fila 
   s.addEventListener('change', function(){ posa(false); }); posa(); }
 /* un desplegable de persones, amb la cara de qui hi ha triat */
 function caraSelect(s){ var w = s.closest('label'); if (!w || s.dataset.cara) return; s.dataset.cara = 1; w.classList.add('amb-cara'); var i = document.createElement('i'); i.setAttribute('aria-hidden', 'true'); s.insertAdjacentElement('beforebegin', i);
-  var posa = function(){ i.className = 'cara' + (s.value ? '' : ' buida'); i.textContent = s.value ? inicials(s.value) : '?'; }; s.addEventListener('change', posa); posa(); }
+  var posa = function(){ i.className = 'cara' + (s.value ? '' : ' buida'); i.textContent = s.value ? inicials(s.value) : '?'; if (s.value) i.style.setProperty('--pc', colorPers(s.value)); else i.removeAttribute('style'); }; s.addEventListener('change', posa); posa(); }
 /* un import llarg es fa una mica més petit, perquè es vegi sencer */
 function midaImport(i){ if (!i) return; i.style.fontSize = ''; var m = parseFloat(getComputedStyle(i).fontSize) || 38; while (m > 20 && i.scrollWidth > i.clientWidth) { m -= 1.5; i.style.setProperty('font-size', m + 'px', 'important'); } }
 $('#modal').addEventListener('input', function(){ setTimeout(function(){ $$('.fo-tk .tk-q,.fo-tk #g_q').forEach(midaImport); }, 0); });

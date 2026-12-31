@@ -26,11 +26,14 @@ var DW = [['dl', 'Dilluns'], ['dt', 'Dimarts'], ['dc', 'Dimecres'], ['dj', 'Dijo
 function pintarCalendari(){
   var r = rang(), h = '<div class="col col-cal"><div class="bar"><h2>Calendari</h2></div>'; if (!r) return h + '<div class="empty">Encara no hi ha res al viatge. Toca el botó verd per posar-hi el primer trajecte o allotjament.</div></div>';
   var Q = dadesCal(), avui = dn(SV.avui()), ini = r[0] - (wd(r[0]) + 6) % 7, fi = r[1] + (6 - (wd(r[1]) + 6) % 7);
-  if (!CAL_VIST) { CAL_VIST = true; if (avui >= r[0] && avui <= r[1]) CAL_DIA = avui; } if (CAL_DIA != null && (CAL_DIA < r[0] || CAL_DIA > r[1])) CAL_DIA = null;
+  if (!CAL_VIST) { CAL_VIST = true; if (avui >= r[0] && avui <= r[1]) CAL_DIA = avui; } if (CAL_DIA != null && (CAL_DIA < r[0] || CAL_DIA > r[1])) CAL_DIA = null; var lat = CAL_LAT = calLat(); if (lat && CAL_DIA == null) CAL_DIA = avui >= r[0] && avui <= r[1] ? avui : r[0];
   if (!Q.F.length && !Q.T.length && !Object.keys(Q.A).length) h += '<p class="ca-buit">Encara no hi ha res. Toca un dia per començar-lo a omplir.</p>';
-  h += '<div class="ca"><div class="ca-dw" aria-hidden="true">' + DW.map(function(x){ return '<span><i>' + x[0] + '</i><b>' + x[1] + '</b></span>'; }).join('') + '</div>';
-  for (var w = ini; w <= fi; w += 7) h += setmanaCal(w, r, Q, avui) + (CAL_DIA != null && CAL_DIA >= w && CAL_DIA < w + 7 ? calaix(CAL_DIA, Q) : '');
-  return h + '</div></div>'; }
+  h += (lat ? '<div class="ca-2">' : '') + '<div class="ca"><div class="ca-dw" aria-hidden="true">' + DW.map(function(x){ return '<span><i>' + x[0] + '</i><b>' + x[1] + '</b></span>'; }).join('') + '</div>';
+  for (var w = ini; w <= fi; w += 7) h += setmanaCal(w, r, Q, avui) + (!lat && CAL_DIA != null && CAL_DIA >= w && CAL_DIA < w + 7 ? calaix(CAL_DIA, Q) : '');
+  return h + '</div>' + (lat ? '<aside class="ca-l">' + calaix(CAL_DIA, Q) + '</aside></div>' : '') + '</div>'; }
+/* amb prou amplada, el dia que es mira surt al costat, sempre al mateix lloc, i el calendari no es mou. Si no n'hi ha, s'obre sota la seva setmana */
+var CAL_LAT = false;
+function calLat(){ return window.innerWidth >= 1200; }
 
 /* el dibuix de cada mitjà de transport: el mateix al calendari, a l'itinerari, al mapa i als formularis */
 function icTrans(tipus){ return modeDe(tipus) === 'avio' ? ICO_VOLA : icE(tIcon(tipus)); }
@@ -184,12 +187,14 @@ function calaix(n, Q){ Q = Q || dadesCal(); var r = rang(), L = llocDia(n, Q), E
     '<span class="cdr-b">' + bt(-1, 'El dia abans', '‹', n <= r[0]) + bt(1, 'L’endemà', '›', n >= r[1]) + bt('x', 'Tancar', '✕') + '</span></header>' +
     (E.length ? '' : '<p class="cdr-z">Encara no hi ha res aquest dia.</p>') + '<ul>' + E.map(fila).join('') + '</ul><div class="cdr-p"><button type="button" class="chipbtn" data-cnou="' + n + '">＋ Afegir<span> aquest dia</span></button>' + (L.nom && (L.p || L.C.length) ? botoFer(L.p ? L.p.c : L.C[L.C.length - 1], n) : '') + (on ? '<button type="button" class="chipbtn" data-nit="' + on + '">Itinerari<span> →</span></button>' : '') + botoEnvia(n, E, Q) + '</div></section>'; }
 /* obre un dia sota la seva setmana (o el tanca, si ja ho era) sense tornar a pintar el calendari */
-function obreDia(n, cap){ var b = n != null && $('[data-cdia="' + n + '"]'), y = b && b.getBoundingClientRect().top, era = $('.cdr'); if (era) era.remove(); $$('.ca-d.ob').forEach(function(b){ b.classList.remove('ob'); b.setAttribute('aria-expanded', 'false'); }); CAL_DIA = n; if (n == null) return;
+function obreDia(n, cap){ if ($('.ca-l')) { obreDiaLat(n, cap); return; } var b = n != null && $('[data-cdia="' + n + '"]'), y = b && b.getBoundingClientRect().top, era = $('.cdr'); if (era) era.remove(); $$('.ca-d.ob').forEach(function(b){ b.classList.remove('ob'); b.setAttribute('aria-expanded', 'false'); }); CAL_DIA = n; if (n == null) return;
   if (!b) return; var y1 = b.getBoundingClientRect().top; if (Math.abs(y1 - y) > 1) window.scrollBy(0, y1 - y); b.classList.add('ob'); b.setAttribute('aria-expanded', 'true'); b.closest('.ca-s').insertAdjacentHTML('afterend', calaix(n)); posaFotos(); posaTemps();
   var c = $('.cdr'); if (cap) c.style.setProperty('--ve', cap * 18 + 'px,0'); var R = c.getBoundingClientRect(), baix = window.innerHeight - (petita() ? peuBarra() + 76 : 16), dalt = b.closest('.ca-s').getBoundingClientRect().top; if (R.bottom > baix) window.scrollBy({ top: Math.min(R.bottom - baix, dalt - (petita() ? 70 : 12)), behavior: 'smooth' }); }
+function obreDiaLat(n, cap){ if (n == null || n === CAL_DIA) return; $$('.ca-d.ob').forEach(function(b){ b.classList.remove('ob'); b.setAttribute('aria-expanded', 'false'); }); CAL_DIA = n; var b = $('[data-cdia="' + n + '"]'), l = $('.ca-l'); if (b) { b.classList.add('ob'); b.setAttribute('aria-expanded', 'true'); var y = b.closest('.ca-s').getBoundingClientRect(); if (y.top < 70 || y.bottom > window.innerHeight - 12) b.closest('.ca-s').scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  l.innerHTML = calaix(n); l.scrollTop = 0; if (cap) $('.cdr').style.setProperty('--ve', cap * 18 + 'px,0'); posaFotos(); posaTemps(); }
 NOUS_TABS.cal = function(){ return pintarCalendari(); };
 var pintarAbansCal = pintar, CAL_FOTOS = null; pintar = function(){ tancaTemps(); pintarAbansCal.apply(this, arguments); if (TAB === 'cal' && D) { posaFotos(); ajustaCal(); posaTemps(); clearTimeout(CAL_FOTOS); CAL_FOTOS = setTimeout(function(){ var ja = {}; galCerca(rutaIti().filter(function(x){ return x.t === 'parada' && x.llit && !ja[clauFoto(x.c)] && (ja[clauFoto(x.c)] = 1); }).map(function(x){ return { c: x.c, P: puntDe(x.c) }; }), function(){ return TAB === 'cal'; }); }, 1800); } };
-window.addEventListener('resize', function(){ if (TAB === 'cal' && D) ajustaCal(); });
+window.addEventListener('resize', function(){ if (TAB !== 'cal' || !D) return; if (calLat() !== CAL_LAT && !OBERT && $('.ca')) pintar(); else ajustaCal(); });
 /* quan arriben les lletres de debò canvien les amplades: els noms es tornen a encaixar */
 if (document.fonts) { document.fonts.ready.then(function(){ if (TAB === 'cal' && D) ajustaCal(); }); if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function(){ if (TAB === 'cal' && D) ajustaCal(); }); }
 document.addEventListener('click', function(e){ var t = e.target.closest('[data-cdia],[data-cmou],[data-cnou]'), d; if (!t || !D) { if (e.target.closest('#fabbg')) DIA_NOU = null; return; } d = t.dataset;

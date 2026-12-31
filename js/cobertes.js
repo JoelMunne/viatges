@@ -209,10 +209,21 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
 /* ---------- a l'itinerari: la foto de cada allotjament, en petit, sense haver-lo d'obrir ---------- */
 /* la que ja se sap (la que hi ha posat algú del grup o la de l'hotel), o null */
 function fotoHotel(o){ var p = o.portada && o.portada.id, c, F; if (p) return COB_PU[p] ? { u: COB_PU[p] } : null; c = cobDe({ o: o, k: 'A' }); F = c.k && sabuda(c.k); return F && F.length ? F[0] : null; }
+/* si no en té, un tros de mapa amb el punt exacte (si se'n sap l'adreça). Els dibuixa tots un sol mapa que no es veu, d'un en un, i es guarden a l'aparell */
+var MM_K = 'vw-mapets', MM = (function(){ try { return JSON.parse(localStorage.getItem(MM_K) || '{}') || {}; } catch (e) { return {}; } })(), MM_M = null, MM_FI = 0, MM_CUA = Promise.resolve();
+function clauMapet(ll){ return (+ll[0]).toFixed(4) + ',' + (+ll[1]).toFixed(4); }
+function mapetDe(o){ var c = cobDe({ o: o, k: 'A' }), F = c.k && sabuda(c.k); return c.mapa && !(o.portada && o.portada.id) && F && !F.length ? MM[clauMapet(c.mapa)] || '' : ''; }
+function imgMapet(u){ return '<img class="mm" src="' + u + '" alt="" decoding="async">'; }
+function desaMapet(k, u){ MM[k] = u; var K = Object.keys(MM); while (K.length > 16) delete MM[K.shift()]; try { localStorage.setItem(MM_K, JSON.stringify(MM)); } catch (e) { } return u; }
+function dibuixaMapet(ll){ var k = clauMapet(ll); if (MM[k]) return Promise.resolve(MM[k]); return MM_CUA = MM_CUA.catch(function(){}).then(function(){ if (MM[k]) return MM[k]; return Promise.all([carregarMapLibre(), estilMapa()]).then(function(R){ return new Promise(function(ok, ko){ clearTimeout(MM_FI); var t = setTimeout(function(){ ko(new Error('mapa')); }, 15000), op = { center: [ll[1], ll[0]], zoom: 14.6 };
+    if (!MM_M || mapaPerdut(MM_M)) { var e = document.createElement('div'), st = R[1]; e.className = 'mm-dib'; document.body.appendChild(e); st.projection = { type: 'mercator' }; MM_M = new R[0].Map({ container: e, style: st, center: op.center, zoom: op.zoom, interactive: false, attributionControl: false, fadeDuration: 0, pixelRatio: 2, canvasContextAttributes: { preserveDrawingBuffer: true } }); } else MM_M.jumpTo(op);
+    MM_M.once('idle', function(){ clearTimeout(t); try { ok(desaMapet(k, MM_M.getCanvas().toDataURL('image/jpeg', .82))); } catch (x) { ko(x); } }); }); }).then(function(u){ oblidaMapet(9000); return u; }, function(x){ oblidaMapet(0); throw x; }); }); }
+function oblidaMapet(ms){ clearTimeout(MM_FI); MM_FI = setTimeout(function(){ if (!MM_M) return; var e = MM_M.getContainer(); try { MM_M.remove(); } catch (x) { } e.remove(); MM_M = null; }, ms); }
+function posaMapet(e, o){ var c = cobDe({ o: o, k: 'A' }), F = c.k && sabuda(c.k); if (!c.mapa || !F || F.length || o.portada && o.portada.id || !e.closest('.rv') || navigator.onLine === false) return; dibuixaMapet(c.mapa).then(function(u){ if (e.isConnected && !e.classList.contains('ve')) { e.insertAdjacentHTML('afterbegin', imgMapet(u)); e.classList.add('ve', 'mm'); } }, function(){}); }
 function cobPetita(u){ return u.replace(/([/,])h_640\b/, '$1h_400').replace(/([/,])w_1000\b/, '$1w_560').replace(/\/960px-/, '/500px-'); }
 function imgHotel(f){ return '<img src="' + esc(cobPetita(f.u)) + '" data-g="' + esc(f.u) + '" alt="" decoding="async" referrerpolicy="no-referrer">'; }
 /* si en petit no es pot obrir, es prova la gran; si tampoc, hi queda la icona */
-document.addEventListener('error', function(e){ var i = e.target, w = i && i.matches && i.matches('.ho-f img') && i.parentNode; if (!w) return; if (i.dataset.g && i.dataset.g !== i.getAttribute('src')) { i.src = i.dataset.g; return; } i.remove(); w.classList.remove('ve', 'ok', 'nova'); }, true);
+document.addEventListener('error', function(e){ var i = e.target, w = i && i.matches && i.matches('.ho-f img') && i.parentNode; if (!w) return; if (i.dataset.g && i.dataset.g !== i.getAttribute('src')) { i.src = i.dataset.g; return; } i.remove(); w.classList.remove('ve', 'ok', 'nova', 'mm'); }, true);
 /* mentre es baixa hi ha la icona; quan ja es pot veure, la foto apareix i la icona es fa petita */
 document.addEventListener('load', function(e){ var i = e.target, w = i && i.matches && i.matches('.ho-f img') && i.parentNode; if (w && !w.classList.contains('ok')) w.classList.add('ok', 'nova'); }, true);
 var COB_OBS = null, COB_CUA = [], COB_VAN = 0;
@@ -222,7 +233,7 @@ function fotosHotels(){ $$('.ho-f.ve:not(.ok) img').forEach(function(i){ if (i.c
   COB_OBS = new IntersectionObserver(function(E){ E.forEach(function(x){ if (x.isIntersecting) { COB_OBS.unobserve(x.target); COB_CUA.push(x.target); } }); cobCua(); }, { rootMargin: '500px 0px' }); L.forEach(function(e){ COB_OBS.observe(e); }); }
 function cobCua(){ while (COB_VAN < 3 && COB_CUA.length) cobUna(COB_CUA.shift()); }
 function cobUna(e){ var o = e.isConnected && llista('allotjaments').filter(function(x){ return x.id === e.dataset.ho; })[0], p = o && o.portada && o.portada.id; if (!o || o.pla) return; COB_VAN++;
-  (p ? cobPropia(p) : cobFotos(cobDe({ o: o, k: 'A' }))).catch(function(){}).then(function(){ var f = fotoHotel(o), s; if (f && e.isConnected && !e.classList.contains('ve')) { e.insertAdjacentHTML('afterbegin', imgHotel(f)); e.classList.add('ve'); s = e.parentNode.querySelector('.ho-s'); if (s && f.st) s.outerHTML = '<span class="ho-s"' + estrelles(f) + '</span>'; } COB_VAN--; cobCua(); }); }
+  (p ? cobPropia(p) : cobFotos(cobDe({ o: o, k: 'A' }))).catch(function(){}).then(function(){ var f = fotoHotel(o), s; if (f && e.isConnected && !e.classList.contains('ve')) { e.insertAdjacentHTML('afterbegin', imgHotel(f)); e.classList.add('ve'); s = e.parentNode.querySelector('.ho-s'); if (s && f.st) s.outerHTML = '<span class="ho-s"' + estrelles(f) + '</span>'; } else if (!f && e.isConnected) posaMapet(e, o); COB_VAN--; cobCua(); }); }
 
 /* es van buscant de mica en mica, quan no es fa res més: així en obrir una reserva la foto ja se sap */
 var COB_FIL = 0;

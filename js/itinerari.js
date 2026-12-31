@@ -175,8 +175,8 @@ function filaHotel(o, p, avui){
     peu: sol + avisPagament('allotjaments', o), enll: FILA_NUA ? '' : hwHtml(o),
     fets: fet('Reservat a', o.plataforma) + fet('Inclou', inclou(o)) + fet('Núm. reserva', locs(o)) + fet('PIN', (o.reserves || []).map(function(r){ return r.pin; }).filter(Boolean).join(' · ')) + telefon(o.telefon) + fet('Habitacions', habit(o)) + cancelIti(o), arx: arxIti(o), acc: editaIti('A', o, nom) }); }
 /* l'hotel d'una ullada: la seva foto (la busca cobertes.js), com es diu, on és, el que inclou i quants fitxers té. Qui falta per pagar va a sota, i tota la resta en obrir-lo */
-function capHotel(o, nom, sub){ var f = fotoHotel(o), n = (o.arxius || []).length, on = carrer(o), t = nomTipusA(o.tipus), I = inclou(o);
-  return '<span class="ho-f' + (f ? ' ve' : '') + '" data-ho="' + esc(o.id) + '" aria-hidden="true">' + (f ? imgHotel(f) : '') + '<i>' + icE(aIcon(o.tipus)) + '</i>' + (n ? '<em title="' + plural(n, 'fitxer', 'fitxers') + '">' + CLIP + n + '</em>' : '') + '</span><span class="rv-t"><b>' + esc(nom) + '<span class="ho-w"> </span><span class="ho-s"' + estrelles(f) + '</span></b>' + (sub ? '<small class="ho-d">' + sub + '</small>' : '') +
+function capHotel(o, nom, sub){ var f = fotoHotel(o), mm = f ? '' : mapetDe(o), n = (o.arxius || []).length, on = carrer(o), t = nomTipusA(o.tipus), I = inclou(o);
+  return '<span class="ho-f' + (f ? ' ve' : mm ? ' ve mm' : '') + '" data-ho="' + esc(o.id) + '" aria-hidden="true">' + (f ? imgHotel(f) : mm ? imgMapet(mm) : '') + '<i>' + icE(aIcon(o.tipus)) + '</i>' + (n ? '<em title="' + plural(n, 'fitxer', 'fitxers') + '">' + CLIP + n + '</em>' : '') + '</span><span class="rv-t"><b>' + esc(nom) + '<span class="ho-w"> </span><span class="ho-s"' + estrelles(f) + '</span></b>' + (sub ? '<small class="ho-d">' + sub + '</small>' : '') +
     (t && !NOM_ALLO.test(pla(nom)) ? '<small>' + esc(t) + '</small>' : '') + (on ? '<small class="ho-on">' + ico('location_on') + '<span>' + esc(on) + '</span></small>' : '') + (I ? '<small class="ho-i">' + ico(o.esmorzar ? 'local_cafe' : 'local_laundry_service') + '<span>' + esc(I) + '</span></small>' : '') + '</span>'; }
 /* el nom ja diu què és («Villa Ubud Sari», «Hanoi Hostel»): no cal repetir-ho */
 var NOM_ALLO = /\b(hotel|hostel|hostal|alberg|albergue|motel|resort|villas?|homestay|apart\w*|flat|studio|bungalows?|guest ?house|house|casa|lodge|inn|suites?|b&b|bnb|creuer|crucero|cruise|sails?|camping|cabanyes|cabin|riad|ryokan|pensio|pension|parador|palace|retreat|glamping|residences?)\b/;
@@ -197,7 +197,7 @@ function filaPla(o, c, avui){
     fets: g ? '' : fet('Núm. reserva', locs(o)) + fet('Reservat a', o.plataforma) + telefon(o.telefon) + cancelIti(o), arx: arxIti(g || o),
     acc: g ? '<button class="chipbtn" data-desp="' + esc(g.id) + '" aria-label="Editar ' + esc(nom) + '">Editar</button>' : editaIti('X', o, nom) }); }
 function avisDespesa(g){ if (alFinal('despeses', g)) return ''; var f = partsDe('despeses', g).filter(function(p){ return !p.fet && p.q > .004; }).length;
-  return f ? '<button class="pin falta anar" data-andesp="' + esc(g.id) + '">' + (f === 1 ? 'Falta 1' : 'Falten ' + f) + ' per pagar →</button>' : ''; }
+  return f ? botoAnell('data-andesp="' + esc(g.id) + '"', f, gentDe('despeses', g).length) : ''; }
 /* un trajecte entre dues parades: un bitllet. A l'esquerra, quan i d'on se surt; a la dreta, quan i on s'arriba. Si no se'n saben les hores, els llocs */
 /* d'on a on, a quina hora i quant dura; a sota, el text que es passi (surt a l'itinerari i a la fitxa del mapa). Les hores són les de cada lloc: el que dura ja compta el canvi d'hora.
    A la fitxa del mapa (sense text a sota), el logo de la companyia ja és a dalt: al mig hi va l'avió, del color de la línia */
@@ -270,3 +270,15 @@ function omple(p){ var v = function(id, x){ var e = $('#' + id); if (e && x) e.v
   datesBuides(document); }
 /* durant el viatge, la pestanya s'obre pel dia d'avui */
 document.addEventListener('click', function(e){ if (!e.target.closest('.tabs [data-tab="iti"]')) return; setTimeout(function(){ var a = $('.rv .ara'); if (a) a.scrollIntoView({ block: a.classList.contains('rv-p') ? 'start' : 'center' }); }, 30); });
+
+/* =================== LA LÍNIA DELS DIES, PER PAÏSOS ===================
+   Si es passa per més d'un país, la línia de l'esquerra és del color de cadascun i, on s'hi entra, hi ha la bandera. L'anada i la tornada a casa queden grises.
+   Es posa dins de cada fila (i no a partir de les mides): així no es mou quan arriben les fotos */
+var COL_PAIS = ['#D9465F', '#D98A12', '#0C8271', '#3A6BD6', '#8A4FD6', '#C2557F', '#5E8C31'];
+function liniaPaisos(){ var rv = $('.rv'); if (!rv || !window.paisDe || rv.querySelector('.rv-ln')) return; var F = paisosFora(paisosViatge()).map(function(p){ return p.cc; }).filter(function(c, i, A){ return A.indexOf(c) === i; }); if (F.length < 2) return;
+  var N = {}, ara = ''; rutaIti().forEach(function(x){ if (x.t === 'parada') N[x.i] = x.c; }); var tros = function(e, cl, cc){ e.insertAdjacentHTML('afterbegin', '<i class="rv-ln' + cl + '" style="--pl:' + COL_PAIS[F.indexOf(cc) % COL_PAIS.length] + '" aria-hidden="true"></i>'); };
+  Array.prototype.slice.call(rv.children).forEach(function(e){ if (e.classList.contains('rv-prop')) return; if (e.classList.contains('rv-casa')) { ara = ''; return; } var c = e.dataset.p != null ? paisDe(N[e.dataset.p]) : '', nou = c && c !== ara && F.indexOf(c) >= 0, rd;
+    if (!nou) { if (ara) tros(e, '', ara); return; }
+    rd = e.querySelector(':scope > .rd'); var b = '<span class="rv-fl" style="--pl:' + COL_PAIS[F.indexOf(c) % COL_PAIS.length] + '" title="' + esc(nomPais(c)) + '">' + bandera(c) + '</span>';
+    if (rd) rd.insertAdjacentHTML('beforeend', b); else e.insertAdjacentHTML('afterbegin', b); e.classList.add(rd ? 'pl-d' : 'pl-n'); tros(e, ' cap', c); if (ara) tros(e, ' cua', ara); ara = c; }); }
+var pintarAbansPl = pintar; pintar = function(){ var r = pintarAbansPl.apply(this, arguments); if (TAB === 'iti' && D) liniaPaisos(); return r; };
