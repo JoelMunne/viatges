@@ -210,7 +210,7 @@ function filaTram(l, avui){
   // en obrir-lo, només el que no surt ja al bitllet (la companyia, el número i les hores hi són)
   return filaIti({ id: cardId('T', o.id, l.torn), cl: 'k-T m-' + md, n: l.d0, cap: cap, avui: avui === l.d0,
     peu: avisSol('T', o, l.torn) + (l.torn ? '' : avisPagament('transports', o)),
-    fets: (mes > 0 && !l.h1 ? fet('Arriba', fdC(l.d1)) : '') + fetsEscales(l) + fetsMes(o) + fet('Localitzador', locs(o)) + fet('Reservat a', o.plataforma) + fet('Equipatge', o.equipatge) + cancelIti(o), arx: arxIti(o), acc: parella({ k: 'T', o: o, l: l }) + editaIti('T', o, (l.o || '') + ' → ' + (l.de || '')) }); }
+    fets: (mes > 0 && !l.h1 ? fet('Arriba', fdC(l.d1)) : '') + fetsEscales(l) + fetsMes(o) + fet('Localitzador', locs(o)) + (FILA_NUA ? ckHtml(l, 'fet') : '') + fet('Reservat a', o.plataforma) + fet('Equipatge', o.equipatge) + cancelIti(o), arx: arxIti(o), acc: parella({ k: 'T', o: o, l: l }) + editaIti('T', o, (l.o || '') + ' → ' + (l.de || '')) }); }
 
 /* ---------- un lloc: el que s'hi pot fer, tot junt ----------
    Surt tocant la foto (o el nom) d'una parada. Així a la llista no cal repetir els mateixos botons a cada lloc */

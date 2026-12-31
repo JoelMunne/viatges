@@ -76,8 +76,16 @@ var PI_SAL = {
   MY: { m: 'Només a l’interior de la península, a Sabah i a Sarawak.' },
   KH: { m: 'Només en zones rurals i de bosc. A Phnom Penh, Siem Reap i Angkor no n’hi ha.' }
 };
-/* conduir-hi, quan no n'hi ha prou amb el permís internacional */
-var PI_CON2 = { VN: 'El permís espanyol no hi val, ni l’internacional: no hi podeu portar moto legalment i, si hi ha un accident, l’assegurança us ho pot rebutjar.', ID: 'Cal el permís internacional. Per a una moto, ha de dir que en pots portar. Casc sempre i zero alcohol.', MY: 'Cal el permís internacional, amb l’espanyol.', SG: 'Cal el permís internacional, amb l’espanyol.', CN: 'La Xina no accepta el permís internacional.' };
+/* ---------- conduir ----------
+   El permís internacional no és igual a tot arreu: n'hi ha dos, el del conveni de Ginebra (1949) i el de Viena (1968), i cada país reconeix el que va signar. El que fa la DGT és el de Ginebra (ho diu el Ministeri d'Exteriors; per això no val al Vietnam).
+   PI_G49 i PI_V68: qui és a cada conveni (Nacions Unides, desembre del 2026). PI_BIL: on n'hi ha prou amb el permís espanyol, per tractat (DGT; el Japó en té, però demana igualment l'internacional). PI_TSE, la llista de més amunt, és la d'on val a tota la UE, l'EEE, Suïssa i el Regne Unit */
+var PI_G49 = 'AE AL AR AT AU BB BD BE BF BG BH BJ BN BW CA CD CF CG CH CI CL CU CY CZ DK DO DZ EC EE EG ES ET FI FJ FR GB GE GH GR GT HK HR HT HU IE IL IN IR IS IT JM JO JP KG KH KR LA LB LI LK LS LT LU MA MC ME MG ML MO MT MW MX MY NA NE NG NL NO NZ PE PG PH PL PT PY RO RS RU RW SE SG SI SK SL SM SN SY TG TH TN TR TT TW UG US VA VE ZA ZW';
+var PI_V68 = 'AE AL AM AR AT AZ BA BE BG BH BJ BR BS BY CD CF CH CI CL CR CU CV CZ DE DK EC EE FI FR GB GE GH GR GY HN HR HU ID IL IQ IR IT KE KG KR KW KZ LI LR LT LU LV MA MC MD ME MK MM MN MX NE NG NL NO OM PE PH PK PL PT QA RO RS RU SA SC SE SI SK SM SN TH TJ TM TN TR TW UA UY UZ VA VE VN ZA ZW';
+var PI_BIL = 'AD AR BO BR CH CL CO CR DO DZ EC GB GT KR MA MC MK NI NZ PA PE PH PY RS SV TN TR UA UY';
+/* els que no segueixen la norma, segons el Ministeri d'Exteriors. k: no (no s'hi pot conduir), ok (amb el de casa), int (amb l'internacional) */
+var PI_CEX = { CN: { k: 'no' }, ID: { k: 'int' }, MX: { k: 'ok' } };
+/* el que cal saber de més */
+var PI_CON2 = { VN: 'Si hi ha un accident amb una moto, l’assegurança us ho pot rebutjar.', CN: 'Només hi val un permís xinès.', ID: 'Casc sempre i zero alcohol.', US: 'En alguns estats n’hi ha prou amb el de casa: depèn d’on aneu.', JP: 'Hi ha tractat amb Espanya, però demanen igualment l’internacional.', KH: 'També us poden demanar un permís local: pregunteu-ho en llogar.' };
 /* bo de saber */
 var PI_SAB = {
   SG: [['vape_free', 'Ni xiclets ni vapejadors', 'No es poden entrar al país.'], ['gavel', 'Multes de debò', 'Per menjar o beure al metro, llençar papers o fumar on no toca.'], ['medication', 'Medicines', 'A la capsa original i amb la recepta.'], ['subway', 'Metro i bus', 'Es paguen passant la targeta del banc.'], ['receipt_long', 'Propina', 'No cal: molts restaurants ja sumen un 10 % de servei.']],

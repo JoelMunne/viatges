@@ -259,7 +259,7 @@ function dibuixarMapa(){
         if (!g) { var S = [].concat.apply([], C.map(function(x){ return x.L.G; })).sort(function(a, b){ return a.i - b.i; }), noms = []; S.forEach(function(p){ if (noms.indexOf(p.c) < 0) noms.push(p.c); });
           var b = new ml.LngLatBounds(); C.forEach(function(x){ b.extend(x.L.ll); });
           var dorm = noms.filter(function(n){ return llocs[n.toLowerCase()].nits; });
-          var e = punt('grup surt', numsParada(S), noms.length > 2 ? noms[0] + ' i ' + (noms.length - 1) + ' més' : noms.join(' i '), noms.join(', ') + ': toca per separar-los', function(){ haMogut(); m.fitBounds(b, { padding: petita() ? 70 : 130, maxZoom: 14, duration: quiet ? 0 : 800 }); }, (dorm.length ? dorm : noms).slice(0, 3));
+          var e = punt('grup surt' + (S.some(function(p){ return p.avui; }) ? ' avui' : ''), numsParada(S), noms.length > 2 ? noms[0] + ' i ' + (noms.length - 1) + ' més' : noms.join(' i '), noms.join(', ') + ': toca per separar-los', function(){ haMogut(); m.fitBounds(b, { padding: petita() ? 70 : 130, maxZoom: 14, duration: quiet ? 0 : 800 }); }, (dorm.length ? dorm : noms).slice(0, 3));
           e.style.setProperty('--i', S[0].i); g = { el: e, c: b.getCenter(), mk: marca(e, b.getCenter()) }; nouG = true; }
         G1[id] = g; g.el.classList.toggle('vist', !!V); var q = m.project(g.c); vis.push({ el: g.el, x: q.x, y: q.y, w: g.el.offsetWidth, h: g.el.offsetHeight, pr: 1e3 }); });
       Object.keys(grups).forEach(function(id){ if (!G1[id]) grups[id].mk.remove(); }); grups = G1; if (nouG) posaCercles();

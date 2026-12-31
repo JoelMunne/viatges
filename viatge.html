@@ -2487,15 +2487,26 @@ i.ag-m{background:#EDF1F6;box-shadow:0 0 0 4px #fff;color:#43516B}
 .hp-ara{font-size:15px!important}.hp-ara b{font-weight:700}
 /* el mapa de cada país, damunt de la foto */
 .hp-a{position:relative}.hp-a>.tj-dalt,.hp-a>.hp-n{position:relative;z-index:1}.hp-a>.hp-n{pointer-events:none}.hp-n .tj-n{pointer-events:auto}.hp-n p{width:fit-content}
-.hp-m{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .7s}.hp-m.hi{opacity:1}.hp-m canvas,.hp-m svg{position:absolute;inset:0;width:100%;height:100%}
-.hp-m path{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1;filter:drop-shadow(0 1px 3px rgba(8,14,30,.55))}.hp-m.hi path{animation:hm-linia 1.1s .25s ease-out backwards}@keyframes hm-linia{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-.hp-m circle{fill:#FFB648;stroke:#fff;stroke-width:1.6;opacity:0}
+.hp-m{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .7s}.hp-m.hi{opacity:1}.hp-m canvas{position:absolute;inset:0;width:100%;height:100%}
 .hm-p{position:absolute;width:0;height:0;margin:0;padding:0;border:0;background:none;color:#fff;font:inherit;text-align:left;pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}span.hm-p{pointer-events:none}
 .hm-p::before{content:'';position:absolute;inset:-19px}
 .hm-p i{position:absolute;left:-5.5px;top:-5.5px;width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 1px 5px rgba(8,14,30,.6);transition:transform .35s cubic-bezier(.3,1.5,.5,1),background .3s,box-shadow .3s}
 .hm-p.hm-ara i{background:var(--mango);transform:scale(1.35);box-shadow:0 0 0 2px #fff,0 2px 8px rgba(8,14,30,.6)}.hm-p.hm-ara{z-index:2}
 .hm-t{position:absolute;left:0;top:0;display:flex;align-items:baseline;gap:5px;white-space:nowrap;line-height:1.25;text-shadow:0 0 2px rgba(8,14,30,.75),0 1px 9px rgba(8,14,30,.85);transition:opacity .3s}.hm-t b{font-weight:600;font-size:13px}.hm-p .hm-t small{display:none;color:#fff;font-size:12.5px;font-weight:500}.hm-p.hm-ara .hm-t b{font-weight:700;font-size:15px}.hm-p.hm-ara .hm-t small{display:inline}.hm-p.sense .hm-t{opacity:0;pointer-events:none}
 .hm-p:focus-visible{outline:none}.hm-p:focus-visible i{outline:2.5px solid #fff;outline-offset:4px}
+.crn{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:2.300;stroke-linecap:round}.crn circle,.crn .p{fill:#fff;stroke:none}
+.gp.lla b{font-size:13px;letter-spacing:-.02em}
+@container tj (max-width:470px){.gp.lla{gap:6px;padding:6px 4px 6px 7px}.gp.lla i{width:26px;height:26px;border-radius:9px}.gp.lla .crn{width:18px;height:18px}.gp.lla b{font-size:11.8px;letter-spacing:-.03em}}@container tj (max-width:372px){.gp.lla{gap:5px;padding-left:6px}.gp.lla i{width:24px;height:24px}.gp.lla b{font-size:11px}}
+.ck-b{position:relative;display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:99px;background:#EAF4F1;color:#0A6B5E;font:600 13px/1 var(--body);text-decoration:none;white-space:nowrap}.ck-b::after{content:'';position:absolute;inset:-7px -4px}.ck-b .ico-fora{width:10px;height:10px;color:inherit;opacity:.75}@media (hover:hover){.ck-b:hover{background:#D9ECE6}}.ck-b:focus-visible,.ck-w:focus-visible{outline:2.5px solid var(--jade);outline-offset:2px}
+.rv>.rv-f>.rv-top>.ck-b{position:absolute;z-index:1;right:40px;bottom:7px}@media (min-width:700px){.rv>.rv-f>.rv-top>.ck-b{bottom:8px}}.rv>.rv-f>.rv-top:has(>.rv-cap>.rv-clip)>.ck-b{right:66px}.rv>.rv-f>.rv-top:has(>.ck-b)>.rv-cap .bv-s{padding-right:128px}.rv>.rv-f>.rv-top:has(>.ck-b):has(>.rv-cap>.rv-clip)>.rv-cap .bv-s{padding-right:154px}
+.rv-peu:has(>.ck-b){width:auto;pointer-events:none}.rv-peu:has(>.ck-b)>*{pointer-events:auto}.rv-peu>.ck-b{margin-left:auto}
+.ck-f>span{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.ck-w{display:inline-flex;align-items:center;gap:5px;color:#0A6B5E;font-weight:600;text-decoration:underline;text-decoration-color:rgba(14,140,122,.35);text-underline-offset:3px}.ck-w .ico-fora{width:11px;height:11px;color:inherit}
+/* conduir: si es pot, amb quin carnet, i de quin conveni és */
+.cnd{display:flex;align-items:center;gap:13px;margin:0 0 12px}.cnd>i{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:16px;background:var(--gc,#5E6B7E)}.cnd .crn{width:31px;height:31px}.cnd.r0{--gc:linear-gradient(150deg,#34BE9B,#0E8C7A)}.cnd.r1{--gc:linear-gradient(150deg,#F8B648,#E07F14)}.cnd.r2{--gc:linear-gradient(150deg,#F2697F,#CE2C4C)}.cnd.r3{--gc:linear-gradient(150deg,#7DA0F4,#3F66CC)}
+.cnd b{display:block;font:700 18px/1.22 var(--display);letter-spacing:-.012em}.cnd small{display:block;margin-top:3px;font-size:14.5px;line-height:1.35;color:var(--muted)}
+.cnd-v{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}.cnd-c{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:13px 8px 12px;border-radius:17px;background:#fff;box-shadow:inset 0 0 0 1px var(--line);text-align:center}.cnd-c .flag{width:28px;height:28px}.cnd-c small{margin:2px 0 1px;font-size:13px;color:var(--muted)}.cnd-c b{font:700 15.5px/1.3 var(--display)}.cnd-c b i{margin-left:5px;font:600 13px/1 var(--body);font-style:normal;color:var(--muted)}
+.cnd-v>em{position:absolute;z-index:1;left:50%;top:50%;display:grid;place-items:center;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid #F4F7F4;background:#0E8C7A;color:#fff;font:800 15px/1 var(--body);font-style:normal}.cnd-v>em.ko{background:#C8364F}.cnd-v>em.du{background:#3F66CC}
+.cnd-s .crr{flex:none;width:22px;height:22px;padding:2px;border-radius:7px;background:#5E6B7E}
 /* els ginys */
 .hp-w{display:grid;gap:8px;min-width:0;padding:0 11px 11px}
 .g-a{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}.g-b{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.g-b>.g:first-child:nth-last-child(3n+2){grid-column:span 2}.g-b>.g:first-child:nth-last-child(3n+1){grid-column:1/-1}.g-c{display:grid;gap:8px}
@@ -3673,11 +3684,11 @@ function eliminarJa(){
 </script>
 <script src="js/passos.js?v=1798480737"></script>
 <script src="js/app-viatge.js?v=dia-20261229"></script>
-<script src="js/extres.js?v=1798730301"></script>
+<script src="js/extres.js?v=1798739650"></script>
 <script src="js/llocs.js?v=1798480737"></script>
 <script src="js/diners.js?v=1798730301"></script>
 <script src="js/fotos.js?v=1798480737"></script>
-<script src="js/itinerari.js?v=1798732035"></script>
+<script src="js/itinerari.js?v=1798739650"></script>
 <script src="js/idees.js?v=1798480737"></script>
 <script src="js/calendari.js?v=1798480737"></script>
 <script src="js/formes.js?v=vols-20261228"></script>
@@ -3700,17 +3711,18 @@ function eliminarJa(){
 <script src="js/ajustos.js?v=1798480737"></script>
 <script src="js/cobertes.js?v=1798733705"></script>
 <script src="js/hotelweb.js?v=1798737031"></script>
+<script src="js/checkin.js?v=1798739650"></script>
 <script src="js/despeses.js?v=1798736548"></script>
-<script src="js/resum.js?v=1798735794"></script>
+<script src="js/resum.js?v=1798739650"></script>
 <script src="js/globus.js?v=1798480737"></script>
-<script src="js/pais.js?v=1798735794"></script>
+<script src="js/pais.js?v=1798739650"></script>
 <script src="js/seguretat.js?v=1798730301"></script>
 <script src="js/targetes.js?v=1798730301"></script>
 <script src="js/omplir.js?v=enganxa-20261228"></script>
-<script src="js/avui.js?v=1798730301"></script>
+<script src="js/avui.js?v=1798739650"></script>
 <script src="js/galeria.js?v=1798732035"></script>
 <script src="js/camins.js?v=1798480737"></script>
-<script src="js/mapa.js?v=1798732035"></script>
+<script src="js/mapa.js?v=1798739650"></script>
 <script src="js/pell.js?v=1798732035"></script>
 </body>
 </html>
