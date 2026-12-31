@@ -72,6 +72,7 @@ SERV.webDespesa = function(o){
         if (o.pagador !== v.pagador) throw new Error(jaPagat.join(', ') + ha + v.pagador + '. Per canviar qui ho ha pagat, el propietari del viatge ha de desfer abans aquests pagaments.');
         var treu = jaPagat.filter(function(m){ return entre.indexOf(m) < 0; });
         if (treu.length) throw new Error('No es pot treure ' + treu.join(', ') + ': ja ha pagat la seva part. El propietari del viatge ha de desfer abans el pagament.'); }
+      if (v) SV.tancat(S, 'despeses', v, Object.assign({}, o, { quant: q, moneda: mon, canvi: canvi, entre: entre, parts: parts }));
       var trets = [], arxius = ((v && v.arxius) || []).filter(function(a){ if (treureF.indexOf(a.id) >= 0) { trets.push(a); return false; } return true; }).concat(pujats);
       var nou = { tipus: tipus, data: /^\d{4}-\d{2}-\d{2}$/.test(o.data || '') ? o.data : SV.avui(), concepte: String(o.concepte || '').trim().slice(0, 120),
         categoria: subsG(S).some(function(c){ return c.sub === o.categoria; }) ? o.categoria : (subsG(S)[0] || {}).sub || 'altres', ciutat: String(o.ciutat || '').trim().slice(0, 80),
@@ -159,7 +160,7 @@ function transferencies(b){
 function costPersones(){ var R = {};
   membres().forEach(function(m){ R[m] = { cats: {}, total: 0 }; });
   var suma = function(m, k, v){ if (!R[m] || !v) return; R[m].cats[k] = (R[m].cats[k] || 0) + v; R[m].total += v; };
-  KS_RES.forEach(function(k){ comptables(k).forEach(function(o){ (o.reserves || []).forEach(function(r){ var q = quota(o, r); partics(r).forEach(function(m){ suma(m, k === 'activitats' ? 'entrades' : k, q); }); }); }); });
+  KS_RES.forEach(function(k){ comptables(k).forEach(function(o){ var X = repart(o), kk = k === 'activitats' ? 'entrades' : k; (o.reserves || []).forEach(function(r, i){ partics(r).forEach(function(m){ suma(m, kk, X.cost(i, m)); }); }); Object.keys(X.resta).forEach(function(m){ if (Math.abs(X.resta[m]) > .004) suma(m, kk, X.resta[m]); }); }); });
   despesesDia().forEach(function(g){ var c = subDe(g); (g.entre || []).forEach(function(m){ suma(m, c.sub, partEur(g, m)); }); });
   return R; }
 /* el compte de cada persona: el que li costa, el que ha posat fins ara i el saldo (+ li han de tornar · − ha de pagar) */
@@ -193,7 +194,7 @@ function plural(n, un, mes){ return n + ' ' + (n === 1 ? un : mes); }
 function iY(L){ return L.length < 2 ? L.join('') : L.slice(0, -1).join(', ') + ' i ' + L[L.length - 1]; }
 
 /* la part d'una persona en una despesa o una reserva · el que n'ha avançat */
-function partDe(k, o, m){ return k === 'despeses' ? partEur(o, m) : (o.reserves || []).reduce(function(a, r){ return a + (partics(r).indexOf(m) >= 0 ? quota(o, r) : 0); }, 0); }
+function partDe(k, o, m){ return k === 'despeses' ? partEur(o, m) : (o.reserves || []).reduce(function(a, r){ return a + quotaDe(o, r, m); }, 0); }
 function avancat(k, o, m){ return k === 'despeses' ? o.pagador === m ? +o.eur || 0 : 0 : (o.reserves || []).reduce(function(a, r){ return a + (r.pagador === m ? num(r.preu) : 0); }, 0); }
 
 var CARA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.3" r="3.8"/><path d="M4.7 19.8c.8-3.7 3.7-5.6 7.3-5.6s6.5 1.9 7.3 5.6"/></svg>';
@@ -325,7 +326,7 @@ function despesaDies(qui){
   var r = rang(), nM = membres().length || 1; if (!r) return [];
   var D2 = {}, abans = { n: null, lab: 'Abans', v: {}, tot: 0 }, despres = { n: null, lab: 'Després', v: {}, tot: 0 }; for (var n = r[0]; n <= r[1]; n++) D2[n] = { n: n, v: {}, tot: 0 };
   var suma = function(n, t, q){ if (!(q > 0)) return; var d = D2[n] || (n != null && n > r[1] ? despres : abans); d.v[t] = (d.v[t] || 0) + q; d.tot += q; };
-  var part = function(o){ return qui ? (o.reserves || []).reduce(function(a, x){ return a + (partics(x).indexOf(qui) >= 0 ? quota(o, x) : 0); }, 0) : totalItem(o) / nM; };
+  var part = function(o){ return qui ? (o.reserves || []).reduce(function(a, x){ return a + quotaDe(o, x, qui); }, 0) : totalItem(o) / nM; };
   llista('allotjaments').forEach(function(o){ var e = dn(o.entrada), x = dn(o.sortida); if (e == null || x == null || x <= e) return; var q = part(o) / (x - e); for (var n = e; n < x; n++) suma(n, 'allotjaments', q); });
   llista('transports').forEach(function(o){ suma(dn(o.dataSortida), 'transports', part(o)); });
   llista('activitats').forEach(function(o){ suma(dn(o.data), 'entrades', part(o)); });

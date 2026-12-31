@@ -18,13 +18,21 @@ var SV = {
   item: function(S, k, id){ if (!SV.pref[k]) throw new Error('Tipus incorrecte.'); var o = (S[k] || []).filter(function(x){ return x.id === id; })[0]; if (!o) throw new Error('Aquesta reserva ja no existeix. Torna a carregar la pàgina.'); return o; },
   partics: function(S, r){ var e = r.estats || {}; return (S.config.membres || []).filter(function(m){ return e[m] && e[m] !== 'no'; }); },
   total: function(o){ return (o.reserves || []).reduce(function(a, r){ return a + (parseFloat(r.preu) || 0); }, 0); },
-  diferencia: function(S, o){
-    if ((o.reserves || []).length < 2 || !(typeof o.igual === 'boolean' ? o.igual : opcS(S, 'mitjana'))) return null; var u = {};
-    o.reserves.forEach(function(r){ SV.partics(S, r).forEach(function(m){ u[m] = 1; }); });
-    var n = Object.keys(u).length; if (!n) return null; var q = SV.total(o) / n, mes = null, menys = null;
-    o.reserves.forEach(function(r){ var x = q * SV.partics(S, r).length - (parseFloat(r.preu) || 0); if (x > .005 && (!mes || x > mes.x)) mes = { r: r, x: x }; if (x < -.005 && (!menys || x < menys.x)) menys = { r: r, x: x }; });
-    if (!mes || !menys || !mes.r.pagador || !menys.r.pagador || mes.r.pagador === menys.r.pagador) return null;
-    return { de: mes.r.pagador, a: menys.r.pagador, q: Math.min(mes.x, -menys.x) }; },
+  /* com es reparteix una reserva. Si el preu no es divideix exacte, el cèntim va a favor de qui la va pagar: els altres paguen cap amunt (de 100 € entre tres, 33,34) i a ell li queda la resta (33,32).
+       q: el que paga cadascú dels altres, a cada reserva · cost(i, m): el que li costa a «m» la reserva «i» · resta: { nom: els cèntims que li sobren a qui la va pagar però no hi va } · dif: { de, a, q }, el que un pagador ha de tornar a l'altre
+     Amb dues reserves a preus diferents i «costa igual a tothom», tots paguen el mateix i els pagadors es reparteixen el que queda. Mentre no se sap qui ho ha pagat, no s'arrodoneix res */
+  amunt: function(S, q){ var u = MDA.sencera(monedaBase(S)) ? 1 : 100; return Math.ceil(q * u - 1e-4) / u; },
+  repart: function(S, o, num){ num = num || function(v){ return parseFloat(v) || 0; }; var L = o.reserves || [], P = L.map(function(r){ return SV.partics(S, r); }), pr = L.map(function(r){ return num(r.preu); }), X = { q: [], resta: {}, dif: null }, hi = function(i, m){ return P[i].indexOf(m) >= 0; };
+    if (!(L.length > 1 && (typeof o.igual === 'boolean' ? o.igual : opcS(S, 'mitjana')))) { var seva = []; X.cost = function(i, m){ return !hi(i, m) ? 0 : L[i].pagador === m ? seva[i] : X.q[i]; };
+      L.forEach(function(r, i){ var n = P[i].length, q = n ? pr[i] / n : 0, g = r.pagador; if (g && n) q = SV.amunt(S, q); X.q.push(q); seva.push(pr[i] - q * (n - 1)); if (g && n && !hi(i, g)) X.resta[g] = (X.resta[g] || 0) + pr[i] - q * n; }); return X; }
+    var u = {}, T = pr.reduce(function(a, x){ return a + x; }, 0), G = [], coix = false; P.forEach(function(A){ A.forEach(function(m){ u[m] = 1; }); }); L.forEach(function(r, i){ if (r.pagador) { if (G.indexOf(r.pagador) < 0) G.push(r.pagador); } else if (pr[i] > 0) coix = true; });
+    var N = Object.keys(u).length, q = N ? T / N : 0, H = G.filter(function(g){ return u[g]; }), propi = {}, c = MDA.sencera(monedaBase(S)) ? 1 : 100;
+    var entre = function(A, v, on){ var b = Math.floor(v / A.length * c + 1e-4) / c, r = v - b * A.length; A.forEach(function(g){ var x = Math.min(r, 1 / c); if (x < 1e-6) x = 0; on[g] = b + x; r -= x; }); };   // el que queda, en cèntims sencers
+    if (N && !coix && G.length) { q = SV.amunt(S, q); if (H.length) entre(H, T - q * (N - H.length), propi); else entre(G, T - q * N, X.resta); }
+    L.forEach(function(){ X.q.push(q); }); X.cost = function(i, m){ return !hi(i, m) ? 0 : m in propi ? propi[m] : q; }; if (!N) return X;
+    var mes = null, menys = null; G.forEach(function(g){ var x = (u[g] ? g in propi ? propi[g] : q : 0) + (X.resta[g] || 0); L.forEach(function(r, i){ if (r.pagador === g) x += q * (P[i].length - (hi(i, g) ? 1 : 0)) - pr[i]; else if (hi(i, g) && r.pagador) x -= q; }); if (x > .005 && (!mes || x > mes.x)) mes = { g: g, x: x }; if (x < -.005 && (!menys || x < menys.x)) menys = { g: g, x: x }; });
+    if (mes && menys) X.dif = { de: mes.g, a: menys.g, q: Math.min(mes.x, -menys.x) }; return X; },
+  diferencia: function(S, o){ return SV.repart(S, o).dif; },
   /* es canvia la moneda del viatge: tot el que hi ha apuntat es passa a la nova. f = quants de la nova fan 1 de la vella. Una despesa conserva l'import i la moneda en què es va pagar */
   canviaMoneda: function(S, vella, nova, f){ var z = MDA.sencera(nova), r = function(v){ v = parseFloat(v); return isNaN(v) ? v : z ? Math.round(v * f) : Math.round(v * f * 100) / 100; };
     ['transports', 'allotjaments', 'activitats'].forEach(function(k){ (S[k] || []).forEach(function(o){ (o.reserves || []).forEach(function(x){ if (x.preu) x.preu = r(x.preu); }); ['est', 'preu'].forEach(function(c){ if (typeof o[c] === 'number' && o[c]) o[c] = r(o[c]); });
@@ -108,6 +116,7 @@ var SERV = {
         RV.forEach(function(rv, vi){ if (usats[vi]) return; var jaP = hanPagat(rv);
           if (jaP.length && !admin) throw new Error(diu(jaP) + rv.pagador + '. Només el propietari del viatge pot treure aquesta reserva.');
           fora = fora.concat(SV.arxiusItem({ reserves: [rv] })); });
+        SV.tancat(S, k, vell, o);   // amb un pagament confirmat, el preu, les nits i qui hi va (js/cadenat.js)
         if (vell) { nou.saldada = vell.saldada; nou.difComp = vell.difComp; }
         if (nou.reserves.length < 2) { if (nou.difComp) fora.push(nou.difComp.id); delete nou.difComp; delete nou.saldada; delete nou.igual; }
         if (vell) L[L.indexOf(vell)] = nou; else L.push(nou);
@@ -184,6 +193,7 @@ var SERV = {
       if (nc.opcions) { var op = {}; ['calComprovant', 'dataPag', 'mitjana', 'nomesCreador'].forEach(function(k){ if (k in nc.opcions) op[k] = !!nc.opcions[k]; });
         if (nc.opcions.moneda && MDA.codi(nc.opcions.moneda) !== monedaBase(S)) { if (nc.canvi > 0) SV.canviaMoneda(S, monedaBase(S), MDA.codi(nc.opcions.moneda), nc.canvi); op.moneda = MDA.codi(nc.opcions.moneda); }
         c.opcions = Object.assign(c.opcions || {}, op); }
+      if (nc.clauVols != null) { var kv = String(nc.clauVols).trim(); if (kv && !/^[\w-]{20,120}$/.test(kv)) throw new Error('Aquesta clau no és correcta.'); if (kv) c.clauVols = kv; else delete c.clauVols; }   // per saber com van els vols (js/estatvol.js)
       if (nc.plataformes) c.plataformes = nc.plataformes.map(function(x){ return String(x).trim(); }).filter(Boolean);
       if (nc.colors) { c.colors = Object.assign(c.colors || {}, nc.colors); c.colorsUsats = c.colorsUsats || [];
         Object.keys(nc.colors).forEach(function(k){ if (c.colorsUsats.indexOf(nc.colors[k]) < 0) c.colorsUsats.push(nc.colors[k]); }); }

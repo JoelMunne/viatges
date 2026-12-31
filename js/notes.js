@@ -5,6 +5,8 @@
    Tothom en pot afegir i editar. Eliminar una nota o treure una fitxa només ho pot fer el propietari: el botó hi és per a tothom i, a qui no ho és, li demana que hi entri. */
 
 /* =================== «servidor» =================== */
+/* fixada: es queda a dalt de tot, encara que després se'n canviïn d'altres */
+SERV.webFixaNota = function(id, on){ return VIATGE.canviar(function(S){ var n = elementG(S, 'notes', id); if (on) n.fixada = 1; else delete n.fixada; }).then(function(){ return SV.copia(VIATGE.estat); }); };
 SERV.webNota = function(o){
   var nous = o.fitxersNous || [], treure = o.treure || [];
   return Promise.all(nous.map(function(f){ return VIATGE.pujar(f).then(function(fid){ return { id: fid, nom: f.nom, mime: f.mime }; }); })).then(function(pujats){
@@ -15,6 +17,7 @@ SERV.webNota = function(o){
       var v = o.id ? elementG(S, 'notes', o.id) : null, ic = o.icona === undefined ? (v || {}).icona : o.icona;
       var trets = [], arx = ((v && v.arxius) || []).filter(function(a){ if (treure.indexOf(a.id) >= 0) { trets.push(a); return false; } return true; }).concat(pujats);
       var nou = { id: v ? v.id : nouIdG(S, 'notes', 'N'), titol: titol, text: text, arxius: arx, creat: v ? v.creat : new Date().toISOString(), actualitzat: new Date().toISOString() };
+      if (v && v.fixada) nou.fixada = 1;
       if (ic && NI_M[ic]) nou.icona = ic;   // només si algú n'ha triat una: si no, surt sola
       if (v) L[L.indexOf(v)] = nou; else L.push(nou);
       trets.forEach(function(a){ fora = fora.concat(SV.guarda(S, 'fitxer', a, { k: 'notes', id: nou.id, nom: titol })); });
@@ -137,7 +140,7 @@ function notesFora(){ return (D.config || {}).notesFora || []; }
 function ideesNotes(){ var fora = notesFora(); return potEditar() ? NOTES_IDEES.filter(function(x){ return fora.indexOf(x[5]) < 0; }) : []; }
 function ideaNota(i){ return NOTES_IDEES.filter(function(x){ return x[5] === i; })[0]; }
 function pintarNotes(){
-  var N = llista('notes').slice().sort(function(a, b){ return (b.actualitzat || '').localeCompare(a.actualitzat || ''); }), G = fitxesGuia(), I = N.length ? [] : ideesNotes(), h = '<div class="bar"><h2>Notes i documents</h2></div>'; if (G.length) guiaCarrega().catch(function(){ }); else carregaIcNotes();
+  var N = llista('notes').slice().sort(function(a, b){ return (b.fixada || 0) - (a.fixada || 0) || (b.actualitzat || '').localeCompare(a.actualitzat || ''); }), G = fitxesGuia(), I = N.length ? [] : ideesNotes(), h = '<div class="bar"><h2>Notes i documents</h2></div>'; if (G.length) guiaCarrega().catch(function(){ }); else carregaIcNotes();
   if (G.length) setTimeout(omplePorta, 0);   // es va baixant mentre es mira la pestanya: així, en tocar una fitxa, ja hi és
   var guia = G.length ? '<section class="gu"><h3 class="no-h">Per al vostre viatge<span class="gu-b" aria-hidden="true">' + paisosGuia().slice(0, 7).map(function(p){ return bandera(p.cc); }).join('') + '</span></h3><div class="gu-t" style="--n:' + G.length + '">' + G.map(function(g){ return '<button type="button" class="gu-' + g.id + '" data-guia="' + g.id + '" style="--c:' + g.c + '" aria-haspopup="dialog"><span class="gv-n"><i aria-hidden="true">' + ico(g.ic) + '</i><b>' + g.t + '</b></span><span class="gu-v" data-guv="' + g.id + '">' + portaGuia(g.id) + '</span></button>'; }).join('') + '</div></section>' : '', nostres = '';
   if (N.length) nostres = (G.length ? '<h3 class="no-h">Les vostres notes</h3>' : '') + '<div class="notes">' + N.map(targetaNota).join('') + '</div>';
@@ -158,8 +161,11 @@ function portaGuia(id){ var P = paisosGuia(), fila = function(ic, t, d){ return 
   if (id === 'tastar') { var T = P.map(function(p){ return (GU_TAS[p.cc] || []).filter(function(x){ return x[2]; }); }), D1 = [], i = 0; while (D1.length < 4 && i < 6) { T.forEach(function(x){ if (x[i] && D1.length < 4) D1.push(x[i]); }); i++; } return D1.map(function(x){ return '<span class="gu-fo" data-plat="' + esc(x[2]) + '" title="' + esc(x[0]) + '">' + ico('restaurant') + '</span>'; }).join(''); }
   return ''; }
 function omplePorta(){ if (TAB !== 'notes') return; var posa = function(){ $$('[data-guv]').forEach(function(e){ var h = portaGuia(e.dataset.guv); if (h && e.innerHTML !== h && !e.querySelector('img')) { e.innerHTML = h; e.classList.add('nou'); } }); fotosPlats($('.gu-t'), true); }; guiaCarrega().then(posa, function(){}); }
+/* es veu a l'instant i es desa darrere; si no s'ha pogut desar, torna on era */
+function fixaNota(id){ var n = llista('notes').filter(function(x){ return x.id === id; })[0], on = n && !n.fixada, posa = function(v){ var x = llista('notes').filter(function(y){ return y.id === id; })[0]; if (!x) return; if (v) x.fixada = 1; else delete x.fixada; if (TAB === 'notes' && !OBERT) { repinta(); var b = $('[data-nfixa="' + id + '"]'); if (b) b.focus({ preventScroll: true }); } }; if (!n) return;
+  posa(on); toast(on ? 'Fixada a dalt' : 'Ja no està fixada'); call('webFixaNota', id, on).then(function(d){ D = d; VER = JSON.stringify(d); }, function(e){ posa(!on); toast(e.message); }); }
 function targetaNota(n){ var F = n.arxius || [];
-  return '<article class="nota"><header>' + icNota(n) + '<span><h3>' + esc(n.titol || 'Nota') + '</h3><small>' + esc(fdC(dn((n.actualitzat || '').slice(0, 10)))) + '</small></span><button class="no-ed" data-nedit="' + esc(n.id) + '" title="Editar la nota" aria-label="Editar «' + esc(n.titol || 'Nota') + '»">' + ICO_LLAPIS + '</button></header>' +
+  return '<article class="nota' + (n.fixada ? ' fix' : '') + '"><header>' + icNota(n) + '<span><h3>' + esc(n.titol || 'Nota') + '</h3><small>' + esc(fdC(dn((n.actualitzat || '').slice(0, 10)))) + '</small></span><button type="button" class="no-ed no-fx" data-nfixa="' + esc(n.id) + '" aria-pressed="' + !!n.fixada + '" title="' + (n.fixada ? 'Treure-la de dalt' : 'Fixar-la a dalt') + '" aria-label="Fixar a dalt «' + esc(n.titol || 'Nota') + '»">' + ico(n.fixada ? 'keep' : 'keep_line') + '</button><button class="no-ed" data-nedit="' + esc(n.id) + '" title="Editar la nota" aria-label="Editar «' + esc(n.titol || 'Nota') + '»">' + ICO_LLAPIS + '</button></header>' +
     (n.text ? '<div class="n-text">' + ambTelefons(enllacos(n.text)) + '</div>' : '') +
     (F.length ? '<div class="no-fs">' + F.map(function(a){ return '<button class="no-ar" data-fitxer="' + esc(a.id) + '" title="' + esc(a.nom) + '"><i aria-hidden="true">' + ico(/\.(jpe?g|png|gif|webp|heic)$/i.test(a.nom) ? 'image' : 'description') + '</i><span>' + esc(String(a.nom).replace(/\.\w{2,4}$/, '')) + '</span>' + CHEV + '</button>'; }).join('') + '</div>' : '') + '</article>'; }
 
@@ -282,8 +288,9 @@ function reservesCodis(){ var L = []; ['transports', 'allotjaments', 'activitats
 function treuFitxa(i, nom){ if (nomesPropietari(nom || 'Treure la fitxa', function(){ tancar(); treuFitxa(i, nom); })) return;
   var fes = function(){ if (OBERT) tancar(); call('webTreuFitxa', i).then(function(d){ D = d; VER = JSON.stringify(d); if (TAB === 'notes' && !OBERT) repinta(); }, function(){}); }, g = GUIA.filter(function(x){ return x.id === i; })[0];
   if (g) confirmar('Eliminar «' + g.t + '» per a tot el grup? La podràs tornar a posar des d’aquí mateix.', 'Eliminar', fes); else fes(); }
-document.addEventListener('click', function(ev){ var t = ev.target.closest && ev.target.closest('[data-nedit],[data-notai],[data-notra],[data-guia],[data-guiacc],[data-guiatr],[data-guiava],[data-guiap]'); if (!t || !D) return; var d = t.dataset, n, s;
+document.addEventListener('click', function(ev){ var t = ev.target.closest && ev.target.closest('[data-nedit],[data-nfixa],[data-notai],[data-notra],[data-guia],[data-guiacc],[data-guiatr],[data-guiava],[data-guiap]'); if (!t || !D) return; var d = t.dataset, n, s;
   if (d.guia) obreGuia(d.guia);
+  else if (d.nfixa) fixaNota(d.nfixa);
   else if (d.guiava) { n = d.guiava.split('|'); tancar(); anarPestanya('notes'); obreGuia(n[1] || 'emerg', n[0]); }
   else if (d.guiacc) { GU_CC = d.guiacc; pintaGuia(); s = $('.sheet.gu-f'); if (s) (s.querySelector(':scope > section') || s).scrollTop = 0; if ((n = $('[data-guiacc="' + GU_CC + '"]'))) n.focus({ preventScroll: true }); }
   else if (d.guiap) { GU_P = d.guiap; pintaGuia(); if ((n = $('[data-guiap="' + GU_P + '"]'))) n.focus({ preventScroll: true }); }

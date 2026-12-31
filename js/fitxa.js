@@ -20,7 +20,7 @@ function reservaDe(id){ var ll = function(k){ return function(o){ return cardId(
 function xipParada(a){ var n = dn(a.entrada), p = n == null ? null : rutaIti().filter(function(x){ return x.t === 'parada' && x.nits && n >= x.de && n < x.a; })[0], w = p && tempsDe(p); return p ? '<em class="rv-tm" tabindex="0" role="button" data-cw="' + p.i + '"' + (w ? '>' + xipTemps(w) : ' hidden>') + '</em>' : ''; }
 function llocDelDia(n){ var h = n == null ? null : hotelNit(n); return h ? h.ciutat : ''; }
 /* el que costa, si ja se sap */
-function preuReserva(r){ if (r.f && r.o.pla) return ''; var g = r.k === 'G', t = g ? +r.o.eur || 0 : totalItem(r.o), p = g ? (r.o.entre || []).length > 1 ? t / r.o.entre.length : 0 : perPers(r.o); return t > .004 ? fet('Preu', eur(t) + (p > .004 && t - p > .01 ? ', ' + eur(p) + ' per persona' : '')) : ''; }
+function preuReserva(r){ if (r.f && r.o.pla) return ''; var g = r.k === 'G', t = g ? +r.o.eur || 0 : totalItem(r.o), p = g ? (r.o.entre || []).length > 1 ? t / r.o.entre.length : 0 : cadascu(KIND_INV[r.k], r.o) || perPers(r.o); return t > .004 ? fet('Preu', eur(t) + (p > .004 && t - p > .01 ? ', ' + eur(p) + ' per persona' : '')) : ''; }
 /* el logo de Google Maps surt allà on, en tocar-ho, s'obre Google Maps. El serveix Google mateix; si no es pot baixar, hi torna el dibuix de sempre */
 var GM_NO = false;
 function icoGM(no){ return GM_NO ? gmDibuix(no) : '<img class="lgm" src="https://www.gstatic.com/images/branding/productlogos/maps_2025/v1/web-64dp/logo_maps_2025_color_2x_web_64dp.png" alt="" width="18" height="18" decoding="async" referrerpolicy="no-referrer"' + (no ? ' data-no="' + no + '"' : '') + '>'; }

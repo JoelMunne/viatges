@@ -7,8 +7,7 @@
 
 /* =================== «servidor» =================== */
 SV.igual = function(S, o){ return typeof o.igual === 'boolean' ? o.igual : !!opcS(S, 'mitjana'); };
-SV.quota = function(S, o, r){ if ((o.reserves || []).length > 1 && SV.igual(S, o)) { var u = {}; o.reserves.forEach(function(x){ SV.partics(S, x).forEach(function(m){ u[m] = 1; }); }); var n = Object.keys(u).length; return n ? SV.total(o) / n : 0; }
-  var P = SV.partics(S, r).length; return P ? (parseFloat(r.preu) || 0) / P : 0; };
+SV.quota = function(S, o, r){ return SV.repart(S, o).q[(o.reserves || []).indexOf(r)] || 0; };   // el que paga cadascú dels que no la van pagar
 /* la mateixa reserva, com si el preu fos el que ha costat cancel·lar-la */
 SV.ambCost = function(o, cost){ cost = cost || (o.cancellada || {}).cost || []; return Object.assign({}, o, { saldada: false, difComp: null, reserves: (o.reserves || []).map(function(r, i){ return Object.assign({}, r, { preu: +cost[i] || 0, sense: false }); }) }); };
 /* el que encara s'ha de moure: { ri, m, P, q } · q > 0, «m» paga a «P»; q < 0, «P» torna a «m». ri = quina reserva, o «~» per la diferència entre dues */

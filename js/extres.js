@@ -61,6 +61,11 @@ $('#fab').onclick = function(){
   if (this.dataset.nou === 'notes') return formNota(null);
   obrirFab($('#fabmenu').classList.contains('hide')); };
 
+/* al mòbil i a la tauleta, el «+» s'amaga mentre es baixa per la pàgina i torna en pujar, en arribar al final o en canviar de pestanya */
+(function(){ var y0 = 0, posa = function(x){ document.body.classList.toggle('fab-fora', x); };
+  window.addEventListener('scroll', function(){ var m = document.documentElement.scrollHeight - window.innerHeight, y = Math.max(0, Math.min(m, window.scrollY)), d = y - y0; if (Math.abs(d) < 8 && y > 40 && y < m - 4) return; y0 = y; posa(d > 0 && y > 40 && y < m - 4 && window.innerWidth < 1025 && $('#fabmenu').classList.contains('hide')); }, { passive: true });
+  document.addEventListener('click', function(e){ if (e.target.closest('.tabs button')) { y0 = 0; posa(false); } }); })();
+
 /* =================== ON ÉS CADA LLOC I QUINES PARADES HI HA (el mapa es dibuixa a mapa.js) =================== */
 var GEO = (function(){ try { return JSON.parse(localStorage.getItem('vw-geo2') || '{}'); } catch (e) { return {}; } })(), GEOQ = Promise.resolve();
 /* tots els llocs possibles amb aquest nom (n'hi pot haver més d'un: «Ha Long» també és un poble de Sud-àfrica) */
@@ -388,10 +393,10 @@ function ferExcel(XL){
   ws = full('Per persona', '#2E8B57'); titol(ws, 'La part de cadascú', 'Verd: ja ho ha pagat · Taronja: ho ha de pagar ara · Blau: ho ha avançat per a tothom · Gris: es descompta al final · Buit: no hi participa.');
   taula(ws, 4, [{ t: 'Data', f: FMTD, a: 12 }, { t: 'Què', a: 34, w: 1 }, { t: 'Import', n: 1, f: FMT, a: 14 }].concat(M.map(function(m){ return { t: m, n: 1, f: FMT, a: Math.max(13, m.length + 4) }; })),
     TOTS.map(function(x){ var o = x.o, k = x.k, P = partsDe(k, o).filter(function(p){ return !p.dif; }), pg = pagadorsDe(k, o), gent = gentDe(k, o);
-      var seva = function(m){ if (k === 'despeses') return partEur(o, m); var rr = (o.reserves || []).filter(function(z){ return partics(z).indexOf(m) >= 0; })[0]; return rr ? quota(o, rr) : 0; };
+      var seva = function(m){ if (k === 'despeses') return partEur(o, m); var rr = (o.reserves || []).filter(function(z){ return partics(z).indexOf(m) >= 0; })[0]; return rr ? quotaDe(o, rr, m) : 0; };
       return [dataXL(x.n), titolDe(k, o), importDe(k, o) || null].concat(M.map(function(m){ if (gent.indexOf(m) < 0) return null; var p = P.filter(function(z){ return z.de === m; })[0], v = seva(m);
         return pg.indexOf(m) >= 0 ? { v: v, fill: '#DCEBFA', color: '#1D4F8A', bold: true } : !p ? { v: v } : p.fet ? { v: v, fill: '#DDF1E5', color: '#1F7A4A', bold: true } : alFinal(k, o) ? { v: v, fill: '#EEF1F6', color: '#3B4A63' } : { v: v, fill: '#FFF0D9', color: '#8A5300', bold: true }; })); })
-      .concat(CN.filter(function(x){ return totalItem(x.o) > .004; }).map(function(x){ return [dataXL(x.n), titolDe(x.k, x.v) + ' (cancel·lada)', totalItem(x.o)].concat(M.map(function(m){ var rr = x.o.reserves.filter(function(z){ return partics(z).indexOf(m) >= 0; })[0]; return rr ? { v: quota(x.o, rr) } : null; })); }))
+      .concat(CN.filter(function(x){ return totalItem(x.o) > .004; }).map(function(x){ return [dataXL(x.n), titolDe(x.k, x.v) + ' (cancel·lada)', totalItem(x.o)].concat(M.map(function(m){ var rr = x.o.reserves.filter(function(z){ return partics(z).indexOf(m) >= 0; })[0]; return rr ? { v: quotaDe(x.o, rr, m) } : null; })); }))
       .concat([tot(['', 'Li costa', total].concat(M.map(function(m){ return CP[m].cost; }))), tot(['', 'Ha pagat fins ara', null].concat(M.map(function(m){ return CP[m].pagat; }))), tot(['', 'Saldo (+ li deuen, − deu)', null].concat(M.map(function(m){ return verd(CP[m].saldo); })))]), { color: '#2E8B57', filtre: false });
   ws.views = [{ state: 'frozen', xSplit: 2, ySplit: 4, showGridLines: false }];
 
