@@ -250,7 +250,7 @@ function vidaFitxa(){ clearInterval(RP_REL); var d = $('#rp_d'), base = monedaBa
       if (+gm.dataset.taxa !== +r) { gm.dataset.taxa = r; calculaCanvi(gm.querySelector('input[data-local="' + (gm.dataset.origen || '0') + '"]')); }
     } else gm.outerHTML = gMoneda(pv);
   } var tc = $('[data-rpf="diners"] b'), mc = MDA.pais(RP_CC)[0]; if (tc && mc !== base && canviT(mc)) tc.textContent = canviT(mc); };
-  if ($('[data-hz]')) RP_REL = setInterval(function(){ var H = $$('[data-hz]'); if (!H.length) { clearInterval(RP_REL); return; } H.forEach(function(e){ var t = horaA(e.dataset.hz); if (e.textContent !== t) e.textContent = t; }); $$('[data-hr]').forEach(function(e){ var t = horaA(e.dataset.hr); e.setAttribute('style', posAgulles(t)); e.parentNode.classList.toggle('nit', esNit(t)); }); }, 5000);
+  if ($('[data-hz]')) RP_REL = setInterval(function(){ var H = $$('[data-hz]'); if (!H.length) { clearInterval(RP_REL); return; } H.forEach(function(e){ var t = horaA(e.dataset.hz); if (e.textContent !== t) e.textContent = t; }); mouCel(); }, 5000);
   if (!d && !$('[data-rpgo$="|diners"]')) return; var c = d && d.querySelector('[data-cv]'), q = d && d.querySelector('[data-eq]'); canvisWeb().then(function(R){ CANVIS_R = { b: base, R: R }; canvi();
       if (q && q.isConnected) { var x = q.dataset.eq.split('|'), k = R[x[1]]; if (k && x[1] !== base) q.textContent = ' (uns ' + eur(Math.round(x[0] / k)) + ')'; }
       if (c && c.isConnected) { var m = c.dataset.cv, r = R[m], o = MDA.L[m]; if (!r) throw 0; var e10 = Math.pow(10, Math.max(0, Math.round(Math.log(r * 1.6) / Math.LN10))), f = numC;

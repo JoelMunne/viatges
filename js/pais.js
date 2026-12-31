@@ -30,22 +30,27 @@ function ginys(p, v){ return '<div class="g-d">' + gGrans(p) + '</div><div class
 /* l'hora: un rellotge que va a l'hora d'allà, clar de dia i fosc de nit */
 function posAgulles(t){ var q = String(t).split(':'), H = +q[0] + q[1] / 60; return '--h:' + (H % 12 * 30).toFixed(1) + 'deg;--m:' + (+q[1] * 6) + 'deg'; }
 function esNit(t){ var H = +String(t).split(':')[0]; return H < 6 || H > 18; }
-var ESFERA = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(function(i){ return '<path d="M30 4.500v' + (i % 3 ? 3 : 5.500) + '" transform="rotate(' + i * 30 + ' 30 30)"/>'; }).join('');
-function gHora(p){ var h = difHora(p); if (!h) return ''; var t = horaA(h.z), m = difAra(h); return giny(p, 'hora', 'gh' + (esNit(t) ? ' nit' : ''), '<svg class="esf" viewBox="0 0 60 60" data-hr="' + h.z + '" style="' + posAgulles(t) + '" aria-hidden="true"><circle cx="30" cy="30" r="29"/>' + ESFERA + '<path class="a" d="M30 32.500V17"/><path class="b" d="M30 34V9"/><circle class="c" cx="30" cy="30" r="2.400"/></svg><span><b data-hz="' + h.z + '">' + t + '</b><small>' + (m ? difT(m) : 'com aquí') + '</small></span>', 'Ara hi són les ' + t + ', ' + (m ? difT(m) + ' respecte d’on ets' : 'la mateixa hora que on ets')); }
+/* el cel d'allà, ara: el sol (o la lluna) fa el seu camí d'una banda a l'altra, i el color és el de l'hora que hi és */
+function celDe(t){ var q = String(t).split(':'), H = +q[0] + q[1] / 60, dia = H >= 6 && H < 18, k = dia ? (H - 6) / 12 : ((H + 6) % 24) / 12; return { cl: H >= 5.5 && H < 8 ? 'alba' : H >= 8 && H < 17 ? 'dia' : H >= 17 && H < 20 ? 'vespre' : 'nit', dia: dia, k: k, x: 50 - 41 * Math.cos(Math.PI * k), y: 45 - 33 * Math.sin(Math.PI * k) }; }
+function dibCel(t){ var c = celDe(t), a = 'd="M9 45A41 33 0 0 1 91 45" pathLength="100"'; return '<path class="r" ' + a + '/><path class="f" ' + a + ' stroke-dasharray="' + (c.k * 100).toFixed(1) + ' 200"/><path class="h" d="M2 45h96"/><g transform="translate(' + c.x.toFixed(1) + ' ' + c.y.toFixed(1) + ')">' + (c.dia ? '<circle class="b" r="13"/><circle class="s" r="7.500"/>' : '<circle class="b" r="12"/><path class="l" d="M2.200-7.300A7.600 7.600 0 1 0 7.500 2.600 6.100 6.100 0 0 1 2.200-7.300z"/>') + '</g>'; }
+function gHora(p){ var h = difHora(p); if (!h) return ''; var t = horaA(h.z), m = difAra(h); return giny(p, 'hora', 'gh ' + celDe(t).cl, '<em>' + (m ? difT(m) : 'com aquí') + '</em><svg class="cel" viewBox="0 0 100 48" data-cel="' + h.z + '" aria-hidden="true">' + dibCel(t) + '</svg><b data-hz="' + h.z + '">' + t + '</b>', 'Ara hi són les ' + t + ', ' + (m ? difT(m) + ' respecte d’on ets' : 'la mateixa hora que on ets')); }
+/* cada minut */
+function mouCel(){ $$('[data-cel]').forEach(function(e){ var t = horaA(e.dataset.cel); if (e._t === t) return; e._t = t; e.innerHTML = dibCel(t); var g = e.closest('.gh'); if (g) g.className = g.className.replace(/\b(alba|dia|vespre|nit)\b/, celDe(t).cl); }); }
 /* el temps que hi sol fer aquells dies: el color és el de la calor que hi fa */
 function dibuixTemps(p){ var sol = '<g class="so"><circle cx="24" cy="24" r="9.500"/>' + [0, 1, 2, 3, 4, 5, 6, 7].map(function(i){ return '<path d="M24 6.500v4.500" transform="rotate(' + i * 45 + ' 24 24)"/>'; }).join('') + '</g>', nuvol = function(x, y, k){ return '<path class="nu" transform="translate(' + x + ' ' + y + ') scale(' + k + ')" d="M11.500 26A7.500 7.500 0 0 1 11 11 11 11 0 0 1 32 9.500 8.300 8.300 0 0 1 33 26z"/>'; };
   return '<svg class="di" viewBox="0 0 48 48" aria-hidden="true">' + (p < .2 ? sol : p < .45 ? '<g transform="translate(-5 -5)">' + sol + '</g>' + nuvol(9, 17, .92) : (p < .7 ? '<g transform="translate(-6 -7) scale(.96)">' + sol + '</g>' : '') + nuvol(5, 7, 1) + '<g class="pl"><path d="M17 37l-2 5"/><path d="M26 37l-2 5"/><path d="M35 37l-2 5"/></g>') + '</svg>'; }
 function gTemps(v){ if (!v.x) return ''; var s = TEMPS[clauTemps(v.x)], f = s && fraccio(s.p); if (!s) return TW_FET ? '' : '<span class="g gt es" aria-hidden="true"></span>';
-  return '<button type="button" class="g gt" data-cw="' + v.x.i + '" style="--a:' + colorT(s.x + 2) + ';--b:' + colorT(s.i - 2) + '" aria-label="' + esc(nomCurt(v.c)) + ': ' + s.x + '° de dia, ' + s.i + '° de nit, ' + (f[0] ? f[1] + ' hi plou' : 'gairebé mai hi plou') + '">' + dibuixTemps(s.p) + '<em>' + gota(f[0] > 0) + f[0] + '/10</em><span><b>' + s.x + '°</b><small>' + s.i + '°</small></span></button>'; }
+  return '<button type="button" class="g gt" data-cw="' + v.x.i + '" style="--a:' + colorT(s.x + 2) + ';--b:' + colorT(s.i - 2) + '" aria-label="' + esc(nomCurt(v.c)) + ': ' + s.x + '° de dia, ' + s.i + '° de nit, ' + (f[0] ? f[1] + ' hi plou' : 'gairebé mai hi plou') + '"><em>' + gota(f[0] > 0) + f[0] + '/10</em>' + dibuixTemps(s.p) + '<span><b>' + s.x + '°</b><small>' + s.i + '°</small></span></button>'; }
 /* el canvi: quant val un euro i, a l'inrevés, quant és un bitllet dels d'allà */
 function gMoneda(p){ var m = MDA.pais(p.cc)[0], b = monedaBase(); if (!m) return ''; var o = MDA.L[m] || {}, sm = MDA.simbol(m), nom = o.n ? o.n.charAt(0).toUpperCase() + o.n.slice(1) : m; if (m === b) return giny(p, 'diners', 'gm', '<i aria-hidden="true">' + esc(sm) + '</i><span><small>' + esc(nom) + '</small><b>Com a casa</b></span>', 'La mateixa moneda que a casa');
   var r = CANVIS_R && CANVIS_R.b === b && CANVIS_R.R[m];
   if (!(r > 0) || !isFinite(r)) return giny(p, 'diners', 'gm', '<span><small>' + esc(nom) + '</small><b>' + esc(m) + '</b></span>', 'Moneda: ' + nom);
-  function camp(codi, valor, local){
-    return '<label><input type="text" inputmode="decimal" autocomplete="off" maxlength="24" aria-label="Import en ' + esc(codi) + '" data-local="' + local + '" value="' + valor + '" placeholder="0"><strong>' + esc(codi) + '</strong></label>';
+  /* una fila per a cada moneda: la bandera, l'import (s'hi pot escriure) i el codi */
+  function camp(codi, valor, local, ban){
+    return '<label>' + ban + '<input type="text" inputmode="decimal" autocomplete="off" maxlength="24" aria-label="Import en ' + esc(codi) + '" data-local="' + local + '" value="' + valor + '" placeholder="0"><strong>' + esc(codi) + '</strong></label>';
   }
   return '<div class="g gm gm-cv" role="group" aria-label="Convertidor de moneda" data-taxa="' + r + '" data-parella="' + b + '-' + m + '">' +
-    '<button type="button" class="gm-n" data-rpgo="' + p.cc + '|diners" aria-label="' + esc(nom) + ': veure la taula de canvi" title="Veure la taula de canvi"><span>' + esc(nom).replace(/^((?:Nou )?\S+)( .+)$/, '$1<u>$2</u>') + '</span>' + CHEV + '</button>' + camp(b, '1', 0) + camp(m, formatCanvi(r), 1) + '</div>';
+    camp(b, '1', 0, bandera(b === 'EUR' ? 'EU' : paisCasa() || 'EU')) + '<button type="button" class="gm-n" data-rpgo="' + p.cc + '|diners" aria-label="' + esc(nom) + ': veure la taula de canvi" title="' + esc(nom) + ': veure la taula de canvi">' + ico('currency_exchange') + '</button>' + camp(m, formatCanvi(r), 1, bandera(p.cc)) + '</div>';
 }
 function formatCanvi(n){
   return n.toLocaleString('ca-ES', { maximumFractionDigits: n > 0 && n < 1 ? Math.min(12, 2 - Math.floor(Math.log10(n))) : 2 });
@@ -59,7 +64,7 @@ function calculaCanvi(camp){
   altre.value = isFinite(n) ? formatCanvi(camp.dataset.local === '1' ? n / r : n * r) : '';
   camp.setAttribute('aria-invalid', t && !isFinite(n) ? 'true' : 'false');
   box.dataset.origen = camp.dataset.local;
-  [camp, altre].forEach(function(x){ x.classList.toggle('ll', x.value.length > 7); x.classList.toggle('lll', x.value.length > 10); });   // els números llargs, més petits: hi han de cabre sencers
+  [camp, altre].forEach(function(x){ var n = x.value.length; x.classList.toggle('ll', n > 7 && n < 9); x.classList.toggle('lll', n > 8 && n < 12); x.classList.toggle('mini', n > 11); });   // els números llargs, més petits: hi han de cabre sencers
 }
 document.addEventListener('input', function(e){ if (e.target.matches('.gm-cv input')) calculaCanvi(e.target); });
 document.addEventListener('focusin', function(e){ if (e.target.matches('.gm-cv input')) e.target.select(); });
