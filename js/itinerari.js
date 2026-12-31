@@ -270,15 +270,3 @@ function omple(p){ var v = function(id, x){ var e = $('#' + id); if (e && x) e.v
   datesBuides(document); }
 /* durant el viatge, la pestanya s'obre pel dia d'avui */
 document.addEventListener('click', function(e){ if (!e.target.closest('.tabs [data-tab="iti"]')) return; setTimeout(function(){ var a = $('.rv .ara'); if (a) a.scrollIntoView({ block: a.classList.contains('rv-p') ? 'start' : 'center' }); }, 30); });
-
-/* =================== LA LÍNIA DELS DIES, PER PAÏSOS ===================
-   Si es passa per més d'un país, la línia de l'esquerra és del color de cadascun i, on s'hi entra, hi ha la bandera. L'anada i la tornada a casa queden grises.
-   Es posa dins de cada fila (i no a partir de les mides): així no es mou quan arriben les fotos */
-var COL_PAIS = ['#D9465F', '#D98A12', '#0C8271', '#3A6BD6', '#8A4FD6', '#C2557F', '#5E8C31'];
-function liniaPaisos(){ var rv = $('.rv'); if (!rv || !window.paisDe || rv.querySelector('.rv-ln')) return; var F = paisosFora(paisosViatge()).map(function(p){ return p.cc; }).filter(function(c, i, A){ return A.indexOf(c) === i; }); if (F.length < 2) return;
-  var N = {}, ara = ''; rutaIti().forEach(function(x){ if (x.t === 'parada') N[x.i] = x.c; }); var tros = function(e, cl, cc){ e.insertAdjacentHTML('afterbegin', '<i class="rv-ln' + cl + '" style="--pl:' + COL_PAIS[F.indexOf(cc) % COL_PAIS.length] + '" aria-hidden="true"></i>'); };
-  Array.prototype.slice.call(rv.children).forEach(function(e){ if (e.classList.contains('rv-prop')) return; if (e.classList.contains('rv-casa')) { ara = ''; return; } var c = e.dataset.p != null ? paisDe(N[e.dataset.p]) : '', nou = c && c !== ara && F.indexOf(c) >= 0, rd;
-    if (!nou) { if (ara) tros(e, '', ara); return; }
-    rd = e.querySelector(':scope > .rd'); var b = '<span class="rv-fl" style="--pl:' + COL_PAIS[F.indexOf(c) % COL_PAIS.length] + '" title="' + esc(nomPais(c)) + '">' + bandera(c) + '</span>';
-    if (rd) rd.insertAdjacentHTML('beforeend', b); else e.insertAdjacentHTML('afterbegin', b); e.classList.add(rd ? 'pl-d' : 'pl-n'); tros(e, ' cap', c); if (ara) tros(e, ' cua', ara); ara = c; }); }
-var pintarAbansPl = pintar; pintar = function(){ var r = pintarAbansPl.apply(this, arguments); if (TAB === 'iti' && D) liniaPaisos(); return r; };

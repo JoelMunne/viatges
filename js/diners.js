@@ -198,11 +198,8 @@ function partDe(k, o, m){ return k === 'despeses' ? partEur(o, m) : (o.reserves 
 function avancat(k, o, m){ return k === 'despeses' ? o.pagador === m ? +o.eur || 0 : 0 : (o.reserves || []).reduce(function(a, r){ return a + (r.pagador === m ? num(r.preu) : 0); }, 0); }
 
 var CARA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.3" r="3.8"/><path d="M4.7 19.8c.8-3.7 3.7-5.6 7.3-5.6s6.5 1.9 7.3 5.6"/></svg>';
-/* cada persona és un cercle amb les inicials */
-/* cadascú té el seu color, el mateix a tota la web: li toca per l'ordre en què és al grup. Com està (per pagar, pagat…) ho diu el punt o el símbol del costat */
-var COL_PERS = ['#2F6FDE', '#CF3F59', '#0C8271', '#9A6412', '#7B4FD0', '#B84A74', '#4B7F2C', '#BA5318', '#1F7C93', '#5B6478', '#8A5A44', '#3F4FB5', '#A33FA8', '#2F7D5B'];
-function colorPers(n){ var i = membres().indexOf(n); return i < 0 ? '#5B6478' : COL_PERS[i % COL_PERS.length]; }
-function cara(n, cl){ return '<i class="cara' + (cl ? ' ' + cl : '') + '" style="--pc:' + colorPers(n) + '" aria-hidden="true">' + esc(inicials(n)) + '</i>'; }
+/* cada persona és un cercle amb les inicials; el color diu com està: per pagar ara, pagat, al final… */
+function cara(n, cl){ return '<i class="cara' + (cl ? ' ' + cl : '') + '" aria-hidden="true">' + esc(inicials(n)) + '</i>'; }
 function inicials(n){ return String(n).trim().split(/\s+/).slice(0, 2).map(function(x){ return x.charAt(0).toUpperCase(); }).join(''); }
 /* «Qui ets?»: un sol lloc, al costat del títol, per a tota la pestanya. En triar-se, tot es veu des del seu costat: el que li costa, la llista i què deu */
 function quiEts(){ var M = membres(); if (M.length < 2) return '';
@@ -315,7 +312,7 @@ function pintarDin(){
   /* a dalt, tot d'un cop d'ull: el que costa a cadascú (es tria tocant-ne la cara), en què se'n va i, al mig del cercle, el que més pesa */
   var R0 = rang(), nd = R0 ? R0[1] - R0[0] + 1 : 0, aj = infoBtn(AJUDES['En què se’n va']);
   h += '<section class="mo rs-tp' + (qui ? ' d-un' : '') + '">' + MO_GUI + '<div class="mo-a"><h3>' + (qui ? 'Cost real ' + esc(deN(qui)) : 'Cost per persona') + ' ' + aj + '</h3><b class="mo-q">' + eurG(meu) + '</b><p>' + (qui ? '<span>' + (Math.abs(dif) > .5 ? '<b>' + eur(Math.abs(dif)) + '</b> ' + (dif > 0 ? 'més' : 'menys') + ' que la mitjana' : 'Com la mitjana') + '</span>' : (nM > 1 ? '<span><b>' + eur(total) + '</b> en total</span>' : '')) + (nd > 1 ? '<span><b>' + eur(meu / nd) + '</b> al dia</span>' : '') + '</p></div>' +
-    (nM > 1 ? '<div class="mo-p" role="group" aria-label="De qui vols veure el cost"><button type="button" data-rhq="" aria-pressed="' + !qui + '" title="Mitjana del grup" aria-label="Mitjana del grup"><i>' + ico('groups') + '</i><small>Tots</small></button>' + M.map(function(m){ return '<button type="button" data-rhq="' + esc(m) + '" aria-pressed="' + (m === qui) + '" title="' + esc(m) + '" aria-label="' + esc(m) + '"><i style="--pc:' + colorPers(m) + '">' + esc(inicials(m)) + '</i><small>' + esc(nomPila(m, M)) + '</small></button>'; }).join('') + '</div>' : '') +
+    (nM > 1 ? '<div class="mo-p" role="group" aria-label="De qui vols veure el cost"><button type="button" data-rhq="" aria-pressed="' + !qui + '" title="Mitjana del grup" aria-label="Mitjana del grup"><i>' + ico('groups') + '</i><small>Tots</small></button>' + M.map(function(m){ return '<button type="button" data-rhq="' + esc(m) + '" aria-pressed="' + (m === qui) + '" title="' + esc(m) + '" aria-label="' + esc(m) + '"><i>' + esc(inicials(m)) + '</i><small>' + esc(nomPila(m, M)) + '</small></button>'; }).join('') + '</div>' : '') +
     (ara.length ? '<div class="rs-d">' + donut(ara.map(function(x){ return { k: x.c.k || x.c.sub, n: x.c.n, c: clar(x.c.c, .16), v: x.v }; }), meu, '', [pcM(ara[0].v), curtCat(ara[0].c.n)]) + '</div><ul class="rs-l">' + ara.map(function(x){
       return '<li data-tp="' + esc(x.c.k || x.c.sub) + '" style="--c:' + x.c.c + '"><i class="mo-i" aria-hidden="true">' + icE(x.c.ic) + '</i><span class="rs-n"><b>' + esc(x.c.n) + '</b><small>' + pcM(x.v) + '</small></span><span class="rs-q"><b>' + eur(x.v) + '</b>' + (qui || nM < 2 ? '' : '<small>' + eur(x.v * nM) + ' en total</small>') + '</span></li>'; }).join('') + '</ul>' : '') + '</section>';
   return h + taulell([[tjDies(qui)], [tjNits(), tjActivitats()], [tjPersones()]]); }

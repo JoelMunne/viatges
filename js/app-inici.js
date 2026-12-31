@@ -148,8 +148,7 @@
   ['#c_ini', '#c_fi'].forEach(function(s){ $(s).addEventListener('change', function(){ if (s === '#c_ini' && $('#c_ini').value && !$('#c_fi').value) $('#c_fi').min = $('#c_ini').value; dies(); portada(); }); });
 
   /* pas 3: qui hi va */
-  var COL_PERS = ['#2F6FDE', '#CF3F59', '#0C8271', '#9A6412', '#7B4FD0', '#B84A74', '#4B7F2C', '#BA5318', '#1F7C93', '#5B6478', '#8A5A44', '#3F4FB5', '#A33FA8', '#2F7D5B'];   // els mateixos que dins del viatge (js/diners.js)
-  function cara(n){ return '<i class="cara" style="background:' + COL_PERS[Math.max(0, W.pers.indexOf(n)) % COL_PERS.length] + ';color:#fff" aria-hidden="true">' + esc(String(n).trim().split(/\s+/).slice(0, 2).map(function(x){ return x.charAt(0).toUpperCase(); }).join('')) + '</i>'; }
+  function cara(n){ return '<i class="cara" aria-hidden="true">' + esc(String(n).trim().split(/\s+/).slice(0, 2).map(function(x){ return x.charAt(0).toUpperCase(); }).join('')) + '</i>'; }
   function pintarPers(){
     $$('#tags .tag').forEach(function(t){ t.remove(); });
     var inp = $('#p_in');
