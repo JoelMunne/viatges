@@ -84,6 +84,9 @@ var PI_V68 = 'AE AL AM AR AT AZ BA BE BG BH BJ BR BS BY CD CF CH CI CL CR CU CV 
 var PI_BIL = 'AD AR BO BR CH CL CO CR DO DZ EC GB GT KR MA MC MK NI NZ PA PE PH PY RS SV TN TR UA UY';
 /* els que no segueixen la norma, segons el Ministeri d'Exteriors. k: no (no s'hi pot conduir), ok (amb el de casa), int (amb l'internacional) */
 var PI_CEX = { CN: { k: 'no' }, ID: { k: 'int' }, MX: { k: 'ok' } };
+/* on n'hi ha que es poden portar sense carnet. moto: fins a quina, i què més cal saber · bici: què diu de les elèctriques (1: també sense carnet · 0: no) */
+var PI_MOTO = { VN: ['Moto de fins a 50 cc', 'O elèctrica de fins a 4 kW', 'Moto de més de 50 cc'], KH: ['Moto de menys de 125 cc', 'Les de lloguer solen ser-ho', 'Moto de 125 cc o més'], TW: ['Moto elèctrica de fins a 25 km/h', 'Les altres, no', 'Moto'], IN: ['Moto elèctrica de fins a 25 km/h', 'Amb motor de 250 W o menys', 'Moto'], JP: ['Patinet de fins a 20 km/h', 'Si es té 16 anys', 'Moto'] };
+var PI_BICI = { ID: 'L’elèctrica, fins a 25 km/h i només per carrils i zones turístiques', SG: 'L’elèctrica no: demana aprovar un test', VN: 'També l’elèctrica amb pedals', MY: 'També l’elèctrica de fins a 25 km/h' };
 /* el que cal saber de més */
 var PI_CON2 = { VN: 'Si hi ha un accident amb una moto, l’assegurança us ho pot rebutjar.', CN: 'Només hi val un permís xinès.', ID: 'Casc sempre i zero alcohol.', US: 'En alguns estats n’hi ha prou amb el de casa: depèn d’on aneu.', JP: 'Hi ha tractat amb Espanya, però demanen igualment l’internacional.', KH: 'També us poden demanar un permís local: pregunteu-ho en llogar.' };
 /* bo de saber */
