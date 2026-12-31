@@ -3275,8 +3275,8 @@ ul.fa-l li{position:relative;min-width:0}ul.fa-l .pf>span{flex:1;min-width:0}ul.
 @media (hover:hover){.rv-f.act>.rv-top:hover .ho-f img{transform:scale(1.045)}}
 /* a l'ordinador, la fitxa d'una reserva o d'una despesa surt a la dreta, sense tapar la llista. L'espai el fa js/lateral.js */
 @media (min-width:1200px){body.lat{position:relative}.scrim.lat{position:absolute;inset:auto;left:var(--lat-x);top:var(--lat-y);bottom:18px;width:var(--lat-w);z-index:19;display:block;background:none;pointer-events:none;animation:none}
-.scrim.lat>.sheet.sheet{position:sticky;top:var(--lat-t);width:100%;max-height:var(--lat-h);border-radius:24px;box-shadow:0 0 0 1px rgba(27,38,64,.09),0 26px 50px -22px rgba(15,24,42,.45);pointer-events:auto;animation:lat-en .26s cubic-bezier(.2,.8,.3,1)}.scrim.lat.quiet>.sheet.sheet{animation:none}@keyframes lat-en{from{opacity:0;transform:translateX(26px)}}
-.lat .sheet.foto>header{border-radius:24px 24px 0 0}.lat .fab{opacity:0;pointer-events:none}body.lat :is(.ca-l,.dm-q){visibility:hidden}body.lat .col{margin-right:var(--lat-m,0px)}}
+.scrim.lat>.sheet.sheet{position:sticky;top:var(--lat-t);width:100%;max-height:var(--lat-h);border-radius:24px;box-shadow:0 0 0 1px rgba(27,38,64,.09),0 26px 50px -22px rgba(15,24,42,.45);pointer-events:auto;scrollbar-width:none;animation:lat-en .26s cubic-bezier(.2,.8,.3,1)}.scrim.lat.quiet>.sheet.sheet{animation:none}@keyframes lat-en{from{opacity:0;transform:translateX(26px)}}
+.scrim.lat>.sheet::-webkit-scrollbar{display:none}.lat .sheet.foto>header{border-radius:24px 24px 0 0}.lat .fab{opacity:0;pointer-events:none}body.lat :is(.ca-l,.dm-q){visibility:hidden}body.lat .col{margin-right:var(--lat-m,0px)}}
 @media (min-width:1200px) and (prefers-reduced-motion:reduce){.scrim.lat>.sheet.sheet{animation:none}}
 /* les reserves de cada país, a Despeses */
 .ds-pc{display:flex;align-items:center;gap:12px;padding:13px 5px 10px}.ds-cos+.ds-pc{padding-top:26px}.ds-pc>.flag,.ds-pi{flex:none;width:34px;height:34px;margin:0;border-radius:50%;background-size:cover;background-position:center;box-shadow:0 0 0 1px rgba(27,38,64,.1)}.ds-pi{display:grid;place-items:center;background:#27457F;color:#fff;font-style:normal}.ds-pi .gl{width:19px;height:19px}
@@ -3838,7 +3838,7 @@ function eliminarJa(){
 <script src="js/enviadia.js?v=1798751155"></script>
 <script src="js/estatvol.js?v=1798751155"></script>
 <script src="js/perfer.js?v=1798745703"></script>
-<script src="js/perpaisos.js?v=1798757826"></script>
+<script src="js/perpaisos.js?v=1798758046"></script>
 <script src="js/lateral.js?v=1798757826"></script>
 </body>
 </html>
