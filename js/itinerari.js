@@ -149,7 +149,7 @@ function botoIdees(id){ return '<button class="chipbtn ia" data-idees="' + id + 
 
 /* una fila: què és, quan i, si en falta, el pagament. Tocant-la s'obre la reserva, sola, amb tota la resta (fitxa.js), com al calendari */
 function filaIti(f){ var cap = f.cap || '<span class="rv-ic" aria-hidden="true">' + f.ic + '</span><span class="rv-t"><b>' + esc(f.tit) + '</b>' + (f.sub ? '<small>' + f.sub + '</small>' : '') + '</span>';
-  return '<article class="rv-f ' + f.cl + (f.peu ? ' amb-peu' : '') + '" id="' + f.id + '">' + diaIti(f.n) + '<div class="rv-top"><button type="button" class="rv-cap" data-cres="' + f.id.replace(/-f$/, '') + '" aria-haspopup="dialog">' + cap + (f.arx ? '<span class="rv-clip" title="Té arxius">' + CLIP + '</span>' : '') + CHEV + '</button>' + (f.peu ? '<div class="rv-peu">' + f.peu + '</div>' : '') + '</div></article>'; }
+  return '<article class="rv-f ' + f.cl + (f.peu ? ' amb-peu' : '') + '" id="' + f.id + '">' + diaIti(f.n) + '<div class="rv-top"><button type="button" class="rv-cap" data-cres="' + f.id.replace(/-f$/, '') + '" aria-haspopup="dialog">' + cap + (f.arx ? '<span class="rv-clip" title="Té arxius">' + CLIP + '</span>' : '') + CHEV + '</button>' + (f.enll || '') + (f.peu ? '<div class="rv-peu">' + f.peu + '</div>' : '') + '</div></article>'; }
 function arxIti(o){ return (o.arxius || []).map(function(f){ return f.id ? '<button class="chipbtn" data-fitxer="' + esc(f.id) + '">' + ico('description') + '<span>' + esc(f.nom) + '</span></button>' : '<a class="chipbtn" target="_blank" rel="noopener" href="' + esc(f.url) + '">' + ico('description') + '<span>' + esc(f.nom) + '</span></a>'; }).join(''); }
 function editaIti(k, o, nom){ return potEditar() ? '<button class="chipbtn" data-obre="' + k + ':' + esc(o.id) + '" aria-label="Editar ' + esc(nom) + '">Editar</button>' : ''; }
 function cancelIti(o){ return fet('Cancel·lació', o.cancelFins && !(FILA_NUA && potCancelar(o)) ? 'gratis fins ' + fdC(dn(o.cancelFins)) : '') + fet('Notes', o.notes); }
@@ -170,7 +170,7 @@ function filaHotel(o, p, avui){
     acc: jaReservat('A', o) + (o.nom ? '<a class="chipbtn" target="_blank" rel="noopener" href="' + mapaUrl(o.adreca || o.nom) + '">' + icoGM() + 'Google Maps</a>' : '') + (o.url ? '<button class="chipbtn" ' + cercaLlit(o.ciutat, e, s, o.id, o.pais) + '>Buscar-ne un altre</button>' : '') + treuPla(o) });
   return filaIti({ id: cardId('A', o.id), cl: 'k-A c-A hot' + (sol ? ' sola' : ''), n: e, tit: nom, avui: avui === e,
     cap: capHotel(o, nom, punts([sencer || e == null || s == null ? '' : nitsT(s - e) + ', fins al ' + curtDia(s), !p ? o.ciutat : ''])),
-    peu: sol + avisPagament('allotjaments', o),
+    peu: sol + avisPagament('allotjaments', o), enll: FILA_NUA ? '' : hwHtml(o),
     fets: fet('Reservat a', o.plataforma) + fet('Inclou', inclou(o)) + fet('Núm. reserva', locs(o)) + fet('PIN', (o.reserves || []).map(function(r){ return r.pin; }).filter(Boolean).join(' · ')) + telefon(o.telefon) + fet('Habitacions', habit(o)) + cancelIti(o), arx: arxIti(o), acc: editaIti('A', o, nom) }); }
 /* l'hotel d'una ullada: la seva foto (la busca cobertes.js), com es diu, on és, el que inclou i quants fitxers té. Qui falta per pagar va a sota, i tota la resta en obrir-lo */
 function capHotel(o, nom, sub){ var f = fotoHotel(o), n = (o.arxius || []).length, on = carrer(o), t = nomTipusA(o.tipus), I = inclou(o);
