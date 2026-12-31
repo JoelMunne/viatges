@@ -21,7 +21,7 @@ function tjPaisos(P){ var F = paisosFora(P), a = paisAra(F), p = F.filter(functi
     (F.length > 1 ? '<div class="tj-fl" role="tablist" aria-label="Països">' + F.map(function(x){ var si = x === p; return '<button type="button" role="tab" aria-selected="' + si + '"' + (si ? '' : ' tabindex="-1"') + ' aria-label="' + esc(nomPais(x.cc)) + '" data-tjcc="' + x.cc + '">' + bandera(x.cc) + '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18"/><circle class="q" cx="20" cy="20" r="18" pathLength="100"/></svg></button>'; }).join('') + '</div>' : '<div class="tj-fl un">' + bandera(p.cc) + '</div>') + credPais(f) + '</div><div class="hp-n">' + nomHp(p, V, v) + '</div><div class="hp-m"></div></div><div class="hp-w">' + ginys(p, v) + '</div></div></section>'; }
 function quantesVistes(V){ return Math.max(2, Math.min(3, V.length)); }
 function nomHp(p, V, v){ var q = p.de == null ? '' : (p.dies.length === 2 ? p.dies : [[p.de, p.a]]).map(function(d){ return rangCurt(d[0], d[1]); }).join(' i ');
-  return '<h3><button type="button" class="tj-n" data-rpgo="' + p.cc + '|">' + esc(nomPais(p.cc)) + '</button></h3>' + (q ? '<p>' + esc(q) + (p.nits && p.dies.length < 2 ? ', ' + nitsT(p.nits) : '') + '</p>' : '') +
+  return '<h3><button type="button" class="tj-n" data-rpgo="' + p.cc + '|">' + esc(nomPais(p.cc)) + '</button></h3>' + (q ? '<p>' + esc(q) + (p.nits && p.dies.length < 2 ? ', ' + nitsT(p.a - p.de) : '') + '</p>' : '') +
     (V.some(function(x){ return !puntRuta(x.c); }) && V.length > 1 && !V[0].f ? '<p class="hp-ara">' + araHp(v) + '</p>' : ''); }   // si d'algun lloc no se'n sap la posició, no hi ha mapa: es diu a quin toca
 function araHp(v){ return '<b>' + esc(nomCurt(v.c)) + '</b>' + (v.nits ? ' ' + nitsT(v.nits) : ''); }
 

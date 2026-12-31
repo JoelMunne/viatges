@@ -79,7 +79,7 @@ function cosLlista(){ var L = llistaFil(), r = rang(), ini = !!r && dn(SV.avui()
 function capSec(t, v){ return '<div class="ds-cap"><h3>' + esc(t) + '</h3>' + (v == null ? '' : '<b>' + eur(v) + '</b>') + '</div>'; }
 var DS_MAX = 10, DS_DIES = 5;
 /* les reserves, per data: el que es paga abans de marxar */
-function seccioRes(R, sola){ if (!R.length) return ''; R.sort(function(a, b){ return (a.n == null) - (b.n == null) || a.n - b.n; });
+function seccioRes(R, sola){ if (!R.length) return ''; if (!FIL.q.trim() && hiHaPaisos()) return seccioPaisos(R, sola); R.sort(function(a, b){ return (a.n == null) - (b.n == null) || a.n - b.n; });
   var tots = filtrat() || TG_TOT.res || R.length <= DS_MAX + 2;
   return '<section class="ds">' + (FIL.t && sola ? '' : capSec('Reserves', filtrat() && sola ? null : sumaD(R))) + '<div class="ds-cos">' + (tots ? R : R.slice(0, DS_MAX)).map(function(x){ return filaD(x.k, x.o, false); }).join('') + (tots ? '' : '<button type="button" class="linkbtn ds-mes" data-tgmes="res">Veure’n ' + (R.length - DS_MAX) + ' més</button>') + '</div></section>'; }
 /* el dia a dia. Abans del viatge, en ordre; un cop ha començat, el més nou a dalt */

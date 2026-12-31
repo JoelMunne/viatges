@@ -76,7 +76,7 @@ function rutaIti(){
 function pintarIti(){
   var h = '<div class="col"><div class="bar"><h2>Itinerari</h2></div>', N = rutaIti();   // la mateixa columna al mòbil i a l'ordinador
   if (!N.length) return h + '<div class="empty">L’itinerari és buit. Toca el botó verd per posar-hi el primer vol o allotjament.</div>' + peuCanc() + '</div>';
-  DIA_ITI = MES_ITI = null; var avui = dn(SV.avui()), tot = N.nits + N.buides + N.plans, falten = N.senses + N.tplans, forats = foratsIdees(N), cos = N.map(function(x, j){ return NODE[x.t](x, N, j, avui); }).join(''), ple = !N.buides && !N.plans && !falten;
+  DIA_ITI = MES_ITI = null; var avui = dn(SV.avui()), tot = N.nits + N.buides + N.plans, falten = N.senses + N.tplans, forats = foratsIdees(N), E = entradesPais(N), C = Object.keys(E).length ? costPaisos() : {}, cos = N.map(function(x, j){ return (x.t === 'parada' && E[x.i] ? portadaPais(E[x.i], C) : '') + NODE[x.t](x, N, j, avui); }).join(''), ple = !N.buides && !N.plans && !falten;
   var res = tot ? '<div class="it-res"><div class="rl-cap"><span>' + (ple ? '✓ <b>Tot reservat</b>' : '<b>' + N.nits + ' de ' + tot + '</b> ' + (tot === 1 ? 'nit reservada' : 'nits reservades')) + '</span>' +
     (falten ? '<span>' + (falten === 1 ? 'Falta <b>1</b> trajecte' : 'Falten <b>' + falten + '</b> trajectes') + '</span>' : ple ? '<span>' + nitsT(tot) + '</span>' : '') + '</div>' + liniaRuta(N, avui) + accionsIti(N, forats) + '</div>' : '';
   return h + res + '<div class="rv">' + cos + '</div>' + peuCanc() + '</div>'; }
@@ -191,8 +191,9 @@ function filaPla(o, c, avui){
   if (o.llog) return filaLloguer(o.llog, o.fi, avui);
   if (o.pla) return filaFer(o, c);
   var d = dn(o.data), g = o.desp, nom = o.nom || 'Activitat';
-  return filaIti({ id: cardId(g ? 'G' : 'X', o.id), cl: 'k-X c-X', n: d, ic: icE(icActiv(nom)), tit: nom, avui: false,
-    sub: punts([horesAct(o), o.ciutat && o.ciutat.trim().toLowerCase() !== String(c || '').toLowerCase() ? o.ciutat : '']),
+  var sub = punts([horesAct(o), o.ciutat && o.ciutat.trim().toLowerCase() !== String(c || '').toLowerCase() ? o.ciutat : '']), ft = fotoReserva(resPetita(g ? 'G' : 'X', o.id));
+  return filaIti({ id: cardId(g ? 'G' : 'X', o.id), cl: 'k-X c-X act', n: d, ic: icE(icActiv(nom)), tit: nom, avui: false, sub: sub,
+    cap: '<span class="ho-f' + (ft ? ' ve' : '') + '" data-ho="' + (g ? 'G' : 'X') + ':' + esc(o.id) + '" aria-hidden="true">' + (ft ? imgHotel(ft) : '') + '<i>' + icE(icActiv(nom)) + '</i></span><span class="rv-t"><b>' + esc(nom) + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</span>',
     peu: g ? avisDespesa(g) : avisPagament('activitats', o),
     fets: g ? '' : fet('Núm. reserva', locs(o)) + fet('Reservat a', o.plataforma) + telefon(o.telefon) + cancelIti(o), arx: arxIti(g || o),
     acc: g ? '<button class="chipbtn" data-desp="' + esc(g.id) + '" aria-label="Editar ' + esc(nom) + '">Editar</button>' : editaIti('X', o, nom) }); }
@@ -255,7 +256,7 @@ function rodaRuta(){
   w.addEventListener('dragstart', function(e){ e.preventDefault(); });
   RODA = { fi: function(){ viu = false; clearTimeout(t); RODA_X = on() || 0; if (a) a.cancel(); a = null; }, W: W, on: on, para: para, roda: roda, get va(){ return !!a; } }; }
 /* si canvia l'amplada (o arriben les lletres de debò), es torna a mirar si hi cap */
-var tRoda = 0; function refesRoda(){ clearTimeout(tRoda); tRoda = setTimeout(function(){ if (TAB === 'iti' && D && !OBERT) { var w = $('.it-res .rl-w'); if (!w) return; if (RODA) { RODA.fi(); RODA = null; } var N = rutaIti(); w.outerHTML = liniaRuta(N, dn(SV.avui())); posaFotos(); rodaRuta(); } }, 250); }
+var tRoda = 0; function refesRoda(){ clearTimeout(tRoda); tRoda = setTimeout(function(){ if (TAB === 'iti' && D && (!OBERT || window.LAT)) { var w = $('.it-res .rl-w'); if (!w) return; if (RODA) { RODA.fi(); RODA = null; } var N = rutaIti(); w.outerHTML = liniaRuta(N, dn(SV.avui())); posaFotos(); rodaRuta(); } }, 250); }
 var RODA_A = window.innerWidth; window.addEventListener('resize', function(){ if (window.innerWidth !== RODA_A) { RODA_A = window.innerWidth; refesRoda(); } }); if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', refesRoda);
 var MAPA_OBRE = null;   // la parada que s'ha d'obrir quan es dibuixi el mapa
 document.addEventListener('click', function(e){

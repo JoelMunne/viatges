@@ -26,7 +26,7 @@ function paisDe(c, ll){ if (!c) return ''; var L = ll || llocDe(c), e, i, r; if 
 /* els que falten es pregunten d'un en un, a la mateixa cua que la resta de consultes a OpenStreetMap (una per segon) */
 function baixaPaisos(){ if (PAIS_VA) return; var q = Object.keys(PAIS_FALTA).filter(function(k){ return PAIS_FALTA[k] !== 1; })[0]; if (!q) return; var p = PAIS_FALTA[q]; PAIS_FALTA[q] = 1; PAIS_VA = true;
   var r = GEOQ.then(function(){ return fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=3&accept-language=ca&lat=' + p[0] + '&lon=' + p[1]).then(function(x){ return x.json(); }); }).then(function(j){ var cc = String((j.address || {}).country_code || '').toUpperCase(); PAIS_XY[q] = cc || '-'; try { localStorage.setItem('vw-pais', JSON.stringify(PAIS_XY)); } catch (e) { }
-      if (cc && D && TAB === 'din' && !OBERT) pintar(); }, function(){ });
+      if (cc && D && /^(din|iti|desp)$/.test(TAB) && !OBERT) repinta(); }, function(){ });
   GEOQ = r.then(function(){ return new Promise(function(ok){ setTimeout(ok, 1100); }); }); r.then(function(){ PAIS_VA = false; baixaPaisos(); }); }
 /* els països del viatge, en l'ordre que es trepitgen: { cc, llocs, nits, de, a, dies: [[de, a]… un per cada entrada al país] }. Si encara no hi ha cap parada, els que digui el nom del viatge («Japó 2027») */
 function paisosViatge(){ var V = {}, R = [], abans = ''; paradesRuta().forEach(function(p){ var cc = paisDe(p.c), x, u; if (!cc) return; x = V[cc]; if (!x) R.push(x = V[cc] = { cc: cc, llocs: [], nits: 0, de: p.e, a: p.s, dies: [] });

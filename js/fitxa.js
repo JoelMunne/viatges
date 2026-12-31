@@ -47,7 +47,7 @@ document.addEventListener('click', function(e){ var v = e.target.closest && e.ta
 /* ---------- què s'ha tocat, al calendari o a l'itinerari ---------- */
 /* a la franja d'un lloc hi pot haver més d'un allotjament: la nit que hi ha sota el dit diu quin és */
 function nitTocada(b, x){ var s = b.closest('.ca-s'), R = s.getBoundingClientRect(), w = +s.dataset.cs; return Math.floor((x - R.left) / R.width * 7 + w - .5); }
-document.addEventListener('click', function(e){ if (TAB === 'iti' && D && e.target.closest) { var fl = e.target.closest('.rv-cap[data-cres],.av-x[data-cres]'); if (fl) { creixFoto(fl, function(){ return obreReserva([fl.dataset.cres]); }); return; } } if (TAB !== 'cal' || !D || !e.target.closest) return; var t = e.target.closest('[data-cres],[data-cp]'), I = [], n; if (!t || !t.closest('.ca-s,.cdr')) return;
+document.addEventListener('click', function(e){ if (TAB === 'iti' && D && e.target.closest) { var fl = e.target.closest('.rv-cap[data-cres],.av-x[data-cres]'); if (fl) { if (jaLat(fl.dataset.cres)) return; creixFoto(fl, function(){ return obreReserva([fl.dataset.cres]); }); return; } } if (TAB !== 'cal' || !D || !e.target.closest) return; var t = e.target.closest('[data-cres],[data-cp]'), I = [], n; if (!t || !t.closest('.ca-s,.cdr')) return;
   if (t.dataset.cres) I = t.dataset.cres.split('|');
   else { var p = rutaIti().filter(function(x){ return x.t === 'parada' && String(x.i) === t.dataset.cp; })[0]; if (!p) return; n = Math.max(p.de, Math.min(p.a - 1, nitTocada(t, e.clientX))); I = llista('allotjaments').filter(function(a){ return dn(a.entrada) <= n && n < dn(a.sortida); }).map(function(a){ return cardId('A', a.id); }); }
   if (I.length && obreReserva(I)) { e.stopPropagation(); return; } if (n != null) obreDia(n); });
