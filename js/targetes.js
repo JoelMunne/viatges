@@ -1,6 +1,6 @@
 /* =================== LES TARGETES DEL RESUM ===================
    Cada cosa té la seva targeta i ja ensenya el que importa, sense haver d'obrir res:
-     «El viatge»: cada país (js/pais.js), el que toca fer abans de marxar, la maleta i el temps que hi farà
+     «El viatge»: cada país (js/pais.js), el que queda per fer (js/perfer.js) i el temps que hi farà
      «Els diners»: el que es gasta cada dia, el que costa dormir, les activitats i els comptes de cadascú
    Les que tenen més coses de les que hi caben s'obren a sobre, senceres, tocant-ne el títol */
 
@@ -12,11 +12,6 @@ function taulell(F){ var h = F.map(function(L){ L = L.filter(Boolean); return L.
 /* el que queda per fer, dins d'un cercle que es va omplint */
 function aro(f, n){ return n ? '<span class="tj-a" aria-hidden="true"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.500"/><circle class="q" cx="18" cy="18" r="15.500" pathLength="100" stroke-dasharray="' + Math.round(f / n * 100) + ' 100"' + (f ? '' : ' style="opacity:0"') + '/></svg>' + (f === n ? ico('check') : '<b>' + (n - f) + '</b>') + '</span>' : ''; }
 function fetes(L){ return L.filter(function(x){ return FETS[x]; }).length; }
-
-/* ---------- abans de marxar: el que toca ara. En marcar-ho, se'n va i entra el següent ---------- */
-var TJ_VIST = {};   // el que ja sortia a cada targeta: el que és nou, entra
-function tjTasques(P, N){ var L = tasques(P, N), av = dn(SV.avui()); if (!L.length) return ''; var M = L.filter(function(x){ return x.id; }).map(function(x){ return x.id; }), f = fetes(M), Q = L.filter(function(x){ return !(x.id && FETS[x.id]); }).slice(0, 4);
-  return targeta('ag', { t: av > (rang() || [0])[0] ? 'Durant el viatge' : 'Abans de marxar', ob: 1, d: aro(f, M.length), cos: (M.length && f === M.length ? '<p class="tj-fet">' + ico('check_circle') + 'Ho teniu tot fet</p>' : '') + llistaTasques(Q, av) }); }
 
 /* ---------- el temps: cada lloc, de la nit al dia, i quant hi plou. En tocar-ne un (o passar-hi el cursor), tota la informació ---------- */
 var TW_FET = false;   // ja s'ha demanat tot: el que no hagi arribat, no hi és
@@ -36,19 +31,19 @@ function tjMaleta(P, W){ if (!P.length || dn(SV.avui()) > (rang() || [0, 1e9])[1
 /* ---------- marcar des de la targeta: es veu fet un moment, se'n va i entra el que ve després ---------- */
 var TJ_ESP = {};
 function marcaTj(b){ var id = b.dataset.fetx, s = b.closest('.tj'), k = s.dataset.tj, li = b.closest('li'), ok = !FETS[id]; if (ok) FETS[id] = 1; else delete FETS[id]; memo('fets', JSON.stringify(FETS)); li.classList.toggle('fet', ok); b.setAttribute('aria-checked', ok); if (ok) b.classList.add('pop'); else b.classList.remove('pop');
-  var g = k === 'ag' ? b : b.querySelector('i'); if (!g._ic) g._ic = g.innerHTML; g.innerHTML = ok ? ico('check') : g._ic; var a = s.querySelector('.tj-a'), P = paisosViatge(), M = k === 'ag' ? tasques(P, rutaIti()).filter(function(x){ return x.id; }).map(function(x){ return x.id; }) : maleta(P, dadesTemps(rutaIti())).map(function(x){ return 'm-' + x[0]; }), f = fetes(M); if (a) a.outerHTML = aro(f, M.length);
+  var g = b.querySelector('i'); if (!g._ic) g._ic = g.innerHTML; g.innerHTML = ok ? ico('check') : g._ic; var a = s.querySelector('.tj-a'), P = paisosViatge(), M = maleta(P, dadesTemps(rutaIti())).map(function(x){ return 'm-' + x[0]; }), f = fetes(M); if (a) a.outerHTML = aro(f, M.length);
   var m = s.querySelector('.mla'); if (m) { m.style.setProperty('--p', (f / M.length).toFixed(3)); m.classList.toggle('plena', f === M.length); if (ok && !QUIET) { m.classList.remove('bot'); void m.offsetWidth; m.classList.add('bot'); } }
   clearTimeout(TJ_ESP[k]); TJ_ESP[k] = setTimeout(function(){ var L = $$('li.fet', s), fi = function(){ refaTj(k, true); }; if (!s.isConnected) return; if (!L.length || QUIET || !L[0].animate) { fi(); return; } s.style.minHeight = s.offsetHeight + 'px';   // mentre s'encongeix, la pàgina no es mou
     var c = m && m.getBoundingClientRect(); Promise.all(L.map(function(x){ var r = x.getBoundingClientRect(), y = k === 'ml' ? [{ transform: 'none', opacity: 1 }, { transform: 'translate(' + (c.left + c.width / 2 - r.left - r.width / 2) + 'px,' + (c.top + c.height * .6 - r.top - r.height / 2) + 'px) scale(.12)', opacity: 0 }] : [{ opacity: 1 }, { opacity: 0, transform: 'translateX(26px)' }]; x.style.overflow = 'hidden';
       return x.animate(y, { duration: k === 'ml' ? 420 : 240, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' }).finished.then(function(){ return x.animate([{ height: r.height + 'px', minHeight: 0, paddingTop: getComputedStyle(x).paddingTop, paddingBottom: getComputedStyle(x).paddingBottom }, { height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0 }], { duration: 200, easing: 'ease', fill: 'forwards' }).finished; }); })).then(fi, fi); }, 620); }
 /* torna a pintar una targeta. nou = el que abans no hi era, entra per sota */
-function refaTj(k, nou){ var s = $('.tj-' + k); if (!s || TAB !== 'din' || RSV !== 'viatge' || !PI_M) return; var era = $$('[data-fetx]', s).map(function(b){ return b.dataset.fetx; }), foc = s.contains(document.activeElement), P = paisosViatge(), N = rutaIti(), h = k === 'ag' ? tjTasques(P, N) : k === 'tw' ? tjTemps(N) : k === 'ml' ? tjMaleta(P, dadesTemps(N)) : tjPaisos(P); if (!h) { refaResum(); return; }
-  if (s.classList.contains('sola')) h = h.replace('class="tj ', 'class="tj sola '); s.outerHTML = h; s = $('.tj-' + k); if (nou && !QUIET) $$('[data-fetx]', s).forEach(function(b){ if (era.indexOf(b.dataset.fetx) < 0) b.closest('li').classList.add('entra-tj'); }); if (foc) { var b = s.querySelector('[data-fetx],.tj-ob'); if (b) b.focus({ preventScroll: true }); } }
+function refaTj(k, nou){ var s = $('.tj-' + k); if (!s || TAB !== 'din' || RSV !== 'viatge' || !PI_M) return; var era = $$('[data-fetx],[data-pfok]', s).map(function(b){ return b.dataset.fetx || b.dataset.pfok; }), foc = s.contains(document.activeElement), P = paisosViatge(), N = rutaIti(), h = k === 'fa' ? targetaPerFer(P, N) : k === 'tw' ? tjTemps(N) : k === 'ml' ? tjMaleta(P, dadesTemps(N)) : tjPaisos(P); if (!h) { refaResum(); return; }
+  if (s.classList.contains('sola')) h = h.replace('class="tj ', 'class="tj sola '); s.outerHTML = h; s = $('.tj-' + k); s.classList.add('re'); if (nou && !QUIET) $$('[data-fetx],[data-pfok]', s).forEach(function(b){ if (era.indexOf(b.dataset.fetx || b.dataset.pfok) < 0) b.closest('li').classList.add('entra-tj'); }); if (foc) { var b = s.querySelector('[data-fetx],.tj-ob'); if (b) b.focus({ preventScroll: true }); } }
 
 /* ---------- la targeta, oberta i sencera ---------- */
 var TJ_OB = '';
-function cosTj(k){ var P = paisosViatge(), N = rutaIti(); return k === 'ag' ? llistaTasques(tasques(P, N), dn(SV.avui())) : k === 'pa' ? cosPaisos(P) : llistaMaleta(maleta(P, dadesTemps(N))); }
-function obreTj(k){ var F = paisosFora(paisosViatge()), t = k === 'ag' ? (dn(SV.avui()) > (rang() || [0])[0] ? 'Durant el viatge' : 'Abans de marxar') : k === 'ml' ? 'La maleta' : F.length > 1 ? 'Cada país' : nomPais(F[0].cc); tancaInfo();
+function cosTj(k){ var P = paisosViatge(), N = rutaIti(); return k === 'fa' ? cosPerFer(P, N) : k === 'pa' ? cosPaisos(P) : llistaMaleta(maleta(P, dadesTemps(N))); }
+function obreTj(k){ var F = paisosFora(paisosViatge()), t = k === 'fa' ? 'Per fer' : k === 'ml' ? 'La maleta' : F.length > 1 ? 'Cada país' : nomPais(F[0].cc); tancaInfo();
   obrirFull(t, '<section id="tj_f">' + cosTj(k) + '</section>', ''); TJ_OB = k; var sh = $('.sheet'); sh.classList.add('tjf', 'tjf-' + k); sh.querySelector('header h2').insertAdjacentHTML('beforeend', ' ' + infoBtn(AJUDES[k === 'pa' ? 'Cada país' : t])); if (k === 'pa') vidaFitxa(); }
 function refaFitxaTj(){ var e = $('#tj_f'); if (!e || !TJ_OB) return; e.innerHTML = cosTj(TJ_OB); if (TJ_OB === 'pa') { vidaFitxa(); var t = $('#rp .rp-fl [aria-selected="true"]'), w = t && t.parentNode; if (w && w.scrollWidth > w.clientWidth) w.scrollLeft = t.offsetLeft - (w.clientWidth - t.offsetWidth) / 2; } }
 var tancarAbansTj = tancar; tancar = function(){ var k = TJ_OB; TJ_OB = ''; tancarAbansTj.apply(this, arguments); if (k) refaResum(); };

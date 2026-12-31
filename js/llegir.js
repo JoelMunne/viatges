@@ -219,7 +219,16 @@ var LLEGIR = (function(){
     if (/(?:desayuno|breakfast|esmorzar)[^.\n]{0,40}(?:inclu[iïy]|incl[oò]s|included)|(?:incluye|includes?|including|incl\.)[^.\n]{0,40}(?:desayuno|breakfast|esmorzar)/i.test(t) && !/(?:desayuno|breakfast|esmorzar)[^.\n]{0,20}(?:no |not |sin )/i.test(t)) o.esmorzar = true;
     m = /(?:cancelaci[oó]n (?:gratis|gratuita)|free cancell?ation|cancel(?:·|\.)?laci[oó] gratu[iï]ta|cancel for free|cancelar gratis)[^\n]{0,70}\n?[^\n]{0,60}/i.exec(t); if (m) { var dc = dates(m[0], C)[0]; if (dc && (!o.entrada || dc.v <= o.entrada)) o.cancelFins = dc.v; }
     m = /([NS])\s*0*(\d{1,2})°\s*([\d.]+)[′'’]?\s*,?\s*([EW])\s*0*(\d{1,3})°\s*([\d.]+)/i.exec(t); if (m) o.gps = { lat: (+m[2] + m[3] / 60) * (/s/i.test(m[1]) ? -1 : 1), lon: (+m[5] + m[6] / 60) * (/w/i.test(m[4]) ? -1 : 1) };
+    var hs = horesHotel(t); if (hs[0]) o.horaEntrada = hs[0]; if (hs[1]) o.horaSortida = hs[1];
     o.nits = o.entrada && o.sortida ? entre(o.entrada, o.sortida) : nits; return o; }
+  /* des de quina hora s'hi pot entrar i fins a quina s'hi pot estar: «Check-in 15:00 - 23:00», «hasta las 11:00», «3:00 PM». Si no és clar, res */
+  function horesHotel(t){ var q = dea(t).toLowerCase(), RH = /(^|[^\d.,:€$])(\d{1,2})(?:[:h](\d{2})|(?=\s?(?:h\b|[ap]\.?m\b)))(?!\d|[.,:]\d)\s*([ap])?\.?(?:m\b)?/g, IN = /check.?in|entrada|llegada|arribada|arrival/g, OUT = /check.?out|salida|sortida|departure/g, m, I = [], O = [], a = '', b = '';
+    var hores = function(s){ var R = [], x; RH.lastIndex = 0; while ((x = RH.exec(s))) { var h = +x[2], mi = +(x[3] || 0); if (x[4] === 'p' && h < 12) h += 12; if (x[4] === 'a' && h === 12) h = 0; if (h < 24 && mi < 60) R.push(h * 60 + mi); RH.lastIndex = x.index + x[0].length; } return R; }, diu = function(h){ return ('0' + Math.floor(h / 60)).slice(-2) + ':' + ('0' + h % 60).slice(-2); }, bona = function(h, i, f){ return h != null && h >= i && h <= f; };
+    while ((m = IN.exec(q))) I.push([m.index, m.index + m[0].length]); while ((m = OUT.exec(q))) O.push([m.index, m.index + m[0].length]);
+    /* l'un al costat de l'altre (dues columnes): les hores surten a sota, primer la d'entrada i després la de sortida */
+    I.some(function(i){ var o = O.filter(function(x){ return x[0] >= i[1] && !/\d/.test(q.slice(i[1], x[0])) && x[0] - i[1] < 90; })[0]; if (!o) return false; var s = q.slice(o[1], o[1] + 620).split(/\n[^\n]*(?:precio|price|total|cancel|address|direcc)/)[0], H = hores(s); if (H.length < 2) return false; var x = H.length === 4 && /hasta|until|fins|before|antes/.test(s) === false ? [H[0], H[3]] : H.length === 2 ? H : /(?:hasta|until|fins|before|antes)[^\d]{0,12}\d/.test(s) ? [H[0], H[2]] : H.length === 4 ? [H[0], H[3]] : null; if (x && bona(x[0], 600, 1439) && bona(x[1], 300, 1080)) { a = diu(x[0]); b = diu(x[1]); return true; } return false; });
+    if (!a) I.some(function(i){ var s = q.slice(i[1], i[1] + 110), t0 = s.search(/check.?out|salida|sortida|departure/), H = hores(t0 >= 0 ? s.slice(0, t0) : s); if (bona(H[0], 600, 1439)) { a = diu(H[0]); return true; } return false; });
+    if (!b) O.some(function(o){ var s = q.slice(o[1], o[1] + 110), t0 = s.search(/check.?in|entrada|llegada|arribada|arrival/), H = hores(t0 >= 0 ? s.slice(0, t0) : s), h = H.length > 1 ? H[1] : H[0]; if (bona(h, 300, 1080)) { b = diu(h); return true; } return false; }); return [a, b]; }
 
   /* ---------- què és i tot junt ---------- */
   function compta(t, r){ return (t.match(r) || []).length; }
@@ -299,6 +308,6 @@ var LLEGIR = (function(){
 
   /* el mateix document llegit de diferents maneres (tal com ve el text, per files…): val la que més coses en treu, i les altres hi posen el que hi falti */
   function text(T, C){ C = C || {}; C.avui = C.avui || new Date().toISOString().slice(0, 10); var N = prepara(C.llocs), R = [].concat(T).filter(function(t){ return t && String(t).trim().length > 15; }).map(function(t){ var r = una(C.foto ? deFoto(t, N) : t, C, N); r.pt = punts(r, C); return r; }).sort(function(a, b){ return b.pt - a.pt; }); if (!R.length) return { k: '', V: [] }; var r = R[0];
-    R.slice(1).forEach(function(x){ if (x.k !== r.k) return; ['preu', 'localitzador', 'plataforma', 'equipatge', 'cancelFins', 'nom', 'adreca', 'ciutat', 'telefon', 'pin', 'habitacions', 'esmorzar', 'gps', 'sortida'].forEach(function(k){ if (!r[k] && x[k]) { r[k] = x[k]; if (k === 'preu') r.moneda = x.moneda; } }); }); return r; }
+    R.slice(1).forEach(function(x){ if (x.k !== r.k) return; ['preu', 'localitzador', 'plataforma', 'equipatge', 'cancelFins', 'nom', 'adreca', 'ciutat', 'telefon', 'pin', 'habitacions', 'esmorzar', 'gps', 'sortida', 'horaEntrada', 'horaSortida'].forEach(function(k){ if (!r[k] && x[k]) { r[k] = x[k]; if (k === 'preu') r.moneda = x.moneda; } }); }); return r; }
   return { text: text, rebut: rebut, aeroport: function(c){ return AER[c] || ''; }, clau: clau }; })();
 if (typeof module !== 'undefined') module.exports = LLEGIR;

@@ -77,7 +77,7 @@ SERV.webDespesa = function(o){
         categoria: subsG(S).some(function(c){ return c.sub === o.categoria; }) ? o.categoria : (subsG(S)[0] || {}).sub || 'altres', ciutat: String(o.ciutat || '').trim().slice(0, 80),
         quant: q, moneda: mon, canvi: canvi, eur: Math.round(q / canvi * 100) / 100, pagador: o.pagador, entre: entre, arxius: arxius };
       if (o.treuPla) S.activitats = (S.activitats || []).filter(function(x){ return !(x.pla && x.id === o.treuPla); });
-      if (/^\d{2}:\d{2}$/.test(o.hora || '') && nou.categoria === 'entrades' && tipus !== 'liquidacio') nou.hora = o.hora;   // les activitats surten al calendari i a l'itinerari
+      if (/^\d{2}:\d{2}$/.test(o.hora || '') && nou.categoria === 'entrades' && tipus !== 'liquidacio') { nou.hora = o.hora; if (/^\d{2}:\d{2}$/.test(o.horaFi || '') && o.horaFi !== o.hora) nou.horaFi = o.horaFi; }   // les activitats surten al calendari i a l'itinerari
       if (parts) nou.parts = parts;
       if (tipus !== 'liquidacio') {
         if (o.pagament === 'comprovant') { nou.pagament = 'comprovant'; nou.estats = {};
@@ -427,7 +427,6 @@ function quanTriat(){ var b = $('#modal [data-pmode][aria-checked="true"]'); ret
 /* el desplegable de monedes: tancat, el codi; obert, el nom sencer, i primer les del viatge */
 function selMoneda(id, mon){ return '<span class="mon-s"><b>' + esc(mon) + '</b><select id="' + id + '" aria-label="Moneda">' + MDA.opcions(mon, monedesViatge(), 'Del viatge') + '</select></span>'; }
 /* un import d'exemple en la moneda d'on es va */
-function phLocal(){ var m = monedesViatge()[1] || 'USD', n = { VND: '2.450.000', IDR: '1.500.000', LAK: '950.000', KHR: '250.000', KRW: '120.000', JPY: '14.000' }[m]; return (n || (MDA.sencera(m) ? '12.000' : '120')) + ' ' + m; }
 /* els canvis d'avui respecte a la moneda del viatge (open.er-api.com, gratuït) */
 var CANVIS_WEB = null, CANVIS_DE = '';
 function canvisWeb(){ if (CANVIS_WEB && CANVIS_DE === monedaBase()) return CANVIS_WEB; CANVIS_DE = monedaBase();
@@ -462,7 +461,7 @@ function formDespesa(g, liq, sub0, pla0, com){ var b0 = g || com;
     pas('Despesa', 'Què heu pagat?', tiquet + '<section><div class="fg fg-que"><label class="f"><span>Tipus</span><select id="g_cat">' + tipusL.map(function(c){ return '<option value="' + esc(c.sub) + '"' + (c.sub === cat0 ? ' selected' : '') + '>' + c.ic + ' ' + esc(c.n) + '</option>'; }).join('') + '</select></label>' +
       F('g_conc', 'Què és', { v: b0 ? b0.concepte : '', ph: ph() }) + '</div></section>') +
     pas('Qui', 'Qui ho ha pagat i entre qui?', '<section><div class="fg">' + quiSel + '</div></section><section><h3>Entre qui es reparteix</h3>' + repart + '</section>') +
-    pas('Quan', 'Quin dia ha estat?', '<section><div class="fg fg-imp">' + data + F('g_hora', 'Hora', { t: 'time', v: g ? g.hora : '' }) + '</div><p class="hint" id="g_plan">També sortirà al calendari i a l’itinerari.</p></section><section><h3>Quan paga la resta?</h3>' + quanHtml(!(b0 && b0.pagament === 'comprovant'), 'dia') + '</section>' + arxSec('Tiquet', 'Afegir una foto del tiquet o un PDF'));
+    pas('Quan', 'Quin dia ha estat?', '<section><div class="fg fg-imp">' + data + F('g_hora', 'Comença', { t: 'time', v: g ? g.hora : '' }) + F('g_horaFi', 'Acaba', { t: 'time', v: g ? g.horaFi : '' }) + '</div><p class="hint" id="g_plan">També sortirà al calendari i a l’itinerari.</p></section><section><h3>Quan paga la resta?</h3>' + quanHtml(!(b0 && b0.pagament === 'comprovant'), 'dia') + '</section>' + arxSec('Tiquet', 'Afegir una foto del tiquet o un PDF'));
   obrirFull(g ? (liqM ? 'Diners tornats' : 'Editar la despesa') : (liqM ? 'Tornar diners' : 'Nova despesa'), cos,
     (g ? botoElimina('g_del', 'despeses', g) : '') + '<span class="sp"></span><button class="btn sec" id="cancel">Cancel·lar</button><button class="btn pri" id="save">Desar</button>');
   var arx = function(){ if (!$('#g_arx')) return; var vells = ((g && g.arxius) || []).filter(function(a){ return treure.indexOf(a.id) < 0; });
@@ -528,18 +527,18 @@ function formDespesa(g, liq, sub0, pla0, com){ var b0 = g || com;
     var md = e.target.closest('[data-gmode]'); if (md) { st.mode = md.dataset.gmode; st.perCap = null; chips(); var pi = $('[data-gpart]'); if (st.mode === 'imports' && pi && !pi.value) pi.focus(); return; }
     var t = e.target.closest('[data-gtreu]'); if (t) { treure.push(t.dataset.gtreu); arx(); return; }
     var u = e.target.closest('[data-gnou]'); if (u) { nous.splice(+u.dataset.gnou, 1); arx(); } });
-  var esPla = function(){ var h = $('#g_hora'); if (!h) return; var si = $('#g_cat').value === 'entrades'; h.closest('label').hidden = $('#g_plan').hidden = !si; h.closest('.fg').classList.toggle('amb-hora', si); };   // una activitat té hora i surt a l'itinerari
+  var esPla = function(){ var h = $('#g_hora'); if (!h) return; var si = $('#g_cat').value === 'entrades'; h.closest('label').hidden = $('#g_horaFi').closest('label').hidden = $('#g_plan').hidden = !si; h.closest('.fg').classList.toggle('amb-hora', si); };   // una activitat té hora i surt a l'itinerari
   if ($('#g_cat')) $('#g_cat').onchange = function(){ $('#g_conc').placeholder = ph(); esPla(); if (!g && val('g_data') === dia0) $('#g_data').value = dia0 = diaDefecte(this.value); };   // si el dia encara és el que s'ha proposat, segueix el tipus
   esPla();
   $('#g_file').onchange = function(){ Array.prototype.forEach.call(this.files || [], function(f){ if (f.size > 15 * 1024 * 1024) { $('#err').textContent = f.name + ' és massa gran (màxim 15 MB).'; return; } nous.push(f); }); this.value = ''; arx(); };
   $('#g_mon').onchange = function(){ posaCanvi(); parts(); }; $('#g_q').oninput = function(){ st.autoQ = false; st.perCap = null; eq(); }; $('#g_canvi').oninput = eq; $('#g_pag').onchange = chips;
   $('#g_parts').addEventListener('input', function(e){ var x = e.target.closest('[data-gpart]'); if (x) { st.parts[x.dataset.gpart] = x.value; eq(); } });
   if (g && g.moneda !== base) $('#g_canvi').value = g.canvi;
-  if (pla0 && !g) { $('#g_conc').value = pla0.nom || ''; if (pla0.data) $('#g_data').value = pla0.data; if ($('#g_hora')) $('#g_hora').value = pla0.hora || ''; if (pla0.est > 0) { $('#g_mon').value = base; $('#g_q').value = ambCentims(Math.round(pla0.est * st.entre.length * 100) / 100); } }
+  if (pla0 && !g) { $('#g_conc').value = pla0.nom || ''; if (pla0.data) $('#g_data').value = pla0.data; if ($('#g_hora')) { $('#g_hora').value = pla0.hora || ''; $('#g_horaFi').value = pla0.horaFi || ''; } if (pla0.est > 0) { $('#g_mon').value = base; $('#g_q').value = ambCentims(Math.round(pla0.est * st.entre.length * 100) / 100); } }
   arx(); chips(); if (!(g && g.moneda !== base)) posaCanvi(); else { cvt(g.moneda); eq(); }
   if (!liqM) { if (!g) { FDG = { posa: function(f){ if (nous.indexOf(f) < 0) { nous.push(f); arx(); } }, treu: function(f){ nous = nous.filter(function(x){ return x !== f; }); arx(); } }; OM = null; capsaOmplir(); } passos(!g); }
   $('#save').onclick = function(){ var b = this, mon2 = $('#g_mon').value; b.disabled = true; if (nous.length) b.textContent = 'Pujant…';
-    var o = { id: g ? g.id : '', tipus: st.tipus, concepte: liqM ? '' : val('g_conc'), categoria: liqM ? (g || {}).categoria : $('#g_cat').value, quant: $('#g_q').value, moneda: mon2, canvi: mon2 === base ? 1 : $('#g_canvi').value, data: val('g_data'), hora: liqM ? '' : val('g_hora'), pagador: $('#g_pag').value, entre: st.entre, treure: treure, pagament: liqM ? '' : quanTriat(), treuPla: pla0 && !g ? pla0.id : '' };
+    var o = { id: g ? g.id : '', tipus: st.tipus, concepte: liqM ? '' : val('g_conc'), categoria: liqM ? (g || {}).categoria : $('#g_cat').value, quant: $('#g_q').value, moneda: mon2, canvi: mon2 === base ? 1 : $('#g_canvi').value, data: val('g_data'), hora: liqM ? '' : val('g_hora'), horaFi: liqM ? '' : val('g_horaFi'), pagador: $('#g_pag').value, entre: st.entre, treure: treure, pagament: liqM ? '' : quanTriat(), treuPla: pla0 && !g ? pla0.id : '' };
     if (!liqM && st.mode === 'imports') { o.parts = {}; st.entre.forEach(function(m){ o.parts[m] = st.parts[m]; });
       var sm2 = Math.round(sumaParts() * 100) / 100; o.quant = sm2;
       if (!(sm2 > 0)) { $('#err').textContent = 'Posa l’import de cada persona.'; pasDe($('#g_parts')); b.disabled = false; b.textContent = 'Desar'; return; } }

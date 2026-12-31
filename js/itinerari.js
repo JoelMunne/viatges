@@ -8,7 +8,9 @@ var ICO_PUNTS = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentCo
 var ICO_LUPA = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21"/></svg>';
 
 /* les despeses «Activitats i entrades» també són plans: surten al calendari i a l'itinerari el dia que toquen */
-function plansDesp(){ return despesesDia().filter(function(g){ return subDe(g).sub === 'entrades' && dn(g.data) != null; }).map(function(g){ return { id: g.id, nom: g.concepte || 'Activitat', data: g.data, hora: g.hora || '', desp: g }; }); }
+function plansDesp(){ return despesesDia().filter(function(g){ return subDe(g).sub === 'entrades' && dn(g.data) != null; }).map(function(g){ return { id: g.id, nom: g.concepte || 'Activitat', data: g.data, hora: g.hora || '', horaFi: g.horaFi || '', desp: g }; }); }
+/* «10:00», o «10:00 – 13:30» si se sap quan s'acaba */
+function horesAct(o){ return o.hora ? o.hora + (o.horaFi ? ' – ' + o.horaFi : '') : ''; }
 
 /* nits de [a, b) que no tenen allotjament ni es passen viatjant, juntes per trams */
 function nitsBuides(a, b, T){ var out = [];
@@ -152,7 +154,7 @@ function filaIti(f){ var cap = f.cap || '<span class="rv-ic" aria-hidden="true">
   return '<article class="rv-f ' + f.cl + (f.peu ? ' amb-peu' : '') + '" id="' + f.id + '">' + diaIti(f.n) + '<div class="rv-top"><button type="button" class="rv-cap" data-cres="' + f.id.replace(/-f$/, '') + '" aria-haspopup="dialog">' + cap + (f.arx ? '<span class="rv-clip" title="Té arxius">' + CLIP + '</span>' : '') + CHEV + '</button>' + (f.enll || '') + (f.peu ? '<div class="rv-peu">' + f.peu + '</div>' : '') + '</div></article>'; }
 function arxIti(o){ return (o.arxius || []).map(function(f){ return f.id ? '<button class="chipbtn" data-fitxer="' + esc(f.id) + '">' + ico('description') + '<span>' + esc(f.nom) + '</span></button>' : '<a class="chipbtn" target="_blank" rel="noopener" href="' + esc(f.url) + '">' + ico('description') + '<span>' + esc(f.nom) + '</span></a>'; }).join(''); }
 function editaIti(k, o, nom){ return potEditar() ? '<button class="chipbtn" data-obre="' + k + ':' + esc(o.id) + '" aria-label="Editar ' + esc(nom) + '">Editar</button>' : ''; }
-function cancelIti(o){ return fet('Cancel·lació', o.cancelFins && !(FILA_NUA && potCancelar(o)) ? 'gratis fins ' + fdC(dn(o.cancelFins)) : '') + fet('Notes', o.notes); }
+function cancelIti(o){ return fet('Cancel·lació', o.cancelFins && !(FILA_NUA && potCancelar(o)) ? 'gratis fins ' + fdC(dn(o.cancelFins)) : '') + fet('Notes', notesDe(o)); }
 
 /* el que encara s'ha de reservar: els preus d'avui, apuntar la reserva quan estigui feta i treure-ho */
 function peuPla(k, o, cerca){ var u = /^https:\/\//.test(o.url || '') ? o.url : '';
@@ -190,7 +192,7 @@ function filaPla(o, c, avui){
   if (o.pla) return filaFer(o, c);
   var d = dn(o.data), g = o.desp, nom = o.nom || 'Activitat';
   return filaIti({ id: cardId(g ? 'G' : 'X', o.id), cl: 'k-X c-X', n: d, ic: icE(icActiv(nom)), tit: nom, avui: false,
-    sub: punts([o.hora, g ? '' : o.tipus, o.ciutat && o.ciutat.trim().toLowerCase() !== String(c || '').toLowerCase() ? o.ciutat : '']),
+    sub: punts([horesAct(o), o.ciutat && o.ciutat.trim().toLowerCase() !== String(c || '').toLowerCase() ? o.ciutat : '']),
     peu: g ? avisDespesa(g) : avisPagament('activitats', o),
     fets: g ? '' : fet('Núm. reserva', locs(o)) + fet('Reservat a', o.plataforma) + telefon(o.telefon) + cancelIti(o), arx: arxIti(g || o),
     acc: g ? '<button class="chipbtn" data-desp="' + esc(g.id) + '" aria-label="Editar ' + esc(nom) + '">Editar</button>' : editaIti('X', o, nom) }); }

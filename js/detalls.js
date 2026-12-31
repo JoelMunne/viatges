@@ -6,7 +6,7 @@
 var TR_DEF = {   // el camp, què hi posa i com es diu després, a la reserva
   seients: ['Seients', '12A, 12B…'], terminal: ['Terminal', 'T1'], vago: ['Cotxe', '4'], classe: ['Classe', 'Llitera, 1a, turista…'],
   sortida: ['D’on surt', 'Estació, parada o oficina', { full: 1, lloc: 1, f: 'Surt de' }], arribada: ['On arriba', 'Estació, parada o port', { full: 1, lloc: 1, f: 'Arriba a' }], checkin: ['Cal ser-hi a les', '', { t: 'time', f: 'Cal ser-hi' }], recull: ['Us recullen a l’hotel', '', { si: 'Us recullen a l’hotel', f: 'Recollida' }], tel: ['Telèfon o WhatsApp', '+84…', { f: 'Telèfon' }],
-  model: ['Model', 'Toyota Yaris'], unitats: ['Quantes', '', { n: 1 }], conductors: ['Qui condueix', '', { gent: 1, f: 'Qui condueix' }], fianca: ['Fiança', '200 €'], asseg: ['Assegurança', 'Tot risc, amb franquícia…'], benzina: ['Benzina', 'Tornar-lo ple'], cascos: ['Cascos inclosos', '', { si: 'Inclosos', f: 'Cascos' }] };
+  model: ['Model', 'Toyota Yaris'], unitats: ['Quantes', '', { n: 1 }], conductors: ['Qui condueix', '', { gent: 1, f: 'Qui condueix' }], fianca: ['Fiança', '200 €'], cascos: ['Cascos inclosos', '', { si: 'Inclosos', f: 'Cascos' }] };
 /* cada tipus: cia = com se'n diu de qui el porta, num = el número (null: no en té), eq = si es parla d'equipatge, L = els seus camps ([clau, un altre nom, un altre exemple] si cal) */
 var TR_GRUP = {
   avio: { cia: ['Aerolínia', 'Amb qui voleu'], num: ['Núm. de vol', 'VJ916'], eq: 1, L: ['seients', 'terminal'] },
@@ -14,7 +14,7 @@ var TR_GRUP = {
   bus: { cia: ['Companyia', 'Amb qui aneu'], num: null, L: [['sortida', 0, 'Estació, parada o oficina'], ['arribada', 0, 'Estació o parada'], 'checkin', 'seients', 'recull', 'tel'] },
   transfer: { cia: ['Empresa o conductor', 'Qui us porta'], num: null, L: [['sortida', 'On us recullen', 'Hotel, aeroport, sortida 4…'], ['arribada', 'On us deixen', 'Hotel, aeroport…'], 'tel'] },
   vaixell: { cia: ['Companyia', 'Amb qui aneu'], num: null, L: [['sortida', 'D’on surt', 'Port, moll o oficina'], ['arribada', 0, 'Port o moll'], 'checkin', ['seients', 'Classe o seients', 'Turista, coberta…'], 'recull', 'tel'] },
-  cotxe: { cia: ['Empresa de lloguer', 'Hertz, Avis…'], num: null, ll: 'el cotxe', L: ['model', 'conductors', 'fianca', 'asseg', 'benzina', 'tel'] },
+  cotxe: { cia: ['Empresa de lloguer', 'Hertz, Avis…'], num: null, ll: 'el cotxe', L: ['model', 'conductors', 'fianca', 'tel'] },
   moto: { cia: ['Botiga o empresa', 'On les llogueu'], num: null, ll: 'la moto', L: [['model', 0, 'Honda Vision 110'], ['unitats', 'Quantes motos'], 'conductors', 'cascos', 'fianca', 'tel'] },
   altres: { cia: ['Companyia', 'Amb qui aneu'], num: ['Núm. o referència', ''], L: ['sortida', 'arribada', 'tel'] } };
 function grupT(tipus){ var t = pla(tipus), m = modeDe(tipus); return m !== 'carretera' ? m : /transfer|taxi|shuttle|xofer|chofer|driver|privat|grab|tuk/.test(t) ? 'transfer' : /moto|scooter|quad|bici|bike/.test(t) ? 'moto' : /cotxe|coche|\bcar\b|furgo|camper|caravan|lloguer|alquiler|rent/.test(t) ? 'cotxe' : /minibus|\bvan\b/.test(t) ? 'transfer' : /bus|autocar/.test(t) ? 'bus' : 'altres'; }
@@ -59,5 +59,7 @@ function fetsMes(o){ var M = o.mes; if (!M) return ''; var vg = M.vago && 'cotxe
     if (c.k === 'tel') return telefon(v); if (c.k === 'seients' && vg) v = vg + ', ' + v; if (c.k === 'model' && M.unitats > 1) v = M.unitats + ' × ' + v; if (c.k === 'recull') return fet(c.f, 'a l’hotel');
     if (c.lloc) return '<span><b>' + esc(c.f) + '</b>' + (/\d{3}|carrer|calle|street|jalan|jl\.?\s|port|moll|pier|station|estaci|terminal|office|oficina/i.test(v) ? '<a class="fet-ll" target="_blank" rel="noopener" title="Obrir-ho a Google Maps" href="' + mapaUrl(v + ', ' + ((c.k === 'arribada' ? o.desti : o.origen) || '')) + '">' + icoGM() + esc(v) + '</a>' : esc(v)) + '</span>';
     return fet(c.f, v); }).join(''); }
+/* l'assegurança i la benzina d'un cotxe de lloguer ja no tenen camp: a les reserves que els portaven, van amb les notes */
+function notesDe(o){ var M = o.mes || {}; return [M.asseg && 'Assegurança: ' + M.asseg, M.benzina && 'Benzina: ' + M.benzina, o.notes].filter(Boolean).join('\n'); }
 /* en una línia, per a l'Excel */
 function textMes(o){ var M = o.mes; if (!M) return ''; return campsT(o.tipus).map(function(c){ var v = valMes(c, M[c.k]); return !v || Array.isArray(v) && !v.length ? '' : c.si ? c.n : c.f + ': ' + (Array.isArray(v) ? v.join(', ') : v); }).filter(Boolean).join(' · '); }

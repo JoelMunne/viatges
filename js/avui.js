@@ -32,10 +32,12 @@ function filesAvui(n, Q){ var ara = SV.ara(), L = [], ult = null, copia = functi
     if (surt && m0 != null && ara < m0) x.que = [estonaT(m0 - ara), 'per sortir']; else if (m1 != null ? ara < m1 : surt && m0 != null && ara < m0 + 90) x.que = ['De camí', l.h1 ? 'arriba ' + (l.d1 > n ? l.d1 === n + 1 ? 'demà, ' : curtDia(l.d1) + ', ' : 'a les ') + l.h1 : '']; else if (m0 != null || m1 != null) x.fet = 1;
     if (surt && m0 == null) delete x.que; x.b = seguirVol(l) + (surt ? ckHtml(l, 'avui') : '') + copia(l.t, 'Codi') + arx(l.t) + (surt && !l.torn && l.t.mes && l.t.mes.sortida ? botoAnar(l.t.mes.sortida + ', ' + (l.o || '')) : ''); if (l.d0 < n && !arriba) x.fet = 0; L.push(x); ult = l; });
   aLloguer(n).forEach(function(x){ var m = x.hora ? hm(x.hora) : null, on = x.fi ? x.t.desti || x.t.origen : (x.t.mes || {}).sortida || x.t.origen; L.push({ id: x.id, h: x.h, veh: x.t.tipus, tr: { t: x.t }, t: x.tit, s: [esc(x.hora)].concat(x.s.map(function(y){ return esc(y || ''); })), que: m != null && ara < m ? [estonaT(m - ara), x.fi ? 'per tornar-' + (/^les/.test(elVehicle(x.t)) ? 'les' : /^la/.test(elVehicle(x.t)) ? 'la' : 'lo') : 'per recollir-' + (/^les/.test(elVehicle(x.t)) ? 'les' : /^la/.test(elVehicle(x.t)) ? 'la' : 'lo')] : null, fet: m != null && ara > m + 60 ? 1 : 0, b: copia(x.t, 'Codi') + (x.fi ? '' : arx(x.t)) + ((x.t.mes || {}).tel ? '<a class="chipbtn" href="tel:' + esc(String(x.t.mes.tel).replace(/[^\d+]/g, '')) + '">Trucar-hi</a>' : '') + (on ? botoAnar([x.t.companyia, on].filter(Boolean).join(', ')) : '') }); });
-  (Q.A[n] || []).forEach(function(a){ var o = llista('activitats').filter(function(y){ return cardId('X', y.id) === a.id; })[0] || llista('despeses').filter(function(y){ return cardId('G', y.id) === a.id; })[0] || {}, m = a.hora ? hm(a.hora) : null; L.push({ id: a.id, h: m != null ? m : 720, ic: a.ic || a.i, cl: 'pla', t: a.nom, s: [esc(a.hora || '')].concat((a.s || []).map(esc)), que: m != null && ara < m ? [estonaT(m - ara), 'per començar'] : null, fet: m != null && ara > m + 180, b: (o.pla ? '' : copia(o, 'Codi') + arx(o)) + (o.puntTrobada ? botoAnar(o.puntTrobada + (o.ciutat ? ', ' + o.ciutat : '')) : '') }); });
+  (Q.A[n] || []).forEach(function(a){ var o = llista('activitats').filter(function(y){ return cardId('X', y.id) === a.id; })[0] || llista('despeses').filter(function(y){ return cardId('G', y.id) === a.id; })[0] || {}, m = a.hora ? hm(a.hora) : null, m1 = m != null && a.fi ? hm(a.fi) + (a.fi <= a.hora ? 1440 : 0) : null, ja = m1 != null && ara >= m && ara < m1; L.push({ id: a.id, h: m != null ? m : 720, ic: a.ic || a.i, cl: 'pla', t: a.nom, s: [esc((a.hora || '') + (a.fi ? ' – ' + a.fi : ''))].concat((a.s || []).map(esc)), ja: ja, que: m != null && ara < m ? [estonaT(m - ara), 'per començar'] : ja ? [estonaT(m1 - ara), 'per acabar'] : null, fet: m != null && (m1 != null ? ara >= m1 : ara > m + 180), b: (o.pla ? '' : copia(o, 'Codi') + arx(o)) + (o.puntTrobada ? botoAnar(o.puntTrobada + (o.ciutat ? ', ' + o.ciutat : '')) : '') }); });
+  /* el dia que es deixa un allotjament, fins a quina hora s'hi pot estar */
+  llista('allotjaments').forEach(function(a){ if (a.pla || !a.horaSortida || dn(a.sortida) !== n) return; var m = hm(a.horaSortida), v = Q.T.filter(function(l){ return l.d0 === n && l.h0; }).map(function(l){ return hm(l.h0); }); L.push({ id: cardId('A', a.id), h: Math.min.apply(null, [m].concat(v)) - 1, ic: aIcon(a.tipus), cl: 'surt', t: 'Deixar ' + (a.nom || 'l’allotjament'), s: ['fins a les ' + esc(a.horaSortida)], que: ara < m ? [estonaT(m - ara), 'per sortir'] : null, fet: ara >= m, b: '' }); });
   /* on es dorm aquesta nit (si es passa viatjant, ja ho diu el trajecte) */
   var nit = Q.T.some(function(l){ return l.d0 <= n && n < l.d1; }), a = hotelNit(n), P = Q.N.filter(function(x){ return x.t === 'parada' && x.de <= n && n < x.a; })[0], ul = rang()[1];
-  if (a && !a.pla) { var e = dn(a.entrada), s = dn(a.sortida), k = s - e, pend = e === n && resPendent(a), fp = faltaPag('allotjaments', a); L.push({ id: cardId('A', a.id), h: 1400, ic: aIcon(a.tipus), cl: 'llit', t: a.nom || 'Allotjament', s: [e === n ? 'Hi entreu avui' : 'Hi dormiu', k > 1 ? e === n ? nitsT(k) : s === n + 1 ? 'última nit' : 'nit ' + (n - e + 1) + ' de ' + k : '', pend && !fp ? 'per pagar: ' + esc(eur(totalItem(a))) : ''], b: botoAnar([a.nom, a.adreca || a.ciutat].filter(Boolean).join(', ')) + '<button type="button" class="chipbtn" data-taxi="' + esc(a.id) + '">' + ICO_TAXI + ' Per al taxista</button>' + (e === n ? copia(a, 'Reserva') : '') }); }
+  if (a && !a.pla) { var e = dn(a.entrada), s = dn(a.sortida), k = s - e, pend = e === n && resPendent(a), fp = faltaPag('allotjaments', a); L.push({ id: cardId('A', a.id), h: 1400, ic: aIcon(a.tipus), cl: 'llit', t: a.nom || 'Allotjament', s: [e === n ? a.horaEntrada ? 'Hi entreu des de les ' + esc(a.horaEntrada) : 'Hi entreu avui' : 'Hi dormiu', k > 1 ? e === n ? nitsT(k) : s === n + 1 ? 'última nit' : 'nit ' + (n - e + 1) + ' de ' + k : '', pend && !fp ? 'per pagar: ' + esc(eur(totalItem(a))) : ''], b: botoAnar([a.nom, a.adreca || a.ciutat].filter(Boolean).join(', ')) + '<button type="button" class="chipbtn" data-taxi="' + esc(a.id) + '">' + ICO_TAXI + ' Per al taxista</button>' + (e === n ? copia(a, 'Reserva') : '') }); }
   else if (!nit && n < ul) { var b = P && P.B.filter(function(y){ return y.de <= n && n < y.a; })[0], j = Q.N.map(function(x, i){ return x.t === 'falta' && x.B.some(function(y){ return y.de <= n && n < y.a; }) ? i : -1; }).filter(function(i){ return i >= 0; })[0];
     L.push({ h: 1400, ic: '🌙', cl: 'sense', t: 'Encara no sabeu on dormiu', s: [], b: b ? '<button type="button" class="chipbtn cer" ' + cercaLlit(P.c, n, b.a) + '>' + ICO_LUPA + 'Buscar</button>' : j != null ? botoIdees('f-' + j) : '' }); }
   L.sort(function(x, y){ return x.h - y.h; }); return L; }
@@ -47,7 +49,7 @@ function demaT(n, Q){ if (n > rang()[1]) return null; var E = [], L = llocDia(n,
   (Q.A[n] || []).forEach(function(a){ E.push([a.hora ? hm(a.hora) : 720, a.hora, a.nom, 'més']); }); E.sort(function(a, b){ return a[0] - b[0]; });
   var x = E[0], m = E.length - 1; if (!x) return L.nom ? 'Dia lliure a ' + nomCurt(L.nom) : ''; return (x[1] ? x[1] + ', ' : '') + x[2] + (m ? ' i ' + m + ' ' + (x[3] === 'més' ? 'més' : m > 1 ? 'coses més' : 'cosa més') : ''); }
 function llistaAvui(n, Q){ var L = filesAvui(n, Q), prim = L.filter(function(x){ return !x.fet && x.cl !== 'llit'; })[0], dm = demaT(n + 1, Q);
-  return L.map(function(x){ var S = x.s.filter(Boolean), cos = (x === prim && x.que ? '<span class="av-prop">' + (x.que[0]==='De camí'?'Ara':'A continuació') + '</span>' : '') + '<b>' + esc(x.t) + '</b>' + (S.length ? '<small>' + punts(S, true) + '</small>' : '');
+  return L.map(function(x){ var S = x.s.filter(Boolean), cos = (x === prim && x.que ? '<span class="av-prop">' + (x.ja||x.que[0]==='De camí'?'Ara':'A continuació') + '</span>' : '') + '<b>' + esc(x.t) + '</b>' + (S.length ? '<small>' + punts(S, true) + '</small>' : '');
     return '<li class="av-f av-' + (x.cl || 'via') + (x.fet ? ' fet' : '') + (x === prim ? ' ara' : '') + '">' + '<i class="av-ic ' + (x.veh ? 'm-' + modeDe(x.veh) : x.cl === 'pla' ? 'c-X' : 'c-A') + '" aria-hidden="true">' + (x.tr ? icTram(x.tr) : icE(x.ic)) + '</i>' +
       (x.id ? '<button type="button" class="av-x" data-cres="' + x.id + '">' + cos + '</button>' : '<span class="av-x">' + cos + '</span>') + (x.fet ? '<em class="av-ok" title="Fet">✓</em>' : x.que ? '<em class="av-q"><b>' + esc(x.que[0]) + '</b>' + (x.que[1] ? '<small>' + esc(x.que[1]) + '</small>' : '') + '</em>' : '') + (x.b && (!x.fet || x.tr) ? '<span class="av-b">' + x.b + '</span>' : '') + '</li>'; }).join('') +
     (dm ? '<li class="av-f dema"><i class="av-ic" aria-hidden="true">' + ico('event') + '</i><button type="button" class="av-x" data-avdia="' + (n + 1) + '"><b>Demà</b><small>' + esc(dm) + '</small></button>' + CHEV + '</li>' : ''); }
@@ -137,8 +139,8 @@ function avRevisa(){
     T.forEach(function(l){
       if(!l.h0||!l.h1||d<l.d0||d>l.d1||!junts(a,l.t))return;
       var z=fusDe(a.ciutat||''),q=quanVa(l);if(!z||!q)return;
-      var m=hm(a.hora),t=d*1440+m-desfas(z,d,m);
-      if(t>=q[0]&&t<q[1])posa(d,'Activitat durant un trajecte',(a.nom||'Activitat')+' · '+a.hora+' · '+l.o+' → '+l.de,cardId('X',a.id),true);
+      var m=hm(a.hora),t=d*1440+m-desfas(z,d,m),t1=t+(a.horaFi?(hm(a.horaFi)-m+1440)%1440||1:1);
+      if(t<q[1]&&t1>q[0])posa(d,'Activitat durant un trajecte',(a.nom||'Activitat')+' · '+a.hora+' · '+l.o+' → '+l.de,cardId('X',a.id),true);
     });
   });
   return L.sort(function(a,b){return Number(!!b.greu)-Number(!!a.greu)||a.d-b.d;});
@@ -150,34 +152,9 @@ var AV_DIB = [[/^Allotjaments simultanis/, 'bed', 'v', 'Dos allotjaments alhora'
 function avDibuix(x){ var d = AV_DIB.filter(function(y){ return y[0].test(x.t); })[0] || [0, 'warning', x.greu ? 'v' : 't', x.t], s = String(x.s || '').replace(/^(\d+) de (\d+) persones amb nit o trajecte assignat/, function(t, a, b){ return (b - a) + ' de ' + b; }).replace(/ entre vols.*$/, '');
   return { ic: ICO_D[d[1]] ? d[1] : 'schedule', c: d[2], t: d[3], s: punts([x.d == null ? 'Sense data' : curtDia(x.d)].concat(s.split(' · ')).map(esc), true) }; }
 function avOnVa(x){ return x.sol ? 'data-sol="' + esc(x.sol) + '"' : x.id ? 'data-avres="' + esc(x.id) + '"' : 'data-avcal="' + x.d + '"'; }
-function avFila(x, dreta){ var d = avDibuix(x); return '<li><button type="button" ' + avOnVa(x) + '><i class="' + d.c + '" aria-hidden="true">' + ico(d.ic) + '</i><span><b>' + esc(d.t) + '</b><small>' + d.s + '</small></span>' + (dreta ? '' : CHEV) + '</button>' + (dreta || '') + '</li>'; }
-/* la revisió, sencera: primer el que no quadra i després el que convé mirar. El que és intencionat es marca i se'n va a «Descartats» */
-function avRevisio(){
-  var L = avRevisa(), I = avIgnorats(), P = L.filter(function(x){ return I.indexOf(x.key) < 0; }), O = L.filter(function(x){ return I.indexOf(x.key) >= 0; }), obert = !!$('.ar-des[open]'), y = $('.ar-ll') ? $('.ar-ll').scrollTop : 0;
-  var boto = function(x, ic, t){ return x.sol ? '' : '<button type="button" class="ar-ok" data-avok="' + L.indexOf(x) + '" title="' + t + '" aria-label="' + t + ': ' + esc(avDibuix(x).t) + '">' + ico(ic) + '</button>'; };
-  var grup = function(t, G){ return G.length ? '<h4>' + t + '<small>' + G.length + '</small></h4><ul class="fa-l">' + G.map(function(x){ return avFila(x, boto(x, 'check', 'És intencionat')); }).join('') + '</ul>' : ''; };
-  var greus = P.filter(function(x){ return x.greu; }), altres = P.filter(function(x){ return !x.greu; });
-  obrirFull('Revisió del viatge', '<section class="ar-ll tj-fa">' + (P.length ? grup('No quadra', greus) + grup('Per mirar', altres) : '<p class="fa-ok">' + ico('check_circle') + '<span>Tot quadra</span></p>') +
-    (O.length ? '<details class="ar-des"' + (obert ? ' open' : '') + '><summary>Descartats<small>' + O.length + '</small>' + CHEV + '</summary><ul class="fa-l">' + O.map(function(x){ return avFila(x, boto(x, 'restore_from_trash', 'Recuperar')); }).join('') + '</ul></details>' : '') + '</section>', '');
-  $('.sheet').classList.add('tjf', 'ar-f'); $('.sheet header h2').insertAdjacentHTML('beforeend', ' ' + infoBtn('Es miren les dates, les nits, les coincidències i les connexions del que teniu reservat.<br><br>Toca un avís per anar-hi. Si és intencionat, marca’l amb el <b>✓</b> i anirà a «Descartats», només en aquest dispositiu.'));
-  if (y) $('.ar-ll').scrollTop = y;
-  $$('.ar-ll [data-avok]').forEach(function(b){ b.onclick = function(){ var k = L[+b.dataset.avok].key, j = I.indexOf(k), fi = function(){ memo('avisosDia', JSON.stringify(I)); avRevisio(); avComptador(); }, li = b.closest('li'); if (j < 0) I.push(k); else I.splice(j, 1);
-    if (QUIET || !li.animate) fi(); else { b.classList.add('fet'); li.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(26px)' }], { duration: 230, delay: 140, easing: 'cubic-bezier(.5,0,.75,.4)', fill: 'forwards' }).finished.then(fi, fi); } }; });
-}
-/* la targeta: quants n'hi ha i els primers. Els que ja surten a «Què falta» (les coincidències i les nits per decidir), al final */
-function tjRevisio(){
-  if (!rang()) return '';
-  var I = avIgnorats(), L = avRevisa().filter(function(x){ return I.indexOf(x.key) < 0; }), n = L.length, dalt = function(x){ return x.sol || /^Sense allotjament/.test(x.t); }, Q = L.filter(function(x){ return !dalt(x); }).concat(L.filter(dalt)), m = n > 4 ? 3 : n;
-  return '<section class="tj tj-rev tj-fa" data-tj="rev"><header><h3><button type="button" class="tj-ob" data-avrevisar aria-haspopup="dialog"><span>Revisió del viatge</span>' + CHEV + '</button></h3>' + (n ? '<span class="ar-n' + (L[0].greu ? ' greu' : '') + '" title="' + plural(n, 'avís', 'avisos') + '">' + n + '</span>' : '') + '</header>' +
-    (n ? '<ul class="fa-l">' + Q.slice(0, m).map(function(x){ return avFila(x); }).join('') + (n > m ? '<li><button type="button" class="mes" data-avrevisar><i aria-hidden="true">+' + (n - m) + '</i><span><b>Veure’n ' + (n - m) + ' més</b></span>' + CHEV + '</button></li>' : '') + '</ul>' : '<p class="fa-ok">' + ico('check_circle') + '<span>Tot quadra</span></p>') + '</section>';
-}
-function avComptador(){
-  var el=$('.tj-rev');if(el)el.outerHTML=tjRevisio().replace('tj tj-rev',el.classList.contains('sola')?'tj sola tj-rev':'tj tj-rev');
-}
 document.addEventListener('click',function(e){
-  var b=e.target.closest('[data-avrevisar],[data-avres],[data-avcal]');if(!b||!D)return;
+  var b=e.target.closest('[data-avres],[data-avcal]');if(!b||!D)return;
   var d=b.dataset;
-  if(d.avrevisar!=null)avRevisio();
-  else if(d.avres){tancar();obreReserva([d.avres]);}
+  if(d.avres){tancar();obreReserva([d.avres]);}
   else if(d.avcal){tancar();CAL_DIA=+d.avcal;anarPestanya('cal');aDalt();var c=$('.cdr');if(c)c.scrollIntoView({block:'center'});}
 });
