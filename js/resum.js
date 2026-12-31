@@ -66,7 +66,7 @@ function difT(m){ if (!m) return 'La mateixa'; var a = Math.abs(m), h = Math.flo
 
 /* on és cada punt de la ruta. La ciutat d'on se surt i les escales no es desen amb el viatge: surten del que ja ha trobat el mapa i, si encara no hi és, es busca i la franja es torna a pintar */
 var RG_VA = {};
-function puntRuta(c, ref){ var p = puntDe(c), k = String(c || '').trim().toLowerCase(), g = GEO[k]; if (p || !k) return p; if (g) return g.length ? ref ? triaLloc(g, ref, 14000) : g[0] : null; if (!RG_VA[k]) { RG_VA[k] = 1; geocodifica(c).then(function(){ RG_VA[k] = 2; refaBanda(); if (MON && MON.compta) MON.compta(); }); } return null; }
+function puntRuta(c, ref){ var p = puntDe(c), k = String(c || '').trim().toLowerCase(), g = GEO[k]; if (p || !k) return p; if (g) return g.length ? ref ? triaLloc(g, ref, 14000) : g[0] : null; if (!RG_VA[k]) { RG_VA[k] = 1; geocodifica(c).then(function(){ RG_VA[k] = 2; refaBanda(); mapaPais(); if (MON && MON.compta) MON.compta(); }); } return null; }
 function puntPendent(c){ var k = String(c || '').trim().toLowerCase(); return !!k && !puntDe(c) && !GEO[k] && RG_VA[k] !== 2; }
 /* per on passa un trajecte, amb les escales si és un vol */
 function puntsTram(l){ var av = modeDe(l.t.tipus) === 'avio', X = av ? puntsDe(l) : { E: [] }, a = X.o ? X.o.ll : puntRuta(l.o), b = X.d ? X.d.ll : puntRuta(l.de), mig = a && b ? [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] : a || b; return [a].concat(av ? escalesDe(l).map(function(e, i){ return X.E[i] ? X.E[i].ll : puntRuta(e.c, mig); }) : [], [b]).filter(Boolean); }

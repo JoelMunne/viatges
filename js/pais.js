@@ -22,7 +22,7 @@ function tjPaisos(P){ var F = paisosFora(P), a = paisAra(F), p = F.filter(functi
 function quantesVistes(V){ return Math.max(2, Math.min(3, V.length)); }
 function nomHp(p, V, v){ var q = p.de == null ? '' : (p.dies.length === 2 ? p.dies : [[p.de, p.a]]).map(function(d){ return rangCurt(d[0], d[1]); }).join(' i ');
   return '<h3><button type="button" class="tj-n" data-rpgo="' + p.cc + '|">' + esc(nomPais(p.cc)) + '</button></h3>' + (q ? '<p>' + esc(q) + (p.nits && p.dies.length < 2 ? ', ' + nitsT(p.nits) : '') + '</p>' : '') +
-    (V.some(function(x){ return !puntDe(x.c); }) && V.length > 1 && !V[0].f ? '<p class="hp-ara">' + araHp(v) + '</p>' : ''); }   // si d'algun lloc no se'n sap la posició, no hi ha mapa: es diu a quin toca
+    (V.some(function(x){ return !puntRuta(x.c); }) && V.length > 1 && !V[0].f ? '<p class="hp-ara">' + araHp(v) + '</p>' : ''); }   // si d'algun lloc no se'n sap la posició, no hi ha mapa: es diu a quin toca
 function araHp(v){ return '<b>' + esc(nomCurt(v.c)) + '</b>' + (v.nits ? ' ' + nitsT(v.nits) : ''); }
 
 /* ---------- els ginys: cadascun diu una cosa, i amb un dibuix ---------- */
@@ -116,10 +116,10 @@ var HM = { k: '', G: null, ro: null, raf: 0 };
 var PETITS = /^(SG|HK|MO|MC|VA|SM|LI|MT|AD|LU|BH|MV|SC|MU)$/;
 /* quins llocs seguits estan units per un transport: [[i, j]] */
 function unitsPais(L){ var N = TP.N || (TP.N = rutaIti()), ant = -1, tram = false, R = [], ja = {}, k = L.map(function(x){ return clauFoto(x.c); }); N.forEach(function(x){ if (x.t === 'tram') { tram = true; return; } if (x.t !== 'parada' && x.t !== 'casa') return; var i = x.t === 'parada' ? k.indexOf(clauFoto(x.c)) : -1; if (i >= 0 && ant >= 0 && i !== ant && tram && !ja[ant + '_' + i] && !ja[i + '_' + ant]) { ja[ant + '_' + i] = 1; R.push([ant, i]); } if (x.t === 'casa' || i >= 0 || x.nits) { ant = i; tram = false; } }); return R; }
-function mapaPais(){ var s = $('.tj-pa'), p = s && paisVist(), m = s && s.querySelector('.hp-m'); if (!m || !p) return; var V = vistes(p), v = vistaDe(p, V), una = V.length < 2 || !!V[0].f, L = (una ? [V[0]] : V).map(function(x){ return { c: x.c, nom: nomCurt(x.c), nits: una ? 0 : x.nits, ll: puntDe(x.c) }; }), W = m.clientWidth, H = m.clientHeight, ara = una ? 0 : V.indexOf(v);
+function mapaPais(){ var s = $('.tj-pa'), p = s && paisVist(), m = s && s.querySelector('.hp-m'); if (!m || !p) return; var V = vistes(p), v = vistaDe(p, V), una = V.length < 2 || !!V[0].f, L = (una ? [V[0]] : V).map(function(x){ return { c: x.c, nom: nomCurt(x.c), nits: una ? 0 : x.nits, ll: puntRuta(x.c) }; }), W = m.clientWidth, H = m.clientHeight, ara = una ? 0 : V.indexOf(v);
   if (window.ResizeObserver && (!HM.ro || HM.ro.m !== m)) { if (HM.ro) HM.ro.disconnect(); HM.ro = new ResizeObserver(function(){ mapaPais(); }); HM.ro.m = m; HM.ro.observe(m); }
   if (!L.length || L.some(function(x){ return !x.ll; }) || W < 200) { m.innerHTML = ''; HM.k = ''; return; }
-  var k = [p.cc, W, H, L.map(function(x){ return x.c + x.ll + x.nits; })].join('|'); if (HM.k !== k || !m.firstChild) { HM.k = k; dibuixaMapaPais(s, m, p, L, W, H, una); } posaMapaPais(m, ara); }
+  var k = [p.cc, W, H, L.map(function(x){ return x.c + x.ll + x.nits; })].join('|'); if (HM.k !== k || !m.firstChild) { HM.k = k; var ar = s.querySelector('.hp-ara'); if (ar) ar.remove(); dibuixaMapaPais(s, m, p, L, W, H, una); } posaMapaPais(m, ara); }
 function dibuixaMapaPais(s, m, p, L, W, H, una){ var n = s.querySelector('.hp-n'), t = n.querySelector('.tj-n'), q = n.querySelector('p'), dalt = s.querySelector('.tj-dalt'), y0 = dalt.offsetTop + 58, nomY = n.offsetTop, nomX = n.offsetLeft + Math.max(t.offsetWidth, q ? q.offsetWidth : 0);
   var La = L.map(function(x){ return x.ll[0]; }), Lo = L.map(function(x){ return x.ll[1]; }), a0 = Math.min.apply(null, La), a1 = Math.max.apply(null, La), o0 = Math.min.apply(null, Lo), o1 = Math.max.apply(null, Lo), ca = (a0 + a1) / 2, co = (o0 + o1) / 2, kx = 111.32 * Math.cos(ca * Math.PI / 180), ky = 110.57, sx = Math.max(.01, (o1 - o0) * kx), sy = Math.max(.01, (a1 - a0) * ky);
   /* on hi cap més gran: damunt del nom, d'una banda a l'altra, o a la seva dreta, de dalt a baix */

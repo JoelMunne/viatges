@@ -82,8 +82,10 @@ function hwAvanca(){ while (HW_N < 3 && HW_CUA.length) { HW_N++; HW_CUA.shift().
 /* ---------- a l'itinerari i a la finestra ---------- */
 function hwNom(x){ return x.w ? 'Veure’l a ' + x.w : 'La seva web'; }
 function hwLogo(x){ return x.w ? logoPlat(x.w) : ico('public'); }
+/* Al mòbil, les adreces «booking.com/hotel/…» les agafa l'app de Booking i, si no hi ha dates, ensenya una llista en comptes de l'allotjament. Amb la majúscula l'app no l'agafa: s'obre la web, directament a la fitxa */
+function hwObre(u){ return u.replace('www.booking.com/hotel/', 'www.booking.com/Hotel/'); }
 /* gran: la fila de la finestra; si no, el botó petit de la targeta */
-function hwHtml(o, gran){ if (o.pla && o.url || !o.nom) return ''; var x = hwSap(o); if (!x) return '<span class="hw-e" data-hw="' + esc(o.id) + '"' + (gran ? ' data-gran="1"' : '') + ' hidden></span>'; var at = ' target="_blank" rel="noopener noreferrer" href="' + esc(x.u) + '"';
+function hwHtml(o, gran){ if (o.pla && o.url || !o.nom) return ''; var x = hwSap(o); if (!x) return '<span class="hw-e" data-hw="' + esc(o.id) + '"' + (gran ? ' data-gran="1"' : '') + ' hidden></span>'; var at = ' target="_blank" rel="noopener noreferrer" href="' + esc(hwObre(x.u)) + '"';
   return gran ? '<a class="fr-on hw-g"' + at + '><i aria-hidden="true">' + hwLogo(x) + '</i><span>' + esc(hwNom(x)) + '</span>' + ICO_FORA + '</a>' : '<a class="hw-b"' + at + ' title="' + esc(hwNom(x)) + '" aria-label="' + esc(o.nom + ': ' + hwNom(x).toLowerCase()) + '">' + hwLogo(x) + '<span>' + esc(x.w || 'La seva web') + '</span>' + ICO_FORA + '</a>'; }
 /* els que encara no se saben: es busquen quan ja es veu la pantalla, i l'enllaç hi entra */
 function hwOmple(arrel){ $$('[data-hw]', arrel || document).forEach(function(e){ var id = e.dataset.hw; if (e._hw) return; e._hw = 1; var o = llista('allotjaments').filter(function(x){ return x.id === id; })[0]; if (!o) return; hwDemana(o, !!e.dataset.gran).then(function(x){ if (!x || !e.isConnected) return; var d = document.createElement('div'); d.innerHTML = hwHtml(o, e.dataset.gran); var a = d.firstChild; a.classList.add('nou'); e.replaceWith(a); logosPlat(); }); }); logosPlat(); }
