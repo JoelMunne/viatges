@@ -62,7 +62,7 @@ function llegeixTiquet(font, nom, fitxer, ja){ if (!FDG) return; var fd = FDG, m
       OM = { nom: nom, R: R, i: 0, abans: {}, camps: {}, plens: {}, fitxer: fitxer, tiquet: 1 }; anotaCamps(); ompleTiquet(); })
     .catch(function(e){ if (FDG === fd && $('#om')) pintaOmplir({ err: e && e.meu ? e.message : 'No s’ha pogut obrir aquest arxiu.' }); }).then(function(){ if (mini) URL.revokeObjectURL(mini); }); }
 function ompleTiquet(){ var R = OM.R, D1 = []; OM.plens = {}; if (R.sub && FDG.lliure && R.sub !== val('g_cat')) posaCamp('g_cat', '=' + R.sub, ['input', 'change']);
-  if (R.moneda && R.moneda !== val('g_mon')) posaCamp('g_mon', R.moneda, ['change']); if (posaCamp('g_q', R.preu ? ambCentims(R.preu) : '', ['input'])) D1.push('l’import'); if (posaCamp('g_data', R.data)) D1.push('el dia'); if (!$('#g_hora') || $('#g_hora').closest('label').hidden) { } else posaCamp('g_hora', R.hora);
+  if (R.moneda && R.moneda !== val('g_mon')) posaCamp('g_mon', '=' + R.moneda, ['change']); if (posaCamp('g_q', R.preu ? ambCentims(R.preu) : '', ['input'])) D1.push('l’import'); if (posaCamp('g_data', R.data)) D1.push('el dia'); if (!$('#g_hora') || $('#g_hora').closest('label').hidden) { } else posaCamp('g_hora', R.hora);
   if (posaCamp('g_conc', R.nom)) D1.push('el lloc'); marcaPlens(); pintaOmplir({ fet: D1.length ? 'He omplert ' + iY(D1) + '. Repassa-ho i segueix.' + (R.preu ? '' : ' L’import no s’hi llegeix bé: posa’l tu.') : 'No s’hi llegeix bé: omple-ho tu. El tiquet queda adjunt.' }); if (window.datesBuides) datesBuides($('.sheet')); guarneix(); }
 
 /* els viatges d'un bitllet: si n'hi ha un que és la tornada d'un altre, van junts */
