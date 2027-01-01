@@ -14,7 +14,11 @@ var MV = (function(){
   /* ---------- el que es toca ----------
      Una targeta gran i un botó petit s'enfonsen igual (uns tres píxels per banda), així sembla el mateix material. Amb el dit s'espera un instant, per si el que es vol és lliscar */
   var P = null;
+  /* si el que té a dins (o el seu ::after) es col·loca respecte de la targeta i no d'ell, s'ha d'enfonsar la targeta sencera: un element que s'escala passa a ser la referència dels de dins, i la foto de l'hotel s'aixafava */
+  function referent(b){ if (getComputedStyle(b).position !== 'static') return b; var p = b.offsetParent, abs = function(e, ps){ var c = getComputedStyle(e, ps); return c.position === 'absolute' && (!ps || c.content !== 'none'); };
+    return p && p !== document.body && (abs(b, '::after') || abs(b, '::before') || [].some.call(b.querySelectorAll('*'), function(e){ return !(e instanceof SVGElement) && e.offsetParent === p && abs(e); })) ? p : b; }
   function toca(e){ var b = e.target.closest && e.target.closest('button,a[href],[role="button"],summary,label.drop'), r, t, m; if (b && b.dataset.mv === 'pare') b = b.parentElement; if (!b || b.disabled || b.closest('.tabs,[inert]') || b.matches('.gf-r,.ibtn')) return null;
+    b = referent(b);
     r = b.getBoundingClientRect(); if (!r.width || r.height > 300) return null; t = getComputedStyle(b); if (t.display === 'inline') return null; if (t.transform !== 'none') { m = new DOMMatrixReadOnly(t.transform); if (Math.abs(m.e) > 60 || Math.abs(m.f) > 60) return null; }
     return { e: b, k: 1 - Math.min(.06, 6 / Math.max(r.width, r.height)) }; }
   function baixa(p){ p.a = va(p.e, [{ scale: '1' }, { scale: String(p.k) }], 110, 'ease-out', { fill: 'forwards' }); }
