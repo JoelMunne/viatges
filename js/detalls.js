@@ -26,11 +26,11 @@ function pintaMes(){ var w = $('#mes_f'); if (!w || !FRM) return; llegeixMes(); 
   $('#f_companyia').closest('label').classList.toggle('hide', av);
   nom('f_companyia', G.cia[0], G.cia[1]);
   ['f', 't'].forEach(function(k){
-    var id = k + '_num', camp = $('#' + id).closest('label'), desti = av ? $('#esc_' + k) : k === 'f' ? w : null;
+    var id = k + '_num', camp = $('#' + id).closest('label'), desti = av ? k === 'f' ? $('#f_origen').closest('.rc') : $('#t_dataSortida').closest('.fg') : k === 'f' ? w : null, nw = $('#nw_' + k);   // el d'un vol, a dalt: amb el número i el dia ja se sap la resta (js/numvol.js)
     if (desti) desti.before(camp);
     else $('#t_desti').closest('.fg').appendChild(camp);
-    camp.classList.toggle('vol-num', av);
-    if (G.num) nom(id, av && ESC_F[k].length ? 'Número del vol 1' : G.num[0], av || k === 'f' ? G.num[1] : '');
+    if (nw) camp.after(nw); camp.classList.toggle('vol-num', av);
+    if (G.num) nom(id, av && ESC_F[k].some(function(e){ return !e.auto; }) ? 'Número del vol 1' : G.num[0], av || k === 'f' ? G.num[1] : '');
   });
   veu('f_num', !!G.num); veu('t_num', !!G.num); veu('f_equipatge', !!G.eq);
   /* d'un lloguer no se'n surt ni s'hi arriba: es recull i es torna */

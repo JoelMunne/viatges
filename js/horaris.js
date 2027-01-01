@@ -10,7 +10,7 @@ function hrDesa(){ var ara = Date.now(); Object.keys(HR).forEach(function(k){ if
 function hrVols(){ var avui = dn(SV.avui()), R = []; trams().forEach(function(l){ if (l.t.pla || l.t.cancellada || modeDe(l.t.tipus) !== 'avio') return; var A = avTrams(l), S = llocsVol(l); A.forEach(function(x, i){ if (!x.num || x.dia == null || x.dia <= avui || x.dia - avui > 360 || !/^\d\d?:\d\d$/.test(x.surt || '')) return; var z = i === A.length - 1, e = x.escala;
       /* quan arriba: l'últim tros, el dia que diu el bitllet; els altres, el mateix dia o l'endemà */
       var da = z ? l.d1 : e && e.h0 ? x.dia + (A[i + 1].dia > x.dia && hm(e.h0) < hm(x.surt) ? 1 : 0) : null;
-      R.push({ k: x.num + '|' + ds(x.dia), num: x.num, dia: x.dia, surt: x.surt, arriba: /^\d\d?:\d\d$/.test(x.arriba || '') ? x.arriba : '', da: da, o: S[i], de: S[i + 1], id: l.t.id, torn: l.torn, i: i, z: z, n: A.length }); }); }); return R; }
+      R.push({ k: x.num + '|' + ds(x.dia) + (A.slice(0, i).some(function(y){ return y.num === x.num && y.dia === x.dia; }) ? '|' + i : ''), num: x.num, dia: x.dia, surt: x.surt, arriba: /^\d\d?:\d\d$/.test(x.arriba || '') ? x.arriba : '', da: da, o: S[i], de: S[i + 1], id: l.t.id, torn: l.torn, i: i, z: z, n: A.length }); }); }); return R; }
 function hrToca(x){ var v = HR[x.k], q = x.dia - dn(SV.avui()); return !!hrCodi(x.num) && (!v || Date.now() - v.t > (q > 60 ? 7 : q > 14 ? 3 : 1) * 864e5); }
 /* «SV 0228» → ['SV', 'SV228']. Amb el codi de tres lletres no se sap quina companyia és */
 function hrCodi(n){ var m = /^([A-Z][A-Z0-9]|\d[A-Z])[ -]?0*(\d{1,4})$/.exec(String(n || '').toUpperCase().trim()); return m ? [m[1], m[1] + m[2]] : null; }

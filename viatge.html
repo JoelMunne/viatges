@@ -1628,7 +1628,13 @@ label.oblig>span:first-child::after,.ob-h::after,b.oblig::after{content:'\00a0*'
 .esc-i>.f{margin:0}
 .esc-i .fo-tr{grid-column:-2;grid-row:1;margin-top:27px}
 .esc-i .esc-num{grid-column:1/-2}
-.f.vol-num{margin:14px 0 0}
+.f.vol-num{margin:0 0 12px}
+.esc-t{margin:0;padding:10px 16px 12px;color:var(--muted);font-size:14px;line-height:1.4}
+/* el que se'n sap, pel número */
+.nw{margin:9px 6px 14px}.nw:empty{margin:12px 0 0}.nw[hidden]{display:none}.nw p{display:flex;align-items:center;gap:7px;margin:0;color:var(--muted);font-size:14px;line-height:1.4}.nw .nw-ok{color:#0A6B5D}.nw-ok .gl{flex:none;width:18px;height:18px}
+.nw-b i{flex:none;width:15px;height:15px;border:2.2px solid #C9D8D0;border-top-color:var(--jade);border-radius:50%;animation:nwVolta .8s linear infinite}@keyframes nwVolta{to{transform:rotate(1turn)}}
+.nw-x{margin-top:9px}.nw-x:first-child{margin-top:0}.nw-x small{color:var(--ink);font-size:14.5px;line-height:1.4}.nw-x>div{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}.nw .chipbtn{min-height:38px;padding:7px 14px;background:#fff;font-size:14.5px}.nw .chipbtn[aria-pressed=true]{background:var(--jade);border-color:var(--jade);color:#fff}
+@media (prefers-reduced-motion:reduce){.nw-b i{animation-duration:3s}}
 .esc-d{grid-column:1/-1;grid-row:2;margin-top:-4px;color:var(--muted);font-size:13.5px}.esc-d:empty{display:none}.esc-d::before{content:'Hi sou '}
 .esc .chipbtn.nou{margin-top:2px}
 @media (max-width:640px){.esc-i{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 40px;gap:9px}.esc-i .esc-c{grid-column:1/3}.esc-i .esc-num{grid-row:4}.esc-i .fo-tr{grid-row:1}.esc-d{grid-column:1/3;grid-row:3}}
@@ -3875,9 +3881,9 @@ function eliminarJa(){
 <script src="js/notes.js?v=1798751155"></script>
 <script src="js/preus.js?v=1798480737"></script>
 <script src="js/fer.js?v=1798743586"></script>
-<script src="js/escales.js?v=1798730301"></script>
+<script src="js/escales.js?v=1798808529"></script>
 <script src="js/punts.js?v=1798480737"></script>
-<script src="js/detalls.js?v=1798743586"></script>
+<script src="js/detalls.js?v=1798808529"></script>
 <script src="js/lloguer.js?v=1798480737"></script>
 <script src="js/fusos.js?v=1798480737"></script>
 <script src="js/paisos.js?v=1798757826"></script>
@@ -3913,7 +3919,8 @@ function eliminarJa(){
 <script src="js/mapafitxa.js?v=1798771871"></script>
 <script src="js/novetats.js?v=1798804568"></script>
 <script src="js/festes.js?v=1798804568"></script>
-<script src="js/horaris.js?v=1798805151"></script>
+<script src="js/horaris.js?v=1798808529"></script>
+<script src="js/numvol.js?v=1798808529"></script>
 <script src="js/moviment.js?v=1798804568"></script>
 </body>
 </html>
