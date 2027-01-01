@@ -104,7 +104,7 @@ function hotelVerificat(nom,ciutat,adreca){
 function hotelOficial(nom,ciutat){
   var c=pla(ciutat).replace(/[^\p{L}\p{N}]+/gu,' ').trim(), n=nomHotelNet(nom,'');
   if (/^ubud( bali)?( indonesia)?$/.test(c) && /^kakul villa suite( ubud)?$/.test(n))
-    return {u:'https://kakulvillasandsuites.com/wp-content/uploads/2026/06/1-kakul-rasa-11062026-1536x1152.webp',p:'https://kakulvillasandsuites.com/',w:'oficial',a:'Kakul Villas & Suites',b:'https://www.booking.com/hotel/id/kakul-villa-ubud.html'};
+    return {u:'https://kakulvillasandsuites.com/wp-content/uploads/2026/06/1-kakul-rasa-11062026-1536x1152.webp',p:'https://kakulvillasandsuites.com/',w:'oficial',a:'Kakul Villas & Suites',b:'https://www.booking.com/hotel/id/kakul-villa-ubud.html',g:'ChIJcx3AW5g90i0RXAPEvVj6TpI'};
 }
 function provaHotel(f){
   return new Promise(function(ok){

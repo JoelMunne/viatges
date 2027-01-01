@@ -80,6 +80,11 @@ function hwDemana(o, ara){ var k = hwClau(o), x = HW[k], v = HW_VA[k]; if (!o.no
   v = HW_VA[k] = {}; v.p = new Promise(function(ok){ v.fes = function(){ return hwBusca(o).then(function(r){ r = hwDesa(k, r); return r.u ? r : null; }, function(){ return null; }).then(function(r){ delete HW_VA[k]; ok(r); }); }; }); HW_CUA[ara ? 'unshift' : 'push'](v); hwAvanca(); return v.p; }
 function hwAvanca(){ while (HW_N < 3 && HW_CUA.length) { HW_N++; HW_CUA.shift().fes().then(function(){ HW_N--; hwAvanca(); }); } }
 
+/* ---------- on és, a Google Maps ----------
+   Amb el nom i la ciutat n'hi ha prou: un carrer a mitges (o el d'un altre lloc) fa que surti una llista d'hotels o que la ruta vagi a una altra illa.
+   L'adreça només s'hi posa si el nom no el distingeix de cap altre («Apartament», «Beach House»). Dels comprovats a mà se'n sap la fitxa exacta (g) */
+function gmHotel(o){ var c = nomCurt(o.ciutat || ''), of = o.nom && hotelVerificat(o.nom, o.ciutat, o.adreca), cc = o.ciutat && window.paisDe ? paisDe(o.ciutat) : '', rar = o.nom && hwRars(o.nom, o.ciutat).length, L = [o.nom, !rar && o.adreca, o.nom && c && diuNom(o.nom, c) && !(!rar && o.adreca) ? '' : c, rar && cc ? nomPais(cc) : ''].filter(Boolean); return { q: L.filter(function(x, i){ return !L.some(function(y, j){ return j < i && pla(y).indexOf(pla(x)) >= 0; }); }).join(', '), g: of && of.g || '' }; }
+function mapaHotel(o){ var x = gmHotel(o); return mapaUrl(x.q) + (x.g ? '&query_place_id=' + x.g : ''); }
 /* ---------- a l'itinerari i a la finestra ---------- */
 function hwNom(x){ return x.w ? 'Veure’l a ' + x.w : 'La seva web'; }
 function hwLogo(x){ return x.w ? logoPlat(x.w) : ico('public'); }

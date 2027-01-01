@@ -29,9 +29,9 @@ document.addEventListener('error', function(e){ var i = e.target; if (!i || !i.c
 /* on és. Per obrir el nostre mapa, la icona és un tros de mapa amb el punt */
 var ICO_ONES = '<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#DDEBDD" d="M0 0h40v40H0z"/><path fill="#B4DAF0" d="M0 29.500c6.500-3.600 12.500-1 18.500 2.600S32 36.600 40 32v8H0z"/><path fill="none" stroke="#fff" stroke-width="3.400" d="M-2 13.500 42 4.500M10 -2l7 44M42 20 14 24"/><ellipse cx="20" cy="32.300" rx="5" ry="1.600" fill="#1B2640" opacity=".24"/><path fill="#DB3A45" stroke="#fff" stroke-width="1.700" stroke-linejoin="round" d="M20 32.200s-9-7.800-9-14.600a9 9 0 0 1 18 0c0 6.800-9 14.600-9 14.600z"/><circle cx="20" cy="17.400" r="3.400" fill="#fff"/></svg>';
 function filaOnEs(r){ var o = r.o, c = nomCurt(o.ciutat || ''), q = '', t = ''; if (o.pla) return '';
-  if (r.k === 'A' && (o.adreca || o.nom)) { q = [o.nom, o.adreca || c].filter(Boolean).join(', '); t = o.adreca || 'Com arribar-hi'; }
-  else if (r.k === 'X' && o.puntTrobada) { t = o.puntTrobada; q = t + (c && pla(t).indexOf(pla(c)) < 0 ? ', ' + c : ''); }
-  return q ? '<a class="fr-on" target="_blank" rel="noopener" title="Obrir-ho a Google Maps" href="' + mapaUrl(q) + '"><i aria-hidden="true">' + icoGM('ones') + '</i><span>' + esc(t) + '</span>' + ICO_FORA + '</a>' : ''; }
+  if (r.k === 'A' && (o.adreca || o.nom)) { q = mapaHotel(o); t = o.adreca || 'Com arribar-hi'; }
+  else if (r.k === 'X' && o.puntTrobada) { t = o.puntTrobada; q = mapaUrl(t + (c && pla(t).indexOf(pla(c)) < 0 ? ', ' + c : '')); }
+  return q ? '<a class="fr-on" target="_blank" rel="noopener" title="Obrir-ho a Google Maps" href="' + esc(q) + '"><i aria-hidden="true">' + icoGM('ones') + '</i><span>' + esc(t) + '</span>' + ICO_FORA + '</a>' : ''; }
 /* I = els identificadors. Gairebé sempre n'és un; si un bitllet del calendari ajunta el bus i el vaixell, o hi ha dos allotjaments la mateixa nit, hi surten tots dos */
 function obreReserva(I){ var R = I.map(reservaDe).filter(Boolean); if (!R.length) return false; var sol = R.length === 1, a = R[0], z = R[R.length - 1], ed = function(r){ return !potEditar() && r.k !== 'G' ? '' : r.o.pla ? '' : (r.k === 'G' ? 'data-desp="' + esc(r.o.id) + '"' : 'data-obre="' + r.k + ':' + esc(r.o.id) + '"'); };
   var tit = sol ? a.tit : a.k === 'T' ? nomCurt((trams().filter(function(l){ return idTram(l) === I[0]; })[0] || {}).o || '') + ' → ' + nomCurt(z.foto || '') : a.k === 'A' ? 'Dos allotjaments' : a.tit;
