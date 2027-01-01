@@ -172,7 +172,7 @@ function titolDia(n, Q){ var L = llocDia(n, Q), d = dd(n); return DW[(wd(n) + 6)
 /* una activitat del calendari (del viatge o una despesa d'entrades) amb la seva foto */
 function miniAct(a){ var i = icE(a.ic || a.i), es = function(k){ return function(y){ return cardId(k, y.id) === a.id; }; }, o = llista('activitats').filter(es('X'))[0], g = !o && llista('despeses').filter(es('G'))[0]; return o ? miniRes('X', o, i) : g ? miniRes('G', g, i) : i; }
 function cosesDia(n, Q){ var E = [];
-  Q.T.forEach(function(l){ var t = String(l.t.tipus || 'Trajecte').split('/')[0].trim(); if (/^altres?$/i.test(t)) t = 'Trajecte';
+  Q.T.forEach(function(l){ var t = String(l.t.tipus || 'Trajecte').split('/')[0].trim(); if (/^altres?$/i.test(t)) t = 'Trajecte'; if (cbDe(l.t)) t = nomTipusO(l.t);
     if (l.d0 === n) E.push({ k: 'T', l: l, h: l.hs || 1, cl: 'm-' + modeDe(l.t.tipus), ic: icTram(l), t: t + ' a ' + (l.de || '?'), hora: l.h0 ? esc(l.h0) + (l.h1 ? ' – ' + esc(l.h1) + (l.d1 > n ? '<sup>+' + (l.d1 - n) + '</sup>' : '') : '') : '', s: [duraT(l), [l.t.companyia, l.num].filter(Boolean).join(' '), textEscales(l), l.t.pla ? 'per reservar' : ''], id: idTram(l), sol: avisSol('T', l.t, l.torn) });
     else if (l.d1 === n && l.d0 < n) E.push({ k: 'T', l: l, fi: 1, h: l.h1 ? hm(l.h1) : 600, cl: 'm-' + modeDe(l.t.tipus), ic: icTram(l), t: 'Arribada a ' + l.de, hora: esc(l.h1 || ''), s: [t + ' ' + deN(l.o)], id: idTram(l) }); });
   aLloguer(n).forEach(function(x){ E.push({ k: 'L', o: x.t, fi: x.fi, h: x.h, cl: 'm-carretera', ic: icTram({ t: x.t }), t: x.tit, hora: esc(x.hora), s: x.s, id: x.id }); });
