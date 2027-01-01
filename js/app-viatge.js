@@ -128,7 +128,7 @@ function compartir(){
   var u = enllac(), nom = (D.config || {}).nom || 'Viatge', propi = function(){ menuCompartir(u, nom); };
   if (navigator.share && (window.innerWidth < 1025 || matchMedia('(pointer:coarse)').matches)) { navigator.share({ title: nom, text: nom, url: u }).catch(function(e){ if (e && e.name !== 'AbortError') propi(); }); return; }
   propi(); }
-function menuCompartir(u, nom){ var ja = $('#mcomp'); if (ja) { ja._tanca(); return; } var bt = $('#share'), t = encodeURIComponent(nom + ' ' + u), mob = window.innerWidth < 1025;
+function menuCompartir(u, nom){ var ja = $('#mcomp'); if (ja) { ja._tanca(); return; } var bt = $('#share').offsetParent ? $('#share') : $('#gear'), t = encodeURIComponent(nom + ' ' + u), mob = window.innerWidth < 1025;
   var L = [['w', 'chat', 'WhatsApp', (mob ? 'https://wa.me/?text=' : 'https://web.whatsapp.com/send?text=') + t], ['t', 'send', 'Telegram', 'https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(nom)],
     ['c', 'mail', 'Correu', 'mailto:?subject=' + encodeURIComponent(nom) + '&body=' + encodeURIComponent('Aquí hi ha tot el viatge: ' + u + '\n\nLa contrasenya te la passo a part.')]];
   var m = document.createElement('div'); m.id = 'mcomp'; m.className = 'mcomp'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Compartir el viatge');
@@ -184,6 +184,7 @@ var ICO_CADENAT = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" s
 function demanarCreador(seguent, motiu){
   OBERT = true;
   $('#modal').innerHTML = '<div class="scrim" id="scrim"><div class="sheet mini" role="dialog" aria-modal="true" aria-label="' + (motiu ? esc(motiu.tit) : 'Ajustos del viatge') + '"><header><h2>' + (motiu ? esc(motiu.tit) : 'Ajustos') + '</h2><button class="x" id="xf" aria-label="Tancar">✕</button></header>' +
+    (motiu ? '' : '<section class="cf-cmp"><button type="button" class="btn sec cf-cb" data-cf="comp">' + ico('link') + 'Compartir el viatge</button></section>') +
     '<section><div class="dev"><span class="dev-i">' + ICO_PROP + '</span><div class="dev-t"><b>' + (motiu ? 'Només ho pot fer el propietari' : 'Ets el propietari del viatge?') + '</b><small>' + (motiu ? motiu.txt + ' Si ets tu, entra amb el compte de Google amb què es va crear el viatge.' : 'Per canviar el nom, les dates, la gent, la foto o les opcions, entra amb el compte de Google amb què es va crear.') + '</small>' +
     '<div class="gbtn" id="gbtn"><span class="hint">Carregant Google…</span></div><div class="err" id="err" role="alert"></div></div></div></section>' +
     (motiu ? '' : '<section>' + blocDispositiu() + '</section>') + '</div></div>';
@@ -229,3 +230,5 @@ function eliminarViatge(){
 $('#share').onclick = compartir;
 /* s'obre quan ja s'han carregat tots els scripts (extres.js inclòs): si no, el viatge desat al dispositiu es pintava abans d'hora */
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
+/* des dels ajustos (al mòbil, la capçalera porta la lupa i els documents) */
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-cf="comp"]'); if (!b) return; e.stopPropagation(); e.preventDefault(); tancar(); compartir(); }, true);
