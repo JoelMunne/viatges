@@ -43,7 +43,9 @@ function nwHores(C, A, dia, desde){ var n = A.length - 1, de = A[0].k, a = A[n].
       /* amb una escala tècnica i no en surt el detall: cada tros per separat */
       var L = [], d1 = d, pr = des, pas = function(i){ if (i === n) return Promise.resolve(L); var q = function(x){ return nwKiwi(C, A[i].k, A[i + 1].k, x, 0).then(function(I){ return nwTros(I, C, A[i].k, A[i + 1].k, x, pr); }); }; return q(d1).then(function(t){ return t || !i ? t : q(d1 + 1); }).then(function(t){ if (!t) return null; L.push(t[0]); pr = t[0].a; d1 = dn(t[0].a.d); return pas(i + 1); }); };
       return pas(0).catch(function(){ return null; }).then(function(x){ return x || T && A.slice(1).map(function(z, i){ return { n: C[1], de: A[i], fins: z, s: i ? null : T[0].s, a: i === n - 1 ? T[T.length - 1].a : null }; }); }); }); };
-  return un(d0, desde).then(function(T){ return T || !desde ? T : un(d0 + 1, desde); }).then(function(T){ if (T) return { L: mou ? nwDies(T, -mou) : T, aprox: !!mou };
+  /* si s'hi arriba al vespre, l'enllaç pot ser ja l'endemà: es miren els dos dies alhora */
+  var dema = desde && desde.h >= '17' ? un(d0 + 1, desde).catch(function(){ return null; }) : null;
+  return un(d0, desde).then(function(T){ return T || !desde ? T : dema || un(d0 + 1, desde); }).then(function(T){ if (T) return { L: mou ? nwDies(T, -mou) : T, aprox: !!mou };
     /* aquell dia no hi surt: els tres d'abans i els tres de després */
     return nwKiwi(C, de, a, d0, n - 1, { departureDateFlexDays: 3 }).then(function(I){ var B = [1, -1, 2, -2, 3, -3].map(function(x){ var t = nwTros(I, C, de, a, d0 + x); return t && t.length >= n ? nwDies(t, -x - mou) : null; }).filter(Boolean)[0]; return B ? { L: B, aprox: true } : null; }); }); }
 /* el mateix número, continua més enllà? Torna el tros que en surt, o null */
