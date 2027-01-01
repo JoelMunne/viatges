@@ -286,7 +286,9 @@ function filaFet(d){ return '<li class="qd">' + cara(d.de, 'fet') + '<span class
 function avisPagament(k, o){ var fp = faltaPag(k, o); if (fp) return potEditar() ? '<button class="pin falta anar" data-posapag="' + k + '|' + esc(o.id) + '">' + (fp === 'Falta dir qui ho paga' ? 'Dir qui ho paga' : fp === 'Falta posar el preu' ? 'Posar el preu' : 'Posar el pagament') + ' →</button>' : ''; if (alFinal(k, o)) return ''; var nom = {}; partsDe(k, o).forEach(function(p){ if (!p.fet && p.q > .004) nom[p.de] = 1; }); var f = Object.keys(nom).length;
   return f ? botoAnell('data-anarres="' + KIND[k] + '|' + esc(idNet(o.id)) + '"', f, gentDe(k, o).length) : ''; }
 /* quants han pagat, amb un anell que es va omplint. Quan ja ha pagat tothom, no surt */
-function botoAnell(at, falten, tots){ var ok = Math.max(0, tots - falten), c = 2 * Math.PI * 9; return '<button class="pin anar an-b" ' + at + '><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/>' + (ok ? '<circle class="an-f" cx="12" cy="12" r="9" stroke-dasharray="' + (c * ok / tots).toFixed(1) + ' ' + c.toFixed(1) + '"/>' : '') + '</svg><span>' + (ok ? ok + ' de ' + tots + (ok === 1 ? ' ha pagat' : ' han pagat') : 'Encara no ha pagat ningú') + '</span></button>'; }
+function botoAnell(at, falten, tots){ var ok = Math.max(0, tots - falten); return '<button class="pin anar an-b" ' + at + '>' + anellPagat(ok, tots) + '<span>' + txPagat(ok, tots) + '</span></button>'; }
+function anellPagat(ok, tots){ var c = 2 * Math.PI * 9; return '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/>' + (ok ? '<circle class="an-f" cx="12" cy="12" r="9" stroke-dasharray="' + (c * ok / tots).toFixed(1) + ' ' + c.toFixed(1) + '"/>' : '') + '</svg>'; }
+function txPagat(ok, tots){ return ok ? ok + ' de ' + tots + (ok === 1 ? ' ha pagat' : ' han pagat') : 'Encara no ha pagat ningú'; }
 
 /* =================== PESTANYA «RESUM»: ELS DINERS =================== (l'altra vista, «El viatge», és a js/resum.js) */
 var QUI_R = '';

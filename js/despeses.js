@@ -119,7 +119,9 @@ function filaD(k, o, dia){
 function estatD(k, o, pend){
   var P = partsDe(k, o).filter(function(p){ return p.q > .004; }), F = P.filter(function(p){ return !p.fet && (!SOC || p.a === SOC); }), J = SOC ? P.filter(function(p){ return !p.fet && p.de === SOC; }) : [], h = '';
   var qui = F.map(function(p){ return p.de; }).filter(function(m, i, L){ return L.indexOf(m) === i; }), MAX = 7, mes = qui.length > MAX ? qui.length - MAX + 1 : 0;
-  if (F.length && !alFinal(k, o)) h = '<span class="dx-f"><span class="cars" aria-hidden="true">' + qui.slice(0, mes ? MAX - 1 : MAX).map(function(m){ return cara(m, 'ara'); }).join('') + (mes ? '<i class="cara ara">+' + mes + '</i>' : '') + '</span><span>' + (F.length === 1 ? 'Falta ' : 'Falten ') + F.length + ' · <b>' + eur(F.reduce(function(a, p){ return a + p.q; }, 0)) + '</b></span></span>';
+  /* quants han pagat: comptant-hi qui ho ha avançat, com a l'itinerari. Si s'ha dit qui ets i ho heu avançat més d'un, només els que et paguen a tu */
+  var pg = pagadorsDe(k, o), gent = gentDe(k, o), tots = SOC && pg.length > 1 ? unics(P.filter(function(p){ return p.a === SOC; }).map(function(p){ return p.de; })).length + (gent.indexOf(SOC) >= 0 ? 1 : 0) : gent.length, ok = Math.max(0, tots - qui.length);
+  if (F.length && !alFinal(k, o)) h = '<span class="dx-f"><span class="cars" aria-hidden="true">' + qui.slice(0, mes ? MAX - 1 : MAX).map(function(m){ return cara(m, 'ara'); }).join('') + (mes ? '<i class="cara ara">+' + mes + '</i>' : '') + '</span><span class="an-b dx-an">' + anellPagat(ok, tots) + '<span>' + txPagat(ok, tots) + ' <em>(falten <b>' + eur(F.reduce(function(a, p){ return a + p.q; }, 0)) + '</b>)</em></span></span></span>';
   else if (F.length + J.length && alFinal(k, o) && k !== 'despeses') h = '<span class="dx-n">Es paga al final del viatge</span>';
   if (J.length && !alFinal(k, o)) h = '<span class="dx-f">Has de pagar-ho a ' + esc(iY(J.map(function(p){ return p.a; }).filter(function(m, i, L){ return L.indexOf(m) === i; }))) + '</span>' + h;
   if (faltaPag(k, o)) h += '<span class="dx-l fp">' + ICO_TARG + faltaPag(k, o) + '</span>';
