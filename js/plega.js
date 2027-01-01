@@ -1,5 +1,5 @@
 /* =================== ITINERARI: PLEGAR CIUTATS I PAÏSOS ===================
-   Tot surt obert. Cada ciutat i cada país es pot plegar i queda en una sola fitxa: què hi ha i «Veure detalls». A dalt, un botó ho plega (o ho obre) tot d'un cop.
+   Tot surt obert. Cada ciutat i cada país es pot plegar i queda en una sola fitxa: què hi ha i «Veure detalls».
    Un país plegat amaga les seves ciutats i els trajectes entre elles; el transport per anar al país següent es continua veient.
    El que s'ha plegat es recorda en aquest dispositiu (memo «plegats») */
 function plLlegeix(){ var L; try { L = JSON.parse(memo('plegats') || '[]'); } catch (e) { L = []; } return Array.isArray(L) ? L : []; }
@@ -24,20 +24,14 @@ function plPosa(R){ var L = plLlegeix(), te = function(k){ return L.indexOf(k) >
   /* els dies de l'esquerra: si el dia era en una cosa plegada, surt a la primera que es veu d'aquell mateix dia. I el mes, el primer cop que surt */
   var ult = null, mes = null; Array.prototype.forEach.call(R.children, function(e){ var amagat = e.classList.contains('plg'), tan = e.classList.contains('pl-tan'), T = Array.prototype.slice.call(e.querySelectorAll('.rd')), prop = T.filter(function(t){ return t.parentNode === e; })[0];
     if (!amagat && !prop && ult && !ult.vist && !e.matches('.rv-pa,.pl-r,.rv-prop')) { prop = ult.t.cloneNode(true); prop.classList.add('pl-n'); e.insertAdjacentElement('afterbegin', prop); T.unshift(prop); }
-    T.forEach(function(t){ var v = !amagat && (!tan || t.parentNode === e); ult = { t: t, vist: v }; if (!v) return; var d = new Date(t.getAttribute('datetime') + 'T00:00:00Z'), m = d.getUTCMonth(), S = t.querySelectorAll('small'); if (S[1]) S[1].hidden = m === mes; else if (m !== mes) t.insertAdjacentHTML('beforeend', '<small>' + MO[m] + '</small>'); mes = m; }); });
-  plDalt(); }
-/* el botó de dalt: plega tots els països (o les ciutats, si només n'hi ha un) o ho obre tot */
-function plTots(R){ var P = Array.prototype.map.call(R.querySelectorAll('[data-plc]'), function(e){ return e.dataset.plc; }); return P.length > 1 ? P : Array.prototype.map.call(R.querySelectorAll('[data-pl]'), function(e){ return e.dataset.pl; }); }
-function plDalt(){ var b = $('#pl_tot'), R = $('.rv'); if (!b || !R) return; var L = plLlegeix(), T = plTots(R), tot = T.length && T.every(function(k){ return L.indexOf(k) >= 0; }); b.dataset.pltot = tot ? 'obre' : 'plega'; b.title = tot ? 'Obrir-ho tot' : 'Plegar-ho tot'; b.setAttribute('aria-label', b.title); b.innerHTML = ico(tot ? 'unfold_more' : 'unfold_less') + '<span>' + (tot ? 'Obrir-ho tot' : 'Plegar-ho tot') + '</span>'; }
+    T.forEach(function(t){ var v = !amagat && (!tan || t.parentNode === e); ult = { t: t, vist: v }; if (!v) return; var d = new Date(t.getAttribute('datetime') + 'T00:00:00Z'), m = d.getUTCMonth(), S = t.querySelectorAll('small'); if (S[1]) S[1].hidden = m === mes; else if (m !== mes) t.insertAdjacentHTML('beforeend', '<small>' + MO[m] + '</small>'); mes = m; }); }); }
 var pintarItiPl = pintarIti;
 pintarIti = function(){ var h = pintarItiPl.apply(this, arguments); if (h.indexOf('class="rv"') < 0) return h; var t = document.createElement('template'); t.innerHTML = h; var R = t.content.querySelector('.rv'); if (!R || !plPrepara(R)) return h; plPosa(R);
-  var T = plTots(R), c = t.content.querySelector('.bar'); if (c && T.length > 1) { var L = plLlegeix(), tot = T.every(function(k){ return L.indexOf(k) >= 0; }); c.insertAdjacentHTML('beforeend', '<button type="button" class="pl-t" id="pl_tot" data-pltot="' + (tot ? 'obre' : 'plega') + '" title="' + (tot ? 'Obrir-ho tot' : 'Plegar-ho tot') + '" aria-label="' + (tot ? 'Obrir-ho tot' : 'Plegar-ho tot') + '">' + ico(tot ? 'unfold_more' : 'unfold_less') + '<span>' + (tot ? 'Obrir-ho tot' : 'Plegar-ho tot') + '</span></button>'); }
   return t.innerHTML; };
 function plCanvia(K, plega){ var L = plLlegeix().filter(function(k){ return K.indexOf(k) < 0; }), R = $('.rv'); plDesa(plega ? L.concat(K) : L); if (!R) return; plPosa(R); if (!plega) { posaFotos(); if (window.fotosHotels) fotosHotels(); } }
 /* si es va a una cosa que és plegada (des de la tira de dalt, el calendari, un avís…), s'obre */
 function plObre(el){ var K = [], x = el; while (x && x.matches) { if (x.dataset.plp) K.push(x.dataset.plp); if (x.dataset.pl && x !== el) K.push(x.dataset.pl); x = x.parentNode; } var L = plLlegeix(); K = K.filter(function(k){ return L.indexOf(k) >= 0; }); if (K.length) plCanvia(K, false); }
 var ressaltaPl = ressalta; ressalta = function(el){ if (el && el.closest && el.closest('.rv')) plObre(el); return ressaltaPl.apply(this, arguments); };
-document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-plega],[data-pltot]'); if (!b) return; e.preventDefault(); var R = $('.rv'); if (!R) return;
-  if (b.dataset.pltot) { var T = plTots(R), pl = b.dataset.pltot === 'plega'; plCanvia(pl ? T : T.concat(Array.prototype.map.call(R.querySelectorAll('[data-pl]'), function(x){ return x.dataset.pl; })), pl); return; }
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-plega]'); if (!b) return; e.preventDefault(); var R = $('.rv'); if (!R) return;
   var k = b.dataset.plega, plega = plLlegeix().indexOf(k) < 0, cap = Array.prototype.filter.call(R.children, function(x){ return x.dataset.plc === k || x.dataset.pl === k; })[0], y = cap && cap.getBoundingClientRect().top, tec = document.activeElement === b && b.matches(':focus-visible'); plCanvia([k], plega);
   if (cap) { var z = cap.getBoundingClientRect().top; if (Math.abs(z - y) > 1) window.scrollBy(0, z - y); if (!plega) Array.prototype.forEach.call(R.children, function(x){ if (x.dataset.plp === k || x === cap && x.dataset.pl === k) { x.classList.remove('pl-va'); void x.offsetWidth; x.classList.add('pl-va'); } }); if (tec) { var nb = cap.querySelector('.pl-b'); if (nb) nb.focus({ preventScroll: true }); } } });
