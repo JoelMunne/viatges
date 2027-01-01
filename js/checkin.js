@@ -43,7 +43,7 @@ function ckOmple(){ $$('[data-ck]').forEach(function(e){ if (e._ck) return; e._c
 
 /* on surt: al bitllet (al costat del que s'ha de pagar, si hi ha res), a la finestra i a «Avui» */
 var filaTramCk = filaTram; filaTram = function(l, avui){ var h = filaTramCk(l, avui), c; if (FILA_NUA) return h; c = ckHtml(l, ''); if (!c) return h; queueMicrotask(ckOmple);
-  return h.indexOf('<div class="rv-peu">') >= 0 ? h.replace(/<\/div><\/div><\/article>$/, c + '</div></div></article>') : h.replace(/<\/div><\/article>$/, c + '</div></article>'); };
+  return h.replace(/<\/div><\/article>$/, c + '</div></article>'); };
 var obreReservaCk = obreReserva; obreReserva = function(I){ var r = obreReservaCk(I); if (r) ckOmple(); return r; };
 /* quan surt l'avió, l'enllaç se'n va */
 function ckTreu(){ var a = null; $$('[data-ckfi]').forEach(function(e){ if (a == null) a = ckAra(); if (+e.dataset.ckfi <= a) e.remove(); }); }

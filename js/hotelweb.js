@@ -82,8 +82,9 @@ function hwAvanca(){ while (HW_N < 3 && HW_CUA.length) { HW_N++; HW_CUA.shift().
 /* ---------- a l'itinerari i a la finestra ---------- */
 function hwNom(x){ return x.w ? 'Veure’l a ' + x.w : 'La seva web'; }
 function hwLogo(x){ return x.w ? logoPlat(x.w) : ico('public'); }
-/* gran: la fila de la finestra; si no, el botó petit de la targeta */
+/* gran: la fila de la finestra; si no, el botó petit de la targeta. «igual»: porta a la mateixa plataforma on s'ha reservat (llavors, a sota, «Reservat a» sobra) */
+function hwIgual(o, x){ var n = function(t){ return String(t || '').toLowerCase().replace(/\.(com|es|cat|net|org)\b/g, '').replace(/[^a-z0-9]/g, ''); }; return !!x.w && n(x.w) === n(o.plataforma); }
 function hwHtml(o, gran){ if (o.pla && o.url || !o.nom) return ''; var x = hwSap(o); if (!x) return '<span class="hw-e" data-hw="' + esc(o.id) + '"' + (gran ? ' data-gran="1"' : '') + ' hidden></span>'; var at = ' target="_blank" rel="noopener noreferrer" href="' + esc(x.u) + '"';
-  return gran ? '<a class="fr-on hw-g"' + at + '><i aria-hidden="true">' + hwLogo(x) + '</i><span>' + esc(hwNom(x)) + '</span>' + ICO_FORA + '</a>' : '<a class="hw-b"' + at + ' title="' + esc(hwNom(x)) + '" aria-label="' + esc(o.nom + ': ' + hwNom(x).toLowerCase()) + '">' + hwLogo(x) + '<span>' + esc(x.w || 'La seva web') + '</span>' + ICO_FORA + '</a>'; }
+  return gran ? '<a class="fr-on hw-g' + (hwIgual(o, x) ? ' igual' : '') + '"' + at + '><i aria-hidden="true">' + hwLogo(x) + '</i><span>' + esc(hwNom(x)) + '</span>' + ICO_FORA + '</a>' : '<a class="hw-b"' + at + ' title="' + esc(hwNom(x)) + '" aria-label="' + esc(o.nom + ': ' + hwNom(x).toLowerCase()) + '">' + hwLogo(x) + '<span>' + esc(x.w || 'La seva web') + '</span>' + ICO_FORA + '</a>'; }
 /* els que encara no se saben: es busquen quan ja es veu la pantalla, i l'enllaç hi entra */
 function hwOmple(arrel){ $$('[data-hw]', arrel || document).forEach(function(e){ var id = e.dataset.hw; if (e._hw) return; e._hw = 1; var o = llista('allotjaments').filter(function(x){ return x.id === id; })[0]; if (!o) return; hwDemana(o, !!e.dataset.gran).then(function(x){ if (!x || !e.isConnected) return; var d = document.createElement('div'); d.innerHTML = hwHtml(o, e.dataset.gran); var a = d.firstChild; a.classList.add('nou'); e.replaceWith(a); logosPlat(); }); }); logosPlat(); }
