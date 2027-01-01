@@ -3416,6 +3416,49 @@ ul.fa-l li{position:relative;min-width:0}ul.fa-l .pf>span{flex:1;min-width:0}ul.
 .pin-t{display:inline-flex;align-items:center;gap:4px}.pin-t>span{font-variant-numeric:tabular-nums}.pin-t button{display:grid;place-items:center;width:32px;height:32px;margin:-8px 0;padding:0;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer}.pin-t button .gl{width:19px;height:19px}.pin-t button:hover{background:#EEF2EF;color:var(--ink)}.f-pin input:not(:focus):not(:placeholder-shown){-webkit-text-security:disc}
 .pa-es{display:grid;place-content:center;justify-items:center;gap:14px;min-height:min(560px,70vh);padding:30px;text-align:center;color:var(--muted)}.pa-es i{width:30px;height:30px;border-radius:50%;border:3px solid #DCE4DF;border-top-color:var(--jade);animation:gira .8s linear infinite}.pa-es p{margin:0;max-width:32ch}
 .pa-vol{z-index:61;box-shadow:none}.x.pa-x{display:grid;place-items:center}.x.pa-x svg{width:20px;height:20px}
+/* ---------- un sol format per a cada mena de botó. Va l'últim: mana sobre els estils de cada pantalla ----------
+   finestra: 48 px · petit: 34 px · filtre: 38 px · tots rodons, sense vora. Verd: l'acció; gris: la resta; taronja: falta pagar; lila: ho fa sol; vermell: elimina */
+:root{--bt-g:#EEF2EF;--bt-gh:#E3EAE5;--link:#0A6B5D}
+:where(a:not(.btn)){color:var(--link);text-underline-offset:3px;text-decoration-thickness:1px}
+/* els de les finestres */
+.btn{min-height:46px;font-size:16px}
+.btn.sec{background:var(--bt-g);color:var(--ink)}.btn.del{background:#FBE9EC;color:#B82C45}
+.sheet>.foot .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;font-size:16px;line-height:1.2;text-decoration:none}
+.sheet>.foot .btn[hidden],.sheet>.foot .btn.hide{display:none}
+.sheet>.foot .btn.del{border:0;background:#FBE9EC;color:#B82C45}
+.sheet:is(.fp,.fx:has(label.f))>.foot .btn.sec{background:#fff}
+@media (hover:hover){.btn.pri:not(.perill):not(:disabled):hover{background:#0A7565}.btn.sec:hover{background:var(--bt-gh)}.sheet>.foot .btn.del:hover{background:var(--rose);color:#fff}}
+@media (max-width:699.98px){.sheet>.foot .sp{display:none}.sheet>.foot .btn{flex:1 1 0;min-width:max-content;padding:0 16px}.sheet:not(.canc)>.foot:has(#cancel) .btn.del{flex:none;min-width:48px;width:48px;padding:0}.sheet.canc>.foot .btn.del{font-size:16px;padding:0 14px}}
+/* els petits, dins de les targetes */
+.chipbtn,.rv-b,.hw-b,.vlink,.qp-x,.cn-n,a.ck-b.ck-b,.ts-b .btn.btn,.chipbtn.pp-r{min-height:34px;height:auto;border:0;border-radius:99px;font-family:var(--body);font-weight:650;font-size:14px;line-height:1.2;box-shadow:none}
+.chipbtn,.vlink,.chipbtn.pp-r{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:5px 13px;background:var(--bt-g);color:var(--ink)}.chipbtn.hide,.chipbtn[hidden]{display:none}
+.rv-b,.hw-b{background:var(--bt-g)}.qp-x{background:var(--bt-g)}
+:is(.ck-b,.fx-b).ck-b,.fx-b.rv-b{background:var(--bt-g)!important;box-shadow:none!important}.rv .rv-top>:is(.ck-b,.fx-b){height:32px!important;min-height:32px}.rv>.rv-f.amb-peu:not(.hot,.act)>.rv-top>:is(.fx-b,.ck-b){margin-bottom:11px}
+.chipbtn.marcar{background:#FDEFD8;color:#8A5300}.chipbtn.ia{background:#F1E9FC;color:#6B35B4}.chipbtn:is(.cer,.fet,.pp-r){background:var(--jade-l);color:#0A6355}
+:is(.gu-f,.tjf,.canc) .chipbtn:is(.rp-w,a),.cn-n{background:#fff;box-shadow:inset 0 0 0 1px #E0E6E1}.cn-n{width:fit-content}
+.ts-b .btn.sec.sec{background:#F3EBDC}
+@media (hover:hover){.chipbtn:hover,.vlink:hover,.rv-b:hover,.hw-b:hover,.qp-x:hover,.ck-b.ck-b:hover,.fx-b.rv-b:hover{background:var(--bt-gh);color:var(--ink)}.chipbtn.marcar:hover{background:#F2A23A;color:#fff}.chipbtn.ia:hover{background:#E6DAF8;color:#6B35B4}.chipbtn:is(.cer,.fet,.pp-r):hover{background:#CFEAE3;color:#0A6355}}
+/* els de dalt de cada pestanya */
+.pl-t,.dm-af{height:38px;font-weight:650;font-size:14.5px}.dm-af{box-shadow:none}
+main>.bar,.bar:has(>h2){min-height:40px}
+/* els filtres: es tria un i queda fosc */
+.kw-x,.cx-m button,.fe-gs button{height:38px;min-height:38px;padding:0 14px;border:0;border-radius:99px;background:var(--bt-g);color:var(--ink);font:650 14.5px/1 var(--body)}
+.cx-m button{padding-left:8px}
+.kw-x[aria-pressed=true],.cx-m button[aria-pressed=true],.fe-gs button[aria-pressed=true]{background:var(--ink);color:#fff}
+.fe-gs [aria-pressed=true] .gl{fill:#F3B968}
+@media (hover:hover){:is(.kw-x,.cx-m button,.fe-gs button):not([aria-pressed=true]):hover{background:var(--bt-gh)}}
+.fe-ll [aria-pressed=true] .rl-f{box-shadow:0 0 0 3px #fff,0 0 0 5.5px var(--jade)}
+.seg.cn-s{border-radius:99px}.seg.cn-s button{border-radius:99px}
+/* les dues files de dalt del menú d'afegir */
+.fab-menu .fm-cx{gap:12px!important;padding:12px 14px!important}.fab-menu .fm-cx i{width:44px;height:44px;border-radius:14px;background:var(--jade)}.fab-menu .fm-cx i .gl{width:24px;height:24px;fill:#fff}.fab-menu .fm-cx b{font-size:16.5px}.fab-menu .fm-cx small{font-weight:400}
+/* els que només són text */
+.linkbtn{color:var(--link);font-weight:650;font-size:15px}
+/* totes les finestres, amb el títol igual */
+.sheet:not(.foto):not(.fp)>header h2{font-size:20px;line-height:1.2}
+/* les fletxes de «obrir» */
+:is(.rv-cap,.mn,.no-ar,.kw-v,.gb-r,.fa-l,.fr-cn,.cf-f,.dx-cap,.pg-tria,.mi-f,.cn-o,.av-f) .chv{color:#8A96A6}
+:is(.mn,.no-ar,.kw-v,.gb-r,.fa-l,.fr-cn,.cf-f,.dx-cap,.pg-tria,.mi-f,.tj-ob) .chv{width:15px;height:15px}
+.rv-cap>.chv{width:17px;height:17px;stroke-width:2}
 </style>
 </head>
 <body class="obrint">
@@ -3942,7 +3985,7 @@ function eliminarJa(){
 <script src="js/fitxers.js?v=1798772991"></script>
 <script src="js/cancellar.js?v=1798751155"></script>
 <script src="js/paperera.js?v=1798480737"></script>
-<script src="js/ajustos.js?v=1798816213"></script>
+<script src="js/ajustos.js?v=1798826393"></script>
 <script src="js/cobertes.js?v=1798816550"></script>
 <script src="js/hotelweb.js?v=1798775461"></script>
 <script src="js/checkin.js?v=1798775348"></script>
@@ -3951,7 +3994,7 @@ function eliminarJa(){
 <script src="js/globus.js?v=1798480737"></script>
 <script src="js/pais.js?v=1798813729"></script>
 <script src="js/seguretat.js?v=1798813729"></script>
-<script src="js/targetes.js?v=1798775911"></script>
+<script src="js/targetes.js?v=1798826393"></script>
 <script src="js/omplir.js?v=1798744635"></script>
 <script src="js/avui.js?v=1798815212"></script>
 <script src="js/galeria.js?v=1798817246"></script>

@@ -103,8 +103,8 @@ function fotosCostNit(){
   });
 }
 function vidaDiners(){ fotosCostNit(); posaFotos(); $$('.dies-ll span').forEach(function(s){ var b = s.firstChild, n = s.title, W = n.split(/\s+/); if (!b) return;
-    /* el nom sencer; si no hi cap, una mica més petit; si tampoc, «Gili T.»; i si no, «SIN». Sempre en una línia */
-    [[n, ''], [n, '11.5px'], W.length > 1 ? [W[0] + ' ' + W.slice(1).map(function(w){ return w.charAt(0) + '.'; }).join(' '), '12px'] : null, [sigla(n), '11.5px']].filter(Boolean).some(function(x){ b.textContent = x[0]; b.style.fontSize = x[1]; return b.scrollWidth <= s.clientWidth - 4; }); }); }
+    /* el nom sencer; si no hi cap, una mica més petit; si tampoc, «Gili T.»; i si no, «SIN». Si ni això, res: el color ja ho diu. Sempre en una línia */
+    [[n, ''], [n, '11.5px'], W.length > 1 ? [W[0] + ' ' + W.slice(1).map(function(w){ return w.charAt(0) + '.'; }).join(' '), '12px'] : null, [sigla(n), '11.5px'], ['', '']].filter(Boolean).some(function(x){ b.textContent = x[0]; b.style.fontSize = x[1]; return b.scrollWidth <= s.clientWidth - 4; }); }); }
 
 /* ---------- els clics ---------- */
 document.addEventListener('click', function(e){ if (!paisViu() || !D || !e.target.closest) return; var q = e.target.closest('[data-rhq]'), b = e.target.closest('[data-tjob],[data-tjcc],[data-tjv]'); if (q) { triaQui(q.dataset.rhq); return; } if (!b) return; if (Date.now() - TP.sw < 400) return; if (b.dataset.tjob) obreTj(b.dataset.tjob); else if (b.dataset.tjcc) passaPais(b.dataset.tjcc, true); else { passaPais(RP_CC, true); passaVista(+b.dataset.tjv); } });
