@@ -3338,7 +3338,9 @@ ul.fa-l li{position:relative;min-width:0}ul.fa-l .pf>span{flex:1;min-width:0}ul.
 .mi-t{flex:1;min-width:0}.mi-t b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:700 16px/1.25 var(--display);overflow-wrap:anywhere}.mi-t small{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--muted)}.mi-t .mf-fa{margin-top:1px}
 @media (hover:hover){.mi-f:hover .mi-t b{text-decoration:underline;text-underline-offset:3px}}
 .mf-ti>b>small{display:block;font:600 15px/1.3 var(--body);opacity:.92}.mfit.amb-dest .mf-bv{padding-top:14px}.mfit.amb-dest .mf-tf{padding-bottom:12px}.mfit.tram .mi{margin-top:13px;border-top:7px solid #F0F3F1}.mfit.amb-dest .mi{margin-top:0}
-.mfit:has(.mi){overscroll-behavior:contain}.mfit:has(.mi)>header{position:sticky;top:0;z-index:4;background-color:#fff}.mfit:has(.mi)>.mf-gf{top:calc(62px - var(--hg,186px));background-color:#1B2640}.mfit.baix>.mf-gf .mf-x{top:auto;bottom:14px}@media (max-width:1024px){.mfit:has(.mi){max-height:min(62%,540px)}.mfit:has(.mi)>.mf-gf{height:clamp(120px,19vh,150px)}}
+.mfit:has(.mf-sc):not([hidden]){display:flex;flex-direction:column;overflow:hidden;padding-bottom:0;transition:max-height .32s cubic-bezier(.2,.8,.2,1)}.mf-sc{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;margin:0 -16px;padding:0 16px 14px}.mfit:has(.mf-sc)>header{flex:none}
+.mfit:has(.mf-sc)>.mf-gf{transition:height .32s cubic-bezier(.2,.8,.2,1)}.mfit.baix>.mf-gf{height:66px}.mfit .gf-b,.mfit .gf-t{transition:opacity .2s}.mfit.baix .gf-b,.mfit.baix .gf-t{opacity:0;pointer-events:none}.mfit.baix .mf-ti>b{font-size:19px}.mfit.baix .mf-ti>b>small{display:none}
+@media (max-width:1024px){.mfit:has(.mi){max-height:min(62%,540px)}.mfit:has(.mi):not(.baix)>.mf-gf{height:clamp(120px,19vh,150px)}.mfit.tram:has(.mi):not(.mes){max-height:min(43%,340px)}.mfit.tram:has(.mi):not(.baix)>.mf-gf{height:clamp(104px,14vh,124px)}}
 </style>
 </head>
 <body class="obrint">
@@ -3874,7 +3876,7 @@ function eliminarJa(){
 <script src="js/avui.js?v=1798743586"></script>
 <script src="js/galeria.js?v=1798732035"></script>
 <script src="js/camins.js?v=1798480737"></script>
-<script src="js/mapa.js?v=1798771871"></script>
+<script src="js/mapa.js?v=1798772396"></script>
 <script src="js/pell.js?v=1798732035"></script>
 <script src="js/cadenat.js?v=1798752444"></script>
 <script src="js/enviadia.js?v=1798766049"></script>
