@@ -13,8 +13,10 @@ function peuBarra(){ if (!petita()) return 0; var r = $('.tabs').getBoundingClie
 
 /* ---------- entrar en una pestanya ---------- */
 var PELL_TAB = '', PELL_T = 0;
-var pintarAbansPell = pintar; pintar = function(){ pintarAbansPell.apply(this, arguments); if (!D) return; if (TAB !== PELL_TAB) { PELL_TAB = TAB; memo('tab', TAB); entraPell(); } else pastilla(); fonsViu(); if (window.logosDeDocs) logosDeDocs(); cobAvanca(); if (TAB === 'iti' || TAB === 'desp') fotosHotels(); if (TAB === 'iti') { clearTimeout(HW_T); HW_T = setTimeout(function(){ if (TAB === 'iti' && D) hwOmple($('#main')); }, 900); } };
-function entraPell(){ pastilla(); var m = $('#main'); clearTimeout(PELL_T); m.classList.remove('entra'); if (QUIET || TAB === 'mapa') return; void m.offsetWidth; m.classList.add('entra'); PELL_T = setTimeout(function(){ m.classList.remove('entra'); }, 1500); }
+var pintarAbansPell = pintar; pintar = function(){ pintarAbansPell.apply(this, arguments); if (!D) return; if (TAB !== PELL_TAB) { var d = PELL_TAB && capTab(TAB) - capTab(PELL_TAB); PELL_TAB = TAB; memo('tab', TAB); entraPell(d); } else pastilla(); fonsViu(); if (window.logosDeDocs) logosDeDocs(); cobAvanca(); if (TAB === 'iti' || TAB === 'desp') fotosHotels(); if (TAB === 'iti') { clearTimeout(HW_T); HW_T = setTimeout(function(){ if (TAB === 'iti' && D) hwOmple($('#main')); }, 900); } };
+/* la pestanya nova ve del costat on és el seu botó, i la icona fa un petit bot */
+function capTab(t){ return $$('.tabs button').map(function(b){ return b.dataset.tab; }).indexOf(t); }
+function entraPell(d){ pastilla(); var m = $('#main'), ic = d && $('.tabs [aria-selected="true"] .tic'); m.style.setProperty('--ex', d ? (d > 0 ? 16 : -16) + 'px' : '0px'); m.style.setProperty('--ey', d ? '0px' : '9px'); if (ic && ic.animate && !QUIET) ic.animate([{ transform: 'none' }, { transform: 'scale(.8)', offset: .25 }, { transform: 'scale(1.12)', offset: .62 }, { transform: 'none' }], { duration: 340, easing: 'ease-out' }); clearTimeout(PELL_T); m.classList.remove('entra'); if (QUIET || TAB === 'mapa') return; void m.offsetWidth; m.classList.add('entra'); PELL_T = setTimeout(function(){ m.classList.remove('entra'); }, 1500); }
 
 /* ---------- la capçalera ----------
    Si el propietari no n'ha triat cap, la foto va passant pels llocs del viatge, en ordre, amb una fosa lenta. Es para si no es veu, si hi ha res obert o si s'ha demanat estalviar dades o moviment */

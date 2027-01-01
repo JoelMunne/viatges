@@ -214,7 +214,7 @@ function eliminarViatge(){
   d.innerHTML = '<form class="sheet conf" role="alertdialog" aria-modal="true"><p>Eliminar el viatge</p><p class="hint" style="margin:8px 22px 0">S’esborrarà per a tothom amb totes les reserves, arxius i comprovants. Per confirmar-ho, escriu <b>' + esc(ID) + '</b>.</p>' +
     '<div style="padding:12px 22px 0"><input class="cin" id="el_id" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Nom del viatge"></div><div class="err" id="el_err" role="alert"></div>' +
     '<div class="foot"><span class="sp"></span><button class="btn sec" type="button" data-x>Cancel·lar</button><button class="btn del" type="submit" id="el_ok" disabled>Eliminar-lo per sempre</button></div></form>';
-  document.body.appendChild(d); var f = d.querySelector('form'), inp = d.querySelector('#el_id'), ok = d.querySelector('#el_ok'); inp.focus();
+  document.body.appendChild(d); var f = d.querySelector('form'), inp = d.querySelector('#el_id'), ok = d.querySelector('#el_ok'); inp.focus({ preventScroll: true });
   inp.oninput = function(){ ok.disabled = inp.value.trim().toLowerCase() !== ID; };
   d.querySelector('[data-x]').onclick = function(){ d.remove(); };
   d.addEventListener('click', function(e){ if (e.target === d) d.remove(); });

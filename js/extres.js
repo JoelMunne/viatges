@@ -232,7 +232,7 @@ function formLloc(nom, hotel, punt){
   $('#l_q').oninput = function(){ clearTimeout(t); t = setTimeout(busca, 280); }; $('#l_q').onkeydown = function(e){ if (e.key === 'Enter') { e.preventDefault(); busca(true); } };
   $('#l_res').onclick = function(e){ if (e.target.closest('[data-lb]')) { $('#l_res').innerHTML = '<p class="hint" data-noinfo="1">Buscant…</p>'; busca(true); return; } var b = e.target.closest('[data-li]'); if (!b) return; var x = R[+b.dataset.li];
     desarAmb(call('webLlocs', (punt ? punt.claus : [clau]).map(function(c){ return { clau: c, lat: x.lat, lon: x.lon, nom: punt ? x.nom : x.etiqueta || x.sub, en: x.en }; })), (punt ? x.nom : nom) + ': ubicació desada').catch(function(){}); };
-  busca(true); setTimeout(function(){ var q = $('#l_q'); if (q) { q.focus(); q.select(); } }, 30);
+  busca(true); setTimeout(function(){ var q = $('#l_q'); if (q) { q.focus({ preventScroll: true }); q.select(); } }, 30);
 }
 
 /* =================== BOTONS D'INFORMACIÓ =================== */
