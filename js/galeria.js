@@ -6,8 +6,8 @@
      3. les de la guia de viatges Wikivoyage
      4. si encara en falten, les altres que s'han fet a prop
    Només s'hi envia el nom del lloc i les coordenades. Es busquen un sol cop i queden desades en aquest dispositiu. */
-try { ['vw-gal1', 'vw-gal2', 'vw-gal3'].forEach(function(k){ localStorage.removeItem(k); }); } catch (e) { }
-var GALS = (function(){ try { return JSON.parse(localStorage.getItem('vw-gal4') || '{}') || {}; } catch (e) { return {}; } })(), GALS_ARA = {}, GAL_N = 7;
+try { ['vw-gal1', 'vw-gal2', 'vw-gal3', 'vw-gal4'].forEach(function(k){ localStorage.removeItem(k); }); } catch (e) { }
+var GALS = (function(){ try { return JSON.parse(localStorage.getItem('vw-gal5') || '{}') || {}; } catch (e) { return {}; } })(), GALS_ARA = {}, GAL_N = 7;
 var GAL_SI = /park|garden|temple|pagoda|shrine|beach|palace|mosque|bridge|tower|skyscraper|island|\blakes?\b|\bbay\b|\bcove|waterfall|market|square|plaza|fort\b|fortress|citadel|cathedral|church|basilica|abbey|monastery|volcano|mountain|\bhills?\b|\bpeak|cave|cliff|canyon|gorge|glacier|fjord|geyser|desert|dune|historic|landmark|resort|monument|museum|gallery|opera|theat|street|avenue|neighbou?rhood|quarter|old town|heritage|scenic|landscape|river|forest|jungle|reserve|castle|mausoleum|mascot|village|canal|\bzoo\b|aquarium|rice|terrace|viewpoint|observation|\bpier\b|harbou?r|lagoon|reef|ruins|archaeolog|complex|statue|fountain|amusement|lighthouse|windmill|vineyard|arts cent|cultural cent|observatory|promenade|waterfront|cable car|national park/i;
 var GAL_NI = /airport|universit|school|college|hospital|station|stadium|company|\bbank\b|agency|district|province|regency|planning area|\bwards?\b|commune|municipal|battle|\bwar\b|dynasty|election|summit|parliament|ministry|court|railway|metro|\bline\b|embassy|prison|race track|circuit|exchange|academy|institute|murder|attack|disaster|office|countr|\bcity\b|\btown\b|capital|newspaper|airline|police|festival|people|language|footbal|\bteam\b|organi[sz]ation|headquarters|cemetery|protected area of|^place in/i;
 /* animals i plantes de prop (també amb el nom en llatí: «Ixora coccinea 01.jpg»), vehicles, menjar, interiors, gent… */
@@ -31,7 +31,7 @@ function galPunts(x, mena){ var t = String(x.t || '').replace(/^File:|\.\w+$/g, 
 
 function galDe(c){ var g = GALS[clauFoto(c)], f = fotoDe(c); return g && g.F && g.F.length ? g.F : f ? [f] : []; }
 function desaGal(c, F, P){ GALS[clauFoto(c)] = { t: Date.now(), F: F, on: P ? [+P[0].toFixed(2), +P[1].toFixed(2)] : null }; var K = Object.keys(GALS); if (K.length > 90) K.sort(function(a, b){ return GALS[a].t - GALS[b].t; }).slice(0, 25).forEach(function(k){ delete GALS[k]; });
-  try { localStorage.setItem('vw-gal4', JSON.stringify(GALS)); } catch (e) { } return F; }
+  try { localStorage.setItem('vw-gal5', JSON.stringify(GALS)); } catch (e) { } return F; }
 /* cal buscar-les? Si l'altra vegada en van sortir poques, es torna a provar al cap d'una setmana; i si s'ha corregit on és el lloc, també */
 function calGal(c, P){ var g = GALS[clauFoto(c)]; return !g || (P && g.on && km(P, g.on) > 40) || (g.F.length < 4 && Date.now() - g.t > 6048e5) || Date.now() - g.t > 15552e6; }
 
