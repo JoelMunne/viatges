@@ -557,7 +557,7 @@ function formDespesa(g, liq, sub0, pla0, com){ var b0 = g || com;
 
 /* =================== CLICS =================== */
 function posaVista(v){ VISTA_M = v; memo('vistaM', v); }
-function anarPestanya(t){ TAB = t; $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.tab === t); }); pintar(); }
+function anarPestanya(t){ TAB = t; marcaPest(); pintar(); }
 function repinta(){ var y = window.scrollY; pintar(); window.scrollTo(0, y); }
 /* a l'ordinador, «Qui deu a qui» acompanya la llista en baixar. Si és més alt que la finestra, primer baixa amb la pàgina i s'enganxa quan ja se n'ha vist el final: així no cal una segona barra de desplaçament */
 function enganxa(){ var q = $('.dm-q'); if (q) q.style.top = Math.min($('#tabs').offsetHeight + 18, window.innerHeight - q.offsetHeight - 92) + 'px'; }   // per sota de la barra de pestanyes

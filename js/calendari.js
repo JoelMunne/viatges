@@ -24,7 +24,7 @@ function codiVol(c){ var s = String(c || '').trim(), m = s.match(/\(([A-Z]{3})\)
   var n = pla(s.split(',')[0]).replace(/'/g, '’').replace(/\b(aeroport|airport|aeropuerto|internacional|international)\b/g, '').replace(/^\s*(de |del |d’|of )/, '').replace(/\s+/g, ' ').trim(); return CODIS[n] || CODIS[pla(nomCurt(s))] || ''; }
 var DW = [['dl', 'Dilluns'], ['dt', 'Dimarts'], ['dc', 'Dimecres'], ['dj', 'Dijous'], ['dv', 'Divendres'], ['ds', 'Dissabte'], ['dg', 'Diumenge']];
 function pintarCalendari(){
-  var r = rang(), h = '<div class="col col-cal"><div class="bar"><h2>Calendari</h2></div>'; if (!r) return h + '<div class="empty">Encara no hi ha res al viatge. Toca el botó verd per posar-hi el primer trajecte o allotjament.</div></div>';
+  var r = rang(), h = '<div class="col col-cal"><div class="bar bar-v"><h2 class="sr">Calendari del viatge</h2>' + selVista('cal') + '</div>'; if (!r) return h + '<div class="empty">Encara no hi ha res al viatge. Toca el botó verd per posar-hi el primer trajecte o allotjament.</div></div>';
   var Q = dadesCal(), avui = dn(SV.avui()), ini = r[0] - (wd(r[0]) + 6) % 7, fi = r[1] + (6 - (wd(r[1]) + 6) % 7);
   if (!CAL_VIST) { CAL_VIST = true; if (avui >= r[0] && avui <= r[1]) CAL_DIA = avui; } if (CAL_DIA != null && (CAL_DIA < r[0] || CAL_DIA > r[1])) CAL_DIA = null; var lat = CAL_LAT = calLat(); if (lat && CAL_DIA == null) CAL_DIA = avui >= r[0] && avui <= r[1] ? avui : r[0];
   if (!Q.F.length && !Q.T.length && !Object.keys(Q.A).length) h += '<p class="ca-buit">Encara no hi ha res. Toca un dia per començar-lo a omplir.</p>';

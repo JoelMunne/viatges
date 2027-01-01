@@ -64,7 +64,7 @@ $('#fab').onclick = function(){
 /* al mòbil i a la tauleta, el «+» s'amaga mentre es baixa per la pàgina i torna en pujar, en arribar al final o en canviar de pestanya */
 (function(){ var y0 = 0, posa = function(x){ document.body.classList.toggle('fab-fora', x); };
   window.addEventListener('scroll', function(){ var m = document.documentElement.scrollHeight - window.innerHeight, y = Math.max(0, Math.min(m, window.scrollY)), d = y - y0; if (Math.abs(d) < 8 && y > 40 && y < m - 4) return; y0 = y; posa(d > 0 && y > 40 && y < m - 4 && window.innerWidth < 1025 && $('#fabmenu').classList.contains('hide')); }, { passive: true });
-  document.addEventListener('click', function(e){ if (e.target.closest('.tabs button')) { y0 = 0; posa(false); } }); })();
+  document.addEventListener('click', function(e){ if (e.target.closest('.tabs [data-tab]')) { y0 = 0; posa(false); } }); })();
 
 /* =================== ON ÉS CADA LLOC I QUINES PARADES HI HA (el mapa es dibuixa a mapa.js) =================== */
 var GEO = (function(){ try { return JSON.parse(localStorage.getItem('vw-geo2') || '{}'); } catch (e) { return {}; } })(), GEOQ = Promise.resolve();

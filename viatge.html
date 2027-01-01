@@ -3478,6 +3478,40 @@ main>.bar,.bar:has(>h2){min-height:40px}
 .cmp .mc-u{margin-top:14px;background:#F2F5F3}.cmp-s .cmp .mc-u{background:#fff;box-shadow:inset 0 0 0 1px #E3E9E5}
 .cmp-l{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.cmp-l a{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;border-radius:15px;background:#F2F5F3;color:var(--ink);font:650 15px/1 var(--body);text-decoration:none}.cmp-s .cmp-l a{background:#fff;box-shadow:inset 0 0 0 1px #E3E9E5}
 .cmp-l i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font-size:15px}.cmp-l i .gl{width:15px;height:15px}@media (hover:hover){.cmp-l a:hover{background:#E8EEEA}}
+/* quatre pestanyes, el «+» al mig i el selector de Viatge */
+.bar-v{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:11;flex-wrap:nowrap;gap:9px}.bar-v>.ibtn{flex:none;margin:0;top:0}
+.seg.vs{flex:0 1 430px;display:flex;min-width:0;height:46px;box-sizing:border-box;padding:4px;transition:box-shadow .2s}.vs button{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;height:38px;padding:0 9px;font:650 15px/1 var(--body);white-space:nowrap}.vs svg{flex:none;width:17px;height:17px}.vs [aria-pressed=true] svg{color:#0B7A6B}
+.bar-v>.pl-t{margin-left:auto}.bar-v.fix>.vs{box-shadow:0 0 0 1px rgba(27,38,64,.07),0 8px 22px -6px rgba(15,24,42,.38)}.bar-v.fix>.ibtn{visibility:hidden}.bar-v.fix>.pl-t{box-shadow:0 0 0 1px rgba(27,38,64,.07),0 8px 22px -6px rgba(15,24,42,.38)}
+.mapa-gran>.vs{position:absolute;z-index:5;left:12px;top:12px;width:400px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 0 0 .8px rgba(27,38,64,.08),0 6px 18px -6px rgba(15,24,42,.3)}.mapa-gran>.vs [aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}.mapa-gran>.vs [aria-pressed=true] svg{color:#FFC877}.viatjant:not([data-buit])>.vs{display:none}
+#fab{position:static;inset:auto;z-index:1;flex:none;opacity:1;transform:none;pointer-events:auto}#fab.hide{display:none}body.obrint #fab{display:none}#fab:focus-visible{outline:2.5px solid #FFC877;outline-offset:2px}
+.dm-af{display:none!important}
+@media (min-width:1025px){.bar-v{top:82px}.col-cal>.bar-v{position:static}.mapa-gran>.vs~.mg-cap{left:426px;top:15px;min-height:40px;box-sizing:border-box}.tabs-l{align-items:center}.tabs #fab{order:9;margin-left:auto;height:44px;padding:0 20px 0 16px;border-radius:99px;color:#fff;font-size:16px;font-weight:700;background:linear-gradient(165deg,#17A08B,#0B7F6F);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}.tabs #fab:hover{background:linear-gradient(165deg,#1BAE97,#0C8877)}}
+@media (max-width:1024px){
+  .tabs-l{align-items:center}.tabs [data-tab]{font-size:12.5px!important}.tabs [data-tab] .tic{width:23px;height:23px}.tabs [data-tab] span{transition:height .24s,opacity .16s}
+  .tabs #fab{width:48px;height:48px;min-width:0;margin:0 7px;padding:0;border-radius:50%;color:#fff;background:linear-gradient(165deg,#1BAE97,#0B7F6F);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 10px rgba(6,60,52,.5);transition:width .26s cubic-bezier(.3,.8,.3,1),height .26s cubic-bezier(.3,.8,.3,1),margin .26s;font-size:0;flex-direction:row}.tabs #fab:active{filter:brightness(.9)}
+  .tabs{transition:width .28s cubic-bezier(.3,.8,.3,1)}.tabs [data-tab]{transition:height .26s cubic-bezier(.3,.8,.3,1),color .2s}
+  .nav-p .tabs{width:min(calc(100% - 18px),288px)}.nav-p .tabs [data-tab]{height:38px;gap:0}.nav-p .tabs [data-tab] span{height:0;opacity:0}.nav-p .tabs #fab{width:38px;height:38px;margin:0 5px}
+  .nav-va .tabs-l::before,.nav-p .tabs-l::before{opacity:0;transition:none}.nav-va .tabs [data-tab][aria-selected=true],.nav-p .tabs [data-tab][aria-selected=true]{background:rgba(255,255,255,.15)}
+  .bar-v{margin-bottom:14px;transition:transform .26s cubic-bezier(.3,.8,.3,1),opacity .2s}.nav-p .bar-v.fix{transform:translateY(-150%);opacity:0;pointer-events:none}.seg.vs{flex:1 1 auto}
+  .mapa-gran>.vs{left:12px;right:12px;top:32px;width:auto}.mapa-gran>.vs~:is(.mg-cap,.mg-tot){top:88px!important}.mapa-gran:has(>.vs) .maplibregl-ctrl-top-right .maplibregl-ctrl{margin-top:88px}
+  #main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+}
+@media (min-width:600px) and (max-width:1024px){.mapa-gran>.vs{right:auto;width:400px}.seg.vs{flex:0 1 430px}}
+@media (max-width:699.98px){.bar-v>.pl-t{justify-content:center;width:46px;height:46px;padding:0}.bar-v>.pl-t span{display:none}.bar-v>.pl-t .gl{width:20px;height:20px}}
+@media (max-width:349px){.tabs [data-tab]{font-size:11px!important}.tabs #fab{margin:0 4px}}
+@media (max-width:389px){.vs button{gap:5px;padding:0 5px;font-size:14px}.vs button:not([aria-pressed=true]) svg{display:none}.vs svg{width:15px;height:15px}.bar-v{gap:7px}}
+@media (prefers-reduced-motion:reduce){.tabs,.tabs *,.bar-v{transition:none!important}}
+/* com es veuen: blanc i marí, amb la icona ambre, igual al selector que a la barra */
+.du{fill:currentColor;stroke:none;opacity:0;transition:opacity .25s}:is([aria-pressed=true],[aria-selected=true])>svg>.du{opacity:.34}
+.seg.vs{height:48px;background:#fff;box-shadow:0 0 0 1px rgba(27,38,64,.06),0 1px 2px rgba(27,38,64,.05),0 8px 20px -10px rgba(27,38,64,.28)}.vs button{height:40px;gap:6px;padding:0 7px;color:#5A667B;letter-spacing:-.008em;transition:color .2s}.vs svg{width:18.5px;height:18.5px;color:#8793A4;transition:color .2s}@media (hover:hover){.vs button:not([aria-pressed=true]):hover{background:#F2F5F3;color:var(--ink)}}
+.seg.vs [aria-pressed=true]{background:#1F2C4B linear-gradient(180deg,#2B3B62,#1B2640);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 12px -3px rgba(27,38,64,.55)}.seg.vs [aria-pressed=true] svg{color:#FFC877}.vs button:focus-visible{outline:2.5px solid var(--jade);outline-offset:2px}
+.mapa-gran>.seg.vs{background:rgba(255,255,255,.92)}.mapa-gran>.seg.vs [aria-pressed=true]{background:#1F2C4B linear-gradient(180deg,#2B3B62,#1B2640);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 12px -3px rgba(27,38,64,.55)}
+.bar-v.fix>.vs,.bar-v.fix>.pl-t{box-shadow:0 0 0 1px rgba(27,38,64,.07),0 10px 26px -8px rgba(15,24,42,.45)}.bar-v>.pl-t{height:48px;box-shadow:0 0 0 1px rgba(27,38,64,.06),0 1px 2px rgba(27,38,64,.05),0 8px 20px -10px rgba(27,38,64,.28)}@media (max-width:699.98px){.bar-v>.pl-t{width:48px}}
+@media (max-width:399px){.vs button{font-size:14.5px;gap:5.5px}.vs svg{width:17px;height:17px}}@media (max-width:374px){.vs button{font-size:14px;padding:0 5px}}
+/* el «+», dibuixat: dues ratlles rodones que giren fins a ser una creu */
+#fab{position:relative}#fab.fab>span{position:relative;display:block;max-width:none;overflow:visible;line-height:0;flex:none;width:20px;height:20px;margin:0!important;font-size:0!important;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}#fab>span::before,#fab>span::after{content:'';position:absolute;left:50%;top:50%;width:100%;height:2.8px;margin:-1.4px 0 0 -50%;border-radius:9px;background:#fff}#fab>span::after{transform:rotate(90deg)}#fab[aria-expanded=true]>span{transform:rotate(135deg)}
+@media (min-width:1025px){.tabs #fab{gap:9px;height:46px;padding:0 20px 0 17px;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 6px 16px -6px rgba(23,160,139,.9)}.tabs #fab>span{width:15px;height:15px}.tabs #fab>span::before,.tabs #fab>span::after{height:2.5px;margin-top:-1.25px}.tabs .tic{width:21px;height:21px}.tabs [aria-selected=true] .tic{color:#0B7A6B}}
+@media (max-width:1024px){.tabs #fab{width:50px;height:50px;background:linear-gradient(160deg,#25BFA6,#0C8271 78%);box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 0 0 1px rgba(255,255,255,.08),0 0 0 3.5px rgba(37,191,166,.2),0 5px 14px rgba(5,50,44,.55)}.nav-p .tabs #fab>span{width:16px;height:16px}.nav-p .tabs #fab{box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 0 0 2.5px rgba(37,191,166,.2)}.tabs-l::before{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.1))!important}}
 /* els que només són text */
 .linkbtn{color:var(--link);font-weight:650;font-size:15px}
 /* totes les finestres, amb el títol igual */
@@ -3509,12 +3543,11 @@ main>.bar,.bar:has(>h2){min-height:40px}
 </header>
 <nav class="tabs" id="tabs">
   <div class="tabs-l" role="tablist">
-    <button role="tab" data-tab="cal" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Calendari</span></button>
-    <button role="tab" data-tab="mapa" aria-selected="true"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5L3.5 6.5v13L9 17.5l6 2 5.5-2v-13L15 6.5z"/><path d="M9 4.5v13M15 6.5v13"/></svg><span>Mapa</span></button>
-    <button role="tab" data-tab="iti" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></svg><span>Itinerari</span></button>
-    <button role="tab" data-tab="desp" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12.5" rx="2.5"/><circle cx="12" cy="12.25" r="2.6"/><path d="M6 9.5v.01M18 15v.01"/></svg><span>Despeses</span></button>
-    <button role="tab" data-tab="din" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5A9 9 0 1 1 11.5 3v9.5z"/><path d="M14.5 2.6A9 9 0 0 1 21.4 9.5h-6.9z"/></svg><span>Resum</span></button>
-    <button role="tab" data-tab="notes" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h8l4 4v14h-12z"/><path d="M14.5 3v4h4M9.5 12h6M9.5 16h6"/></svg><span>Notes</span></button>
+    <button role="tab" data-tab="iti" aria-selected="true"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="du" d="M6 16.200a2.300 2.300 0 1 0 0 4.600 2.300 2.300 0 0 0 0-4.600zM18 3.200a2.300 2.300 0 1 0 0 4.600 2.300 2.300 0 0 0 0-4.600z"/><circle cx="6" cy="18.500" r="2.500"/><circle cx="18" cy="5.500" r="2.500"/><path d="M8.500 18.500H15a3.250 3.250 0 0 0 0-6.500H9a3.250 3.250 0 0 1 0-6.500h6.500"/></svg><span>Viatge</span></button>
+    <button role="tab" data-tab="desp" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="du" x="2.500" y="6" width="19" height="12.500" rx="3.200"/><rect x="2.500" y="6" width="19" height="12.500" rx="3.200"/><circle cx="12" cy="12.250" r="2.700"/><path d="M6.200 9.700v.01M17.800 14.800v.01" stroke-width="2.600"/></svg><span>Despeses</span></button>
+    <button class="fab" id="fab" aria-label="Afegir" aria-haspopup="true" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
+    <button role="tab" data-tab="din" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="du" d="M21 12.500A9 9 0 1 1 11.500 3v9.500z"/><path d="M20.900 13A9 9 0 1 1 11 3.100v8.400a1.500 1.500 0 0 0 1.500 1.500z"/><path d="M14.800 3.200a8.700 8.700 0 0 1 6 6h-4.800a1.200 1.200 0 0 1-1.200-1.200z"/></svg><span>Resum</span></button>
+    <button role="tab" data-tab="notes" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="du" d="M8 3h6.300L18.500 7.200V18.500A2.500 2.500 0 0 1 16 21H8a2.500 2.500 0 0 1-2.500-2.500v-13A2.500 2.500 0 0 1 8 3z"/><path d="M8 3h6.300L18.500 7.200V18.500A2.500 2.500 0 0 1 16 21H8a2.500 2.500 0 0 1-2.500-2.500v-13A2.500 2.500 0 0 1 8 3z"/><path d="M14 3.300v2.900a1.300 1.300 0 0 0 1.300 1.300h2.900M9 12.300h6M9 16.300h4"/></svg><span>Notes</span></button>
   </div>
   <div class="tabs-c" id="count2"></div>
 </nav>
@@ -3523,7 +3556,6 @@ try { var _id = decodeURIComponent(location.hash.slice(1)).toLowerCase(), _s = (
 <main id="main"><div class="loading"><span class="sv" aria-hidden="true"><svg class="sv-r" viewBox="0 0 96 96"><circle cx="48" cy="48" r="38"/><path d="M32 49.5 43.5 61 65 38"/></svg><svg class="sv-a" viewBox="0 0 96 96"><path transform="translate(36.4 -1.6) scale(.97) rotate(90 12 12)" d="M12 1.6c-1 0-1.7 1.2-1.7 2.8v5.1L2 14.6v2.2l8.3-2.6v5.1l-2.4 1.8v1.7l4.1-1.2 4.1 1.2v-1.7l-2.4-1.8v-5.1l8.3 2.6v-2.2l-8.3-5.1V4.4c0-1.6-.7-2.8-1.7-2.8z"/></svg></span><b>Obrint el viatge…</b></div></main>
 <div class="fab-bg hide" id="fabbg"></div>
 <div class="fab-menu hide" id="fabmenu" role="dialog" aria-label="Què vols afegir?"></div>
-<button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
 <script src="js/comu.js?v=1798480737"></script>
 <script src="js/icones.js?v=1798828753"></script>
@@ -3719,7 +3751,7 @@ function pintar(){
   if (!D) return; pintarCap(); $('#fab').classList.toggle('hide', !potEditar()); if (!potEditar()) tancarFab();
   $('#main').innerHTML = pintarDin();   // el resum; les altres pestanyes són als seus fitxers (js/)
 }
-$$('.tabs button').forEach(function(b){ b.onclick = function(){ TAB = b.dataset.tab; $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x === b); }); pintar(); aDalt(); }; });
+$$('.tabs [data-tab]').forEach(function(b){ b.onclick = function(){ anarPestanya(b.dataset.tab); aDalt(); }; });
 function aDalt(){ var t = $('#top'), y = window.innerWidth > 1024 && TAB !== 'mapa' ? t.offsetTop + t.offsetHeight : 0; if (window.scrollY > y) window.scrollTo(0, y); }
 
 document.addEventListener('click', function(ev){
@@ -3992,13 +4024,13 @@ function eliminarJa(){
 </script>
 <script src="js/passos.js?v=1798748192"></script>
 <script src="js/app-viatge.js?v=dia-20261229"></script>
-<script src="js/extres.js?v=1798834871"></script>
+<script src="js/extres.js?v=1798843514"></script>
 <script src="js/llocs.js?v=1798480737"></script>
-<script src="js/diners.js?v=1798813729"></script>
+<script src="js/diners.js?v=1798843514"></script>
 <script src="js/fotos.js?v=1798480737"></script>
-<script src="js/itinerari.js?v=1798832688"></script>
+<script src="js/itinerari.js?v=1798843514"></script>
 <script src="js/idees.js?v=1798480737"></script>
-<script src="js/calendari.js?v=1798833697"></script>
+<script src="js/calendari.js?v=1798843514"></script>
 <script src="js/formes.js?v=1798757133"></script>
 <script src="js/notes.js?v=1798832688"></script>
 <script src="js/preus.js?v=1798480737"></script>
@@ -4030,8 +4062,8 @@ function eliminarJa(){
 <script src="js/avui.js?v=1798833697"></script>
 <script src="js/galeria.js?v=1798817246"></script>
 <script src="js/camins.js?v=1798834871"></script>
-<script src="js/mapa.js?v=1798834871"></script>
-<script src="js/pell.js?v=1798774150"></script>
+<script src="js/mapa.js?v=1798843514"></script>
+<script src="js/pell.js?v=1798843514"></script>
 <script src="js/cadenat.js?v=1798752444"></script>
 <script src="js/enviadia.js?v=1798815212"></script>
 <script src="js/perfer.js?v=1798815212"></script>
@@ -4040,7 +4072,7 @@ function eliminarJa(){
 <script src="js/lateral.js?v=1798757826"></script>
 <script src="js/paisiti.js?v=1798813729"></script>
 <script src="js/trasllat.js?v=1798838736"></script>
-<script src="js/plega.js?v=1798815212"></script>
+<script src="js/plega.js?v=1798843514"></script>
 <script src="js/preuspais.js?v=1798820205"></script>
 <script src="js/torn.js?v=1798813729"></script>
 <script src="js/cartera.js?v=1798816213"></script>
@@ -4054,6 +4086,7 @@ function eliminarJa(){
 <script src="js/numvol.js?v=1798815212"></script>
 <script src="js/terminals.js?v=1798815212"></script>
 <script src="js/combinat.js?v=1798834871"></script>
+<script src="js/navega.js?v=1798843514"></script>
 <script src="js/moviment.js?v=1798840297"></script>
 </body>
 </html>

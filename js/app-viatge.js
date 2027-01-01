@@ -52,7 +52,7 @@ function entrar(v){
   /* des del missatge que recorda un pagament s'obre directament «Qui deu a qui» (només aquest cop: en recarregar, torna a obrir-se com sempre) */
   var deu = !D && /[?&]deutes\b/.test(location.search); if (deu) { VISTA_M = 'deutes'; try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { } }
   var primerAcces = !D; D = SV.copia(v.estat);
-  if (primerAcces) { TAB = deu ? 'desp' : enViatge() != null ? 'iti' : pestInicial(); $$('.tabs button').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.tab === TAB); }); }
+  if (primerAcces) { TAB = deu ? 'desp' : enViatge() != null ? 'iti' : pestInicial(); marcaPest(); }
   if (VW.sessio(ID)) VW.recordar(ID, v.auth, v.dekB64, c.nom, extraSessio(c));
   VER = JSON.stringify(D); pintar(); v.publicar(); assegurarCustodia();
   // obert amb la còpia local: es mira de seguida si hi ha res de nou al servidor
@@ -117,8 +117,8 @@ function assegurarCustodia(){ if (!CREADOR || !VIATGE || custodiaFeta || !VW.tok
 /* ---------- opcions del viatge ---------- */
 var OPC_DEF = { calComprovant: false, mitjana: true, nomesCreador: false, moneda: '€', pestanya: 'mapa' };
 /* per quina pestanya s'obre: la que hagi triat el propietari o, si no, el mapa. («pestanya: cal» es posava sol en crear el viatge: no vol dir que ningú l'hagi triat) */
-/* s'obre per l'última pestanya que es va fer servir en aquest aparell; el primer cop, pel mapa */
-function pestInicial(){ var t = memo('tab'); return ['cal', 'mapa', 'iti', 'desp', 'din', 'notes'].indexOf(t) >= 0 ? t : 'mapa'; }
+/* s'obre per l'última pestanya que es va fer servir en aquest aparell. A Viatge s'hi entra sempre per l'itinerari (i el primer cop, també) */
+function pestInicial(){ var t = memo('tab'); return ['desp', 'din', 'notes'].indexOf(t) >= 0 ? t : 'iti'; }
 function opc(k){ var o = (D && D.config && D.config.opcions) || {}; return k === 'moneda' ? MDA.simbol(o.moneda) : k in o ? o[k] : OPC_DEF[k]; }   // de la moneda, el símbol (el codi és monedaBase)
 function potEditar(){ return CREADOR || !opc('nomesCreador'); }
 

@@ -74,7 +74,7 @@ function rutaIti(){
 
 /* ---------- com es pinta ---------- */
 function pintarIti(){
-  var h = '<div class="col"><div class="bar"><h2>Itinerari</h2></div>', N = rutaIti();   // la mateixa columna al mòbil i a l'ordinador
+  var h = '<div class="col"><div class="bar bar-v"><h2 class="sr">Itinerari del viatge</h2>' + selVista('iti') + '</div>', N = rutaIti();   // la mateixa columna al mòbil i a l'ordinador
   if (!N.length) return h + '<div class="empty">L’itinerari és buit. Toca el botó verd per posar-hi el primer vol o allotjament.</div>' + peuCanc() + '</div>';
   DIA_ITI = MES_ITI = null; var avui = dn(SV.avui()), tot = N.nits + N.buides + N.plans, falten = N.senses + N.tplans, forats = foratsIdees(N), E = entradesPais(N), C = Object.keys(E).length ? costPaisos() : {}, cos = N.map(function(x, j){ return (x.t === 'parada' && E[x.i] ? portadaPais(E[x.i], C) : '') + NODE[x.t](x, N, j, avui); }).join(''), ple = !N.buides && !N.plans && !falten;
   var res = tot ? '<div class="it-res"><div class="rl-cap"><span>' + (ple ? '✓ <b>Tot reservat</b>' : '<b>' + N.nits + ' de ' + tot + '</b> ' + (tot === 1 ? 'nit reservada' : 'nits reservades')) + '</span>' +
