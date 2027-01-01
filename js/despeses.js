@@ -28,7 +28,7 @@ function pintarDespeses(){
   if (!hiHaDespeses()) return '<div class="bar bar-d"><h2>Despeses</h2></div><div class="empty">Encara no hi ha cap despesa. Toca el botó verd per apuntar un allotjament, un vol, un sopar, un taxi… i la web et dirà qui deu a qui.</div>';
   if (SOC && membres().indexOf(SOC) < 0) SOC = '';
   if (FIL.t && !llistaFil().length && !FIL.q.trim()) FIL.t = '';   // ja no en queda cap d'aquell tipus
-  var X = deutes(), n = X.ara.filter(function(d){ return !SOC || d.de === SOC || d.a === SOC; }).length, b = function(v, t){ return '<button data-vm="' + v + '" aria-pressed="' + (VISTA_M === v) + '">' + t + '</button>'; };
+  var X = deutes(), n = X.ara.filter(function(d){ return !SOC || d.de === SOC || d.a === SOC; }).length, b = function(v, t){ return '<button data-vm="' + v + '" aria-pressed="' + (VISTA_M === v) + '">' + segIc(v === 'llista' ? 'totes' : v) + t + '</button>'; };
   // al mòbil es veu una cosa o l'altra; a l'ordinador hi caben totes dues, de costat
   return '<div class="bar bar-d v-' + VISTA_M + '"><h2>Despeses</h2>' + quiEts() + '<div class="seg segv" role="group" aria-label="Què vols veure">' + b('llista', 'Totes') + b('deutes', 'Qui deu a qui' + (n ? '<i class="nb" title="' + plural(n, 'pagament pendent', 'pagaments pendents') + '">' + n + '</i>' : '')) + '</div></div>' +
     '<div class="dm v-' + VISTA_M + '"><div class="dm-l"><div id="dm_c">' + capLlista(X) + '</div>' + einesD() + '<div id="dm_l">' + cosLlista() + '</div></div>' +

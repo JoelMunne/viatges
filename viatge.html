@@ -3479,7 +3479,7 @@ main>.bar,.bar:has(>h2){min-height:40px}
 .cmp-l i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font-size:15px}.cmp-l i .gl{width:15px;height:15px}@media (hover:hover){.cmp-l a:hover{background:#E8EEEA}}
 /* quatre pestanyes, el «+» al mig i el selector de Viatge */
 .bar-v{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:11;flex-wrap:nowrap;gap:9px}.bar-v>.ibtn{flex:none;margin:0;top:0}
-.seg.vs{flex:0 1 430px;display:flex;min-width:0;height:46px;box-sizing:border-box;padding:4px;transition:box-shadow .2s}.vs button{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;height:38px;padding:0 9px;font:650 15px/1 var(--body);white-space:nowrap}.vs svg{flex:none;width:17px;height:17px}.vs [aria-pressed=true] svg{color:#0B7A6B}
+.seg.vs{flex:0 1 430px;display:flex;min-width:0;height:46px;box-sizing:border-box;padding:4px;transition:box-shadow .2s}:is(.vs,.segv) button{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;height:38px;padding:0 9px;font:650 15px/1 var(--body);white-space:nowrap}:is(.vs,.segv) svg{flex:none;width:17px;height:17px}
 .bar-v.fix>.vs{box-shadow:0 0 0 1px rgba(27,38,64,.07),0 8px 22px -6px rgba(15,24,42,.38)}.bar-v.fix>.ibtn{visibility:hidden}
 .mapa-gran>.vs{position:absolute;z-index:5;left:12px;top:12px;width:400px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 0 0 .8px rgba(27,38,64,.08),0 6px 18px -6px rgba(15,24,42,.3)}.mapa-gran>.vs [aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}.mapa-gran>.vs [aria-pressed=true] svg{color:#FFC877}.viatjant:not([data-buit])>.vs{display:none}
 #fab{position:static;inset:auto;z-index:1;flex:none;opacity:1;transform:none;pointer-events:auto}#fab.hide{display:none}body.obrint #fab{display:none}#fab:focus-visible{outline:2.5px solid #FFC877;outline-offset:2px}
@@ -3502,11 +3502,12 @@ main>.bar,.bar:has(>h2){min-height:40px}
 @media (prefers-reduced-motion:reduce){.tabs,.tabs *,.bar-v{transition:none!important}}
 /* com es veuen: blanc i marí, amb la icona ambre, igual al selector que a la barra */
 .du{fill:currentColor;stroke:none;opacity:0;transition:opacity .25s}:is([aria-pressed=true],[aria-selected=true])>svg>.du{opacity:.34}
-.seg.vs{height:48px;background:#fff;box-shadow:0 0 0 1px rgba(27,38,64,.06),0 1px 2px rgba(27,38,64,.05),0 8px 20px -10px rgba(27,38,64,.28)}.vs button{height:40px;gap:6px;padding:0 7px;color:#5A667B;letter-spacing:-.008em;transition:color .2s}.vs svg{width:18.5px;height:18.5px;color:#8793A4;transition:color .2s}@media (hover:hover){.vs button:not([aria-pressed=true]):hover{background:#F2F5F3;color:var(--ink)}}
-.seg.vs [aria-pressed=true]{background:#1F2C4B linear-gradient(180deg,#2B3B62,#1B2640);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 12px -3px rgba(27,38,64,.55)}.seg.vs [aria-pressed=true] svg{color:#FFC877}.vs button:focus-visible{outline:2.5px solid var(--jade);outline-offset:2px}
+.seg:is(.vs,.segv){height:48px;box-sizing:border-box;padding:4px;background:#fff;box-shadow:0 0 0 1px rgba(27,38,64,.06),0 1px 2px rgba(27,38,64,.05),0 8px 20px -10px rgba(27,38,64,.28)}:is(.vs,.segv) button{height:40px;gap:6px;padding:0 7px;color:#5A667B;letter-spacing:-.008em;transition:color .2s}:is(.vs,.segv) svg{width:18.5px;height:18.5px;color:#8793A4;transition:color .2s}@media (hover:hover){:is(.vs,.segv) button:not([aria-pressed=true]):hover{background:#F2F5F3;color:var(--ink)}}
+.seg:is(.vs,.segv) [aria-pressed=true]{background:#1F2C4B linear-gradient(180deg,#2B3B62,#1B2640);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 12px -3px rgba(27,38,64,.55)}.seg:is(.vs,.segv) [aria-pressed=true] svg{color:#FFC877}:is(.vs,.segv) button:focus-visible{outline:2.5px solid var(--jade);outline-offset:2px}
 .mapa-gran>.seg.vs{background:rgba(255,255,255,.92)}.mapa-gran>.seg.vs [aria-pressed=true]{background:#1F2C4B linear-gradient(180deg,#2B3B62,#1B2640);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 4px 12px -3px rgba(27,38,64,.55)}
 .bar-v.fix>.vs{box-shadow:0 0 0 1px rgba(27,38,64,.07),0 10px 26px -8px rgba(15,24,42,.45)}
 @media (max-width:399px){.vs button{font-size:14.5px;gap:5.5px}.vs svg{width:17px;height:17px}}@media (max-width:374px){.vs button{font-size:14px;padding:0 5px}}
+.segv button{gap:7px}.segv .nb{margin-left:1px}.bar-d>.segv button{flex:1 1 auto}@media (min-width:641px){.seg.segv button{padding:0 16px}}
 /* el «+», dibuixat: dues ratlles rodones que giren fins a ser una creu */
 #fab{position:relative}#fab.fab>span{position:relative;display:block;max-width:none;overflow:visible;line-height:0;flex:none;width:20px;height:20px;margin:0!important;font-size:0!important;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}#fab>span::before,#fab>span::after{content:'';position:absolute;left:50%;top:50%;width:100%;height:2.8px;margin:-1.4px 0 0 -50%;border-radius:9px;background:#fff}#fab>span::after{transform:rotate(90deg)}#fab[aria-expanded=true]>span{transform:rotate(135deg)}
 @media (min-width:1025px){.tabs #fab{gap:9px;height:46px;padding:0 20px 0 17px;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 6px 16px -6px rgba(23,160,139,.9)}.tabs #fab>span{width:15px;height:15px}.tabs #fab>span::before,.tabs #fab>span::after{height:2.5px;margin-top:-1.25px}.tabs .tic{width:21px;height:21px}.tabs [aria-selected=true] .tic{color:#0B7A6B}}
@@ -4051,8 +4052,8 @@ function eliminarJa(){
 <script src="js/cobertes.js?v=1798832688"></script>
 <script src="js/hotelweb.js?v=1798832688"></script>
 <script src="js/checkin.js?v=1798775348"></script>
-<script src="js/despeses.js?v=1798828753"></script>
-<script src="js/resum.js?v=1798833697"></script>
+<script src="js/despeses.js?v=1798844360"></script>
+<script src="js/resum.js?v=1798844360"></script>
 <script src="js/globus.js?v=1798480737"></script>
 <script src="js/pais.js?v=1798813729"></script>
 <script src="js/seguretat.js?v=1798813729"></script>
@@ -4085,7 +4086,7 @@ function eliminarJa(){
 <script src="js/numvol.js?v=1798815212"></script>
 <script src="js/terminals.js?v=1798815212"></script>
 <script src="js/combinat.js?v=1798834871"></script>
-<script src="js/navega.js?v=1798843514"></script>
+<script src="js/navega.js?v=1798844360"></script>
 <script src="js/moviment.js?v=1798840297"></script>
 </body>
 </html>

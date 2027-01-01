@@ -239,7 +239,7 @@ function colorT(t){ var C = [[-5, '#4C7BD9'], [8, '#3FA7C9'], [16, '#3DB39A'], [
 
 /* ---------- la pestanya ---------- */
 var pintarDiners = pintarDin;
-pintarDin = function(){ var xls = hiHaExcel() ? '<button type="button" class="xlsbtn" data-xlsx="1" title="Descarregar-ho tot en un Excel">' + ICO_XLS + '<span>Excel</span></button>' : '', b = function(v, t){ return '<button type="button" data-rsv="' + v + '" aria-pressed="' + (RSV === v) + '">' + t + '</button>'; };
+pintarDin = function(){ var xls = hiHaExcel() ? '<button type="button" class="xlsbtn" data-xlsx="1" title="Descarregar-ho tot en un Excel">' + ICO_XLS + '<span>Excel</span></button>' : '', b = function(v, t){ return '<button type="button" data-rsv="' + v + '" aria-pressed="' + (RSV === v) + '">' + segIc(v) + t + '</button>'; };
   var h = '<div class="col rsm v-' + RSV + '"><div class="bar bar-xl"><h2>Resum</h2><div class="seg segv" role="group" aria-label="Què vols veure">' + b('viatge', 'El viatge') + b('diners', 'Els diners') + '</div>' + xls + '</div>';
   return h + '<div id="rs_p">' + (RSV === 'diners' ? pintarDiners() : pintarViatge()) + '</div></div>'; };
 function pintarViatge(){ var N = rutaIti(), P = paisosViatge(), h = bandaViatge(N, P), falta = targetaPerFer(N); if (falta) falta = '<div class="tjs">' + falta + '</div>';
