@@ -3297,6 +3297,38 @@ ul.fa-l li{position:relative;min-width:0}ul.fa-l .pf>span{flex:1;min-width:0}ul.
 .sheet.creix{animation:fo-ap .3s ease both!important}.scrim.creix{animation:fo-ap .3s ease both}@keyframes fo-ap{from{opacity:0}}
 /* en baixar per la pàgina, el «+» s'aparta per no tapar res i, en pujar, torna */
 @media (max-width:1024px){.fab-fora .fab:not(:focus-visible){transform:translateY(26px) scale(.72);opacity:0;pointer-events:none}}
+/* què passa aquells dies (js/festes.js): targetes petites a sota del calendari, etiquetes dins de cada dia i la finestra amb tot */
+.qp-t{margin:18px 0 0}.qp-t header{display:flex;align-items:center;gap:8px;margin:0 2px 10px}.qp-t h3{margin:0;font:700 19px/1.25 var(--display);letter-spacing:-.01em}
+.qp-m{margin-left:auto;padding:6px 2px;border:0;background:none;color:var(--jade);font:650 15px/1.3 var(--body);white-space:nowrap}@media (hover:hover){.qp-m:hover{text-decoration:underline;text-underline-offset:3px}}
+.qp-g{width:15px;height:15px;border:2px solid #D5DEDA;border-top-color:var(--jade);border-radius:50%;animation:fegira .9s linear infinite}@keyframes fegira{to{transform:rotate(1turn)}}
+.qp-c{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:0 2px 4px;margin:0 -2px}.qp-c::-webkit-scrollbar{display:none}
+.qp-k{position:relative;flex:1 0 146px;max-width:210px;min-width:0;display:flex;flex-direction:column;padding:0 0 10px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);text-align:left;overflow:hidden;scroll-snap-align:start}
+.qp-im{position:relative;display:block;background:linear-gradient(135deg,#2C5F6C,#1B2A4C);overflow:hidden}.qp-im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.qp-im i{position:absolute;display:grid;place-items:center;font-style:normal;background:#fff;border-radius:50%;line-height:1}
+.qp-k .qp-im{height:84px}.qp-k .qp-im i{left:9px;bottom:7px;width:30px;height:30px;font-size:17px}.qp-k time{position:absolute;top:8px;right:8px;padding:3px 8px 4px;border-radius:99px;background:rgba(20,28,50,.74);color:#fff;font:650 12.5px/1.2 var(--body);white-space:nowrap}
+.qp-k.alerta time,.qp-k.llei time,.qp-k.xoc time{background:#C8364F}
+.qp-k>b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;margin:9px 11px 0;font:700 14.5px/1.25 var(--display);overflow-wrap:break-word}.qp-k>small{margin:3px 11px 0;font-size:13px;line-height:1.3;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (hover:hover){.qp-k:hover{border-color:#C4D0CB}.qp-k:hover>b{text-decoration:underline;text-underline-offset:3px}}
+.ca-n{position:relative}.ca-fe{position:absolute;left:50%;top:-3px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--jade)}.ca-fe.llei,.ca-fe.xoc,.ca-fe.alerta{background:#C8364F}
+.cdr li.qp-d{display:flex;flex-wrap:wrap;gap:7px;padding:10px 0 11px}.qp-x{display:inline-flex;align-items:center;gap:7px;max-width:100%;min-height:34px;padding:4px 12px 4px 5px;border:1px solid var(--line);border-radius:99px;background:#fff;color:var(--ink);font:600 14px/1.25 var(--body);text-align:left}
+.qp-x i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#EEF3F0;font-size:14px;font-style:normal;line-height:1}.qp-x span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qp-x.alerta,.qp-x.llei,.qp-x.xoc{border-color:#EBB9C2;color:#A82840}.qp-x.alerta i,.qp-x.llei i,.qp-x.xoc i{background:#FBE9EC}.qp-x.mes{padding:4px 12px;color:var(--jade)}
+.sheet.festes{width:min(600px,100%)}.qp-w{padding:6px 22px 8px}.qp-w h3{margin:16px 0 2px;font:700 17px/1.3 var(--display)}.qp-w ul{margin:0;padding:0;list-style:none}.qp-w li{display:flex;gap:14px;padding:13px 0}.qp-w li+li{border-top:1px solid #E9EEEB}
+.qp-w .qp-im{flex:none;width:84px;height:70px;border-radius:12px}.qp-w .qp-im i{left:5px;bottom:5px;width:25px;height:25px;font-size:14px}.qp-w li>div{flex:1;min-width:0}.qp-w li b{display:block;font:700 16px/1.3 var(--display)}.qp-w li p{margin:2px 0 4px;font-size:15px;line-height:1.4}
+.qp-w li small{display:flex;flex-wrap:wrap;align-items:center;gap:3px 12px;font-size:13.5px;color:var(--muted)}.qp-w li small a{display:inline-flex;align-items:center;gap:4px;min-width:0;color:var(--muted);text-decoration:none}.qp-w li small a:hover{text-decoration:underline}.qp-w li time{font-weight:650;color:var(--ink)}.qp-w .qp-cr{margin-left:auto;font-size:12.5px;opacity:.75}
+.qp-w .alerta time,.qp-w .llei time,.qp-w .xoc time{color:#B02A42}.qp-w li.ara{margin:0 -12px;padding-left:12px;padding-right:12px;border-radius:14px;background:#F0F6F3;border-color:transparent}
+.qp-pe{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:10px 0 6px;padding-top:12px;border-top:1px solid #E9EEEB;font-size:13.5px;color:var(--muted)}.qp-pe button{padding:4px 0;border:0;background:none;color:var(--jade);font:650 13.5px/1.3 var(--body)}
+@media (max-width:640px){.qp-t{margin-top:16px}.qp-w{padding:4px 16px 8px}.qp-k{flex-basis:140px;max-width:none}}@media (prefers-reduced-motion:reduce){.qp-g{animation-duration:3s}}
+/* enviar el dia en una imatge (js/enviadia.js) */
+.sheet.envd{width:min(470px,100%)}.pd-d{padding:4px 22px 18px}
+.pd-im{display:grid;place-items:center;min-height:min(56vh,480px)}.pd-im img{display:block;max-width:100%;max-height:min(62vh,640px);border-radius:16px;box-shadow:0 10px 30px rgba(20,28,50,.24)}
+.pd-im i{width:34px;height:34px;border:3px solid #D5DEDA;border-top-color:var(--jade);border-radius:50%;animation:fegira .8s linear infinite}
+.envd .foot a.btn{color:var(--ink)}.envd .foot .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}.envd .foot .gl{width:18px;height:18px;fill:currentColor}
+/* un vol que ha canviat d'hora (js/horaris.js) */
+#hr{max-width:1500px;margin:16px auto -4px;padding:0 clamp(10px,3vw,40px)}
+.hr-b{display:flex;align-items:center;gap:14px;max-width:1120px;margin:0 auto 10px;padding:13px 16px;border:1px solid #EBCB97;border-radius:18px;background:#FFF9EF}
+.hr-b>i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--mango);color:#fff}.hr-b>i .gl{width:22px;height:22px;fill:currentColor}
+.hr-b>div{flex:1;min-width:0}.hr-b>div>b{display:block;font:700 16.5px/1.3 var(--display)}.hr-b p{display:flex;flex-wrap:wrap;gap:1px 7px;margin:2px 0 0;font-size:15px;line-height:1.4}.hr-b p em{font-style:normal;color:var(--muted)}.hr-b p b{font-variant-numeric:tabular-nums}.hr-b p s{color:var(--muted);font-variant-numeric:tabular-nums}
+.hr-p{flex:none;display:flex;gap:8px}.hr-m{max-width:1120px;margin:0 auto 10px;padding:0 4px;font-size:14px;color:var(--muted)}
+@media (max-width:640px){#hr{margin-top:12px;padding:0 10px}.hr-b{flex-wrap:wrap;gap:11px 12px;padding:13px 14px}.hr-p{flex:1 0 100%}.hr-p .btn{flex:1;justify-content:center}}
 </style>
 </head>
 <body class="obrint">
@@ -3794,7 +3826,7 @@ function eliminarJa(){
 </script>
 <script src="js/passos.js?v=1798748192"></script>
 <script src="js/app-viatge.js?v=dia-20261229"></script>
-<script src="js/extres.js?v=1798757826"></script>
+<script src="js/extres.js?v=1798765461"></script>
 <script src="js/llocs.js?v=1798480737"></script>
 <script src="js/diners.js?v=1798757133"></script>
 <script src="js/fotos.js?v=1798480737"></script>
@@ -3835,10 +3867,13 @@ function eliminarJa(){
 <script src="js/mapa.js?v=1798755340"></script>
 <script src="js/pell.js?v=1798732035"></script>
 <script src="js/cadenat.js?v=1798752444"></script>
-<script src="js/enviadia.js?v=1798751155"></script>
-<script src="js/estatvol.js?v=1798751155"></script>
+<script src="js/enviadia.js?v=1798765461"></script>
+<script src="js/estatvol.js?v=1798765461"></script>
 <script src="js/perfer.js?v=1798745703"></script>
 <script src="js/perpaisos.js?v=1798758046"></script>
 <script src="js/lateral.js?v=1798757826"></script>
+<script src="js/novetats.js?v=1798765461"></script>
+<script src="js/festes.js?v=1798765461"></script>
+<script src="js/horaris.js?v=1798765461"></script>
 </body>
 </html>

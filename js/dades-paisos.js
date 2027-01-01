@@ -46,7 +46,7 @@ var PI_VIS = {
 /* el formulari d'entrada: nom, web oficial, quants dies abans s'obre, si és obligatori i què cal saber-ne. Tots són gratuïts */
 var PI_FORM = {
   SG: { n: 'SG Arrival Card', u: 'https://www.ica.gov.sg/enter-transit-depart/entering-singapore/sg-arrival-card', d: 3, o: 1 },
-  MY: { n: 'MDAC', u: 'https://imigresen-online.imi.gov.my/mdac/main', d: 3, o: 1 },
+  MY: { n: 'MDAC, a l’app MyNIISe', u: 'https://www.imi.gov.my/index.php/en/now-it-easier-with-niise/', d: 3, o: 1 },
   ID: { n: 'All Indonesia', u: 'https://allindonesia.imigrasi.go.id', d: 3, o: 1, t: 'Ajunta la targeta d’entrada, la duana i la declaració de salut.' },
   VN: { n: 'Pre-Arrival Information', u: 'https://prearrival.immigration.gov.vn', d: 3, o: 0, t: 'De moment és voluntari, però fa passar més de pressa el control. Als aeroports de Hanoi, Ho Chi Minh, Da Nang, Cam Ranh i Phu Quoc.' },
   TH: { n: 'TDAC', u: 'https://tdac.immigration.go.th', d: 3, o: 1 },
