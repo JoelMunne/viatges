@@ -232,6 +232,9 @@ function imgHotel(f){ return '<img src="' + esc(cobPetita(f.u)) + '" data-g="' +
 document.addEventListener('error', function(e){ var i = e.target, w = i && i.matches && i.matches('.ho-f img') && i.parentNode; if (!w) return; if (i.dataset.g && i.dataset.g !== i.getAttribute('src')) { i.src = i.dataset.g; return; } i.remove(); w.classList.remove('ve', 'ok', 'nova', 'mm'); }, true);
 /* mentre es baixa hi ha la icona; quan ja es pot veure, la foto apareix i la icona es fa petita */
 document.addEventListener('load', function(e){ var i = e.target, w = i && i.matches && i.matches('.ho-f img') && i.parentNode; if (w && !w.classList.contains('ok')) w.classList.add('ok', 'nova'); }, true);
+/* la foto d'una reserva dins d'un quadradet: al calendari, al cercador, a «Avui»… Mentre no se sap (o si no n'hi ha), la icona. k: A, X o G */
+function miniRes(k, o, ic){ if (!o || o.pla || !o.id) return ic; var r = resPetita(k, o.id), f = r && fotoReserva(r); return r ? '<span class="ho-f ho-p' + (f ? ' ve' : '') + '" data-ho="' + (k === 'A' ? '' : k + ':') + esc(o.id) + '">' + (f ? imgHotel(f) : '') + '<i>' + ic + '</i></span>' : ic; }
+var posaFotosHo = posaFotos; posaFotos = function(){ posaFotosHo.apply(this, arguments); if ($('.ho-p:not(.ok)')) fotosHotels(); };
 var COB_OBS = null, COB_CUA = [], COB_VAN = 0;
 /* les que falten es busquen quan la fila és a prop de la pantalla, de tres en tres com a molt */
 function fotosHotels(){ $$('.ho-f.ve:not(.ok) img').forEach(function(i){ if (i.complete && i.naturalWidth) i.parentNode.classList.add('ok'); });

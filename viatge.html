@@ -233,7 +233,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--jade)}
 }
 
 /* ---------- web nova: obrir amb contrasenya, compartir, configuració ---------- */
-body.tancat .tabs,body.tancat #gear,body.tancat #cerca,body.tancat #cartera,body.tancat #share,body.tancat #fab,body.tancat #fabmenu,body.tancat #count{display:none!important}
+body.tancat .tabs,body.tancat #gear,body.tancat #cerca,body.tancat #cartera,body.tancat #conversor,body.tancat #share,body.tancat #fab,body.tancat #fabmenu,body.tancat #count{display:none!important}
 .share{display:flex;gap:10px;align-items:center}
 .share code{flex:1;min-width:0;overflow-wrap:anywhere;background:#F3F5F2;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}
 .prow{display:flex;align-items:center;gap:10px;padding:4px 0}
@@ -1571,7 +1571,7 @@ label.oblig>span:first-child::after,.ob-h::after,b.oblig::after{content:'\00a0*'
   .meta span{gap:8px}.meta svg{width:18px;height:18px}
   .count{display:none}
   .top-b{position:absolute;top:16px;right:16px;display:flex;gap:8px}
-  .gear{height:42px;min-width:42px}#share,#cerca,#cartera{padding:0 17px 0 14px}
+  .gear{height:42px;min-width:42px}#share,#cerca,#cartera,#conversor{padding:0 17px 0 14px}
   .top-c{right:16px;bottom:15px}
   .tabs{position:sticky;top:0;z-index:12;display:flex;align-items:stretch;gap:14px;padding:9px 10px;border-radius:0 0 22px 22px;box-shadow:0 16px 28px -20px rgba(15,24,42,.55)}
   /* la línia de tall del bitllet, amb els dos mossos */
@@ -3441,6 +3441,10 @@ ul.fa-l li{position:relative;min-width:0}ul.fa-l .pf>span{flex:1;min-width:0}ul.
 /* els de dalt de cada pestanya */
 .pl-t,.dm-af{height:38px;font-weight:650;font-size:14.5px}.dm-af{box-shadow:none}
 main>.bar,.bar:has(>h2){min-height:40px}
+/* la foto d'una reserva, dins del quadradet de la icona */
+:is(.rv-ic,.av-ic,.gb-r>i):has(>.ho-p){position:relative}.ho-f.ho-p{inset:0;left:0;top:0;bottom:0;right:0;width:auto;border-radius:inherit;background:none}.ho-p i{inset:0;font-size:inherit;color:inherit}.ho-p i .gl{width:21px;height:21px}.ho-f.ho-p.ok i{display:none}.cdr-r .rv-ic{width:42px;height:42px;border-radius:13px;--br:13px}.cdr-r .rv-ic .gl{width:22px;height:22px}.cdr li>.pin.sol{margin-left:55px}
+/* quants han pagat, del mateix color que el que falta */
+.dx-an,.pin.anar.an-b.an-b.an-b{color:#8F4C00}.pin.anar.an-b.an-b.an-b:hover{color:#6E3A00}
 /* els filtres: es tria un i queda fosc */
 .kw-x,.cx-m button,.fe-gs button{height:38px;min-height:38px;padding:0 14px;border:0;border-radius:99px;background:var(--bt-g);color:var(--ink);font:650 14.5px/1 var(--body)}
 .cx-m button{padding-left:8px}
@@ -3472,6 +3476,7 @@ main>.bar,.bar:has(>h2){min-height:40px}
     <div class="count" id="count"></div>
     <div class="top-b">
       <button class="gear" id="cerca" title="Buscar a tot el viatge" aria-label="Buscar a tot el viatge" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21"/></svg><span>Buscar</span></button>
+      <button class="gear" id="conversor" data-cxob="1" title="Conversor de moneda" aria-label="Conversor de moneda" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 9.800A8.800 8.800 0 0 1 19.300 7"/><path d="M19.900 3.200V7.300h-4.100"/><path d="M20.500 14.200A8.800 8.800 0 0 1 4.700 17"/><path d="M4.100 20.800V16.700h4.100"/><path d="M14.600 9.700a3.200 3.200 0 1 0 0 4.600M8.700 12h4"/></svg><span>Conversor</span></button>
       <button class="gear" id="cartera" title="Els meus documents" aria-label="Els meus documents" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.500V7a2.500 2.500 0 0 1 2.500-2.500h9A2.500 2.500 0 0 1 18 7v1"/><path d="M4 8.500A2.500 2.500 0 0 1 6.500 8H18a2.500 2.500 0 0 1 2.500 2.500v6.500a2.500 2.500 0 0 1-2.500 2.500H6.500A2.500 2.500 0 0 1 4 17z"/><path d="M20.500 11.800h-3.300a2 2 0 0 0 0 4h3.300"/></svg><span>Documents</span></button>
       <button class="gear" id="share" title="Compartir l’enllaç del viatge" aria-label="Compartir l’enllaç del viatge"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.3-3.3a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.3 3.3a4.5 4.5 0 0 0 6.4 6.4L12 18.4"/></svg><span>Compartir</span></button>
       <button class="gear" id="gear" title="Ajustos del viatge (només el propietari)" aria-label="Ajustos del viatge (només el propietari)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.18V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.92-1.18l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0-1.18-2.8H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.18-2.92l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 2.8-1.18V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.92 1.18l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0 1.18 2.8H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
@@ -3498,7 +3503,7 @@ try { var _id = decodeURIComponent(location.hash.slice(1)).toLowerCase(), _s = (
 <button class="fab" id="fab" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
 <div id="modal"></div>
 <script src="js/comu.js?v=1798480737"></script>
-<script src="js/icones.js?v=1798813729"></script>
+<script src="js/icones.js?v=1798828753"></script>
 <script src="js/monedes.js?v=1798480737"></script>
 <script src="js/portada.js?v=gili-20261230"></script>
 <script src="js/servidor.js?v=1798804568"></script>
@@ -3571,7 +3576,7 @@ function rang(){
   return ns.length ? [Math.min.apply(null, ns), Math.max.apply(null, ns)] : null;
 }
 function pintarCap(){
-  var c = D.config || {}; $('#nom').innerHTML = VW.titol(c.nom || 'El nostre viatge'); document.title = c.nom || 'El nostre viatge';
+  var c = D.config || {}; $('#nom').innerHTML = VW.titol(c.nom || 'El nostre viatge'); encaixaNom(); document.title = c.nom || 'El nostre viatge';
   var r = rang(), m = [], n = membres().length, ic = function(d){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
   if (r) { var a = dd(r[0]), b = dd(r[1]), t = r[1] - r[0] + 1;
     m.push([ic('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'), a.getUTCDate() + ' ' + MO[a.getUTCMonth()] + ' – ' + b.getUTCDate() + ' ' + MO[b.getUTCMonth()] + ' ' + b.getUTCFullYear()]);
@@ -3634,6 +3639,9 @@ function infoDia(n, T){
 function mapaUrl(q){ return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
 function petita(){ return window.innerWidth < 1025; }
 function idTram(l){ return cardId('T', l.t.id, l.torn) + (l.llog ? '-l' + l.llog : ''); }   // un cotxe de lloguer pot fer més d'un trajecte
+/* al mòbil, el nom del viatge s'encongeix una mica perquè hi càpiga sencer al costat dels botons */
+function encaixaNom(){ var e = $('#nom'), m; if (!e) return; e.style.fontSize = ''; if (window.innerWidth > 1024 || !e.clientWidth) return; m = parseFloat(getComputedStyle(e).fontSize); while (e.scrollWidth > e.clientWidth && m > 12) e.style.fontSize = (m -= .5) + 'px'; }
+window.addEventListener('resize', function(){ encaixaNom(); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ encaixaNom(); });
 function cardId(k, id, torn){ return 'c-' + k + '-' + String(id).replace(/[^\w-]/g, '') + (torn ? '-t' : ''); }
 /* anarA i la pestanya Itinerari són a js/itinerari.js */
 var anarA;
@@ -3967,7 +3975,7 @@ function eliminarJa(){
 <script src="js/fotos.js?v=1798480737"></script>
 <script src="js/itinerari.js?v=1798815212"></script>
 <script src="js/idees.js?v=1798480737"></script>
-<script src="js/calendari.js?v=1798755340"></script>
+<script src="js/calendari.js?v=1798828753"></script>
 <script src="js/formes.js?v=1798757133"></script>
 <script src="js/notes.js?v=1798751155"></script>
 <script src="js/preus.js?v=1798480737"></script>
@@ -3980,23 +3988,23 @@ function eliminarJa(){
 <script src="js/paisos.js?v=1798757826"></script>
 <script src="js/aerolinies.js?v=1798730301"></script>
 <script src="js/companyies.js?v=vols-20261228"></script>
-<script src="js/solapa.js?v=1798480737"></script>
+<script src="js/solapa.js?v=1798828753"></script>
 <script src="js/fitxa.js?v=1798772991"></script>
 <script src="js/fitxers.js?v=1798772991"></script>
 <script src="js/cancellar.js?v=1798751155"></script>
 <script src="js/paperera.js?v=1798480737"></script>
 <script src="js/ajustos.js?v=1798826393"></script>
-<script src="js/cobertes.js?v=1798816550"></script>
+<script src="js/cobertes.js?v=1798828753"></script>
 <script src="js/hotelweb.js?v=1798775461"></script>
 <script src="js/checkin.js?v=1798775348"></script>
-<script src="js/despeses.js?v=1798813729"></script>
+<script src="js/despeses.js?v=1798828753"></script>
 <script src="js/resum.js?v=1798813729"></script>
 <script src="js/globus.js?v=1798480737"></script>
 <script src="js/pais.js?v=1798813729"></script>
 <script src="js/seguretat.js?v=1798813729"></script>
 <script src="js/targetes.js?v=1798826393"></script>
 <script src="js/omplir.js?v=1798744635"></script>
-<script src="js/avui.js?v=1798815212"></script>
+<script src="js/avui.js?v=1798828753"></script>
 <script src="js/galeria.js?v=1798817246"></script>
 <script src="js/camins.js?v=1798480737"></script>
 <script src="js/mapa.js?v=1798804568"></script>
@@ -4013,7 +4021,7 @@ function eliminarJa(){
 <script src="js/preuspais.js?v=1798820205"></script>
 <script src="js/torn.js?v=1798813729"></script>
 <script src="js/cartera.js?v=1798816213"></script>
-<script src="js/cercador.js?v=1798816213"></script>
+<script src="js/cercador.js?v=1798828753"></script>
 <script src="js/conversor.js?v=1798816213"></script>
 <script src="js/despres.js?v=1798816213"></script>
 <script src="js/mapafitxa.js?v=1798771871"></script>

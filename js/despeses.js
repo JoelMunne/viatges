@@ -92,6 +92,7 @@ function seccioDia(G, ini, sola){ if (!G.length) return ''; var s = ini ? -1 : 1
 /* el dibuix d'una despesa: la foto de l'hotel, el logo de la companyia o la icona del que és. Si tothom ha pagat, un ✓ */
 function mitjaD(k, o, ok){ var cl = ok ? ' ok" title="' + txOk() : '', f = k === 'allotjaments' && fotoHotel(o);
   if (k === 'allotjaments') return '<span class="dx-ic dx-fo' + cl + '" aria-hidden="true"><span class="ho-f' + (f ? ' ve' : '') + '" data-ho="' + esc(o.id) + '">' + (f ? imgHotel(f) : '') + '<i>' + icE(aIcon(o.tipus)) + '</i></span></span>';
+  if (k === 'activitats' || k === 'despeses' && subDe(o).sub === 'entrades') return '<span class="dx-ic dx-fo' + cl + '" aria-hidden="true">' + miniRes(k === 'despeses' ? 'G' : 'X', o, icE(k === 'despeses' ? icDespesa(o) : icActiv(o.nom))).replace(' ho-p', '') + '</span>';
   return '<span class="dx-ic' + cl + '" aria-hidden="true"><span>' + (k === 'transports' ? icTram({ t: o }) : icE(k === 'despeses' ? icDespesa(o) : icActiv(o.nom))) + '</span></span>'; }
 function txOk(){ return SOC ? 'Ja està pagat' : 'Tothom ha pagat'; }
 /* Al mòbil, una línia per sentit. Cada nom es pot escurçar sense perdre la fletxa ni l'altre lloc. */
