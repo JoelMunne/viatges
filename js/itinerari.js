@@ -173,7 +173,7 @@ function filaHotel(o, p, avui){
   return filaIti({ id: cardId('A', o.id), cl: 'k-A c-A hot' + (sol ? ' sola' : ''), n: e, tit: nom, avui: avui === e,
     cap: capHotel(o, nom, punts([sencer || e == null || s == null ? '' : nitsT(s - e) + ', fins al ' + curtDia(s), !p ? o.ciutat : ''])),
     peu: sol + avisPagament('allotjaments', o), enll: FILA_NUA ? '' : botonsHotel(o),
-    fets: fet('Reservat a', o.plataforma) + fet('Inclou', inclou(o)) + fet('Núm. reserva', locs(o)) + fet('PIN', (o.reserves || []).map(function(r){ return r.pin; }).filter(Boolean).join(' · ')) + telefon(o.telefon) + fet('Habitacions', habit(o)) + cancelIti(o), arx: arxIti(o), acc: editaIti('A', o, nom) }); }
+    fets: fet('Reservat a', o.plataforma) + fet('Inclou', inclou(o)) + fet('Núm. reserva', locs(o)) + fetPin((o.reserves || []).map(function(r){ return r.pin; }).filter(Boolean).join(' · ')) + telefon(o.telefon) + fet('Habitacions', habit(o)) + cancelIti(o), arx: arxIti(o), acc: editaIti('A', o, nom) }); }
 /* l'hotel d'una ullada: la seva foto (la busca cobertes.js), com es diu, on és i el que inclou. A sota, tres botons petits (botonsHotel). Qui falta per pagar va a sota, i tota la resta en obrir-lo */
 function capHotel(o, nom, sub){ var f = fotoHotel(o), mm = f ? '' : mapetDe(o), on = carrer(o), t = nomTipusA(o.tipus), I = inclou(o);
   return '<span class="ho-f' + (f ? ' ve' : mm ? ' ve mm' : '') + '" data-ho="' + esc(o.id) + '" aria-hidden="true">' + (f ? imgHotel(f) : mm ? imgMapet(mm) : '') + '<i>' + icE(aIcon(o.tipus)) + '</i></span><span class="rv-t"><b>' + esc(nom) + '<span class="ho-w"> </span><span class="ho-s"' + estrelles(f) + '</span></b>' + (sub ? '<small class="ho-d">' + sub + '</small>' : '') +

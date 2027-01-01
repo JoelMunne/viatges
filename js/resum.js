@@ -151,13 +151,13 @@ function vehiclesT(cc, n){ var es = passaport() === 'ES', M = PI_MOTO[cc], i = n
 
 /* ---------- cada país ---------- */
 function fitxesPais(P){ var cc = P.cc, I = PI_M[cc] || {}, v = visatDe(cc), f = PI_FORM[cc], s = salutDe(cc), e = endollDe(cc), h = difHora(P), ll = (PI_LL.match(new RegExp('(?:^| )' + cc + ':([a-z,]+)')) || [])[1], m = MDA.pais(cc)[0], base = monedaBase(), em = PI_EMC[cc] || I.em, sg = seguretatDe(cc), L = [];
-  if (sg) L.push(['seguretat', SEG_IC[sg.n], 'Seguretat', segDit(sg), 'g' + SEG_C[sg.n]]);
+  if (sg) L.push(['seguretat', SEG_IC[sg.n], 'Seguretat', SEG_T[sg.n], 'g' + SEG_C[sg.n]]);
   var llarg = mesLlarga(P), passa = v.k === 'no' && v.d && llarg > v.d; L.push(['visat', 'passport', 'Visat', passa ? 'En cal' : VIS_T[v.k], passa || /^(visat|tancat)$/.test(v.k) ? 'g2' : /^(web|permis|arribar)$/.test(v.k) ? 'g1' : /^(no|dni|casa)$/.test(v.k) ? 'g0' : '']);
   if (f) L.push(['formulari', 'checklist', 'Formulari', f.o ? 'Obligatori' : 'Voluntari', f.o ? 'g1' : '']);
   L.push(['salut', 'vaccines', 'Salut', s.v.length ? s.v.length === 1 ? '1 vacuna' : s.v.length + ' vacunes' : 'Res d’especial', s.v.length ? 'g1' : 'g0']);
   L.push(['aigua', 'water_drop', 'Aigua', piHi(PI_AIG, cc) ? 'De l’aixeta' : 'D’ampolla', piHi(PI_AIG, cc) ? 'g0' : 'g1']);
   if (m) L.push(['diners', 'currency_exchange', 'Moneda', m === base ? 'La mateixa' : canviT(m) || (MDA.simbol(m) === m ? m : m + ' ' + MDA.simbol(m)), m === base ? 'g0' : '']);
-  L.push(['endolls', 'power', 'Endolls', !e ? 'Sense dades' : e.ok === 2 ? 'No cal adaptador' : e.ok ? 'Només el prim' : 'Adaptador ' + e.t, !e ? '' : e.ok === 2 ? 'g0' : e.ok ? '' : 'g1']);
+  L.push(['endolls', 'power', 'Endolls', !e ? 'Sense dades' : e.ok === 2 ? 'No cal adaptador' : e.ok ? 'El mòbil, sí' : 'Cal adaptador', !e ? '' : e.ok === 2 ? 'g0' : e.ok ? '' : 'g1']);
   if (h) L.push(['hora', 'schedule', 'Hora', difT(difAra(h)), difAra(h) ? '' : 'g0']);
   if (ll) L.push(['llengua', 'translate', 'Llengua', nomLlengua(ll.split(',')[0]), ll === 'es' || ll === 'ca' ? 'g0' : '']);
   if (em) L.push(['emerg', 'sos', 'Emergències', em.split('/').filter(Boolean)[0], '']);
@@ -187,20 +187,16 @@ var FITXA = {
   aigua: function(P){ return piHi(PI_AIG, P.cc) ? rpFila('check_circle', 'La de l’aixeta es pot beure.') : rpFila('water_drop', '<b>Embotellada o filtrada</b>, també per rentar-vos les dents si teniu la panxa delicada.') + rpFila('ac_unit', 'Compte amb el gel i les amanides on no ho vegeu clar.'); },
   diners: function(P){ var m = MDA.pais(P.cc)[0], o = MDA.L[m] || {}, base = monedaBase(); if (m === base) return rpFila('check_circle', 'Es paga en <b>' + esc(o.n.toLowerCase()) + '</b>, com a casa.');
     return '<div class="rp-c" data-cv="' + m + '"><p class="rp-cv"><b>' + esc(o.n.charAt(0).toUpperCase() + o.n.slice(1)) + '</b><small>Buscant el canvi d’avui…</small></p></div>' + rpFila('credit_card', 'Pagueu sempre en <b>' + m + '</b>: si el datàfon o el caixer us ofereix euros, digueu que no.') ; },
-  /* a dalt, si cal adaptador; a sota, cada endoll que hi ha i què hi entra. El prim és el dels carregadors; el gros, el rodó */
+  /* què cal portar per carregar el mòbil: primer la resposta; després, les preses que hi ha, separades entre les que van bé i les que volen adaptador; i, a part, si l'aparell aguanta el corrent */
   endolls: function(P){
-    var cc = P.cc, I = PI_M[cc] || {}, e = endollDe(cc), tipus = tipusPreses(cc), baix = I.v && I.v < 200, L = tipus.split(''), prims = L.filter(function(t){ return /[CJKLN]/.test(t); }), volts = I.v ? '<p class="en-v">' + ico('bolt') + '<b>' + I.v + ' V</b>' + (baix ? ', menys que a casa' : ', com a casa') + '</p>' : '';
+    var cc = P.cc, I = PI_M[cc] || {}, e = endollDe(cc), L = tipusPreses(cc).split(''), baix = I.v && I.v < 200, be = function(t){ return /[CEFJKLN]/.test(t); };
     var cap = function(k, ic, t, d){ return '<div class="en c' + k + '"><div class="en-t"><i aria-hidden="true">' + ico(ic) + '</i><div><b>' + t + '</b><span>' + d + '</span></div></div>'; };
-    if (!e) return cap(3, 'power', 'Sense dades', 'Pregunteu-ho a l’allotjament') + volts + '</div>';
-    var consell = cc === 'VN' ? 'Porteu un adaptador per a les preses <b>A i B</b>. El carregador de dues potes rodones fines només encaixa directament a les preses <b>C</b> o mixtes compatibles.' :
-      e.ok === 2 && tipus.includes('C') ? 'Per al carregador de dues potes fines, feu servir una presa <b>C</b>. Per a l’endoll gros i rodó, busqueu una presa <b>' + e.t.replace('C', '').split('').join(' o ') + '</b>.' :
-      e.ok === 2 ? 'Els endolls de casa encaixen a les preses <b>' + e.t.split('').join(' i ') + '</b>.' :
-      e.ok ? 'El carregador de dues potes rodones fines sol encaixar. Per als endolls grossos i rodons, porteu un <b>adaptador</b>.' : 'Els endolls de casa no hi entren. Porteu un adaptador del tipus <b>' + e.t + '</b>.';
-    if (L.length > 1) consell += '<br><br>No cal un adaptador per a cada tipus de presa.';
-    /* cada presa que hi ha, tal com es veu a la paret: la vora verda, si l'endoll de casa hi entra; la taronja, si cal l'adaptador */
-    return cap(e.ok === 2 ? 0 : 1, e.ok === 2 ? 'check_circle' : 'power', e.ok === 2 ? 'No cal adaptador' : e.ok ? 'Depèn de l’endoll' : 'Cal adaptador ' + e.t, (e.ok === 2 ? 'Els de casa hi entren' : e.ok || prims.length ? 'Els prims hi entren' : 'Els de casa no hi entren') + ' ' + infoBtn(consell)) +
-      '<ul class="en-l">' + L.map(function(t){ var k = /[CEFJKLN]/.test(t) ? 0 : 1; return '<li class="c' + k + '" title="Tipus ' + t + '">' + endoll(t) + '<b>' + t + '</b><small>' + (k ? 'Adaptador' : /[EF]/.test(t) ? 'Tots' : 'Els prims') + '</small></li>'; }).join('') + '</ul>' + volts + '</div>' +
-      (baix ? rpFila('warning', 'Són <b>' + I.v + ' V</b>: mireu que l’aparell els admeti. Un adaptador no canvia el voltatge.') : ''); },
+    var fila = function(k, t, M){ return M.length ? '<div class="en-g c' + k + '"><h6>' + ico(k ? 'power' : 'check_circle') + t + '</h6><ul class="en-l">' + M.map(function(x){ return '<li class="c' + k + '" title="Tipus ' + x + '">' + endoll(x) + '<b>' + x + '</b>' + (k ? '' : '<small>' + (/[EF]/.test(x) ? 'Tots' : 'Els prims') + '</small>') + '</li>'; }).join('') + '</ul></div>' : ''; };
+    var volts = I.v ? '<div class="en-e' + (baix ? ' ko' : '') + '">' + ico('bolt') + '<span><b>' + I.v + ' V' + (baix ? ', menys que a casa' : ', com a casa') + '</b><small>' + (baix ? 'El carregador del mòbil hi va bé. Assecadors, planxes i altres aparells, només si hi posa «100-240 V»: un adaptador no canvia el voltatge.' : 'Tots els vostres aparells hi van bé.') + '</small></span></div>' : '';
+    if (!e) return cap(3, 'power', 'Sense dades', 'Pregunteu-ho a l’allotjament') + '</div>' + volts;
+    var A = L.filter(be), B = L.filter(function(t){ return !be(t); });
+    return cap(e.ok ? 0 : 1, e.ok ? 'check_circle' : 'power', e.ok === 2 ? 'No cal res' : e.ok ? 'Pel mòbil, no cal res' : 'Cal adaptador', e.ok === 2 ? 'El carregador de casa hi entra.' : e.ok ? 'El carregador prim hi entra. Per a un endoll gros i rodó, porteu un adaptador.' : 'Porteu-ne un d’universal' + (B.length === 1 ? ' o del tipus ' + e.t : '') + '.') +
+      fila(0, 'Hi entren els de casa', A) + fila(1, A.length ? 'Volen adaptador' : 'Endolls que hi ha: volen adaptador', B) + '</div>' + volts; },
   hora: function(P){ var h = difHora(P); h.ca = difAra({ z: h.z, z0: h.z0, m: h.m, casa: 1 }); var c = P.llocs.filter(function(x){ return fusDe(x) && puntDe(x); })[0], p = c && puntDe(c), n = P.de == null ? dn(SV.avui()) : Math.round((P.de + P.a) / 2), s = p && solDia(p[0], p[1], n, h.z);
     return '<div class="rp-h"><span><small>A casa</small><b data-hz="' + h.z0 + '">' + horaA(h.z0) + '</b></span><span><small>' + esc(nomPais(P.cc)) + '</small><b data-hz="' + h.z + '">' + horaA(h.z) + '</b></span></div>' + rpFila('schedule', h.m ? (h.m > 0 ? 'Quan hi sigueu, hi seran <b>' + difT(h.m).slice(1) + ' més</b> que a casa.' : 'Quan hi sigueu, hi seran <b>' + difT(h.m).slice(1) + ' menys</b> que a casa.') : 'La mateixa hora que a casa.') + (h.ca !== h.m ? rpFila('info', (h.ca ? 'Ara en són <b>' + difT(h.ca).slice(1) + (h.ca > 0 ? ' més' : ' menys') + '</b>' : 'Ara hi són <b>les mateixes</b>') + ', pel canvi d’hora d’estiu.') : '') + (s ? rpFila('wb_twilight', 'Es fa de dia a les <b>' + s[0] + '</b> i fosc a les <b>' + s[1] + '</b>' + (P.llocs.length > 1 ? ' (a ' + esc(nomCurt(c)) + ')' : '') + '.') : ''); },
   llengua: function(P){ var L = ((PI_LL.match(new RegExp('(?:^| )' + P.cc + ':([a-z,]+)')) || [])[1] || '').split(','), l = L[0], F = PI_FR[l]; if (l === 'ca' || l === 'es') return rpFila('check_circle', l === 'ca' ? 'S’hi parla <b>català</b>.' : 'S’hi parla <b>castellà</b>.');

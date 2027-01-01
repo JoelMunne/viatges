@@ -1,6 +1,6 @@
 /* =================== CADA PAÍS, DES DE L'ITINERARI ===================
-   La portada d'un país s'obre: surt la mateixa targeta que al Resum (js/pais.js), sencera, en una finestra. La foto de la portada creix fins a ser la de la finestra.
-   Des d'allà es pot passar d'un país a l'altre i tocar qualsevol cosa per veure'n el detall; en tancar el detall, es torna a la targeta */
+   La portada d'un país s'obre: la foto de la portada creix fins a ser la de dalt de la finestra i, a sota, en blanc, el que cal saber només d'aquell país (els mateixos ginys que al Resum, js/pais.js).
+   Es pot tocar qualsevol cosa per veure'n el detall; en tancar el detall, es torna a la finestra */
 var PA_F = null, PA_TORNA = null;   // PA_F: la finestra hi és · PA_TORNA: fins on s'havia baixat, mentre se'n mira un detall
 
 /* la targeta del país, es miri des d'on es miri (la fan servir els clics de js/resum.js i js/targetes.js) */
@@ -9,7 +9,8 @@ function paisViu(){ return TAB === 'din' || !!PA_F || TJ_OB === 'pa'; }
 var portadaPaisNua = portadaPais;
 portadaPais = function(p, C){ return portadaPaisNua(p, C).replace(/<\/div>$/, '<button type="button" class="rv-pa-o" data-paisiti="' + p.cc + '" data-mv="pare" aria-haspopup="dialog" aria-label="Informació ' + esc(dePais(p.cc)) + ': visat, diners, seguretat, hora…"></button><span class="rv-pa-i" aria-hidden="true">' + ico('travel_explore') + 'Info del país' + CHEV + '</span></div>'); };
 
-function cosPaisIti(){ return PI_M ? tjPaisos(paisosViatge()) : '<div class="pa-es" role="status"><i aria-hidden="true"></i><p>Obrint…</p></div>'; }
+function cosPaisIti(){ if (!PI_M) return '<div class="pa-es" role="status"><i aria-hidden="true"></i><p>Obrint…</p></div>'; PA_QC = true; try { return cosPaisNet(); } finally { PA_QC = false; } }
+function cosPaisNet(){ return PI_M ? tjPaisos(paisosViatge().filter(function(p){ return p.cc === RP_CC; })) : ''; }
 function obrePaisIti(cc, y){ if (!paisosFora(paisosViatge()).some(function(p){ return p.cc === cc; })) return false; RP_CC = cc; TP.para = true; PA_TORNA = null; tancaInfo();
   obrirFull('Cada país', '<section id="pa_f">' + cosPaisIti() + '</section>', ''); PA_F = {}; $('.sheet').classList.add('pa-f'); vidaPaisIti(); if (y) $('.sheet').scrollTop = y;
   if (!PI_M) piCarrega().then(refaPaisIti, function(){ var e = $('#pa_f p'); if (e) e.textContent = 'No s’ha pogut baixar la informació dels països. Comprova la connexió.'; });
@@ -31,7 +32,7 @@ document.addEventListener('click', function(e){ var b = e.target.closest && e.ta
 var posaPortadesPa = posaPortades; posaPortades = function(){ posaPortadesPa.apply(this, arguments); if (!PI_M && $('.rv-pa') && !(navigator.connection || {}).saveData) setTimeout(function(){ if (!PI_M) piCarrega().catch(function(){ }); }, 1500); };
 
 /* un detall, i tornar-ne */
-var obreTjPa = obreTj; obreTj = function(k){ var de = k === 'pa' && PA_F && $('.sheet.pa-f'), y = de && de.scrollTop; PA_F = null; var z = obreTjPa.apply(this, arguments); if (de) { PA_TORNA = { y: y }; var x = $('#xf'); if (x) { x.classList.add('pa-x'); x.innerHTML = ICO_ENRERE; x.setAttribute('aria-label', 'Tornar al país'); } } return z; };
+var obreTjPa = obreTj; obreTj = function(k){ var de = k === 'pa' && PA_F && $('.sheet.pa-f'), y = de && de.scrollTop; PA_F = null; var z = obreTjPa.apply(this, arguments); if (de) { PA_TORNA = { y: y }; $('.sheet').classList.add('pa-un'); var h = $('.sheet header h2'); if (h && h.firstChild) h.firstChild.textContent = nomPais(RP_CC) + ' '; var x = $('#xf'); if (x) { x.classList.add('pa-x'); x.innerHTML = ICO_ENRERE; x.setAttribute('aria-label', 'Tornar al país'); } } return z; };
 var tancarPa = tancar; tancar = function(){ if (SALTA_TANCAR) return tancarPa.apply(this, arguments); var t = TJ_OB === 'pa' && PA_TORNA, v = window.event && window.event.target, va = v && v.closest && v.closest('[data-anarres],[data-anartab],[data-anar],[data-guiava]'); PA_F = PA_TORNA = null; tancarPa.apply(this, arguments); if (t && !va && !OBERT && TAB === 'iti') obrePaisIti(RP_CC, t.y); };
 /* si arriba una dada nova mentre s'hi és (un altre passaport, un avís…) */
 var refaResumPa = refaResum; refaResum = function(){ if (TAB === 'din') return refaResumPa.apply(this, arguments); if (PA_F) refaPaisIti(); else if (TJ_OB === 'pa') refaFitxaTj(); };

@@ -207,10 +207,10 @@ function quiEts(){ var M = membres(); if (M.length < 2) return '';
     '<select id="qui_ets" aria-label="Qui ets?"><option value="">' + (SOC ? 'Tothom' : 'Qui ets?') + '</option>' + M.map(function(m){ return '<option' + (m === SOC ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('') + '</select></label>' + (SOC ? '<button type="button" class="qe-x" data-tothom="1" aria-label="Tornar a veure-ho de tothom" title="Tornar a veure-ho de tothom">✕</button>' : '') + '</div>'; }
 /* com està una persona amb les altres: [signe, què, quant, a qui] */
 function saldoDe(X, m, r){ var A = X.ara.filter(function(d){ return d.de === m; }), c = []; r = r || comptesPersona(X)[m];
-  if (r.paga > .004) c.push(['neg', 'Has de pagar', r.paga, A.length === 1 ? ' a ' + esc(A[0].a) : '']);
-  if (r.rep > .004) c.push(['pos', 'T’han de pagar', r.rep, '']);
-  if (r.fi >= RES_ES) c.push(['pos', 'Al final et tornaran', r.fi, '']);
-  if (r.fi <= -RES_ES) c.push(['neg', 'Al final hauràs de tornar', -r.fi, '']);
+  if (r.paga > .004) c.push(['neg', 'Has de pagar ara', r.paga, A.length === 1 ? ' a ' + esc(A[0].a) : '', 'ara']);
+  if (r.rep > .004) c.push(['pos', 'T’han de tornar', r.rep, '', 'rep']);
+  if (r.fi >= RES_ES) c.push(['pos', 'Al final et tornaran', r.fi, '', 'fi']);
+  if (r.fi <= -RES_ES) c.push(['neg', 'Al final hauràs de tornar', -r.fi, '', 'fi']);
   return c; }
 /* al mòbil, a dalt de «Qui deu a qui» (a l'ordinador ja ho diu el bitllet, que és al costat) */
 function tiraSaldo(X){ var c = saldoDe(X, SOC); return '<div class="jo-q' + (c.some(function(x){ return x[0] === 'neg'; }) ? '' : ' ok') + '">' + (c.map(function(x){ return '<span class="' + x[0] + '"><small>' + x[1] + x[3] + '</small><b>' + eur(x[2]) + '</b></span>'; }).join('') || '<span class="pos"><b class="jo-ok">✓ Estàs al dia</b></span>') + '</div>'; }
