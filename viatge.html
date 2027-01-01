@@ -3376,6 +3376,17 @@ ul.fa-l li{position:relative;min-width:0}ul.fa-l .pf>span{flex:1;min-width:0}ul.
   .mchip{transition:background .16s,border-color .16s,color .16s}.mchip .cara{transition:background .16s,color .16s}
 }
 @media (prefers-reduced-motion:no-preference) and (max-width:1024px){.fab-menu:not(.hide){animation:mv-full .32s cubic-bezier(.22,.9,.28,1)}@keyframes mv-full{from{transform:translateY(100%)}}.fab-menu.hide{opacity:1;transform:translateY(100%)}}
+
+/* ---------- la informació d'un país, des de la seva portada de l'itinerari (js/paisiti.js) ---------- */
+.rv-pa-o{position:absolute;inset:0;z-index:0;margin:0;padding:0;border:0;border-radius:inherit;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}.rv-pa-o:focus-visible{outline:3px solid #fff;outline-offset:-6px}.rv-pa>span{pointer-events:none}.rv-pa>.rv-cred{z-index:2}
+.rv-pa-i{position:absolute;z-index:1;left:12px;top:12px;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 9px 0 9px;border-radius:99px;background:rgba(18,26,46,.42);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);box-shadow:inset 0 0 0 .8px rgba(255,255,255,.22);color:#fff;font:650 13.5px/1 var(--body);white-space:nowrap}.rv-pa-i .gl{width:17px;height:17px;fill:#FFD08A}.rv-pa-i .chv{width:15px;height:15px;margin:0 -1px 0 -2px;transform:rotate(-90deg);opacity:.85}
+@media (hover:hover){.rv-pa>img{transition:opacity .45s,transform .7s cubic-bezier(.2,.7,.3,1)}.rv-pa:has(>.rv-pa-o:hover)>img{transform:scale(1.03)}.rv-pa:has(>.rv-pa-o:hover)>.rv-pa-i{background:rgba(18,26,46,.66)}}
+@media (min-width:700px){.rv-pa-i{left:16px;top:16px;height:34px;padding:0 11px;font-size:14.5px}}
+.sheet.pa-f{width:min(1040px,100%);background:#131B2F;color:#fff}.pa-f>.foot,.pa-f>.err{display:none}.pa-f>header{position:sticky;top:0;z-index:6;display:block;height:0;min-height:0;padding:0;border:0;background:none}.pa-f>header h2{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+.pa-f>header>.x{position:absolute;top:13px;right:13px;background:rgba(18,26,46,.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);color:#fff;box-shadow:inset 0 0 0 .8px rgba(255,255,255,.22)}
+.pa-f>section{padding:0}.pa-f .tj-pa.tj-pa{margin:0;padding:0;border:0;border-radius:0;box-shadow:none}.pa-f .hp .hp-n h3{display:block;margin:0;color:#fff;font:800 42px/1 var(--display);letter-spacing:-.04em}@container tj (min-width:760px){.pa-f .hp .hp-n h3{font-size:clamp(46px,6.2cqi,62px)}}.pa-f .tj-dalt{padding-right:46px}.pa-f .hp-w{padding-bottom:calc(14px + env(safe-area-inset-bottom))}.sheet.pa-f{scrollbar-width:none}.sheet.pa-f::-webkit-scrollbar{display:none}
+.pa-es{display:grid;place-content:center;justify-items:center;gap:14px;min-height:min(560px,70vh);padding:30px;text-align:center;color:#C9D2E2}.pa-es i{width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:#fff;animation:gira .8s linear infinite}.pa-es p{margin:0;max-width:32ch}
+.pa-vol{z-index:61;box-shadow:none}.x.pa-x{display:grid;place-items:center}.x.pa-x svg{width:20px;height:20px}
 </style>
 </head>
 <body class="obrint">
@@ -3902,11 +3913,11 @@ function eliminarJa(){
 <script src="js/hotelweb.js?v=1798775461"></script>
 <script src="js/checkin.js?v=1798775348"></script>
 <script src="js/despeses.js?v=1798757826"></script>
-<script src="js/resum.js?v=1798745703"></script>
+<script src="js/resum.js?v=1798775911"></script>
 <script src="js/globus.js?v=1798480737"></script>
-<script src="js/pais.js?v=1798757826"></script>
+<script src="js/pais.js?v=1798775911"></script>
 <script src="js/seguretat.js?v=1798730301"></script>
-<script src="js/targetes.js?v=1798745703"></script>
+<script src="js/targetes.js?v=1798775911"></script>
 <script src="js/omplir.js?v=1798744635"></script>
 <script src="js/avui.js?v=1798743586"></script>
 <script src="js/galeria.js?v=1798732035"></script>
@@ -3919,10 +3930,11 @@ function eliminarJa(){
 <script src="js/perfer.js?v=1798745703"></script>
 <script src="js/perpaisos.js?v=1798758046"></script>
 <script src="js/lateral.js?v=1798757826"></script>
+<script src="js/paisiti.js?v=1798775911"></script>
 <script src="js/mapafitxa.js?v=1798771871"></script>
 <script src="js/novetats.js?v=1798766049"></script>
 <script src="js/festes.js?v=1798765815"></script>
 <script src="js/horaris.js?v=1798774150"></script>
-<script src="js/moviment.js?v=1798774150"></script>
+<script src="js/moviment.js?v=1798775911"></script>
 </body>
 </html>

@@ -284,7 +284,7 @@ function consellsIA(e, cc){ var k = 'vw-consells-' + cc, posa = function(L){ if 
 
 /* un país (i, si es diu, una de les seves fitxes): a la finestra, que s'obre si encara no ho és */
 function triaPais(cc, f, va){ RP_CC = cc; if (f) RP_F = f; if (TJ_OB === 'pa') refaFitxaTj(); else if (va) obreTj('pa'); }
-document.addEventListener('click', function(e){ if (TAB !== 'din' || !D || !e.target.closest || Date.now() - TP.sw < 400) return; var b = e.target.closest('[data-rsv],[data-rpcc],[data-rpf],[data-rpgo],[data-fetx],[data-diu]'); if (!b || e.target.closest('.ibtn')) return; var d = b.dataset;
+document.addEventListener('click', function(e){ if (!paisViu() || !D || !e.target.closest || Date.now() - TP.sw < 400) return; var b = e.target.closest('[data-rsv],[data-rpcc],[data-rpf],[data-rpgo],[data-fetx],[data-diu]'); if (!b || e.target.closest('.ibtn')) return; var d = b.dataset;
   if (d.rsv) { if (RSV !== d.rsv) { RSV = d.rsv; pintar(); window.scrollTo(0, 0); } }
   else if (d.rpcc) triaPais(d.rpcc, '', !!d.rpva); else if (d.rpgo) { var g = d.rpgo.split('|'); triaPais(g[0], g[1], true); }
   else if (d.rpf) { triaPais(RP_CC, d.rpf); var s = b.closest('.sheet') || $('.sheet.tjf'); if (s && petita()) s.scrollTo({ top: 0, behavior: QUIET ? 'auto' : 'smooth' }); var y = $('[data-rpf="' + d.rpf + '"]'); if (y) y.focus({ preventScroll: true }); }
@@ -293,6 +293,6 @@ document.addEventListener('click', function(e){ if (TAB !== 'din' || !D || !e.ta
   else if (d.diu) { var p = d.diu.split('|'), v = veuDe(p[0]); if (!v) return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(p[1].split(' / ')[0]); u.voice = v; u.lang = v.lang; u.rate = .85; speechSynthesis.speak(u); } });
 document.addEventListener('keydown', function(e){ if ((e.key === 'Enter' || e.key === ' ') && TAB === 'din' && e.target.classList && e.target.classList.contains('ag-t')) { e.preventDefault(); e.target.click(); } });
 document.addEventListener('change', function(e){ if (e.target.id !== 'rp_pass') return; RP_PASS = e.target.value === 'ES' ? '' : e.target.value; try { if (RP_PASS) localStorage.setItem('vw-passaport', RP_PASS); else localStorage.removeItem('vw-passaport'); } catch (x) { } refaResum(); });
-var pintarAbansRes = pintar; pintar = function(){ pintarAbansRes.apply(this, arguments); if (TAB === 'din' && D) despresResum(); else { clearInterval(RP_REL); TP.para = false; } };
+var pintarAbansRes = pintar; pintar = function(){ pintarAbansRes.apply(this, arguments); if (TAB === 'din' && D) despresResum(); else if (!paisViu()) { clearInterval(RP_REL); TP.para = false; } };
 /* les dades dels països es baixen quan la resta ja és a lloc: així, en obrir la pestanya, ja hi són */
 window.addEventListener('load', function(){ setTimeout(function(){ if (!(navigator.connection || {}).saveData) piCarrega().catch(function(){ }); }, 9000); });
