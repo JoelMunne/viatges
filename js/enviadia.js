@@ -10,7 +10,7 @@ function filesPla(n, E){ var net = function(h){ var d = document.createElement('
     else if (x.k === 'X') { var a = llista('activitats').filter(function(y){ return cardId('X', y.id) === o.id; })[0]; if (a && a.puntTrobada) sota.push('Us trobeu a ' + a.puntTrobada); if (a && a.pla) sota.push('Encara per reservar'); }
     return { e: emoCosa(x), h: h, t: t, s: s, L: sota, c: c, x: x }; }); }
 /* el que canvia el dia (js/festes.js), si ja s'ha baixat */
-function avisosPla(n){ return window.FE_X && window.festesDia ? festesDia(n).filter(function(e){ return e.p >= 85 && !e.nou; }).slice(0, 2) : []; }
+function avisosPla(n){ return window.FE_X && window.festesDia ? festesDia(n).filter(function(e){ return e.p >= 85; }).slice(0, 2) : []; }
 function textDia(n, E, Q){ var L = llocDia(n, Q), r = rang(), T = filesPla(n, E).map(function(f){ return f.e + ' ' + (f.h ? '*' + f.h + '*  ' : '') + f.t + (f.s ? ' (' + f.s + ')' : '') + f.L.map(function(y){ return '\n      ' + y; }).join(''); }).concat(avisosPla(n).map(function(e){ return '⚠️ ' + e.t; }));
   var d = fdL(n); return '*' + d.charAt(0).toUpperCase() + d.slice(1) + '*\n' + (L.nom ? L.nom + ', dia ' : 'Dia ') + (n - r[0] + 1) + ' de ' + (r[1] - r[0] + 1) + '\n\n' + T.join('\n') + '\n\nTot el viatge: ' + enllac(); }
 /* només si aquell dia hi ha alguna cosa més que despeses */

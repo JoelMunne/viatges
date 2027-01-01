@@ -17,12 +17,14 @@ function trososVol(l){
   var tramsDia=avTrams(l).filter(function(x){return x.dia===avui;});
   if(!tramsDia.length)return null;
   return tramsDia.filter(function(x){return x.num;}).map(function(x){
-    return {n:x.num,t:x.ruta,u:'https://www.flightradar24.com/data/flights/'+encodeURIComponent(x.num.toLowerCase())};
+    return {n:x.num,t:x.ruta,surt:x.surt,u:'https://www.flightradar24.com/data/flights/'+encodeURIComponent(x.num.toLowerCase())};
   });
 }
 function seguirVol(l, gran){ var T = trososVol(l); if (!T || !T.length && !potEditar()) return ''; var ic = ico('flight');
   if (!T.length) return gran ? '<button type="button" class="fr-on fr-sg" data-obre="T:' + esc(l.t.id) + '"><i aria-hidden="true">' + ic + '</i><span>Afegir el número de vol<small>Per saber si va en hora</small></span>' + CHEV + '</button>' : '<button type="button" class="chipbtn" data-obre="T:' + esc(l.t.id) + '">' + ic + ' Posar-hi el número per seguir-lo</button>';
-  return T.map(function(x){ return gran ? '<a class="fr-on fr-sg" target="_blank" rel="noopener" href="' + x.u + '"><i aria-hidden="true">' + ic + '</i><span>Seguir el ' + esc(x.n) + '<small>' + (x.t ? esc(x.t) + ', en directe' : 'En directe: si va en hora i on és') + '</small></span>' + ICO_FORA + '</a>' : '<a class="chipbtn" target="_blank" rel="noopener" href="' + x.u + '" title="Si va en hora i on és l’avió">' + ic + ' Seguir ' + esc(x.n) + '</a>'; }).join(''); }
+  /* abans de sortir, el que es vol saber és si va en hora i quina porta té; després, on és l'avió */
+  var web = function(x){ return 'https://www.google.com/search?q=' + encodeURIComponent(x.n + ' flight status'); }, lli = function(u, i, t, s){ return '<a class="fr-on" target="_blank" rel="noopener" href="' + u + '"><i aria-hidden="true">' + ico(i) + '</i><span>' + t + '<small>' + esc(s) + '</small></span>' + ICO_FORA + '</a>'; }, ara = SV.ara();
+  return T.map(function(x){ if (gran) return '<div class="fr-2">' + lli(web(x), 'schedule', 'Hora i porta', x.n) + lli(x.u, 'flight', 'On és l’avió', x.n) + '</div>'; var va = x.surt && ara > hm(x.surt) + 30; return '<a class="chipbtn" target="_blank" rel="noopener" href="' + (va ? x.u : web(x)) + '">' + ic + ' ' + esc(x.n) + (va ? ': on és' : ': hora i porta') + '</a>'; }).join(''); }
 
 /* què hi ha avui: { h: a quina hora, fet, que: [text gran, text petit] a la dreta, … } */
 function filesAvui(n, Q){ var ara = SV.ara(), L = [], ult = null, copia = function(o, t){ return (o.reserves || []).map(function(r){ return r.localitzador; }).filter(function(c, i, A){ return c && A.indexOf(c) === i; }).slice(0, 2).map(function(c){ return '<button type="button" class="chipbtn" data-copia="' + esc(c) + '" title="Copiar">' + t + ' <b>' + esc(c) + '</b> ' + ICO_COPIA + '</button>'; }).join(''); };

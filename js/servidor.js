@@ -193,7 +193,7 @@ var SERV = {
       if (nc.opcions) { var op = {}; ['calComprovant', 'dataPag', 'mitjana', 'nomesCreador'].forEach(function(k){ if (k in nc.opcions) op[k] = !!nc.opcions[k]; });
         if (nc.opcions.moneda && MDA.codi(nc.opcions.moneda) !== monedaBase(S)) { if (nc.canvi > 0) SV.canviaMoneda(S, monedaBase(S), MDA.codi(nc.opcions.moneda), nc.canvi); op.moneda = MDA.codi(nc.opcions.moneda); }
         c.opcions = Object.assign(c.opcions || {}, op); }
-      if (nc.clauVols != null) { var kv = String(nc.clauVols).trim(); if (kv && !/^[\w-]{20,120}$/.test(kv)) throw new Error('Aquesta clau no és correcta.'); if (kv) c.clauVols = kv; else delete c.clauVols; }   // per saber com van els vols (js/estatvol.js)
+      delete c.clauVols;   // ja no es fa servir cap clau
       if (nc.plataformes) c.plataformes = nc.plataformes.map(function(x){ return String(x).trim(); }).filter(Boolean);
       if (nc.colors) { c.colors = Object.assign(c.colors || {}, nc.colors); c.colorsUsats = c.colorsUsats || [];
         Object.keys(nc.colors).forEach(function(k){ if (c.colorsUsats.indexOf(nc.colors[k]) < 0) c.colorsUsats.push(nc.colors[k]); }); }

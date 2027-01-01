@@ -80,7 +80,7 @@ var MV = (function(){
       a = va(i, [{ transform: 'translateX(' + (x0 - n.offsetLeft) + 'px)', width: w0 + 'px' }, { transform: 'none', width: n.offsetWidth + 'px' }], 300, 'cubic-bezier(.3,1.15,.4,1)'); a.onfinish = a.oncancel = function(){ i.remove(); g.classList.remove('mv-va'); }; }); }, true);
 
   /* al mòbil, el dia s'obre entre dues setmanes: les de sota li fan lloc */
-  if (window.obreDia) { var dia = obreDia; obreDia = function(){ var R = $('.ca-l') ? [] : MV.on($$('.ca-s,.qp-t')), z = dia.apply(this, arguments); MV.llisca(R, '#fff'); return z; }; }   // (amb fons: passen per sobre del dia que s'obre)
+  if (window.obreDia) { var dia = obreDia; obreDia = function(){ var R = $('.ca-l') ? [] : MV.on($$('.ca-s')), z = dia.apply(this, arguments); MV.llisca(R, '#fff'); return z; }; }   // (amb fons: passen per sobre del dia que s'obre)
   /* una nota que es fixa puja fins a dalt (i al revés) */
   if (window.fixaNota) { var fixa = fixaNota; fixaNota = function(){ var R = {}, K = function(f){ $$('.nota').forEach(function(n){ var b = n.querySelector('[data-nfixa]'); if (b) f(n, b.dataset.nfixa); }); }; K(function(n, k){ R[k] = MV.on([n])[0]; }); var z = fixa.apply(this, arguments), L = []; K(function(n, k){ if (R[k]) L.push([n, R[k][1], R[k][2]]); }); MV.llisca(L); return z; }; }
 
