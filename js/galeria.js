@@ -128,12 +128,9 @@ function galEngega(gl, c, op){
 /* les fotos senceres, a tota la pantalla */
 function visor(c, n){ var m = $('#modal'), abans = document.activeElement; if (!galDe(c).length) return; OBERT = true;
   m.innerHTML = '<div class="vis" role="dialog" aria-modal="true" aria-label="Fotos ' + esc(deN(c)) + '">' + galHtml(c, true) + '<header><span><b>' + esc(nomCurt(c)) + '</b><small></small></span><button type="button" class="vis-x" aria-label="Tancar">✕</button></header><footer><a target="_blank" rel="noopener noreferrer"></a></footer></div>';
-  var v = m.firstChild, s = v.querySelector('small'), a = v.querySelector('footer a'), y0 = null, tanca = function(){ tancar(); if (abans && abans.isConnected) abans.focus({ preventScroll: true }); };
+  var v = m.firstChild, s = v.querySelector('small'), a = v.querySelector('footer a'), tanca = function(){ tancar(); if (abans && abans.isConnected) abans.focus({ preventScroll: true }); };
   galEngega(v.querySelector('.gf'), c, { gran: 1, i: n, en: function(f, k, F){ s.textContent = f.n || ''; a.href = f.p; a.textContent = autorFoto(f); } });
-  v.querySelector('.vis-x').onclick = tanca; v.querySelector('.gf-r').focus({ preventScroll: true });
-  // cap avall amb el dit, es tanca
-  v.addEventListener('touchstart', function(e){ y0 = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
-  v.addEventListener('touchend', function(e){ if (!y0) return; var q = e.changedTouches[0], x = q.clientX - y0[0], y = q.clientY - y0[1]; y0 = null; if (y > 90 && y > 1.7 * Math.abs(x)) tanca(); }, { passive: true }); }
+  v.querySelector('.vis-x').onclick = tanca; v.querySelector('.gf-r').focus({ preventScroll: true }); }   // cap avall amb el dit, es tanca: gestos.js
 /* baixa les primeres d'un lloc abans d'arribar-hi */
 function galPrepara(c){ galDe(c).slice(0, 2).forEach(function(f){ var x = new Image(); x.src = f.u; }); }
 

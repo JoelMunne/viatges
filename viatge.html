@@ -3517,6 +3517,9 @@ main>.bar,.bar:has(>h2){min-height:40px}
 /* n'hi ha més a sota: el final s'esvaeix i una fletxa ho diu (i hi porta) fins que es comença a baixar */
 .mes-a{position:absolute;z-index:8;height:76px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .24s,visibility .24s;background:linear-gradient(0deg,var(--mf,#fff) 6%,transparent)}.mes-a.hi{opacity:1;visibility:visible}.mes-a.fixa{position:fixed;z-index:41}.mes-a button{position:absolute;left:50%;bottom:11px;display:grid;place-items:center;width:38px;height:38px;margin-left:-19px;padding:0;border:0;border-radius:50%;background:#fff;color:#0B7A6B;box-shadow:0 0 0 1px rgba(27,38,64,.08),0 6px 18px -4px rgba(15,24,42,.42);cursor:pointer;pointer-events:none;opacity:0;transform:translateY(10px) scale(.8);transition:opacity .22s,transform .28s cubic-bezier(.3,1.3,.5,1)}.mes-a.hi.fl button{opacity:1;transform:none;pointer-events:auto}.mes-a button::after{content:'';position:absolute;inset:-6px}.mes-a svg{width:20px;height:20px}.mes-a.hi.fl svg{animation:mes-b 1.5s .5s ease-in-out 3}@keyframes mes-b{0%,100%{transform:none}50%{transform:translateY(3.5px)}}[inert]>.mes-a,.lat.quiet>.mes-a:not(.hi){display:none}
 @media (prefers-reduced-motion:reduce){.mes-a,.mes-a button{transition:none}.mes-a svg{animation:none!important}}@media print{.mes-a{display:none}}
+/* lliscar cap avall per tancar */
+.ag-f{display:none}@media (max-width:1024px){.sheet>header>.ag-f{display:block;position:absolute!important;z-index:9!important;inset:7px auto auto 50%!important;width:38px;height:5px;margin:0 0 0 -19px!important;padding:0;flex:none;border-radius:9px;background:rgba(27,38,64,.2);pointer-events:none}.sheet.foto>header>.ag-f,.sheet.pa-f>header>.ag-f{background:rgba(255,255,255,.72);box-shadow:0 1px 4px rgba(9,16,34,.35)}.fab-menu::before{content:'';grid-column:1/-1;justify-self:center;width:38px;height:5px;margin:-10px 0 2px;border-radius:9px;background:rgba(27,38,64,.2)}.mfit:not(.viu)>.mf-gf::after{content:'';position:absolute;z-index:6;left:50%;top:7px;width:38px;height:5px;margin-left:-19px;border-radius:9px;background:rgba(255,255,255,.72);box-shadow:0 1px 4px rgba(9,16,34,.35);pointer-events:none}.sheet,.fab-menu{overscroll-behavior:contain}}.arros>.mes-a,.arros~.mes-a{opacity:0!important}
+.cmp+.cmp{margin-top:-10px}.cmp-s .cmp+.cmp{margin-top:10px}.cmp-x .cmp-i{background:#2E8B57}@media (max-width:430px){.cmp-l{gap:6px}.cmp-l a{gap:6px;font-size:14px}.cmp-l i{width:23px;height:23px}}.cmp-x:disabled{opacity:.65;cursor:default}
 /* el «+», dibuixat: dues ratlles rodones que giren fins a ser una creu */
 #fab{position:relative}#fab.fab>span{position:relative;display:block;max-width:none;overflow:visible;line-height:0;flex:none;width:20px;height:20px;margin:0!important;font-size:0!important;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}#fab>span::before,#fab>span::after{content:'';position:absolute;left:50%;top:50%;width:100%;height:2.8px;margin:-1.4px 0 0 -50%;border-radius:9px;background:#fff}#fab>span::after{transform:rotate(90deg)}#fab[aria-expanded=true]>span{transform:rotate(135deg)}
 @media (min-width:1025px){.tabs #fab{gap:9px;height:46px;padding:0 20px 0 17px;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 6px 16px -6px rgba(23,160,139,.9)}.tabs #fab>span{width:15px;height:15px}.tabs #fab>span::before,.tabs #fab>span::after{height:2.5px;margin-top:-1.25px}.tabs .tic{width:21px;height:21px}.tabs [aria-selected=true] .tic{color:#0B7A6B}}
@@ -4032,7 +4035,7 @@ function eliminarJa(){
 </script>
 <script src="js/passos.js?v=1798748192"></script>
 <script src="js/app-viatge.js?v=dia-20261229"></script>
-<script src="js/extres.js?v=1798846247"></script>
+<script src="js/extres.js?v=1798847528"></script>
 <script src="js/llocs.js?v=1798480737"></script>
 <script src="js/diners.js?v=1798843514"></script>
 <script src="js/fotos.js?v=1798480737"></script>
@@ -4056,19 +4059,19 @@ function eliminarJa(){
 <script src="js/fitxers.js?v=1798832688"></script>
 <script src="js/cancellar.js?v=1798751155"></script>
 <script src="js/paperera.js?v=1798480737"></script>
-<script src="js/ajustos.js?v=1798841026"></script>
+<script src="js/ajustos.js?v=1798847528"></script>
 <script src="js/cobertes.js?v=1798832688"></script>
 <script src="js/hotelweb.js?v=1798832688"></script>
 <script src="js/checkin.js?v=1798775348"></script>
 <script src="js/despeses.js?v=1798844360"></script>
-<script src="js/resum.js?v=1798844360"></script>
+<script src="js/resum.js?v=1798847528"></script>
 <script src="js/globus.js?v=1798480737"></script>
 <script src="js/pais.js?v=1798813729"></script>
 <script src="js/seguretat.js?v=1798813729"></script>
 <script src="js/targetes.js?v=1798826393"></script>
 <script src="js/omplir.js?v=1798744635"></script>
 <script src="js/avui.js?v=1798833697"></script>
-<script src="js/galeria.js?v=1798817246"></script>
+<script src="js/galeria.js?v=1798847528"></script>
 <script src="js/camins.js?v=1798834871"></script>
 <script src="js/mapa.js?v=1798846247"></script>
 <script src="js/pell.js?v=1798843514"></script>
@@ -4095,7 +4098,8 @@ function eliminarJa(){
 <script src="js/terminals.js?v=1798815212"></script>
 <script src="js/combinat.js?v=1798834871"></script>
 <script src="js/navega.js?v=1798846247"></script>
+<script src="js/gestos.js?v=1798847528"></script>
 <script src="js/mesavall.js?v=1798846247"></script>
-<script src="js/moviment.js?v=1798845267"></script>
+<script src="js/moviment.js?v=1798847528"></script>
 </body>
 </html>

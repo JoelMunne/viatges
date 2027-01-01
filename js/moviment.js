@@ -56,11 +56,11 @@ var MV = (function(){
 
   function entraF(s, com){ var sh = s.querySelector('.sheet'), h; if (!sh || s.classList.contains('lat') || com === 'igual') return; if (!com && !s.classList.contains('creix')) va(s, [{ backgroundColor: 'rgba(17,25,45,0)' }, { backgroundColor: getComputedStyle(s).backgroundColor }], 260, 'ease-out');
     if (sh.classList.contains('creix')) return; h = aBaix(sh); if (com) va(sh, [y(22, .6), y(0, 1)], 240); else if (h) va(sh, [y(h), y(0)], 360); else if (sh.classList.contains('conf')) va(sh, [{ transform: 'scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], 220, 'cubic-bezier(.3,1.3,.5,1)'); else va(sh, [y(18, 0), y(0, 1)], 260); }
-  function surtF(n){ if (window.PANT) return; posaRastre(n); quan = Date.now();   // amb la pantalla de «Desant…» a sobre no es veuria
-    if (n.matches('.vis,.vf')) return marxa(n, va(n, [y(0, 1), y(18, 0)], 180, MV.SURT, { fill: 'forwards' }));
+  function surtF(n){ if (window.PANT) return; var s0 = q1('.sheet', n), dy = (s0 || n)._dy || n._dy || 0; if (dy) [s0, n].forEach(function(z){ if (z) { z.style.transform = z.style.opacity = ''; } }); posaRastre(n); quan = Date.now();   // amb la pantalla de «Desant…» a sobre no es veuria
+    if (n.matches('.vis,.vf')) return marxa(n, va(n, dy ? [y(dy, .8), y(window.innerHeight, .3)] : [y(0, 1), y(18, 0)], 180, MV.SURT, { fill: 'forwards' }));
     var sh = q1('.sheet', n), lat = n.classList.contains('lat'), h = sh && !lat && aBaix(sh); if (!sh) return marxa(n);
     if (!lat) va(n, [{}, { backgroundColor: 'rgba(17,25,45,0)' }], h ? 220 : 160, 'ease-in', { fill: 'forwards' });
-    marxa(n, lat ? va(sh, [{ transform: 'none', opacity: 1 }, { transform: 'translateX(18px)', opacity: 0 }], 150, MV.SURT, { fill: 'forwards' }) : h ? va(sh, [y(0), y(h)], 230, MV.SURT, { fill: 'forwards' }) : va(sh, [y(0, 1), y(12, 0)], 160, MV.SURT, { fill: 'forwards' })); }
+    marxa(n, lat ? va(sh, [{ transform: 'none', opacity: 1 }, { transform: 'translateX(18px)', opacity: 0 }], 150, MV.SURT, { fill: 'forwards' }) : h ? va(sh, [y(dy), y(h)], Math.max(110, Math.round(230 * (1 - dy / h * .6))), MV.SURT, { fill: 'forwards' }) : va(sh, [y(dy, 1), y(dy + (dy ? 120 : 12), 0)], 160, MV.SURT, { fill: 'forwards' })); }
   function nom(s){ var x = s && q1('.sheet', s); return x ? x.getAttribute('aria-label') || '' : ''; }
   function parell(R, sel){ var x = { nou: null, vell: null }; R.forEach(function(r){ [].forEach.call(r.removedNodes, function(n){ if (n.nodeType === 1 && !n._mv && !n.isConnected && n.matches(sel)) x.vell = n; }); [].forEach.call(r.addedNodes, function(n){ if (n.nodeType === 1 && !n._mv && n.isConnected && n.matches(sel)) x.nou = n; }); }); return x; }
 
