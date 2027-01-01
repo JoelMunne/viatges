@@ -88,8 +88,8 @@ function nwBusca(C, R, avisa){ return nwRutes(C).then(function(K){ var x = nwTri
 
 /* ---------- el formulari ---------- */
 /* com en diu el viatge d'aquest aeroport: «Bali» si els altres vols ja hi van amb aquest nom. Si no hi surt, el nom de la ciutat */
-function nwNom(x, cia){ var T = {}, L = []; llista('transports').forEach(function(t){ if (modeDe(t.tipus) === 'avio') [t.origen, t.desti].forEach(function(c){ if (c) T[c] = 1; }); });
-  ciutatsUsades().forEach(function(c){ var cv = codiVol(c), ll = puntRuta(c), d = ll && x.ll ? km(ll, x.ll) : null; if (cv ? (cv === x.k || aerCompanyia(cv, cia) === x.k) && (T[c] || d == null || d < 25 || pla(c) === pla(x.c) || pla(c) === pla(nwCiu(x.k))) : d != null && d < (T[c] ? 60 : 16)) L.push([T[c] ? 0 : 1, d == null ? 99 : d, c]); });
+function nwNom(x, cia){ var T = {}, L = [], igual = function(c){ var k = pla(c).slice(0, 2); return [x.c, nwCiu(x.k)].some(function(n){ return n && pla(n).slice(0, 2) === k; }); };   // «Singapur» és Singapore; però Canggu, que és al costat de l'aeroport, no és Denpasar llista('transports').forEach(function(t){ if (modeDe(t.tipus) === 'avio') [t.origen, t.desti].forEach(function(c){ if (c) T[c] = 1; }); });
+  ciutatsUsades().forEach(function(c){ var cv = codiVol(c), ll = puntRuta(c), d = ll && x.ll ? km(ll, x.ll) : null; if (cv ? (cv === x.k || aerCompanyia(cv, cia) === x.k) && (T[c] || igual(c)) : d != null && (T[c] ? d < 60 : d < 30 && igual(c))) L.push([T[c] ? 0 : 1, d == null ? 99 : d, c]); });
   L.sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; }); return L.length ? L[0][2] : x.w && x.c || nwCiu(x.k) || x.c || (aerop(x.k) || [])[2] || x.k; }
 /* la ciutat d'un aeroport, si és de les que ens sabem: LHR → London */
 function nwCiu(k){ var c = Object.keys(AER_CIU).filter(function(x){ return new RegExp('(^| |=)' + k + '( |$)').test(AER_CIU[x]); })[0] || k, m = new RegExp('(?:^|\\|)' + c + ' ([^,|]+)').exec(CODIS_T); return m ? m[1].replace(/(^|[ -])(?!(?:de|del|la|da) )[a-zà-ÿ]/g, function(y){ return y.toUpperCase(); }) : ''; }
