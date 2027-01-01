@@ -124,13 +124,22 @@ function potEditar(){ return CREADOR || !opc('nomesCreador'); }
 
 /* ---------- compartir ----------
    Al mòbil i a la tauleta s'obre el menú de compartir del mateix aparell (WhatsApp, Instagram, AirDrop, copiar…). A l'ordinador, un de propi */
+function compNatiu(){ return !!navigator.share && (window.innerWidth < 1025 || matchMedia('(pointer:coarse)').matches); }
+/* on es pot enviar: [classe, icona, nom, adreça] */
+function compOn(u, nom){ var t = encodeURIComponent(nom + ' ' + u); return [['w', 'chat', 'WhatsApp', (window.innerWidth < 1025 ? 'https://wa.me/?text=' : 'https://web.whatsapp.com/send?text=') + t], ['t', 'send', 'Telegram', 'https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(nom)],
+  ['c', 'mail', 'Correu', 'mailto:?subject=' + encodeURIComponent(nom) + '&body=' + encodeURIComponent('Aquí hi ha tot el viatge: ' + u + '\n\nLa contrasenya te la passo a part.')]]; }
+/* als ajustos (els del propietari i els de tothom). Amb el menú de l'aparell, una sola fila que l'obre; si no, l'enllaç per copiar i on es pot enviar, sense cap menú pel mig */
+function blocCompartir(){ var u = enllac(), cap = '<i class="cmp-i" aria-hidden="true">' + ico('link') + '</i><span class="cmp-t"><b>Compartir el viatge</b><small>Per obrir-lo cal la contrasenya</small></span>';
+  if (compNatiu()) return '<button type="button" class="cmp cmp-1" data-cf="comp">' + cap + '<span class="cmp-e">' + ICO_ENVIA + '</span></button>';
+  return '<div class="cmp" role="group" aria-label="Compartir el viatge"><div class="cmp-1">' + cap + '</div><div class="mc-u"><span>' + esc(u.replace(/^https?:\/\//, '')) + '</span><button type="button" class="btn pri mc-k" data-cmpk>' + ico('content_copy') + '<span>Copiar</span></button></div><div class="cmp-l">' +
+    compOn(u, (D.config || {}).nom || 'Viatge').map(function(x){ return '<a class="mc-' + x[0] + '" href="' + esc(x[3]) + '"' + (x[0] === 'c' ? '' : ' target="_blank" rel="noopener noreferrer"') + '><i aria-hidden="true">' + ico(x[1]) + '</i>' + x[2] + '</a>'; }).join('') + '</div></div>'; }
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-cmpk]'); if (!b) return; var u = enllac(), s = b.querySelector('span'), no = function(){ mostrarEnllac(u); }; if (!navigator.clipboard) { no(); return; }
+  navigator.clipboard.writeText(u).then(function(){ b.classList.add('fet'); s.textContent = 'Copiat'; setTimeout(function(){ b.classList.remove('fet'); s.textContent = 'Copiar'; }, 1800); }, no); });
 function compartir(){
   var u = enllac(), nom = (D.config || {}).nom || 'Viatge', propi = function(){ menuCompartir(u, nom); };
-  if (navigator.share && (window.innerWidth < 1025 || matchMedia('(pointer:coarse)').matches)) { navigator.share({ title: nom, text: nom, url: u }).catch(function(e){ if (e && e.name !== 'AbortError') propi(); }); return; }
+  if (compNatiu()) { navigator.share({ title: nom, text: nom, url: u }).catch(function(e){ if (e && e.name !== 'AbortError') propi(); }); return; }
   propi(); }
-function menuCompartir(u, nom){ var ja = $('#mcomp'); if (ja) { ja._tanca(); return; } var bt = $('#share').offsetParent ? $('#share') : $('#gear'), t = encodeURIComponent(nom + ' ' + u), mob = window.innerWidth < 1025;
-  var L = [['w', 'chat', 'WhatsApp', (mob ? 'https://wa.me/?text=' : 'https://web.whatsapp.com/send?text=') + t], ['t', 'send', 'Telegram', 'https://t.me/share/url?url=' + encodeURIComponent(u) + '&text=' + encodeURIComponent(nom)],
-    ['c', 'mail', 'Correu', 'mailto:?subject=' + encodeURIComponent(nom) + '&body=' + encodeURIComponent('Aquí hi ha tot el viatge: ' + u + '\n\nLa contrasenya te la passo a part.')]];
+function menuCompartir(u, nom){ var ja = $('#mcomp'); if (ja) { ja._tanca(); return; } var bt = $('#share').offsetParent ? $('#share') : $('#gear'), L = compOn(u, nom);
   var m = document.createElement('div'); m.id = 'mcomp'; m.className = 'mcomp'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Compartir el viatge');
   m.innerHTML = '<b class="mc-t">Compartir el viatge</b><div class="mc-l">' + L.map(function(x){ return '<a class="mc-' + x[0] + '" href="' + esc(x[3]) + '"' + (x[0] === 'c' ? '' : ' target="_blank" rel="noopener noreferrer"') + '><i>' + ico(x[1]) + '</i>' + x[2] + '</a>'; }).join('') +
     (navigator.share ? '<button type="button" class="mc-m"><i>' + ico('more_horiz') + '</i>Més</button>' : '') + '</div><div class="mc-u"><span>' + esc(u.replace(/^https?:\/\//, '')) + '</span><button type="button" class="btn pri mc-k">' + ico('content_copy') + '<span>Copiar</span></button></div><small>Per obrir-lo cal la contrasenya del viatge.</small>';
@@ -184,7 +193,7 @@ var ICO_CADENAT = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" s
 function demanarCreador(seguent, motiu){
   OBERT = true;
   $('#modal').innerHTML = '<div class="scrim" id="scrim"><div class="sheet mini" role="dialog" aria-modal="true" aria-label="' + (motiu ? esc(motiu.tit) : 'Ajustos del viatge') + '"><header><h2>' + (motiu ? esc(motiu.tit) : 'Ajustos') + '</h2><button class="x" id="xf" aria-label="Tancar">✕</button></header>' +
-    (motiu ? '' : '<section class="cf-cmp"><button type="button" class="btn sec cf-cb" data-cf="comp">' + ico('link') + 'Compartir el viatge</button></section>') +
+    (motiu ? '' : '<section class="cmp-s">' + blocCompartir() + '</section>') +
     '<section><div class="dev"><span class="dev-i">' + ICO_PROP + '</span><div class="dev-t"><b>' + (motiu ? 'Només ho pot fer el propietari' : 'Ets el propietari del viatge?') + '</b><small>' + (motiu ? motiu.txt + ' Si ets tu, entra amb el compte de Google amb què es va crear el viatge.' : 'Per canviar el nom, les dates, la gent, la foto o les opcions, entra amb el compte de Google amb què es va crear.') + '</small>' +
     '<div class="gbtn" id="gbtn"><span class="hint">Carregant Google…</span></div><div class="err" id="err" role="alert"></div></div></div></section>' +
     (motiu ? '' : '<section>' + blocDispositiu() + '</section>') + '</div></div>';

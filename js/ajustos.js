@@ -18,7 +18,7 @@ function cfgG(t, h){ return (t ? '<h3 class="cf-h">' + t + '</h3>' : '') + '<div
 
 function cfgLlista(){ var c = D.config || {}, M = membres(), mb = monedaBase(), n = enPaperera().length, i = dn(c.inici), f = dn(c.final), rec = !!VW.sessio(ID), cols = ciutatsUsades().map(color).filter(function(x, j, A){ return /^#[0-9a-f]{6}$/i.test(x) && A.indexOf(x) === j; });
   return '<button type="button" class="cf-vi" data-cf="gen"><span class="cf-vf" aria-hidden="true"></span><span class="cf-vt"><b>' + esc(c.nom || 'Viatge') + '</b><small>' + (i == null ? 'Sense dates' : punts([rangCurt(i, f), f == null ? '' : plural(f - i + 1, 'dia', 'dies')])) + '</small></span><em>' + ICO_LLAPIS + 'Editar</em></button>' +
-    '<div class="cf-cmp">' + cfgG('', cfgFila('comp', 'link', '#0E8C7A', 'Compartir el viatge', '', { fes: 1 })) + '</div>' +   // al mòbil no hi ha el botó a la capçalera
+    blocCompartir() +
     cfgG('', cfgFila('pers', 'groups', '#0E8C7A', 'Persones', '<span class="cars">' + M.slice(0, 4).map(function(m){ return cara(m); }).join('') + (M.length > 4 ? '<i class="cara mes">+' + (M.length - 4) + '</i>' : '') + '</span>') +
       '<label class="cf-f cf-sel">' + cfgIc('payments', '#2E8B57') + '<span class="cf-t">Moneda</span><span class="cf-v">' + esc(MDA.L[mb].n) + '</span>' + ico('unfold_more') + '<select id="c_moneda" aria-label="Moneda del viatge">' + MDA.opcions(mb, [mb].concat(monedesViatge(), MDA.HAB)) + '</select></label>' +
       cfgSw('calComprovant', 'receipt_long', '#E58E1A', 'Comprovant obligatori', 'Per marcar un pagament caldrà adjuntar la captura del bizum, de la transferència o la factura. Si no ho actives, adjuntar-la és opcional.') +
