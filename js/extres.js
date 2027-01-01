@@ -204,7 +204,7 @@ formulari = function(k, o){
   cercadorLloc($('#f_adreca'), 'adreca', function(x){ var c = $('#f_ciutat'); if (c && !c.value.trim() && x.ciutat) { c.value = x.ciutat; c.dispatchEvent(new Event('input')); } });
   var sv = $('#save'); if (sv) { var desarOrig = sv.onclick;
     sv.onclick = function(){ var b = this, L = [];
-      ['f_origen', 'f_desti', 't_origen', 't_desti', 'f_ciutat', 'f_adreca', 'm_sortida', 'm_arribada'].concat($$('.esc:not([hidden]) .esc-c input').map(function(x){ return x.id; })).forEach(function(id){ var e = $('#' + id); if (!e || !e.value.trim()) return;
+      ['f_origen', 'f_desti', 't_origen', 't_desti', 'f_ciutat', 'f_adreca', 'm_sortida', 'm_arribada', 'm_canvi'].concat($$('.esc:not([hidden]) .esc-c input').map(function(x){ return x.id; })).forEach(function(id){ var e = $('#' + id); if (!e || !e.value.trim()) return;
         // escrit sense tocar cap proposta: si n'hi ha una que es diu igual, és aquella (així el mapa no l'ha de buscar cada cop)
         if (!e._ll && !/^(f_adreca|m_)/.test(id) && !llocDe(e.value)) { var x = (e._res || []).filter(function(r){ return (r.noms || [r.nom]).some(function(n){ return pla(n) === pla(e.value); }); })[0]; if (x) e._ll = { lat: x.lat, lon: x.lon, nom: x.etiqueta || x.sub, en: x.en }; }
         if (!e._ll) return;

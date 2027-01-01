@@ -60,8 +60,8 @@ formulari = function(k, o){ var r = formulariAer(k, o); if (k === 'transports' &
 $('#modal').addEventListener('input', function(e){ if (e.isTrusted && /^[ft]_(origen|desti)$/.test(e.target.id || '')) e.target._aer = ''; });
 /* al formulari, mentre s'escriu d'on surt o on arriba: primer les estacions o els ports d'aquell lloc; després, la resta de llocs que hi ha a prop */
 function clauParada(t, c){ return '@' + String(t).trim().toLowerCase() + '|' + nomCurt(c).toLowerCase(); }
-function cercaParada(q, inp){ var e = $('#' + inp._de), L = e && (e._ll || llocDe(e.value)), ll = L && L.lat != null ? { lat: +L.lat, lon: +L.lon } : null, tag = PT_TAG[grupT(val('f_tipus'))], V = {};
-  return Promise.all([tag ? cercaPhoton(q, ll, tag) : [], cercaPhoton(q, ll)]).then(function(R){ return R[0].concat(R[1]).filter(function(x){ var k = pla(x.nom) + '|' + x.lat.toFixed(2) + x.lon.toFixed(2); if (V[k] || ll && km([ll.lat, ll.lon], [x.lat, x.lon]) > 120) return false; V[k] = 1; return true; }).slice(0, 7); }); }
+function cercaParada(q, inp){ var e = $('#' + inp._de), L = e && (e._ll || llocDe(e.value)), ll = L && L.lat != null ? { lat: +L.lat, lon: +L.lon } : null, canvi = inp.id === 'm_canvi', tag = PT_TAG[canvi ? cbG({ tipus: val('f_tipus'), tipus2: cbVal() }) : inp.id === 'm_arribada' && cbVal() ? grupT(cbVal()) : grupT(val('f_tipus'))], V = {};
+  return Promise.all([tag ? cercaPhoton(q, ll, tag) : [], cercaPhoton(q, ll)]).then(function(R){ return R[0].concat(R[1]).filter(function(x){ var k = pla(x.nom) + '|' + x.lat.toFixed(2) + x.lon.toFixed(2); if (V[k] || ll && km([ll.lat, ll.lon], [x.lat, x.lon]) > (canvi ? 500 : 120)) return false; V[k] = 1; return true; }).slice(0, 7); }); }
 
 /* ---------- on comença i on acaba un trajecte ---------- */
 function clauPunt(l, j){ return '~' + l.t.id + (l.torn ? 'r' : '') + '|' + j; }   // j: «o», «d» o «e0», «e1»… (les escales)
@@ -72,12 +72,12 @@ function puntTram(l, j){ var i = j === 'o' ? 0 : j === 'd' ? escalesDe(l).length
   if (av) { var A = (l.torn ? (l.t.tornada || {}).aer : l.t.aer) || [], doc = j === 'o' ? A[0] : j === 'd' ? A[1] : (escalesDe(l)[i - 1] || {}).k; e = llocDe(c);
     ll = puntRuta(c); p = doc && aerop(doc); k = p && (!ll || km(ll, p) < 300) ? doc : aerDelNum(l)[i] || ''; if (!k && e && NO_CIUTAT.test(c + ' ' + (e.nom || '').split(',')[0])) return { ll: [e.lat, e.lon], k: '', n: c, md: 'avio' }; k = k || aerCiutat(c, aerTram(l)); p = k && aerop(k);
     if (x) return { ll: [x.lat, x.lon], k: k && p && km([x.lat, x.lon], p) < 8 ? k : '', n: x.nom || (k ? nomAerop(k, c) : 'Aeroport ' + deN(nomCurt(c))), md: 'avio', fix: 1 }; return p ? { ll: [p[0], p[1]], k: k, n: nomAerop(k, c), md: 'avio' } : null; }
-  g = grupT(l.t.tipus); if (x) return { ll: [x.lat, x.lon], k: '', n: x.nom || c, md: modeDe(l.t.tipus), g: g, fix: 1 };
+  g = grupT(cbTipus(l, j)); if (x) return { ll: [x.lat, x.lon], k: '', n: x.nom || c, md: modeDe(cbTipus(l, j)), g: g, fix: 1 };
   if (j === 'o' && !l.torn && (l.t.mes || {}).recull) return null; e = escritPunt(l, j); ll = puntRuta(c);
-  if (e) { if (PT_AER.test(e)) { k = aerCiutat(c, ''); p = k && aerop(k); return p ? { ll: [p[0], p[1]], k: k, n: nomAerop(k, c), md: 'avio' } : null; } if ((x = llocDe(clauParada(e, c)))) return { ll: [x.lat, x.lon], k: '', n: e, md: modeDe(l.t.tipus), g: g }; if (PT_HOTEL.test(e)) return null; }
-  if (!e && NO_CIUTAT.test(c) && (x = llocDe(c))) return { ll: [x.lat, x.lon], k: '', n: c, md: modeDe(l.t.tipus), g: g };
+  if (e) { if (PT_AER.test(e)) { k = aerCiutat(c, ''); p = k && aerop(k); return p ? { ll: [p[0], p[1]], k: k, n: nomAerop(k, c), md: 'avio' } : null; } if ((x = llocDe(clauParada(e, c)))) return { ll: [x.lat, x.lon], k: '', n: e, md: modeDe(cbTipus(l, j)), g: g }; if (PT_HOTEL.test(e)) return null; }
+  if (!e && NO_CIUTAT.test(c) && (x = llocDe(c))) return { ll: [x.lat, x.lon], k: '', n: c, md: modeDe(cbTipus(l, j)), g: g };
   p = PUNTS[clauEscrit(e, c, g)]; if (!p && !e && g === 'tren') { k = nomsFix(c); if (k) p = EST_FIX[k]; }
-  return p && p[0] && (!ll || km(ll, p) < 120) ? { ll: [p[0], p[1]], k: '', n: nomParada(p[2], g, e), md: modeDe(l.t.tipus), g: g } : null; }
+  return p && p[0] && (!ll || km(ll, p) < 120) ? { ll: [p[0], p[1]], k: '', n: nomParada(p[2], g, e), md: modeDe(cbTipus(l, j)), g: g } : null; }
 function nomsFix(c){ return [pla(nomCurt(c)), pla(String(c || '').split(',')[0])].filter(function(n){ return EST_FIX[n]; })[0] || ''; }
 function clauEscrit(e, c, g){ return e ? 't|' + g + '|' + pla(e).slice(0, 90) + '|' + pla(nomCurt(c)) : 'e|' + g + '|' + pla(nomCurt(c)); }
 /* «Ninh Binh» és «Estació Ninh Binh»; «My Dinh Bus Station» ja ho diu */
@@ -96,7 +96,7 @@ function cercaPunts(T, avisa){ var F = [], nou = function(){ desaPunts(); if (av
     vols.forEach(function(l){ numsVol(l).forEach(function(n){ var r = PUNTS['n|' + n]; if (PUNTS_VA['n|' + n] || Date.now() - (PUNTS_KO['n|' + n] || 0) < 3e5 || r && PT_DIA - r[2] < (r[0] ? 45 : 7)) return; PUNTS_VA['n|' + n] = 1;
       F.push(rutaVol(n).then(function(r){ PUNTS['n|' + n] = r ? [r.a[0], r.b[0], PT_DIA] : ['', '', PT_DIA]; if (r) [r.a, r.b].forEach(function(x){ if (!(AEROP && AEROP[x[0]])) PUNTS['a|' + x[0]] = PUNTS['a|' + x[0]] || [x[1], x[2], x[3]]; }); nou(); }, function(){ PUNTS_KO['n|' + n] = Date.now(); }).then(function(){ delete PUNTS_VA['n|' + n]; })); }); });
     if (!AEROP && falta()) F.push(baixaAerop().then(function(){ fet(); nou(); }, function(){ })); else fet(); }
-  T.forEach(function(l){ var g = grupT(l.t.tipus); if (g === 'avio' || l.llog || esLloguer(l.t)) return; ['o', 'd'].forEach(function(j){ var c = j === 'o' ? l.o : l.de, e = escritPunt(l, j), k = clauEscrit(e, c, g), ll = puntRuta(c), r = PUNTS[k]; if (!c || !ll || puntTram(l, j) || PUNTS_VA[k] || Date.now() - (PUNTS_KO[k] || 0) < 3e5 || r && PT_DIA - r[3] < 14 || !PT_TAG[g] && !e) return;
+  T.forEach(function(l){ var g = grupT(l.t.tipus); if (g === 'avio' || l.llog || esLloguer(l.t)) return; ['o', 'd'].forEach(function(j){ var g = grupT(cbTipus(l, j)), c = j === 'o' ? l.o : l.de, e = escritPunt(l, j), k = clauEscrit(e, c, g), ll = puntRuta(c), r = PUNTS[k]; if (!c || !ll || puntTram(l, j) || PUNTS_VA[k] || Date.now() - (PUNTS_KO[k] || 0) < 3e5 || r && PT_DIA - r[3] < 14 || !PT_TAG[g] && !e) return;
       if (e ? PT_HOTEL.test(e) || j === 'o' && !l.torn && (l.t.mes || {}).recull : g !== 'tren' && g !== 'vaixell') return; if (e && PT_AER.test(e)) { F.push(baixaAerop().then(nou, function(){ })); return; } PUNTS_VA[k] = 1;
       F.push((e ? cercaEscrit(e, c, ll, g) : cercaPropia(c, ll, g)).then(function(x){ PUNTS[k] = x ? [Math.round(x.ll[0] * 1e5) / 1e5, Math.round(x.ll[1] * 1e5) / 1e5, x.n, PT_DIA] : [0, 0, '', PT_DIA]; if (x) nou(); else desaPunts(); }, function(){ PUNTS_KO[k] = Date.now(); }).then(function(){ delete PUNTS_VA[k]; })); }); });
   return Promise.all(F); }

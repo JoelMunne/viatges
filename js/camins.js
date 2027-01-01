@@ -38,7 +38,7 @@ function camiCorba(A, B){ var k = Math.cos((A[1] + B[1]) / 2 * Math.PI / 180) ||
 /* ---- quants quilòmetres fa el viatge ----
    Un sol càlcul per a tota la web (el mapa i el Resum), i només dels trajectes apuntats. En avió, en línia recta passant per les escales. Per terra i per mar, el que fa el camí de debò, si el mapa ja l'ha trobat (es recorda en aquest dispositiu); si no, un 25 % més que en línia recta */
 var KM_FETS = (function(){ try { return JSON.parse(localStorage.getItem('vw-km') || '{}') || {}; } catch (e) { return {}; } })();
-function clauKm(l){ return modeDe(l.t.tipus).charAt(0) + '|' + pla(l.o || '') + '|' + pla(l.de || ''); }
+function clauKm(l){ return modeDe(l.t.tipus).charAt(0) + (cbDe(l.t) ? '+' + pla(l.t.tipus2) + '+' + pla(l.t.canvi || '') : '') + '|' + pla(l.o || '') + '|' + pla(l.de || ''); }
 function recordaKm(l, k){ var c = clauKm(l); k = Math.round(k * 10) / 10; if (!(k > 0) || KM_FETS[c] === k) return; KM_FETS[c] = k; try { localStorage.setItem('vw-km', JSON.stringify(KM_FETS)); } catch (e) { } }
 function kmTram(l){ var av = modeDe(l.t.tipus) === 'avio', k = !av && KM_FETS[clauKm(l)], Q, i; if (k) return k; Q = puntsTram(l); k = 0; for (i = 1; i < Q.length; i++) k += km(Q[i - 1], Q[i]); return av ? k : k * 1.25; }
 function kmViatge(T){ return T.reduce(function(a, l){ return a + kmTram(l); }, 0); }

@@ -3467,7 +3467,7 @@ main>.bar,.bar:has(>h2){min-height:40px}
 @media (hover:hover){:is(.kw-x,.cx-m button,.fe-gs button):not([aria-pressed=true]):hover{background:var(--bt-gh)}}
 .fe-ll [aria-pressed=true] .rl-f{box-shadow:0 0 0 3px #fff,0 0 0 5.5px var(--jade)}
 .seg.cn-s{border-radius:99px}.seg.cn-s button{border-radius:99px}
-.cb-t{margin-top:10px;border-radius:20px;background:#fff}.cb-t[hidden],.cb-o[hidden]{display:none}.sheet .cb-t label.opc{margin:0;padding:11px 16px}.cb-t .opc b,.cb-t .opc small{display:block}.cb-t .opc b{color:var(--ink);font-weight:700;font-size:16px}.cb-t .opc small{color:var(--muted);font-weight:500;font-size:13.5px}.cb-o{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:2px 16px 15px}.cb-o p{flex:1 1 100%;margin:0 0 2px;color:var(--muted);font-size:14px}
+.cb-t{margin-top:10px;border-radius:20px;background:#fff}.cb-t[hidden],.cb-o[hidden],.cb-c[hidden]{display:none}.cb-c{padding:0;border-top:1.5px solid var(--fons,#F1F4F1)}.cb-c label.f{position:relative}.sheet .cb-t label.opc{margin:0;padding:11px 16px}.cb-t .opc b,.cb-t .opc small{display:block}.cb-t .opc b{color:var(--ink);font-weight:700;font-size:16px}.cb-t .opc small{color:var(--muted);font-weight:500;font-size:13.5px}.cb-o{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:2px 16px 15px}.cb-o p{flex:1 1 100%;margin:0 0 2px;color:var(--muted);font-size:14px}
 .cb-2{display:none}.cb-1{display:contents}.bv-m .cb-2{display:contents}.vl.cb>:first-child{order:2}.bv-m .vl>.cb-2{order:3}
 /* els que només són text */
 .linkbtn{color:var(--link);font-weight:650;font-size:15px}
@@ -3925,7 +3925,7 @@ function desar(tard){
   var g = function(id){ return val('f_' + id); };
   try {
     if (k === 'transports') {
-      Object.assign(o, { tipus: g('tipus'), tipus2: cbVal(), companyia: g('companyia'), origen: g('origen'), desti: g('desti'), num: g('num'), dataSortida: g('dataSortida'), horaSortida: g('horaSortida'), dataArribada: g('dataArribada') || g('dataSortida'), horaArribada: g('horaArribada'),
+      Object.assign(o, { tipus: g('tipus'), tipus2: cbVal(), canvi: cbCanvi(), companyia: g('companyia'), origen: g('origen'), desti: g('desti'), num: g('num'), dataSortida: g('dataSortida'), horaSortida: g('horaSortida'), dataArribada: g('dataArribada') || g('dataSortida'), horaArribada: g('horaArribada'),
         plataforma: g('plataforma'), equipatge: g('equipatge'), cancelFins: g('cancelFins'), notes: g('notes'), mes: mesForm(), escales: escalesForm('f'), aer: aerForm('f'),
         tornada: { activa: val('f_torn'), dataSortida: val('t_dataSortida'), horaSortida: val('t_horaSortida'), dataArribada: val('t_dataArribada') || val('t_dataSortida'), horaArribada: val('t_horaArribada'), num: val('t_num'), origen: val('t_origen'), desti: val('t_desti'), escales: escalesForm('t'), aer: aerForm('t') } });
       if (modeDe(o.tipus) === 'avio') {
@@ -3983,7 +3983,7 @@ function eliminarJa(){
 </script>
 <script src="js/passos.js?v=1798748192"></script>
 <script src="js/app-viatge.js?v=dia-20261229"></script>
-<script src="js/extres.js?v=1798833697"></script>
+<script src="js/extres.js?v=1798834871"></script>
 <script src="js/llocs.js?v=1798480737"></script>
 <script src="js/diners.js?v=1798813729"></script>
 <script src="js/fotos.js?v=1798480737"></script>
@@ -3995,7 +3995,7 @@ function eliminarJa(){
 <script src="js/preus.js?v=1798480737"></script>
 <script src="js/fer.js?v=1798816213"></script>
 <script src="js/escales.js?v=1798808529"></script>
-<script src="js/punts.js?v=1798480737"></script>
+<script src="js/punts.js?v=1798834871"></script>
 <script src="js/detalls.js?v=1798815212"></script>
 <script src="js/lloguer.js?v=1798480737"></script>
 <script src="js/fusos.js?v=1798480737"></script>
@@ -4020,8 +4020,8 @@ function eliminarJa(){
 <script src="js/omplir.js?v=1798744635"></script>
 <script src="js/avui.js?v=1798833697"></script>
 <script src="js/galeria.js?v=1798817246"></script>
-<script src="js/camins.js?v=1798480737"></script>
-<script src="js/mapa.js?v=1798833697"></script>
+<script src="js/camins.js?v=1798834871"></script>
+<script src="js/mapa.js?v=1798834871"></script>
 <script src="js/pell.js?v=1798774150"></script>
 <script src="js/cadenat.js?v=1798752444"></script>
 <script src="js/enviadia.js?v=1798815212"></script>
@@ -4044,7 +4044,7 @@ function eliminarJa(){
 <script src="js/horaris.js?v=1798808529"></script>
 <script src="js/numvol.js?v=1798815212"></script>
 <script src="js/terminals.js?v=1798815212"></script>
-<script src="js/combinat.js?v=1798834079"></script>
+<script src="js/combinat.js?v=1798834871"></script>
 <script src="js/moviment.js?v=1798804568"></script>
 </body>
 </html>
