@@ -89,8 +89,9 @@ function nwBusca(C, R, avisa){ return nwRutes(C).then(function(K){ var x = nwTri
         if (!h || h.aprox || !R.d || x.d !== false || x.j !== x.A.length - 1) return res(h); var u = h.L[h.L.length - 1].a; return u ? nwSegueix(C, ult().k, dn(u.d), u).then(function(t){ if (!t || !nwProp(t.fins, R.d, C[0])) return res(h); var i = x.i; x = { A: x.A.concat([t.fins]), i: i, j: x.A.length, d: true }; return res({ L: h.L.concat([t]) }); }, function(){ return res(h); }) : res(h); }); }); }); }
 
 /* ---------- el formulari ---------- */
-/* com en diu el viatge d'aquest aeroport: «Bali» si els altres vols ja hi van amb aquest nom. Si no hi surt, el nom de la ciutat */
-function nwNom(x, cia){ var T = {}, L = [], igual = function(c){ var k = pla(c).slice(0, 2); return [x.c, nwCiu(x.k)].some(function(n){ return n && pla(n).slice(0, 2) === k; }); };   // «Singapur» és Singapore; però Canggu, que és al costat de l'aeroport, no és Denpasar llista('transports').forEach(function(t){ if (modeDe(t.tipus) === 'avio') [t.origen, t.desti].forEach(function(c){ if (c) T[c] = 1; }); });
+/* com en diu el viatge d'aquest aeroport: «Bali» si els altres vols ja hi van amb aquest nom. Si no hi surt, el nom de la ciutat: «Singapur» és Singapore, però Canggu, que és al costat de l'aeroport, no és Denpasar */
+function nwNom(x, cia){ var T = {}, L = [], igual = function(c){ var k = pla(c).slice(0, 2); return [x.c, nwCiu(x.k)].some(function(n){ return n && pla(n).slice(0, 2) === k; }); };
+  llista('transports').forEach(function(t){ if (modeDe(t.tipus) === 'avio') [t.origen, t.desti].forEach(function(c){ if (c) T[c] = 1; }); });
   ciutatsUsades().forEach(function(c){ var cv = codiVol(c), ll = puntRuta(c), d = ll && x.ll ? km(ll, x.ll) : null; if (cv ? (cv === x.k || aerCompanyia(cv, cia) === x.k) && (T[c] || igual(c)) : d != null && (T[c] ? d < 60 : d < 30 && igual(c))) L.push([T[c] ? 0 : 1, d == null ? 99 : d, c]); });
   L.sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; }); return L.length ? L[0][2] : x.w && x.c || nwCiu(x.k) || x.c || (aerop(x.k) || [])[2] || x.k; }
 /* la ciutat d'un aeroport, si és de les que ens sabem: LHR → London */
