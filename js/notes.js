@@ -139,8 +139,13 @@ var NOTES_IDEES = [['Assegurança de viatge', 'shield', '#2E8B57', 'Número i te
 function notesFora(){ return (D.config || {}).notesFora || []; }
 function ideesNotes(){ var fora = notesFora(); return potEditar() ? NOTES_IDEES.filter(function(x){ return fora.indexOf(x[5]) < 0; }) : []; }
 function ideaNota(i){ return NOTES_IDEES.filter(function(x){ return x[5] === i; })[0]; }
-function pintarNotes(){
-  var N = llista('notes').slice().sort(function(a, b){ return (b.fixada || 0) - (a.fixada || 0) || (b.actualitzat || '').localeCompare(a.actualitzat || ''); }), G = fitxesGuia(), I = N.length ? [] : ideesNotes(), h = '<div class="bar"><h2>Notes i documents</h2></div>'; if (G.length) guiaCarrega().catch(function(){ }); else carregaIcNotes();
+/* la pestanya «Carpeta»: les notes (i el que cal saber) o tots els documents del viatge, que són a cartera.js */
+var CARP = 'notes';
+function capCarpeta(){ var b = function(v, t){ return '<button type="button" data-carp="' + v + '" aria-pressed="' + (CARP === v) + '">' + segIc(v) + t + '</button>'; }; return '<div class="bar"><h2>Carpeta</h2><div class="seg segv" role="group" aria-label="Què vols veure">' + b('notes', 'Notes') + b('docs', 'Documents') + '</div></div>'; }
+document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-carp]'); if (!b || !D || CARP === b.dataset.carp) return; CARP = b.dataset.carp; if (CARP === 'docs') kwNet(); pintar(); aDalt(); });
+function pintarNotes(){ return '<div class="ct">' + (CARP === 'docs' ? capCarpeta() + vistaDocs() : vistaNotes()) + '</div>'; }
+function vistaNotes(){
+  var N = llista('notes').slice().sort(function(a, b){ return (b.fixada || 0) - (a.fixada || 0) || (b.actualitzat || '').localeCompare(a.actualitzat || ''); }), G = fitxesGuia(), I = N.length ? [] : ideesNotes(), h = capCarpeta(); if (G.length) guiaCarrega().catch(function(){ }); else carregaIcNotes();
   if (G.length) setTimeout(omplePorta, 0);   // es va baixant mentre es mira la pestanya: així, en tocar una fitxa, ja hi és
   var guia = G.length ? '<section class="gu"><h3 class="no-h">Per al vostre viatge<span class="gu-b" aria-hidden="true">' + paisosGuia().slice(0, 7).map(function(p){ return bandera(p.cc); }).join('') + '</span></h3><div class="gu-t" style="--n:' + G.length + '">' + G.map(function(g){ return '<button type="button" class="gu-' + g.id + '" data-guia="' + g.id + '" style="--c:' + g.c + '" aria-haspopup="dialog"><span class="gv-n"><i aria-hidden="true">' + ico(g.ic) + '</i><b>' + g.t + '</b></span><span class="gu-v" data-guv="' + g.id + '">' + portaGuia(g.id) + '</span></button>'; }).join('') + '</div></section>' : '', nostres = '';
   if (N.length) nostres = (G.length ? '<h3 class="no-h">Les vostres notes</h3>' : '') + '<div class="notes">' + N.map(targetaNota).join('') + '</div>';
@@ -291,7 +296,7 @@ function treuFitxa(i, nom){ if (nomesPropietari(nom || 'Treure la fitxa', functi
 document.addEventListener('click', function(ev){ var t = ev.target.closest && ev.target.closest('[data-nedit],[data-nfixa],[data-notai],[data-notra],[data-guia],[data-guiacc],[data-guiatr],[data-guiava],[data-guiap]'); if (!t || !D) return; var d = t.dataset, n, s;
   if (d.guia) obreGuia(d.guia);
   else if (d.nfixa) fixaNota(d.nfixa);
-  else if (d.guiava) { n = d.guiava.split('|'); tancar(); anarPestanya('notes'); obreGuia(n[1] || 'emerg', n[0]); }
+  else if (d.guiava) { n = d.guiava.split('|'); tancar(); CARP = 'notes'; anarPestanya('notes'); obreGuia(n[1] || 'emerg', n[0]); }
   else if (d.guiacc) { GU_CC = d.guiacc; pintaGuia(); s = $('.sheet.gu-f'); if (s) (s.querySelector(':scope > section') || s).scrollTop = 0; if ((n = $('[data-guiacc="' + GU_CC + '"]'))) n.focus({ preventScroll: true }); }
   else if (d.guiap) { GU_P = d.guiap; pintaGuia(); if ((n = $('[data-guiap="' + GU_P + '"]'))) n.focus({ preventScroll: true }); }
   else if (d.guiatr) treuFitxa(d.guiatr);

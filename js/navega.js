@@ -1,5 +1,5 @@
 /* =================== QUATRE PESTANYES ===================
-   Viatge, Despeses, Resum i Notes, i el «+» al mig. A Viatge hi ha l'itinerari, el calendari i el mapa: es passa de l'un a l'altre amb el selector de dalt, i s'hi entra sempre per l'itinerari.
+   Viatge, Despeses, Resum i Carpeta (notes i documents), i el «+» al mig. A Viatge hi ha l'itinerari, el calendari i el mapa: es passa de l'un a l'altre amb el selector de dalt, i s'hi entra sempre per l'itinerari.
    Per dins, TAB continua dient què es veu ('iti', 'cal', 'mapa', 'desp', 'din' o 'notes'): només canvia quin botó de la barra hi correspon.
    · baixant per la pàgina, al mòbil, la barra s'encongeix i el selector s'aparta; en pujar una mica, tots dos tornen
    · de l'itinerari al calendari (i al revés) es continua pels mateixos dies */
@@ -13,6 +13,8 @@ Object.assign(VISTA_IC, {
   viatge: '<circle class="du" cx="6" cy="18.500" r="2.700"/><circle class="du" cx="18" cy="5.500" r="2.700"/><circle cx="6" cy="18.500" r="2.500"/><circle cx="18" cy="5.500" r="2.500"/><path d="M8.500 18.500H15a3.250 3.250 0 0 0 0-6.500H9a3.250 3.250 0 0 1 0-6.500h6.500"/>',
   diners: '<circle class="du" cx="12" cy="12" r="8.700"/><circle cx="12" cy="12" r="8.700"/><path d="M15 9a4.200 4.200 0 1 0 0 6M7.700 11.100h4.800M7.700 13.300h3.900"/>',
   totes: '<path class="du" d="M6 3.500h12v17l-2.400-1.600-1.800 1.600-1.800-1.600-1.800 1.600-1.800-1.600L6 20.500z"/><path d="M6 3.500h12v17l-2.400-1.600-1.800 1.600-1.800-1.600-1.800 1.600-1.800-1.600L6 20.500z"/><path d="M9.300 8.300h5.400M9.300 12.300h5.400"/>',
+  notes: '<path class="du" d="M6.500 4h11A2.500 2.500 0 0 1 20 6.500V14l-6 6H6.500A2.500 2.500 0 0 1 4 17.500v-11A2.500 2.500 0 0 1 6.500 4z"/><path d="M6.500 4h11A2.500 2.500 0 0 1 20 6.500V14l-6 6H6.500A2.500 2.500 0 0 1 4 17.500v-11A2.500 2.500 0 0 1 6.500 4z"/><path d="M14 19.600V16a2 2 0 0 1 2-2h3.600M8 8.700h8M8 12.300h4.500"/>',
+  docs: '<path class="du" d="M8 3h6.300L18.500 7.200V18.500A2.500 2.500 0 0 1 16 21H8a2.500 2.500 0 0 1-2.500-2.500v-13A2.500 2.500 0 0 1 8 3z"/><path d="M8 3h6.300L18.500 7.200V18.500A2.500 2.500 0 0 1 16 21H8a2.500 2.500 0 0 1-2.500-2.500v-13A2.500 2.500 0 0 1 8 3z"/><path d="M14 3.300v2.900a1.300 1.300 0 0 0 1.300 1.300h2.900M9 12.300h6M9 16.300h4"/>',
   deutes: '<path d="M4.500 8.300h14M15 4.800l3.700 3.500L15 11.800M19.500 15.700h-14M9 12.200l-3.700 3.500L9 19.200"/>' });
 function segIc(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + VISTA_IC[k] + '</svg>'; }
 function selVista(t){ return '<div class="seg vs" role="group" aria-label="Com vols veure el viatge">' + Object.keys(VISTES).map(function(k){ return '<button type="button" data-vista="' + k + '" aria-pressed="' + (k === t) + '">' + segIc(k) + VISTES[k] + '</button>'; }).join('') + '</div>'; }

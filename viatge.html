@@ -233,7 +233,7 @@ label.chk input{width:20px;height:20px;accent-color:var(--jade)}
 }
 
 /* ---------- web nova: obrir amb contrasenya, compartir, configuració ---------- */
-body.tancat .tabs,body.tancat #gear,body.tancat #cerca,body.tancat #cartera,body.tancat #conversor,body.tancat #share,body.tancat #fab,body.tancat #fabmenu,body.tancat #count{display:none!important}
+body.tancat .tabs,body.tancat #gear,body.tancat #cerca,body.tancat #conversor,body.tancat #share,body.tancat #fab,body.tancat #fabmenu,body.tancat #count{display:none!important}
 .share{display:flex;gap:10px;align-items:center}
 .share code{flex:1;min-width:0;overflow-wrap:anywhere;background:#F3F5F2;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px}
 .prow{display:flex;align-items:center;gap:10px;padding:4px 0}
@@ -1571,7 +1571,7 @@ label.oblig>span:first-child::after,.ob-h::after,b.oblig::after{content:'\00a0*'
   .meta span{gap:8px}.meta svg{width:18px;height:18px}
   .count{display:none}
   .top-b{position:absolute;top:16px;right:16px;display:flex;gap:8px}
-  .gear{height:42px;min-width:42px}#share,#cerca,#cartera,#conversor{padding:0 17px 0 14px}
+  .gear{height:42px;min-width:42px}#share,#cerca,#conversor{padding:0 17px 0 14px}
   .top-c{right:16px;bottom:15px}
   .tabs{position:sticky;top:0;z-index:12;display:flex;align-items:stretch;gap:14px;padding:9px 10px;border-radius:0 0 22px 22px;box-shadow:0 16px 28px -20px rgba(15,24,42,.55)}
   /* la línia de tall del bitllet, amb els dos mossos */
@@ -2851,7 +2851,7 @@ body.tancat #main{view-transition-name:requadre}
 
 /* ---------- en canviar de pestanya ---------- */
 @keyframes entra{from{opacity:0;transform:translate(var(--ex,0px),var(--ey,9px))}}
-.entra>.col>*,.entra>.bar,.entra>.dm,.entra>.empty,.entra>.notes{animation:entra .34s cubic-bezier(.2,.75,.25,1) backwards}
+.entra>.col>*,.entra>.bar,.entra>.dm,.entra>.empty,.entra>.ct>:not(.bar){animation:entra .34s cubic-bezier(.2,.75,.25,1) backwards}
 .entra>.col>:nth-child(2),.entra>.dm{animation-delay:.04s}.entra>.col>:nth-child(n+3){animation-delay:.08s}
 @keyframes segell{0%{opacity:0;transform:rotate(var(--g)) scale(1.75)}70%{opacity:1;transform:rotate(var(--g)) scale(.965)}}
 .entra .sg{animation:segell .4s cubic-bezier(.3,.6,.3,1) backwards;animation-delay:calc(var(--i,0)*105ms + 160ms)}
@@ -3509,6 +3509,14 @@ main>.bar,.bar:has(>h2){min-height:40px}
 @media (max-width:399px){.vs button{font-size:14.5px;gap:5.5px}.vs svg{width:17px;height:17px}}@media (max-width:374px){.vs button{font-size:14px;padding:0 5px}}
 .segv button{gap:7px}.segv .nb{margin-left:1px}.bar-d>.segv button{flex:1 1 auto}@media (min-width:641px){.seg.segv button{padding:0 16px}}
 .entra .bar-v{animation:none!important}
+/* els documents, a la Carpeta */
+.ct .bar{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px 18px;margin-bottom:18px}.ct .bar h2{margin:0}.ct .segv{justify-self:start}
+.ct .kw{--vx:clamp(10px,3vw,40px)}.ct .kw-x:not([aria-pressed=true]){background:#fff;box-shadow:0 0 0 1px rgba(27,38,64,.07)}.ct .kw-s{background:#fff;box-shadow:0 0 0 1px rgba(27,38,64,.09)}.ct .kw-s.te{background:#E2F3EE;box-shadow:inset 0 0 0 1.5px var(--jade)}.ct .kw-l li{background:#fff;box-shadow:var(--ombra)}.ct .kw-l{gap:9px}.ct .kw h3{margin:22px 4px 10px;font-size:19px;letter-spacing:-.018em}.ct .kw-t{padding-bottom:13px}.ct .kw-z{padding:52px 12px}.ct .kw-z .btn{margin-top:12px}.ct .kw-no{text-align:center;padding:34px 4px}
+@media (min-width:900px){.ct .kw-t{flex-wrap:wrap;margin:0;padding:2px 0 12px}}@media (min-width:1300px){.ct .kw-l{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:640px){.ct .bar{grid-template-columns:minmax(0,1fr);gap:12px;margin-bottom:16px}.ct .segv{justify-self:stretch;display:flex}}
+/* n'hi ha més a sota: el final s'esvaeix i una fletxa ho diu (i hi porta) fins que es comença a baixar */
+.mes-a{position:absolute;z-index:8;height:76px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .24s,visibility .24s;background:linear-gradient(0deg,var(--mf,#fff) 6%,transparent)}.mes-a.hi{opacity:1;visibility:visible}.mes-a.fixa{position:fixed;z-index:41}.mes-a button{position:absolute;left:50%;bottom:11px;display:grid;place-items:center;width:38px;height:38px;margin-left:-19px;padding:0;border:0;border-radius:50%;background:#fff;color:#0B7A6B;box-shadow:0 0 0 1px rgba(27,38,64,.08),0 6px 18px -4px rgba(15,24,42,.42);cursor:pointer;pointer-events:none;opacity:0;transform:translateY(10px) scale(.8);transition:opacity .22s,transform .28s cubic-bezier(.3,1.3,.5,1)}.mes-a.hi.fl button{opacity:1;transform:none;pointer-events:auto}.mes-a button::after{content:'';position:absolute;inset:-6px}.mes-a svg{width:20px;height:20px}.mes-a.hi.fl svg{animation:mes-b 1.5s .5s ease-in-out 3}@keyframes mes-b{0%,100%{transform:none}50%{transform:translateY(3.5px)}}[inert]>.mes-a,.lat.quiet>.mes-a:not(.hi){display:none}
+@media (prefers-reduced-motion:reduce){.mes-a,.mes-a button{transition:none}.mes-a svg{animation:none!important}}@media print{.mes-a{display:none}}
 /* el «+», dibuixat: dues ratlles rodones que giren fins a ser una creu */
 #fab{position:relative}#fab.fab>span{position:relative;display:block;max-width:none;overflow:visible;line-height:0;flex:none;width:20px;height:20px;margin:0!important;font-size:0!important;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}#fab>span::before,#fab>span::after{content:'';position:absolute;left:50%;top:50%;width:100%;height:2.8px;margin:-1.4px 0 0 -50%;border-radius:9px;background:#fff}#fab>span::after{transform:rotate(90deg)}#fab[aria-expanded=true]>span{transform:rotate(135deg)}
 @media (min-width:1025px){.tabs #fab{gap:9px;height:46px;padding:0 20px 0 17px;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 6px 16px -6px rgba(23,160,139,.9)}.tabs #fab>span{width:15px;height:15px}.tabs #fab>span::before,.tabs #fab>span::after{height:2.5px;margin-top:-1.25px}.tabs .tic{width:21px;height:21px}.tabs [aria-selected=true] .tic{color:#0B7A6B}}
@@ -3535,7 +3543,6 @@ main>.bar,.bar:has(>h2){min-height:40px}
     <div class="top-b">
       <button class="gear" id="cerca" title="Buscar a tot el viatge" aria-label="Buscar a tot el viatge" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21"/></svg><span>Buscar</span></button>
       <button class="gear" id="conversor" data-cxob="1" title="Conversor de moneda" aria-label="Conversor de moneda" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 9.800A8.800 8.800 0 0 1 19.300 7"/><path d="M19.900 3.200V7.300h-4.100"/><path d="M20.500 14.200A8.800 8.800 0 0 1 4.700 17"/><path d="M4.100 20.800V16.700h4.100"/><path d="M14.600 9.700a3.200 3.200 0 1 0 0 4.600M8.700 12h4"/></svg><span>Conversor</span></button>
-      <button class="gear" id="cartera" title="Els meus documents" aria-label="Els meus documents" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.500V7a2.500 2.500 0 0 1 2.500-2.500h9A2.500 2.500 0 0 1 18 7v1"/><path d="M4 8.500A2.500 2.500 0 0 1 6.500 8H18a2.500 2.500 0 0 1 2.500 2.500v6.500a2.500 2.500 0 0 1-2.500 2.500H6.500A2.500 2.500 0 0 1 4 17z"/><path d="M20.500 11.800h-3.300a2 2 0 0 0 0 4h3.300"/></svg><span>Documents</span></button>
       <button class="gear" id="share" title="Compartir l’enllaç del viatge" aria-label="Compartir l’enllaç del viatge"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.3-3.3a4.5 4.5 0 0 0-6.4-6.4L12 5.6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.3 3.3a4.5 4.5 0 0 0 6.4 6.4L12 18.4"/></svg><span>Compartir</span></button>
       <button class="gear" id="gear" title="Ajustos del viatge (només el propietari)" aria-label="Ajustos del viatge (només el propietari)"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.18V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.92-1.18l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0-1.18-2.8H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.18-2.92l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 2.8-1.18V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.92 1.18l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0 1.18 2.8H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
@@ -3548,7 +3555,7 @@ main>.bar,.bar:has(>h2){min-height:40px}
     <button role="tab" data-tab="desp" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect class="du" x="2.500" y="6" width="19" height="12.500" rx="3.200"/><rect x="2.500" y="6" width="19" height="12.500" rx="3.200"/><circle cx="12" cy="12.250" r="2.700"/><path d="M6.200 9.700v.01M17.800 14.800v.01" stroke-width="2.600"/></svg><span>Despeses</span></button>
     <button class="fab" id="fab" aria-label="Afegir" aria-haspopup="true" aria-expanded="false"><span style="font-size:20px;line-height:1">＋</span> Afegir</button>
     <button role="tab" data-tab="din" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="du" d="M21 12.500A9 9 0 1 1 11.500 3v9.500z"/><path d="M20.900 13A9 9 0 1 1 11 3.100v8.400a1.500 1.500 0 0 0 1.500 1.500z"/><path d="M14.800 3.200a8.700 8.700 0 0 1 6 6h-4.800a1.200 1.200 0 0 1-1.200-1.200z"/></svg><span>Resum</span></button>
-    <button role="tab" data-tab="notes" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="du" d="M8 3h6.300L18.500 7.200V18.500A2.500 2.500 0 0 1 16 21H8a2.500 2.500 0 0 1-2.500-2.500v-13A2.500 2.500 0 0 1 8 3z"/><path d="M8 3h6.300L18.500 7.200V18.500A2.500 2.500 0 0 1 16 21H8a2.500 2.500 0 0 1-2.500-2.500v-13A2.500 2.500 0 0 1 8 3z"/><path d="M14 3.300v2.900a1.300 1.300 0 0 0 1.300 1.300h2.900M9 12.300h6M9 16.300h4"/></svg><span>Notes</span></button>
+    <button role="tab" data-tab="notes" aria-selected="false"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="du" d="M3.500 9.500h17v7.700a2.500 2.500 0 0 1-2.500 2.500H6a2.500 2.500 0 0 1-2.500-2.500z"/><path d="M3.500 7.400A2.400 2.400 0 0 1 5.900 5h3.200a2 2 0 0 1 1.520.7l1.080 1.260a1.400 1.400 0 0 0 1.060.49h5.340a2.400 2.400 0 0 1 2.400 2.400v7.450a2.400 2.400 0 0 1-2.400 2.400H5.900a2.400 2.400 0 0 1-2.400-2.400z"/></svg><span>Carpeta</span></button>
   </div>
   <div class="tabs-c" id="count2"></div>
 </nav>
@@ -4025,7 +4032,7 @@ function eliminarJa(){
 </script>
 <script src="js/passos.js?v=1798748192"></script>
 <script src="js/app-viatge.js?v=dia-20261229"></script>
-<script src="js/extres.js?v=1798843514"></script>
+<script src="js/extres.js?v=1798846247"></script>
 <script src="js/llocs.js?v=1798480737"></script>
 <script src="js/diners.js?v=1798843514"></script>
 <script src="js/fotos.js?v=1798480737"></script>
@@ -4033,7 +4040,7 @@ function eliminarJa(){
 <script src="js/idees.js?v=1798480737"></script>
 <script src="js/calendari.js?v=1798843514"></script>
 <script src="js/formes.js?v=1798757133"></script>
-<script src="js/notes.js?v=1798832688"></script>
+<script src="js/notes.js?v=1798846247"></script>
 <script src="js/preus.js?v=1798480737"></script>
 <script src="js/fer.js?v=1798816213"></script>
 <script src="js/escales.js?v=1798808529"></script>
@@ -4063,7 +4070,7 @@ function eliminarJa(){
 <script src="js/avui.js?v=1798833697"></script>
 <script src="js/galeria.js?v=1798817246"></script>
 <script src="js/camins.js?v=1798834871"></script>
-<script src="js/mapa.js?v=1798845267"></script>
+<script src="js/mapa.js?v=1798846247"></script>
 <script src="js/pell.js?v=1798843514"></script>
 <script src="js/cadenat.js?v=1798752444"></script>
 <script src="js/enviadia.js?v=1798815212"></script>
@@ -4076,7 +4083,7 @@ function eliminarJa(){
 <script src="js/plega.js?v=1798843975"></script>
 <script src="js/preuspais.js?v=1798820205"></script>
 <script src="js/torn.js?v=1798813729"></script>
-<script src="js/cartera.js?v=1798816213"></script>
+<script src="js/cartera.js?v=1798846247"></script>
 <script src="js/cercador.js?v=1798833697"></script>
 <script src="js/conversor.js?v=1798832688"></script>
 <script src="js/despres.js?v=1798816213"></script>
@@ -4087,7 +4094,8 @@ function eliminarJa(){
 <script src="js/numvol.js?v=1798815212"></script>
 <script src="js/terminals.js?v=1798815212"></script>
 <script src="js/combinat.js?v=1798834871"></script>
-<script src="js/navega.js?v=1798845267"></script>
+<script src="js/navega.js?v=1798846247"></script>
+<script src="js/mesavall.js?v=1798846247"></script>
 <script src="js/moviment.js?v=1798845267"></script>
 </body>
 </html>

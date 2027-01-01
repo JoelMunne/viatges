@@ -37,7 +37,7 @@ var pintarAnt = pintar;
 pintar = function(){
   if (!D) return;
   var fab = $('#fab'), nota = TAB === 'notes';
-  fab.innerHTML = '<span style="font-size:20px;line-height:1">＋</span> ' + (nota ? 'Nota' : 'Afegir'); fab.dataset.nou = nota ? 'notes' : '';
+  fab.innerHTML = '<span style="font-size:20px;line-height:1">＋</span> ' + (nota ? CARP === 'docs' ? 'Document' : 'Nota' : 'Afegir'); fab.dataset.nou = nota ? 'notes' : ''; fab.setAttribute('aria-label', nota ? CARP === 'docs' ? 'Afegir un document' : 'Afegir una nota' : 'Afegir');
   menuAfegir();
   document.body.classList.toggle('t-mapa', TAB === 'mapa'); if (TAB !== 'mapa') { document.body.classList.remove('mg-ob'); MAPA_ENTRA = true; }
   if (!NOUS_TABS[TAB]) { pintarAnt.apply(this, arguments); fab.classList.remove('hide'); return; }
@@ -58,7 +58,7 @@ function menuAfegir(){ var m = $('#fabmenu'); if (!m || !D) return; var res = po
 function datesBuides(a){ $$('input[type=date],input[type=time]', a).forEach(function(i){ i.dataset.buit = i.value ? '' : i.type === 'date' ? 'Tria el dia' : 'Hora'; }); }
 ['input', 'change'].forEach(function(t){ document.addEventListener(t, function(e){ if (e.target && /^(date|time)$/.test(e.target.type)) datesBuides(document); }); });
 $('#fab').onclick = function(){
-  if (this.dataset.nou === 'notes') return formNota(null);
+  if (this.dataset.nou === 'notes') return CARP === 'docs' ? kwTria() : formNota(null);
   obrirFab($('#fabmenu').classList.contains('hide')); };
 
 /* al mòbil i a la tauleta, el «+» s'amaga mentre es baixa per la pàgina i torna en pujar, en arribar al final o en canviar de pestanya */
@@ -275,7 +275,7 @@ var AJUDES = {
   'Idees': 'Una IA gratuïta proposa rutes per omplir el que encara falta, i la web en busca els preus de debò per a les vostres dates i per a tots: vols a Kiwi.com, busos, trens i ferris a 12Go, i on dormir a trivago (que compara Booking, Trip.com, Agoda, Airbnb…).<br><br>Toca un pas per veure totes les opcions i triar-ne una altra. El que porta ≈ és aproximat.<br><br>Si en poses una a l’itinerari queda com a «per reservar», amb l’enllaç, i no compta als diners fins que hi apunteu la reserva.<br><br>Només s’hi envia la ruta (llocs i dates) i quants sou: cap nom, cap reserva i cap adreça.',
   'On dormir': 'Preus reals d’ara mateix, per a les vostres dates i per a tots. Els busca trivago, que compara Booking, Trip.com, Agoda, Airbnb i més.<br><br>El preu gran és per persona i nit. «Qualitat-preu» té en compte el preu, la nota i si queda lluny del centre.<br><br>Toca’n un per obrir la web on s’ha trobat. En tornar, pots apuntar que ja està reservat o desar-lo a l’itinerari com a «per reservar».',
   'Com anar-hi': 'Preus reals d’ara mateix: els vols, de Kiwi.com, i els busos, trens i ferris, de 12Go. Els vols es miren com a molt per a 9 persones, que és el màxim que deixen.<br><br>«Recomanats» té en compte el preu, les hores, les escales i no haver de matinar gaire. Toca’n un per obrir la web on es compra. En tornar, pots apuntar que ja el teniu o desar-lo a l’itinerari com a «per reservar».',
-  'Notes i documents': '<b>Per al vostre viatge</b>: es fa sol amb els llocs on aneu i canvia si canvieu la ruta. Els telèfons són els del Ministeri d’Exteriors. El que ha escrit una IA, ho diu.<br><br><b>Les vostres notes</b>: l’assegurança, enllaços, adreces… Hi pots adjuntar PDF o fotos, i tot es desa xifrat. La icona surt sola pel títol i es pot canviar.<br><br>Tothom en pot afegir i editar, però només el <b>propietari</b> pot eliminar.',
+  'Carpeta': '<b>Per al vostre viatge</b>: es fa sol amb els llocs on aneu i canvia si canvieu la ruta. Els telèfons són els del Ministeri d’Exteriors. El que ha escrit una IA, ho diu.<br><br><b>Les vostres notes</b>: l’assegurança, enllaços, adreces… Hi pots adjuntar PDF o fotos, i tot es desa xifrat. La icona surt sola pel títol i es pot canviar.<br><br>Tothom en pot afegir i editar, però només el <b>propietari</b> pot eliminar.<br><br><b>Documents</b>: tots els fitxers de les reserves, les despeses, les notes i els pagaments, junts i amb filtres. La fletxa de cadascun porta a la seva reserva.',
   'Quan paga la resta': '<b>Ara</b>: cadascú torna la seva part a qui ho ha pagat i ho marca. Si vol, hi pot penjar el comprovant. Va bé per a hotels i vols.<br><b>Al final del viatge</b>: ningú paga res encara; es descompta quan passeu comptes. Va bé per a menjars, taxis i compres.<br><br>Ho pots canviar sempre que vulguis: els pagaments ja fets no es perden.',
   'Arxius': 'Bitllets, confirmacions, factures… en PDF o foto. Es desen xifrats i tothom del viatge els pot obrir.<br><br>D’un bitllet, si a internet no hi és, també se n’aprofita el logo de la companyia. Es retalla aquí, al teu dispositiu.',
   'Tornada': 'Si el bitllet inclou la tornada, posa-la aquí i sortirà també al calendari, a l’itinerari i al mapa.',
