@@ -3329,6 +3329,16 @@ ul.fa-l li{position:relative;min-width:0}ul.fa-l .pf>span{flex:1;min-width:0}ul.
 .hr-b>div{flex:1;min-width:0}.hr-b>div>b{display:block;font:700 16.5px/1.3 var(--display)}.hr-b p{display:flex;flex-wrap:wrap;gap:1px 7px;margin:2px 0 0;font-size:15px;line-height:1.4}.hr-b p em{font-style:normal;color:var(--muted)}.hr-b p b{font-variant-numeric:tabular-nums}.hr-b p s{color:var(--muted);font-variant-numeric:tabular-nums}
 .hr-p{flex:none;display:flex;gap:8px}.hr-m{max-width:1120px;margin:0 auto 10px;padding:0 4px;font-size:14px;color:var(--muted)}
 @media (max-width:640px){#hr{margin-top:12px;padding:0 10px}.hr-b{flex-wrap:wrap;gap:11px 12px;padding:13px 14px}.hr-p{flex:1 0 100%}.hr-p .btn{flex:1;justify-content:center}}
+/* el mapa, amb l'itinerari de cada lloc (js/mapafitxa.js) */
+.mi{margin:0 -16px;padding:0 16px 2px}.mi+.mi{margin-top:10px;border-top:7px solid #F0F3F1}.mi.ara .mi-q b{color:var(--jade)}
+.mi-q{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;margin:0;padding:13px 0 9px;font-size:15.5px}.mi-q b{font:700 18px/1.25 var(--display)}.mi-q span{color:var(--muted)}.mi-q .rv-tm{position:static;margin-left:auto;text-shadow:none;cursor:default}.mi-q .rv-tm span{color:inherit}
+.mi-f{position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:72px;padding:8px 0;border:0;border-top:1px solid #EAEFEC;background:none;color:var(--ink);font:inherit;text-align:left}.mi-f .chv{flex:none;margin:0;transform:rotate(-90deg)}
+.mi-i{position:relative;flex:none;display:grid;place-items:center;width:74px;height:56px}.mi-i .ho-f{inset:0;width:auto;height:auto;margin:0;border-radius:13px}.mi-i .ho-f i{font-size:24px}.mi-i .ho-f i .gl{width:26px;height:26px}.mi-i .ho-f.ok i{inset:auto 4px 4px auto;width:22px;height:22px;font-size:12.5px}.mi-i .ho-f.ok i .gl{width:14px;height:14px}
+.mi-f.ac .ho-f{background:linear-gradient(145deg,#F5F0FC,#E4D8F7)}.mi-f.ac .ho-f i{color:var(--orchid)}.mi-f.tr .mi-i,.mi-f.fa .mi-i{border-radius:13px;background:#EDF1F5}.mi-i .rv-ic{--br:10px;width:40px;height:40px;margin:0;font-size:21px;font-style:normal;background:none}.mi-f.fa .mi-i{background:#FCF1E0}.mi-f.fa .rv-ic{color:#94530A}
+.mi-t{flex:1;min-width:0}.mi-t b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:700 16px/1.25 var(--display);overflow-wrap:anywhere}.mi-t small{display:block;margin-top:2px;font-size:14px;line-height:1.35;color:var(--muted)}.mi-t .mf-fa{margin-top:1px}
+@media (hover:hover){.mi-f:hover .mi-t b{text-decoration:underline;text-underline-offset:3px}}
+.mf-ti>b>small{display:block;font:600 15px/1.3 var(--body);opacity:.92}.mfit.amb-dest .mf-bv{padding-top:14px}.mfit.amb-dest .mf-tf{padding-bottom:12px}.mfit.tram .mi{margin-top:13px;border-top:7px solid #F0F3F1}.mfit.amb-dest .mi{margin-top:0}
+.mfit:has(.mi){overscroll-behavior:contain}.mfit:has(.mi)>header{position:sticky;top:0;z-index:4;background-color:#fff}.mfit:has(.mi)>.mf-gf{top:calc(62px - var(--hg,186px));background-color:#1B2640}.mfit.baix>.mf-gf .mf-x{top:auto;bottom:14px}@media (max-width:1024px){.mfit:has(.mi){max-height:min(62%,540px)}.mfit:has(.mi)>.mf-gf{height:clamp(120px,19vh,150px)}}
 </style>
 </head>
 <body class="obrint">
@@ -3864,7 +3874,7 @@ function eliminarJa(){
 <script src="js/avui.js?v=1798743586"></script>
 <script src="js/galeria.js?v=1798732035"></script>
 <script src="js/camins.js?v=1798480737"></script>
-<script src="js/mapa.js?v=1798755340"></script>
+<script src="js/mapa.js?v=1798771871"></script>
 <script src="js/pell.js?v=1798732035"></script>
 <script src="js/cadenat.js?v=1798752444"></script>
 <script src="js/enviadia.js?v=1798766049"></script>
@@ -3872,6 +3882,7 @@ function eliminarJa(){
 <script src="js/perfer.js?v=1798745703"></script>
 <script src="js/perpaisos.js?v=1798758046"></script>
 <script src="js/lateral.js?v=1798757826"></script>
+<script src="js/mapafitxa.js?v=1798771871"></script>
 <script src="js/novetats.js?v=1798766049"></script>
 <script src="js/festes.js?v=1798765815"></script>
 <script src="js/horaris.js?v=1798765461"></script>
