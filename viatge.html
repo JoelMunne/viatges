@@ -3478,13 +3478,13 @@ main>.bar,.bar:has(>h2){min-height:40px}
 .cmp-l{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.cmp-l a{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;border-radius:15px;background:#F2F5F3;color:var(--ink);font:650 15px/1 var(--body);text-decoration:none}.cmp-s .cmp-l a{background:#fff;box-shadow:inset 0 0 0 1px #E3E9E5}
 .cmp-l i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;font-size:15px}.cmp-l i .gl{width:15px;height:15px}@media (hover:hover){.cmp-l a:hover{background:#E8EEEA}}
 /* quatre pestanyes, el «+» al mig i el selector de Viatge */
-.bar-v{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:11;flex-wrap:nowrap;gap:9px}.bar-v>.ibtn{flex:none;margin:0;top:0}
+.bar-v{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:11;flex-wrap:nowrap;gap:9px}
 .seg.vs{flex:0 1 430px;display:flex;min-width:0;height:46px;box-sizing:border-box;padding:4px;transition:box-shadow .2s}:is(.vs,.segv) button{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:0;height:38px;padding:0 9px;font:650 15px/1 var(--body);white-space:nowrap}:is(.vs,.segv) svg{flex:none;width:17px;height:17px}
-.bar-v.fix>.vs{box-shadow:0 0 0 1px rgba(27,38,64,.07),0 8px 22px -6px rgba(15,24,42,.38)}.bar-v.fix>.ibtn{visibility:hidden}
-.mapa-gran>.vs{position:absolute;z-index:5;left:12px;top:12px;width:400px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 0 0 .8px rgba(27,38,64,.08),0 6px 18px -6px rgba(15,24,42,.3)}.mapa-gran>.vs [aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}.mapa-gran>.vs [aria-pressed=true] svg{color:#FFC877}.viatjant:not([data-buit])>.vs{display:none}
+.bar-v.fix>.vs{box-shadow:0 0 0 1px rgba(27,38,64,.07),0 8px 22px -6px rgba(15,24,42,.38)}
+.mapa-gran>.vs{position:absolute;z-index:5;left:12px;top:12px;width:430px;background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);box-shadow:0 0 0 .8px rgba(27,38,64,.08),0 6px 18px -6px rgba(15,24,42,.3)}.mapa-gran>.vs [aria-pressed=true]{background:var(--ink);color:#fff;box-shadow:none}.mapa-gran>.vs [aria-pressed=true] svg{color:#FFC877}.viatjant:not([data-buit])>.vs{display:none}
 #fab{position:static;inset:auto;z-index:1;flex:none;opacity:1;transform:none;pointer-events:auto}#fab.hide{display:none}body.obrint #fab{display:none}#fab:focus-visible{outline:2.5px solid #FFC877;outline-offset:2px}
 .dm-af{display:none!important}
-@media (min-width:1025px){.bar-v{top:82px}.col-cal>.bar-v{position:static}.mapa-gran>.vs~.mg-cap{left:426px;top:15px;min-height:40px;box-sizing:border-box}.tabs-l{align-items:center}.tabs #fab{order:9;margin-left:auto;height:44px;padding:0 20px 0 16px;border-radius:99px;color:#fff;font-size:16px;font-weight:700;background:linear-gradient(165deg,#17A08B,#0B7F6F);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}.tabs #fab:hover{background:linear-gradient(165deg,#1BAE97,#0C8877)}}
+@media (min-width:1025px){.bar-v{top:82px}.col-cal>.bar-v{position:static}.mapa-gran>.vs~.mg-cap{left:456px;top:15px;min-height:40px;box-sizing:border-box}.tabs-l{align-items:center}.tabs #fab{order:9;margin-left:auto;height:44px;padding:0 20px 0 16px;border-radius:99px;color:#fff;font-size:16px;font-weight:700;background:linear-gradient(165deg,#17A08B,#0B7F6F);box-shadow:inset 0 1px 0 rgba(255,255,255,.28)}.tabs #fab:hover{background:linear-gradient(165deg,#1BAE97,#0C8877)}}
 @media (max-width:1024px){
   .tabs-l{align-items:center}.tabs [data-tab]{font-size:12.5px!important}.tabs [data-tab] .tic{width:23px;height:23px}.tabs [data-tab] span{transition:height .24s,opacity .16s}
   .tabs #fab{width:48px;height:48px;min-width:0;margin:0 7px;padding:0;border-radius:50%;color:#fff;background:linear-gradient(165deg,#1BAE97,#0B7F6F);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 3px 10px rgba(6,60,52,.5);transition:width .26s cubic-bezier(.3,.8,.3,1),height .26s cubic-bezier(.3,.8,.3,1),margin .26s;font-size:0;flex-direction:row}.tabs #fab:active{filter:brightness(.9)}
@@ -3492,10 +3492,10 @@ main>.bar,.bar:has(>h2){min-height:40px}
   .nav-p .tabs{width:min(calc(100% - 18px),288px)}.nav-p .tabs [data-tab]{height:38px;gap:0}.nav-p .tabs [data-tab] span{height:0;opacity:0}.nav-p .tabs #fab{width:38px;height:38px;margin:0 5px}
   .nav-va .tabs-l::before,.nav-p .tabs-l::before{opacity:0;transition:none}.nav-va .tabs [data-tab][aria-selected=true],.nav-p .tabs [data-tab][aria-selected=true]{background:rgba(255,255,255,.15)}
   .bar-v{margin-bottom:14px;transition:transform .26s cubic-bezier(.3,.8,.3,1),opacity .2s}.nav-p .bar-v.fix{transform:translateY(-150%);opacity:0;pointer-events:none}.seg.vs{flex:1 1 auto}
-  .mapa-gran>.vs{left:12px;right:12px;top:32px;width:auto}.mapa-gran>.vs~:is(.mg-cap,.mg-tot){top:88px!important}.mapa-gran:has(>.vs) .maplibregl-ctrl-top-right .maplibregl-ctrl{margin-top:88px}
+  .mapa-gran>.vs{left:clamp(10px,3vw,40px);right:clamp(10px,3vw,40px);top:40px;width:auto}.mapa-gran>.vs~:is(.mg-cap,.mg-tot){top:98px!important}.mapa-gran:has(>.vs) .maplibregl-ctrl-top-right .maplibregl-ctrl{margin-top:98px}
   #main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 }
-@media (min-width:600px) and (max-width:1024px){.mapa-gran>.vs{right:auto;width:400px}.seg.vs{flex:0 1 430px}}
+@media (min-width:600px) and (max-width:1024px){.mapa-gran>.vs{right:auto;top:38px;width:430px}.seg.vs{flex:0 1 430px}}
 @media (max-width:339px){.vs button:not([aria-pressed=true]) svg{display:none}}
 @media (max-width:349px){.tabs [data-tab]{font-size:11px!important}.tabs #fab{margin:0 4px}}
 @media (max-width:389px){.vs button{gap:5px;padding:0 5px;font-size:14px}.vs svg{width:15px;height:15px}.bar-v{gap:7px}}
@@ -3508,6 +3508,7 @@ main>.bar,.bar:has(>h2){min-height:40px}
 .bar-v.fix>.vs{box-shadow:0 0 0 1px rgba(27,38,64,.07),0 10px 26px -8px rgba(15,24,42,.45)}
 @media (max-width:399px){.vs button{font-size:14.5px;gap:5.5px}.vs svg{width:17px;height:17px}}@media (max-width:374px){.vs button{font-size:14px;padding:0 5px}}
 .segv button{gap:7px}.segv .nb{margin-left:1px}.bar-d>.segv button{flex:1 1 auto}@media (min-width:641px){.seg.segv button{padding:0 16px}}
+.entra .bar-v{animation:none!important}
 /* el «+», dibuixat: dues ratlles rodones que giren fins a ser una creu */
 #fab{position:relative}#fab.fab>span{position:relative;display:block;max-width:none;overflow:visible;line-height:0;flex:none;width:20px;height:20px;margin:0!important;font-size:0!important;transition:transform .3s cubic-bezier(.3,1.5,.5,1)}#fab>span::before,#fab>span::after{content:'';position:absolute;left:50%;top:50%;width:100%;height:2.8px;margin:-1.4px 0 0 -50%;border-radius:9px;background:#fff}#fab>span::after{transform:rotate(90deg)}#fab[aria-expanded=true]>span{transform:rotate(135deg)}
 @media (min-width:1025px){.tabs #fab{gap:9px;height:46px;padding:0 20px 0 17px;box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 6px 16px -6px rgba(23,160,139,.9)}.tabs #fab>span{width:15px;height:15px}.tabs #fab>span::before,.tabs #fab>span::after{height:2.5px;margin-top:-1.25px}.tabs .tic{width:21px;height:21px}.tabs [aria-selected=true] .tic{color:#0B7A6B}}
@@ -4062,7 +4063,7 @@ function eliminarJa(){
 <script src="js/avui.js?v=1798833697"></script>
 <script src="js/galeria.js?v=1798817246"></script>
 <script src="js/camins.js?v=1798834871"></script>
-<script src="js/mapa.js?v=1798843514"></script>
+<script src="js/mapa.js?v=1798845267"></script>
 <script src="js/pell.js?v=1798843514"></script>
 <script src="js/cadenat.js?v=1798752444"></script>
 <script src="js/enviadia.js?v=1798815212"></script>
@@ -4086,7 +4087,7 @@ function eliminarJa(){
 <script src="js/numvol.js?v=1798815212"></script>
 <script src="js/terminals.js?v=1798815212"></script>
 <script src="js/combinat.js?v=1798834871"></script>
-<script src="js/navega.js?v=1798844360"></script>
-<script src="js/moviment.js?v=1798840297"></script>
+<script src="js/navega.js?v=1798845267"></script>
+<script src="js/moviment.js?v=1798845267"></script>
 </body>
 </html>

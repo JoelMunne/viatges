@@ -15,7 +15,7 @@ Object.assign(VISTA_IC, {
   totes: '<path class="du" d="M6 3.500h12v17l-2.400-1.600-1.800 1.600-1.800-1.600-1.800 1.600-1.800-1.600L6 20.500z"/><path d="M6 3.500h12v17l-2.400-1.600-1.800 1.600-1.800-1.600-1.800 1.600-1.800-1.600L6 20.500z"/><path d="M9.300 8.300h5.400M9.300 12.300h5.400"/>',
   deutes: '<path d="M4.500 8.300h14M15 4.800l3.700 3.500L15 11.800M19.500 15.700h-14M9 12.200l-3.700 3.500L9 19.200"/>' });
 function segIc(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + VISTA_IC[k] + '</svg>'; }
-function selVista(t){ return '<div class="seg vs" role="group" aria-label="Com vols veure el viatge">' + Object.keys(VISTES).map(function(k){ return '<button type="button" data-vista="' + k + '" aria-pressed="' + (k === t) + '">' + segIc(k) + VISTES[k] + '</button>'; }).join('') + '</div>' + (t === 'mapa' ? '' : infoBtn(AJUDES[VISTES[t]])); }   // el mapa ja té la seva «i»
+function selVista(t){ return '<div class="seg vs" role="group" aria-label="Com vols veure el viatge">' + Object.keys(VISTES).map(function(k){ return '<button type="button" data-vista="' + k + '" aria-pressed="' + (k === t) + '">' + segIc(k) + VISTES[k] + '</button>'; }).join('') + '</div>'; }
 /* quin botó de la barra toca i quin queda marcat */
 function pestDe(t){ return VISTES[t] ? 'iti' : t; }
 function marcaPest(){ var k = pestDe(TAB); $$('.tabs [data-tab]').forEach(function(x){ x.setAttribute('aria-selected', x.dataset.tab === k); }); }
