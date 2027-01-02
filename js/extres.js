@@ -186,6 +186,7 @@ function cercadorLloc(inp, mode, onTria){
     if (x.busca) { var q = inp.value.trim(); items = [{ res: 1, nom: 'Buscant…' }]; pinta(); cercaNomina(q).then(function(R){ if (inp.value.trim() !== q) return; items = R.length ? R : [{ res: 1, nom: 'No s’ha trobat', sub: 'Prova amb el carrer i la ciutat' }]; pinta(); }, function(){ if (inp.value.trim() === q) { items = [{ res: 1, nom: 'Ara no es pot buscar', sub: 'Pots deixar l’adreça escrita igualment' }]; pinta(); } }); return; }
     inp.value = mode === 'adreca' ? x.adreca : x.nom; inp._ll = x.lat != null ? { lat: x.lat, lon: x.lon, nom: x.etiqueta || x.sub, en: x.en } : llocDe(x.nom);
     items = []; pinta(); posaMarca(); ultim = inp.value; if (onTria) onTria(x); };
+  inp.spellcheck = false; inp._posa = function(v, ll){ clearTimeout(t); inp.value = ultim = v; inp._ll = ll; inp._res = null; items = []; pinta(); posaMarca(); };   // l'omple la web: no es torna a buscar ni s'obre la llista
   inp.addEventListener('input', function(){
     if (inp.value === ultim) return; ultim = inp.value; inp._ll = null; posaMarca(); clearTimeout(t); sel = -1;
     var q = inp.value.trim(); if (q.length < 2) { items = []; pinta(); return; }
