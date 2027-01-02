@@ -293,6 +293,10 @@ label.f input::placeholder,.sub-nou input::placeholder,.tags input::placeholder{
 label.f input:focus,label.f select:focus,.sub-nou input:focus,.sub-nou select:focus,.tags:focus-within{border-color:var(--jade);background-color:#fff;outline:0;box-shadow:0 0 0 4px rgba(14,140,122,.12)}
 .btn{border-radius:999px;min-height:48px;padding:11px 22px}.btn:not(.sec):not(:disabled){box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 8px 18px -9px rgba(14,140,122,.75)}.btn.sec{background:#EEF2EF}.padd .btn,.sub-nou .btn{min-height:46px;box-shadow:none}.lnk{color:#0A6B5D;font-weight:650}@media (max-width:699.98px){:has(>#w_seg)>.btn{flex:1 1 0}:has(>#w_seg)>.sp{display:none}}
 .pasos li[aria-current=step]{background:var(--jade)}
+/* la fletxa de «n'hi ha més a sota» i la ratlleta per tancar lliscant (com a viatge.html) */
+.mes-a{position:absolute;z-index:8;height:76px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .24s,visibility .24s;background:linear-gradient(0deg,var(--mf,#fff) 6%,transparent)}.mes-a.hi{opacity:1;visibility:visible}.mes-a.fixa{position:fixed;z-index:41}.mes-a button{position:absolute;left:50%;bottom:11px;display:grid;place-items:center;width:38px;height:38px;margin-left:-19px;padding:0;border:0;border-radius:50%;background:#fff;color:#0B7A6B;box-shadow:0 0 0 1px rgba(27,38,64,.08),0 6px 18px -4px rgba(15,24,42,.42);cursor:pointer;pointer-events:none;opacity:0;transform:translateY(10px) scale(.8);transition:opacity .22s,transform .28s cubic-bezier(.3,1.3,.5,1)}.mes-a.hi.fl button{opacity:1;transform:none;pointer-events:auto}.mes-a button::after{content:'';position:absolute;inset:-6px}.mes-a svg{width:20px;height:20px}.mes-a.hi.fl svg{animation:mes-b 1.5s .5s ease-in-out 3}@keyframes mes-b{0%,100%{transform:none}50%{transform:translateY(3.5px)}}[inert]>.mes-a,.lat.quiet>.mes-a:not(.hi){display:none}.mes-a.pag{left:0;right:0;height:60px;z-index:14;background:none}.mes-a.pag button{width:42px;height:42px;margin-left:-21px;bottom:12px;background:rgba(255,255,255,.96)}
+@media (prefers-reduced-motion:reduce){.mes-a,.mes-a button{transition:none}.mes-a svg{animation:none!important}}@media print{.mes-a{display:none}}
+.wiz>header{position:relative}.ag-f{display:none}@media (max-width:1024px){.wiz>header>.ag-f{display:block;position:absolute;left:50%;top:7px;width:38px;height:5px;margin-left:-19px;border-radius:9px;background:rgba(27,38,64,.2);pointer-events:none}.wiz>.cos{overscroll-behavior:contain}}.arros>.mes-a{opacity:0!important}
 </style>
 </head>
 <body>
@@ -410,7 +414,7 @@ label.f input:focus,label.f select:focus,.sub-nou input:focus,.sub-nou select:fo
   </div>
 </div>
 
-<script src="js/comu.js?v=1798480737"></script><script src="js/icones.js?v=1798828753"></script><script src="js/monedes.js?v=1798229396"></script><script src="js/portada.js?v=1798480737"></script>
-<script src="js/app-inici.js?v=1798757133"></script><script src="js/moviment.js?v=1798847528"></script>
+<script src="js/comu.js?v=1798850833"></script><script src="js/icones.js?v=1798828753"></script><script src="js/monedes.js?v=1798229396"></script><script src="js/portada.js?v=1798480737"></script>
+<script src="js/app-inici.js?v=1798757133"></script><script src="js/moviment.js?v=1798847528"></script><script src="js/gestos.js?v=1798850833"></script><script src="js/mesavall.js?v=1798850833"></script>
 </body>
 </html>

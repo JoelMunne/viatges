@@ -142,7 +142,7 @@ function compartir(){
   var u = enllac(), nom = (D.config || {}).nom || 'Viatge', propi = function(){ menuCompartir(u, nom); };
   if (compNatiu()) { navigator.share({ title: nom, text: nom, url: u }).catch(function(e){ if (e && e.name !== 'AbortError') propi(); }); return; }
   propi(); }
-function menuCompartir(u, nom){ var ja = $('#mcomp'); if (ja) { ja._tanca(); return; } var bt = $('#share').offsetParent ? $('#share') : $('#gear'), L = compOn(u, nom);
+function menuCompartir(u, nom){ var ja = $('#mcomp'); if (ja) { ja._tanca(); return; } var bt = $('#gear'), L = compOn(u, nom);
   var m = document.createElement('div'); m.id = 'mcomp'; m.className = 'mcomp'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Compartir el viatge');
   m.innerHTML = '<b class="mc-t">Compartir el viatge</b><div class="mc-l">' + L.map(function(x){ return '<a class="mc-' + x[0] + '" href="' + esc(x[3]) + '"' + (x[0] === 'c' ? '' : ' target="_blank" rel="noopener noreferrer"') + '><i>' + ico(x[1]) + '</i>' + x[2] + '</a>'; }).join('') +
     (navigator.share ? '<button type="button" class="mc-m"><i>' + ico('more_horiz') + '</i>Més</button>' : '') + '</div><div class="mc-u"><span>' + esc(u.replace(/^https?:\/\//, '')) + '</span><button type="button" class="btn pri mc-k">' + ico('content_copy') + '<span>Copiar</span></button></div><small>Per obrir-lo cal la contrasenya del viatge.</small>';
@@ -239,7 +239,6 @@ function eliminarViatge(){
 }
 
 
-$('#share').onclick = compartir;
 /* s'obre quan ja s'han carregat tots els scripts (extres.js inclòs): si no, el viatge desat al dispositiu es pintava abans d'hora */
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar); else iniciar();
 /* des dels ajustos (al mòbil, la capçalera porta la lupa i els documents) */

@@ -30,7 +30,7 @@ function pintarDespeses(){
   if (FIL.t && !llistaFil().length && !FIL.q.trim()) FIL.t = '';   // ja no en queda cap d'aquell tipus
   var X = deutes(), n = X.ara.filter(function(d){ return !SOC || d.de === SOC || d.a === SOC; }).length, b = function(v, t){ return '<button data-vm="' + v + '" aria-pressed="' + (VISTA_M === v) + '">' + segIc(v === 'llista' ? 'totes' : v) + t + '</button>'; };
   // al mòbil es veu una cosa o l'altra; a l'ordinador hi caben totes dues, de costat
-  return '<div class="bar bar-d v-' + VISTA_M + '"><h2>Despeses</h2>' + quiEts() + '<div class="seg segv" role="group" aria-label="Què vols veure">' + b('llista', 'Totes') + b('deutes', 'Qui deu a qui' + (n ? '<i class="nb" title="' + plural(n, 'pagament pendent', 'pagaments pendents') + '">' + n + '</i>' : '')) + '</div></div>' +
+  return '<div class="bar bar-d bar-v v-' + VISTA_M + '"><h2 class="nom-pc">Despeses</h2>' + quiEts() + '<div class="seg segv" role="group" aria-label="Què vols veure">' + b('llista', 'Totes') + b('deutes', 'Qui deu a qui' + (n ? '<i class="nb" title="' + plural(n, 'pagament pendent', 'pagaments pendents') + '">' + n + '</i>' : '')) + '</div></div>' +
     '<div class="dm v-' + VISTA_M + '"><div class="dm-l"><div id="dm_c">' + capLlista(X) + '</div>' + einesD() + '<div id="dm_l">' + cosLlista() + '</div></div>' +
     '<aside class="dm-q" aria-label="Qui deu a qui"><div class="dm-cap"><h3 class="dm-t">Qui deu a qui</h3>' + (potEditar() ? '<button type="button" class="dm-af" aria-haspopup="dialog"><span aria-hidden="true">＋</span>Afegir</button>' : '') + '</div>' + vistaDeutes(X) + '</aside></div>'; }
 /* buscar */

@@ -229,3 +229,7 @@ var VW = (function(){
    i la finestra es tancava amb tot el que s'hi havia escrit. */
 (function(){ var baix = null; ['pointerdown', 'mousedown', 'touchstart'].forEach(function(t){ document.addEventListener(t, function(e){ baix = e.target; }, true); });
   document.addEventListener('click', function(e){ var f = e.target, b = baix; baix = null; if (b && b !== f && f.matches && f.matches('.scrim,.wsc,#wiz,#obr,#fabbg')) { e.stopPropagation(); e.preventDefault(); } }, true); })();
+
+/* desplaçar suaument fins a un punt, sense passar-se mai del final: el Safari de l'iPhone no s'hi atura sol, i quedava un tros en blanc */
+function suauFins(e, a){ var w = e === document.scrollingElement || e === document.documentElement, H = e.scrollHeight - (w ? window.innerHeight : e.clientHeight), W = e.scrollWidth - e.clientWidth, o = { behavior: window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' };
+  if (a.top != null) o.top = Math.max(0, Math.min(H, Math.round(a.top))); if (a.left != null) o.left = Math.max(0, Math.min(W, Math.round(a.left))); (w ? window : e).scrollTo(o); }

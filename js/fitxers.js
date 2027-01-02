@@ -105,7 +105,7 @@ function ajustaArxius(e){ var n = $$('[data-fitxer],a', e).length, am = n > 2 ? 
 window.addEventListener('resize', function(){ $$('.sheet .fr-ax').forEach(function(e){ if (e.clientWidth !== e._w) ajustaArxius(e); }); });   // si només canvia l'alçada (la barra del navegador), la fila es queda on era
 /* la fletxa porta al primer que no es veu sencer d'aquell costat */
 document.addEventListener('click', function(v){ var b = v.target.closest && v.target.closest('[data-axf]'); if (!b) return; var e = b.parentNode.querySelector('.fr-ax'), R = e.getBoundingClientRect(), z = 46, d = +b.dataset.axf, F = $$('[data-fitxer],a', e).map(function(x){ return x.getBoundingClientRect(); }), x = d > 0 ? F.filter(function(r){ return r.right > R.right - z + 1; })[0] : F.filter(function(r){ return r.left < R.left + z - 1; }).pop(); if (!x) return;
-  e.scrollTo({ left: e.scrollLeft + (d > 0 ? x.left - R.left - z : x.right - R.right + z), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+  suauFins(e, { left: e.scrollLeft + (d > 0 ? x.left - R.left - z : x.right - R.right + z) }); });
 
 /* ---------- obrir-los sense entrar a la reserva ----------
    A l'itinerari, cada fila que té fitxers porta un botó petit. Si n'hi ha més d'un, es passen de l'un a l'altre al visor */

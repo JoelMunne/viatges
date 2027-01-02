@@ -141,7 +141,7 @@ function ideesNotes(){ var fora = notesFora(); return potEditar() ? NOTES_IDEES.
 function ideaNota(i){ return NOTES_IDEES.filter(function(x){ return x[5] === i; })[0]; }
 /* la pestanya «Carpeta»: les notes (i el que cal saber) o tots els documents del viatge, que són a cartera.js */
 var CARP = 'notes';
-function capCarpeta(){ var b = function(v, t){ return '<button type="button" data-carp="' + v + '" aria-pressed="' + (CARP === v) + '">' + segIc(v) + t + '</button>'; }; return '<div class="bar"><h2>Carpeta</h2><div class="seg segv" role="group" aria-label="Què vols veure">' + b('notes', 'Notes') + b('docs', 'Documents') + '</div></div>'; }
+function capCarpeta(){ var b = function(v, t){ return '<button type="button" data-carp="' + v + '" aria-pressed="' + (CARP === v) + '">' + segIc(v) + t + '</button>'; }; return '<div class="bar bar-v"><h2 class="sr">Carpeta del viatge</h2><div class="seg segv" role="group" aria-label="Què vols veure">' + b('notes', 'Notes') + b('docs', 'Documents') + '</div></div>'; }
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-carp]'); if (!b || !D || CARP === b.dataset.carp) return; CARP = b.dataset.carp; if (CARP === 'docs') kwNet(); pintar(); aDalt(); });
 function pintarNotes(){ return '<div class="ct">' + (CARP === 'docs' ? capCarpeta() + vistaDocs() : vistaNotes()) + '</div>'; }
 function vistaNotes(){

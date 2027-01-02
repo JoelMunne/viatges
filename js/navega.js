@@ -15,6 +15,7 @@ Object.assign(VISTA_IC, {
   totes: '<path class="du" d="M6 3.500h12v17l-2.400-1.600-1.800 1.600-1.800-1.600-1.800 1.600-1.800-1.600L6 20.500z"/><path d="M6 3.500h12v17l-2.400-1.600-1.800 1.600-1.800-1.600-1.800 1.600-1.800-1.600L6 20.500z"/><path d="M9.300 8.300h5.400M9.300 12.300h5.400"/>',
   notes: '<path class="du" d="M6.500 4h11A2.500 2.500 0 0 1 20 6.500V14l-6 6H6.500A2.500 2.500 0 0 1 4 17.500v-11A2.500 2.500 0 0 1 6.500 4z"/><path d="M6.500 4h11A2.500 2.500 0 0 1 20 6.500V14l-6 6H6.500A2.500 2.500 0 0 1 4 17.500v-11A2.500 2.500 0 0 1 6.500 4z"/><path d="M14 19.600V16a2 2 0 0 1 2-2h3.600M8 8.700h8M8 12.300h4.500"/>',
   docs: '<path class="du" d="M8 3h6.300L18.500 7.200V18.500A2.500 2.500 0 0 1 16 21H8a2.500 2.500 0 0 1-2.500-2.500v-13A2.500 2.500 0 0 1 8 3z"/><path d="M8 3h6.300L18.500 7.200V18.500A2.500 2.500 0 0 1 16 21H8a2.500 2.500 0 0 1-2.500-2.500v-13A2.500 2.500 0 0 1 8 3z"/><path d="M14 3.300v2.900a1.300 1.300 0 0 0 1.300 1.300h2.900M9 12.300h6M9 16.300h4"/>',
+  carpeta: '<path class="du" d="M3.500 9.500h17v7.700a2.500 2.500 0 0 1-2.500 2.500H6a2.500 2.500 0 0 1-2.500-2.500z"/><path d="M3.500 7.400A2.400 2.400 0 0 1 5.900 5h3.200a2 2 0 0 1 1.520.7l1.080 1.260a1.400 1.400 0 0 0 1.060.49h5.340a2.400 2.400 0 0 1 2.400 2.400v7.450a2.400 2.400 0 0 1-2.400 2.400H5.900a2.400 2.400 0 0 1-2.400-2.400z"/>',
   deutes: '<path d="M4.500 8.300h14M15 4.800l3.700 3.500L15 11.800M19.500 15.700h-14M9 12.200l-3.700 3.500L9 19.200"/>' });
 function segIc(k){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + VISTA_IC[k] + '</svg>'; }
 function selVista(t){ return '<div class="seg vs" role="group" aria-label="Com vols veure el viatge">' + Object.keys(VISTES).map(function(k){ return '<button type="button" data-vista="' + k + '" aria-pressed="' + (k === t) + '">' + segIc(k) + VISTES[k] + '</button>'; }).join('') + '</div>'; }
@@ -30,7 +31,7 @@ function diaVist(){ var y = window.innerHeight * .42, n = null; if (window.scrol
 function vesDia(n){ var e; if (n == null) return false;
   if (TAB === 'cal') e = $$('.ca-s[data-cs]').filter(function(x){ return n >= +x.dataset.cs && n < +x.dataset.cs + 7; })[0];
   else if (TAB === 'iti') { var P = rutaIti().filter(function(x){ return x.t === 'parada' && x.nits && x.de != null; }), p = P.filter(function(x){ return n >= x.de && n < x.a; })[0] || P.filter(function(x){ return x.de >= n; })[0]; e = p && document.getElementById('p-' + p.i); }
-  if (!e || !e.offsetParent || TAB === 'cal' && e === $('.ca-s')) return false; window.scrollTo(0, Math.max(0, window.scrollY + e.getBoundingClientRect().top - (petita() ? 74 : 140))); return true; }
+  if (!e || !e.offsetParent || TAB === 'cal' && e === $('.ca-s')) return false; window.scrollTo(0, Math.max(0, window.scrollY + e.getBoundingClientRect().top - (petita() ? 74 : 158))); return true; }
 document.addEventListener('click', function(e){ var b = e.target.closest && e.target.closest('[data-vista]'), v, n; if (!b || !D) return; e.stopPropagation(); v = b.dataset.vista;
   if (v === TAB) { var t = v === 'mapa' && $('.mg-tot'); if (t && !t.hidden) t.click(); else aDalt(); return; }   // ja s'hi és: torna al principi (al mapa, tota la ruta)
   n = diaVist(); anarPestanya(v); if (!vesDia(n)) aDalt(); navMida(false); navFix(); });
@@ -45,6 +46,6 @@ window.addEventListener('resize', function(){ if (!petita()) navMida(false); nav
 
 /* ---------- el menú del «+» ----------
    Al mòbil puja de baix; a l'ordinador surt just a sota del botó, que és a la barra */
-var obrirFabNav = obrirFab; obrirFab = function(ob){ obrirFabNav(ob); var m = $('#fabmenu'), r; if (!ob || petita()) return; r = $('#fab').getBoundingClientRect(); if (!r.width) return; m.classList.add('dalt'); m.style.top = Math.round(r.bottom + 12) + 'px'; m.style.right = Math.round(document.documentElement.clientWidth - r.right) + 'px'; m.style.maxHeight = Math.round(window.innerHeight - r.bottom - 28) + 'px'; };
+var obrirFabNav = obrirFab; obrirFab = function(ob){ obrirFabNav(ob); var m = $('#fabmenu'), r; if (!ob || petita()) return; r = $('#fab').getBoundingClientRect(); if (!r.width) return; m.classList.add('dalt'); var y = Math.max(r.bottom, $('#tabs').getBoundingClientRect().bottom) + 8; m.style.top = Math.round(y) + 'px'; m.style.right = Math.round(document.documentElement.clientWidth - r.right) + 'px'; m.style.maxHeight = Math.round(window.innerHeight - y - 16) + 'px'; };
 
 var NAV_TAB = '', pintarNav = pintar; pintar = function(){ pintarNav.apply(this, arguments); if (!D) return; if (TAB !== NAV_TAB) { NAV_TAB = TAB; NAV_Y = window.scrollY; navMida(false); } navFix(); };

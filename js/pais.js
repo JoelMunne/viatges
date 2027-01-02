@@ -155,7 +155,7 @@ function actualitzaTempsPais(v){
   else if (html) fila.insertAdjacentHTML('beforeend', html);
 }
 function paisVist(){ return paisosFora(paisosViatge()).filter(function(x){ return x.cc === RP_CC; })[0]; }
-function aLaVista(b){ var w = b.parentNode; if (w.scrollWidth > w.clientWidth + 2) w.scrollTo({ left: b.offsetLeft - w.offsetLeft - (w.clientWidth - b.offsetWidth) / 2, behavior: QUIET ? 'auto' : 'smooth' }); }
+function aLaVista(b){ var w = b.parentNode; if (w.scrollWidth > w.clientWidth + 2) suauFins(w, { left: b.offsetLeft - w.offsetLeft - (w.clientWidth - b.offsetWidth) / 2 }); }
 function canviaFotoPais(s, p, v){ var w = s.querySelector('.tj-fo'), f = fotoVista(p, v || vistaDe(p, vistes(p))), era = w.lastElementChild, cr = s.querySelector('.tj-cr'), i; if (!f || era && era.getAttribute('src') === f.u) return; i = new Image(); i.alt = ''; i.decoding = 'async'; i.onerror = function(){ i.remove(); };
   i.onload = function(){ if (!w.isConnected) return; void i.offsetWidth; i.classList.add('hi'); if (cr && cr.isConnected) cr.outerHTML = credPais(f); else if (!s.querySelector('.tj-cr')) s.querySelector('.tj-dalt').insertAdjacentHTML('beforeend', credPais(f)); setTimeout(function(){ while (w.firstElementChild && w.firstElementChild !== i && i.isConnected) w.firstElementChild.remove(); }, 1100); }; w.appendChild(i); i.src = f.u; }
 function reiniciaVolta(s){ TP.q = 0; $$('.tj-fl [aria-selected="true"] .q,.hp-tic', s).forEach(function(q){ q.style.animation = 'none'; void q.getBoundingClientRect(); q.style.animation = ''; }); }
