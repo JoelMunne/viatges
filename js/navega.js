@@ -46,6 +46,6 @@ window.addEventListener('resize', function(){ if (!petita()) navMida(false); nav
 
 /* ---------- el menú del «+» ----------
    Al mòbil puja de baix; a l'ordinador surt just a sota del botó, que és a la barra */
-var obrirFabNav = obrirFab; obrirFab = function(ob){ obrirFabNav(ob); var m = $('#fabmenu'), r; if (!ob || petita()) return; r = $('#fab').getBoundingClientRect(); if (!r.width) return; m.classList.add('dalt'); var y = Math.max(r.bottom, $('#tabs').getBoundingClientRect().bottom) + 8; m.style.top = Math.round(y) + 'px'; m.style.right = Math.round(document.documentElement.clientWidth - r.right) + 'px'; m.style.maxHeight = Math.round(window.innerHeight - y - 16) + 'px'; };
+var obrirFabNav = obrirFab; obrirFab = function(ob){ obrirFabNav(ob); var m = $('#fabmenu'), r; if (!ob || petita()) return; r = $('#fab').getBoundingClientRect(); if (!r.width) return; m.classList.add('dalt'); var y = Math.max(r.bottom, $('#tabs').getBoundingClientRect().bottom) + 8; m.style.top = Math.round(y) + 'px'; m.style.right = Math.round(Math.max(14, document.documentElement.clientWidth - r.left - r.width / 2 - m.offsetWidth / 2)) + 'px'; m.style.maxHeight = Math.round(window.innerHeight - y - 16) + 'px'; };
 
 var NAV_TAB = '', pintarNav = pintar; pintar = function(){ pintarNav.apply(this, arguments); if (!D) return; if (TAB !== NAV_TAB) { NAV_TAB = TAB; NAV_Y = window.scrollY; navMida(false); } navFix(); };

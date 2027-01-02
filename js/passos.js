@@ -5,14 +5,17 @@ var FP = null;   // { sh, P: els passos, i: on som, nou, max: fins on s'ha arrib
 var ICO_GIRA = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.100" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 20V5M4 8.500 8 4.500l4 4M16 4v15M12 15.500l4 4 4-4"/></svg>';
 var ICO_ENRERE = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5.500M11.500 5.500 5 12l6.500 6.500"/></svg>', ICO_SEG = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13.500M12.500 5.500 19 12l-6.500 6.500"/></svg>';
 
-function passos(nou){ var sh = $('#modal .sheet'), P = sh ? $$('.pas', sh) : []; FP = null; if (P.length < 2) return;
+function passos(nou){ var sh = $('#modal .sheet'), P = sh ? $$('.pas:not(.fora)', sh) : []; FP = null; if (P.length < 2) return;
   if (window.SENSE_PASSOS) { sh.classList.add('fp-tot'); return; }   // tot en una pàgina (només per a les proves)
   sh.classList.add('fp', nou ? 'fp-nou' : 'fp-ed'); FP = { sh: sh, P: P, i: -1, nou: !!nou, max: 0 };
   var n = document.createElement('nav'); n.className = 'fp-n'; n.setAttribute('aria-label', 'Passos del formulari');
-  n.innerHTML = P.map(function(p, i){ return '<button type="button" data-fpv="' + i + '"><i aria-hidden="true"></i><span>' + esc(p.dataset.n) + '</span></button>'; }).join(''); sh.querySelector(':scope > header').appendChild(n);
+  n.innerHTML = navPas(P); sh.querySelector(':scope > header').appendChild(n);
   sh.querySelector(':scope > header').insertAdjacentHTML('afterend', '<button type="button" class="fp-r" id="fp_r" data-fpv="' + (nou && P[0].dataset.n === 'Tipus' ? 1 : 0) + '" hidden></button>');
   var f = sh.querySelector(':scope > .foot'); if (nou) { f.insertAdjacentHTML('afterbegin', '<button type="button" class="fp-b" id="fp_b" aria-label="Enrere" title="Enrere">' + ICO_ENRERE + '</button>'); f.insertAdjacentHTML('beforeend', '<button type="button" class="btn pri" id="fp_s">Següent' + ICO_SEG + '</button>'); }
   vaPas(0, 0); }
+function navPas(P){ return P.map(function(p, i){ return '<button type="button" data-fpv="' + i + '"><i aria-hidden="true"></i><span>' + esc(p.dataset.t || p.dataset.n) + '</span></button>'; }).join(''); }
+/* hi ha un pas de més o de menys (la tornada): es queda on s'era */
+function refesPassos(){ if (!FP) return; var ara = FP.P[FP.i], lluny = FP.P[FP.max], P = $$('.pas:not(.fora)', FP.sh), n = FP.sh.querySelector('.fp-n'), h; h = navPas(P); if (P.length === FP.P.length && n.innerHTML.replace(/ (class|aria-[a-z]+|disabled)="[^"]*"/g, '') === h.replace(/ (class|aria-[a-z]+|disabled)="[^"]*"/g, '')) return; $$('.pas.fora', FP.sh).forEach(function(p){ p.hidden = true; }); FP.P = P; FP.i = Math.max(0, P.indexOf(ara)); FP.max = Math.max(FP.i, P.indexOf(lluny)); n.innerHTML = h; var y = FP.sh.scrollTop, e = $('#err') ? $('#err').textContent : ''; vaPas(FP.i, 0); FP.sh.scrollTop = y; if (e) $('#err').textContent = e; }
 /* va a un pas. dir: cap on llisca (1 endavant, -1 enrere, 0 no llisca) */
 function vaPas(i, dir){ if (!FP) return; i = Math.max(0, Math.min(FP.P.length - 1, i)); var sh = FP.sh, abans = FP.i, fi = i === FP.P.length - 1; if (dir == null) dir = i > abans ? 1 : i < abans ? -1 : 0; FP.i = i; FP.max = Math.max(FP.max, i);
   FP.P.forEach(function(p, j){ p.hidden = j !== i; p.classList.remove('ve', 'torna'); }); var p = FP.P[i]; if (dir && i !== abans) { void p.offsetWidth; p.classList.add(dir > 0 ? 've' : 'torna'); }
