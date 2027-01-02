@@ -3,7 +3,9 @@
    una icona rodona a la capçalera, els tipus com a icones per tocar (en lloc d'una llista desplegable) i la cara de cada persona. */
 /* la icona i el color de cada finestra, segons el títol */
 var FORMA_IC = [[/^Ajustos/, '⚙️', '#5E6B7E'], [/nota$/i, '📝', '#C9A227'], [/^(Tornar diners|Diners tornats)/, '🤝', '#0E8C7A'], [/^Marcar com a pagad?/, '✓', '#2E8B57'], [/^On és /, '📍', '#C8364F'], [/activitat$/, '🎟️', '#8A4FD6'], [/^(Compartir|Enllaç)/i, '🔗', '#0E8C7A']];
-var TIPUS_COL = { T: '#E58E1A', A: '#0E8C7A' };
+/* el color de cada tipus: el mateix a la rajola, a la fila d'icones i a la capçalera */
+var TIPUS_G = { avio: '#3A62C4', bus: '#D98A14', tren: '#8A4FD0', vaixell: '#1E86B8', transfer: '#C9574A', cotxe: '#0E8C7A', moto: '#C2447E', altres: '#5E6B7E' }, TIPUS_A = [[/hotel/, '#0E8C7A'], [/hostal|hostel|alberg/, '#3A62C4'], [/apart|pis/, '#8A4FD0'], [/casa|villa/, '#D98A14'], [/resort/, '#1E86B8'], [/home ?stay|guest/, '#C9574A'], [/camping|glamping|tenda/, '#4B8F3A']];
+function colTipus(k, v){ if (k === 'transports') return TIPUS_G[grupT(v)] || TIPUS_G.altres; var t = pla(v || ''), x = TIPUS_A.filter(function(y){ return y[0].test(t); })[0]; return x ? x[1] : '#5E6B7E'; }
 /* al formulari d'un transport, el logo de la companyia surt a la capçalera i al costat del nom tan bon punt se sap quina és. sol = només si ja se sap: mentre s'escriu no es busca a fora */
 function campsVol(){ return $$('#f_num,#esc_f .esc-num input,#t_num,#esc_t .esc-num input').filter(function(e){ return val('f_torn') || !e.closest('#sec_torn'); }); }
 function logosFormaVol(){
@@ -33,7 +35,7 @@ var LOGO_T = 0;   // mentre s'escriu no es busca a cada lletra: s'espera que s'h
 $('#modal').addEventListener('click', function(e){ if (!e.target.closest('[data-treulogo]') || !window.FRM) return; e.preventDefault(); delete FRM.o.logo; FRM.senseLogo = true; logoCamp(); });
 function capForma(sh){ var h = sh.querySelector(':scope > header'), t = h && h.querySelector('h2'); if (!t || sh.matches('.idees,.cfg,.gu-f') || sh.querySelector('.nt-cap')) return; var tx = t.textContent.replace(/i$/, '').trim(), ic = '', c = '', s;
   if ((s = sh.querySelector('#g_cat'))) { var g = subsG().concat([{ sub: '', ic: '💸', c: '#5E6B7E' }]).filter(function(x){ return x.sub === s.value; })[0]; if (g) { ic = g.ic; c = g.c; } }
-  else if ((s = sh.querySelector('#f_tipus')) && window.FRM && FRM.k !== 'activitats') { ic = FRM.k === 'transports' ? tIcon(s.value) : aIcon(s.value); c = TIPUS_COL[FRM.k === 'transports' ? 'T' : 'A']; }
+  else if ((s = sh.querySelector('#f_tipus')) && window.FRM && FRM.k !== 'activitats') { ic = FRM.k === 'transports' ? tIcon(s.value) : aIcon(s.value); c = colTipus(FRM.k, s.value); }
   else FORMA_IC.some(function(x){ if (!x[0].test(tx)) return false; ic = x[1]; c = x[2]; return true; });
   var i = h.querySelector('.fo-ic'); if (!ic) { if (i) i.remove(); return; } if (!i) { i = document.createElement('i'); i.className = 'fo-ic'; i.setAttribute('aria-hidden', 'true'); h.insertBefore(i, h.firstChild); }
   var ck = ic + (s && s.id === 'f_tipus' ? s.value + (FRM.k === 'transports' ? logoForma(s.value, true) : '') : ''); if (i._e !== ck) { i._e = ck; i.className = 'fo-ic' + (s && s.id === 'f_tipus' && FRM.k !== 'activitats' ? FRM.k === 'transports' ? ' m-' + modeDe(s.value) : ' c-A' : ''); i.innerHTML = ic === '✓' ? '✓' : s && s.id === 'f_tipus' && FRM.k === 'transports' ? icForma(s.value) : icE(ic); } i.style.setProperty('--c', c); }
@@ -63,7 +65,7 @@ function quadra(sh){ $$('.fg:not(.amb-ft):not(.fg-hores):not(.fg-nits)', sh).for
 function guarneix(){ var sh = $('#modal .sheet'); if (!sh || !D) return; logoCamp(document.activeElement === $('#f_companyia')); if (!sh.matches('.fp,.idees,.escan,.mini,.conf')) sh.classList.add('fx');   // les finestres sense passos, amb els mateixos camps i botons
   obligatoris(sh); var curt = function(t){ return String(t).split(' / ')[0].trim(); }, s;
   if ((s = sh.querySelector('#g_cat'))) filaTipus(s, function(o){ var g = subsG().filter(function(c){ return c.sub === o.value; })[0]; return g ? [g.ic, g.c, g.n] : [o.textContent.trim().split(' ')[0], '#5E6B7E', o.textContent.trim().split(' ').slice(1).join(' ')]; });
-  if ((s = sh.querySelector('#f_tipus')) && window.FRM && FRM.k !== 'activitats') { var T = FRM.k === 'transports'; filaTipus(s, function(o){ return T ? [icTrans(o.value), TIPUS_COL.T, curt(o.value), 'm-' + modeDe(o.value)] : [aIcon(o.value), TIPUS_COL.A, curt(o.value), 'c-A']; }); }
+  if ((s = sh.querySelector('#f_tipus')) && window.FRM && FRM.k !== 'activitats') { var T = FRM.k === 'transports'; filaTipus(s, function(o){ return T ? [icTrans(o.value), colTipus('transports', o.value), curt(o.value), 'm-' + modeDe(o.value)] : [aIcon(o.value), colTipus('allotjaments', o.value), curt(o.value), 'c-A']; }); }
   $$('#g_pag,[id$="_pagador"]', sh).forEach(caraSelect); $$('.fo-tk .tk-q,.fo-tk #g_q', sh).forEach(midaImport); capForma(sh); if (window.FP) miraPas(); quadra(sh); }   // ara que se sap què és obligatori, si ja es pot desar
 (function(){ var el = $('#modal'), t = null; if (!el) return; new MutationObserver(function(){ if (t) return; t = Promise.resolve().then(function(){ t = null; guarneix(); }); }).observe(el, { childList: true, subtree: true }); })();
 
