@@ -114,6 +114,8 @@ function preguntaGoogle(f, gust){ var n = membres().length || 1, q = 'Som ' + n 
 /* ---------- la finestra ---------- */
 function horesT(h){ var m = Math.round(h * 60 / 5) * 5; return m < 60 ? m + ' min' : Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : ''); }
 function aprox(v){ return '≈ ' + (v >= 20 ? Math.round(v / 5) * 5 : Math.round(v)).toLocaleString('ca-ES') + ' ' + opc('moneda'); }
+/* la marca de tot el que porta a la IA. Es veu abans de tocar-ho, i és sempre la mateixa: els botons, les finestres i les files. El que no en fa servir, no la porta */
+var IA_M = '<span class="ia-m" title="Amb l’ajuda d’una IA"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3.2c.5 4.6 2.2 6.3 6.8 6.8-4.6.5-6.3 2.2-6.8 6.8-.5-4.6-2.2-6.3-6.8-6.8C7.800 9.500 9.500 7.800 10 3.200zM18.300 13.600c.3 2.600 1.200 3.500 3.800 3.800-2.600.3-3.500 1.200-3.800 3.800-.3-2.600-1.200-3.500-3.800-3.800 2.600-.3 3.500-1.200 3.800-3.800z"/></svg>IA</span>';
 var ICO_IA = '<svg class="ico-ia" viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true"><path d="M10 3.2c.5 4.6 2.2 6.3 6.8 6.8-4.6.5-6.3 2.2-6.8 6.8-.5-4.6-2.2-6.3-6.8-6.8C7.800 9.500 9.500 7.800 10 3.200zM18.300 13.600c.3 2.600 1.200 3.500 3.800 3.800-2.600.3-3.500 1.200-3.800 3.800-.3-2.600-1.200-3.500-3.800-3.800 2.600-.3 3.500-1.200 3.800-3.800z"/></svg>';
 /* si ja se sap on o cap a on, també es pot buscar directament, sense la IA */
 function cercaIdea(f){ var at = f.k === 'zona' ? cercaLlit(f.lloc, f.de, f.a) : f.k === 'com' ? cercaCami(f.c0, f.c1, f.a) : f.nou && f.c0 ? cercaLlit(f.c0, f.de, Math.min(f.de + 3, f.a), '', '', f.a) : '';
@@ -125,7 +127,7 @@ function obreIdees(id){
     '<form class="id-g" id="id_g"><input id="id_gust" maxlength="160" autocomplete="off" enterkeyhint="send" placeholder="Què us ve de gust? Platja, barat, poc bus…" aria-label="Què us ve de gust" value="' + esc((IDEES[f.clau] || {}).gust || '') + '"><button class="btn pri" type="submit">Demanar</button></form></section><section id="id_cos" aria-live="polite"></section>',
     '<p class="id-avis">La ruta la pensa una IA; els preus són els d’ara a Kiwi.com, 12Go i trivago. Els que porten ≈ són aproximats.</p><div class="pr-cmp"><a id="id_goo" target="_blank" rel="noopener">Preguntar-ho també a Google</a></div>');
   $('.sheet').classList.add('idees');
-  $('#id_g').onsubmit = function(e){ e.preventDefault(); $('#id_gust').blur(); demanaIdees(f, $('#id_gust').value.trim(), true); }; $('#id_gust').oninput = function(){ $('#id_goo').href = preguntaGoogle(f, this.value.trim()); }; $('#id_gust').oninput();
+  $('.sheet>header h2').insertAdjacentHTML('beforeend', IA_M); $('#id_g').onsubmit = function(e){ e.preventDefault(); $('#id_gust').blur(); demanaIdees(f, $('#id_gust').value.trim(), true); }; $('#id_gust').oninput = function(){ $('#id_goo').href = preguntaGoogle(f, this.value.trim()); }; $('#id_gust').oninput();
   if (IDEES[f.clau] && IDEES[f.clau].R) pintaIdees(f); else demanaIdees(f, '', false); }
 function demanaIdees(f, gust, mes){
   var N = rutaIti(), vell = IDEES[f.clau], cos = $('#id_cos'), abans = mes && vell && vell.R && (vell.gust || '') === gust ? vell.R.map(function(x){ return x.titol; }) : []; if (!cos) return;

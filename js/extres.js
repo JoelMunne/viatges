@@ -206,7 +206,7 @@ var formulariAnt2 = formulari;
 formulari = function(k, o){
   var r = formulariAnt2(k, o); if (String(k).indexOf('dia:') === 0) return r;
   ['f_origen', 'f_desti', 't_origen', 't_desti', 'f_ciutat'].forEach(function(id){ cercadorLloc($('#' + id), 'ciutat'); });
-  cercadorLloc($('#f_adreca'), 'adreca', function(x){ var c = $('#f_ciutat'); if (c && !c.value.trim() && x.ciutat) { c.value = x.ciutat; c.dispatchEvent(new Event('input')); } });
+  cercadorLloc($('#f_adreca'), 'adreca', function(x){ triaAdreca(x); });   // de l'adreça en surten la ciutat i, si és un hotel, el nom (js/tiquets.js)
   var sv = $('#save'); if (sv) { var desarOrig = sv.onclick;
     sv.onclick = function(){ var b = this, L = [];
       ['f_origen', 'f_desti', 't_origen', 't_desti', 'f_ciutat', 'f_adreca', 'm_sortida', 'm_arribada', 'm_canvi'].concat($$('.esc:not([hidden]) .esc-c input').map(function(x){ return x.id; })).forEach(function(id){ var e = $('#' + id); if (!e || !e.value.trim()) return;

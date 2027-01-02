@@ -66,7 +66,7 @@ function guarneix(){ var sh = $('#modal .sheet'); if (!sh || !D) return; logoCam
   obligatoris(sh); var curt = function(t){ return String(t).split(' / ')[0].trim(); }, s;
   if ((s = sh.querySelector('#g_cat'))) filaTipus(s, function(o){ var g = subsG().filter(function(c){ return c.sub === o.value; })[0]; return g ? [g.ic, g.c, g.n] : [o.textContent.trim().split(' ')[0], '#5E6B7E', o.textContent.trim().split(' ').slice(1).join(' ')]; });
   if ((s = sh.querySelector('#f_tipus')) && window.FRM && FRM.k !== 'activitats') { var T = FRM.k === 'transports'; filaTipus(s, function(o){ return T ? [icTrans(o.value), colTipus('transports', o.value), curt(o.value), 'm-' + modeDe(o.value)] : [aIcon(o.value), colTipus('allotjaments', o.value), curt(o.value), 'c-A']; }); }
-  $$('#g_pag,[id$="_pagador"]', sh).forEach(caraSelect); $$('.fo-tk .tk-q,.fo-tk #g_q', sh).forEach(midaImport); capForma(sh); if (window.FP) miraPas(); quadra(sh); }   // ara que se sap què és obligatori, si ja es pot desar
+  $$('#g_pag,[id$="_pagador"]', sh).forEach(caraSelect); $$('.fo-tk .tk-q,.fo-tk #g_q', sh).forEach(midaImport); capForma(sh); if (window.FP) miraPas(); quadra(sh); if (window.tktMira) tktMira(); }   // ara que se sap què és obligatori, si ja es pot desar
 (function(){ var el = $('#modal'), t = null; if (!el) return; new MutationObserver(function(){ if (t) return; t = Promise.resolve().then(function(){ t = null; guarneix(); }); }).observe(el, { childList: true, subtree: true }); })();
 
 /* qui paga a qui, a dalt de «Marcar com a pagat» */

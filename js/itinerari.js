@@ -83,7 +83,7 @@ function pintarIti(){
 
 /* el que val per a tot el viatge, un sol cop i a dalt: omplir el que falta i buscar què fer. De cada lloc en concret, tocant la seva foto */
 function accionsIti(N, forats){ var on = N.some(function(x){ return x.t === 'parada' && x.nits; });
-  return forats.length || on ? '<div class="it-ac">' + (forats.length ? '<button data-idees="' + forats[0].id + '">' + ICO_IA + '<span>Omplir ' + (forats.length === 1 ? 'el forat' : 'els ' + forats.length + ' forats') + '</span></button>' : '') + (on ? '<button data-fer="">' + (forats.length ? ICO_FER : ICO_IA) + '<span>Què fer' + (forats.length ? '' : ' als llocs on aneu') + '</span></button>' : '') + '</div>' : ''; }
+  return forats.length || on ? '<div class="it-ac">' + (forats.length ? '<button data-idees="' + forats[0].id + '">' + IA_M + '<span>Omplir ' + (forats.length === 1 ? 'el forat' : 'els ' + forats.length + ' forats') + '</span></button>' : '') + (on ? '<button data-fer="">' + IA_M + '<span>Què fer' + (forats.length ? '' : ' als llocs on aneu') + '</span></button>' : '') + '</div>' : ''; }
 function nitsT(n){ return n + (n === 1 ? ' nit' : ' nits'); }
 /* la columna dels dies: cada dia surt un sol cop, al costat de la primera cosa que s'hi fa */
 var DIA_ITI = null, MES_ITI = null;   // l'últim dia i l'últim mes que s'han escrit
@@ -146,8 +146,8 @@ function cercaForat(N, j){ var x = N[j], a = N[j - 1], b = x.B[0]; return b && p
 function escala(x, N, j){ var a = N[j - 1], b = N[j + 1], p = pasT(N, j); if (p) return p; if (!a || !b || a.t !== 'tram' || b.t !== 'tram' || !a.l.h1 || !b.l.h0) return 'de pas';
   var m = (b.l.d0 - a.l.d1) * 1440 + hm(b.l.h0) - hm(a.l.h1); return m > 0 && m <= 1440 ? 'escala de ' + (m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min') : 'de pas'; }
 /* on porta una fila que falta per decidir: és text, no un botó a part, perquè es toca tota la fila */
-function vaCap(t, cl){ return '<span class="rv-va' + (cl ? ' ' + cl : '') + '">' + t + CHEV + '</span>'; }
-function botoIdees(id){ return '<button class="chipbtn ia" data-idees="' + id + '">' + ICO_IA + 'Idees</button>'; }
+function vaCap(t, cl){ return '<span class="rv-va' + (cl ? ' ' + cl : '') + '">' + (cl === 'ia' ? IA_M : '') + t + CHEV + '</span>'; }
+function botoIdees(id){ return '<button class="chipbtn ia" data-idees="' + id + '">' + IA_M + 'Idees</button>'; }
 
 /* una fila: què és, quan i, si en falta, el pagament. Tocant-la s'obre la reserva, sola, amb tota la resta (fitxa.js), com al calendari */
 function filaIti(f){ var cap = f.cap || '<span class="rv-ic" aria-hidden="true">' + f.ic + '</span><span class="rv-t"><b>' + esc(f.tit) + '</b>' + (f.sub ? '<small>' + f.sub + '</small>' : '') + '</span>';
@@ -220,7 +220,7 @@ function filaTram(l, avui){
 function obreLloc(i){ var x = rutaIti().filter(function(y){ return y.t === 'parada' && y.i === i; })[0]; if (!x) return; var ft = fotoDe(x.c), w = x.nits && tempsDe(x), b = x.B[0];
   var f = function(at, ic, t, s, cl){ return '<button ' + at + '><i class="' + (cl || '') + '" aria-hidden="true">' + ic + '</i><span><b>' + t + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</span>' + CHEV + '</button>'; };
   obrirFull(x.c, '<section class="ll-m"><p class="ll-s">' + punts([rangCurt(x.de, x.a), x.nits ? nitsT(x.nits) : 'de pas']) + (w ? '<em class="rv-tm" tabindex="0" role="button" data-cw="' + x.i + '">' + xipTemps(w) + '</em>' : '') + '</p><div class="mn">' +
-    f('data-fer="' + esc(x.c) + '"', ICO_IA, 'Què fer a ' + esc(nomCurt(x.c)), 'Plans proposats per una IA', 'ia') + (b ? f(cercaLlit(x.c, b.de, b.a), ICO_LUPA, 'Buscar allotjament', nitsT(quantesNits(x.B)) + ' sense on dormir') : '') +
+    f('data-fer="' + esc(x.c) + '"', ICO_IA, 'Què fer a ' + esc(nomCurt(x.c)) + IA_M, 'Plans que proposa una IA', 'ia') + (b ? f(cercaLlit(x.c, b.de, b.a), ICO_LUPA, 'Buscar allotjament', nitsT(quantesNits(x.B)) + ' sense on dormir') : '') +
     f('data-paramapa="' + x.i + '"', ICO_ONES, 'Veure-ho al mapa', '', 'im') + '</div>' + (ft ? '<p class="ll-c">' + credFoto(ft) + '</p>' : '') + '</section>', ''); $('.sheet').classList.add('menu'); capFoto(x.c, $('.ll-s')); }
 /* la foto del lloc, de capçalera de la finestra, amb les dates i el temps a sota del nom */
 function capFoto(c, sota){ var ft = fotoDe(c), sh = $('.sheet'), h = sh && sh.querySelector('header'); if (!ft || !h) return; sh.classList.add('foto'); h.insertAdjacentHTML('afterbegin', fotoHtml(ft, true).replace(' loading="lazy"', '')); if (sota) h.appendChild(sota); }

@@ -35,7 +35,7 @@ function pintaMes(){ var w = $('#mes_f'); if (!w || !FRM) return; llegeixMes(); 
   });
   veu('f_num', !!G.num); veu('t_num', !!G.num); veu('f_equipatge', !!G.eq);
   /* d'un lloguer no se'n surt ni s'hi arriba: es recull i es torna */
-  var L = G.ll; nom('f_origen', L ? 'On es recull' : 'Origen', L ? 'Ciutat o oficina' : 'D’on sortiu'); nom('f_desti', L ? 'On es torna' : 'Destinació', L ? 'Al mateix lloc o en un altre' : 'On aneu'); nom('f_dataSortida', L ? 'Recollida' : 'Surt'); nom('f_dataArribada', L ? 'Devolució' : 'Arriba');
+  var L = G.ll; nom('f_origen', L ? 'On es recull' : 'Origen', L ? 'Ciutat o oficina' : 'D’on sortiu'); nom('f_desti', L ? 'On es torna' : 'Destinació', L ? 'El mateix lloc' : 'On aneu'); nom('f_dataSortida', L ? 'Recollida' : 'Surt'); nom('f_dataArribada', L ? 'Devolució' : 'Arriba');
   var pt = w.closest('.sheet').querySelector('.pas[data-n="Trajecte"] .pas-t'); if (pt) pt.textContent = L ? 'On i quan llogueu ' + L + '?' : av ? 'Quin vol és?' : 'Quin trajecte feu?'; var to = $('#f_torn'), lo = to && to.closest('label'); if (lo) lo.classList.toggle('hide', !!L && !to.checked);
   /* les terminals van amb les hores de cada trajecte */
   ['f', 't'].forEach(function(k){ var h = $('#' + k + '_horaArribada'), g = h && h.closest('.fg'), b = $('#tm_' + k), C = campsT(tip).filter(function(c){ return c.tram === k; }); if (b) b.remove(); if (g && C.length) g.insertAdjacentHTML('afterend', '<div class="fg fg-tm" id="tm_' + k + '">' + C.map(function(c){ return F('m_' + c.k, c.n, { v: V[c.k], ph: c.ph }); }).join('') + '</div>'); });

@@ -185,7 +185,7 @@ function formNota(n, idea){
   // la icona
   var b = $('#n_ic'), T = $('#n_tria'), ara = '', actual = function(){ return iconaNota({ icona: ic, titol: val('n_tit'), text: $('#n_text').value, arxius: nous.concat((n && n.arxius) || []) }); };
   var pintaIc = function(){ var x = actual(), k = x.n + (ICO_D[x.n] ? '' : '?'), i = b.querySelector('.no-ic'); if (k !== ara) { i.style.setProperty('--c', x.c); i.innerHTML = dibNota(x); if (ara) { i.classList.remove('pop'); void i.offsetWidth; i.classList.add('pop'); } ara = k; } $$('[data-nic]', T).forEach(function(y){ y.setAttribute('aria-checked', y.dataset.nic === ic); }); };
-  var graella = function(){ T.innerHTML = '<button type="button" role="radio" class="au" data-nic="">' + ICO_IA + 'Automàtica</button><div>' + NI.map(function(x){ return ICO_D[x.n] ? '<button type="button" role="radio" data-nic="' + x.n + '" style="--c:' + x.c + '" aria-label="' + x.k[0] + '">' + ico(x.n) + '</button>' : ''; }).join('') + '</div>'; };
+  var graella = function(){ T.innerHTML = '<button type="button" role="radio" class="au" data-nic="">Automàtica</button><div>' + NI.map(function(x){ return ICO_D[x.n] ? '<button type="button" role="radio" data-nic="' + x.n + '" style="--c:' + x.c + '" aria-label="' + x.k[0] + '">' + ico(x.n) + '</button>' : ''; }).join('') + '</div>'; };
   var obre = function(si){ T.hidden = !si; b.setAttribute('aria-expanded', si); if (si) { graella(); pintaIc(); var m = T.querySelector('[data-nic="' + ic + '"]'); if (ic && m) T.lastChild.scrollTop = m.offsetTop - 60; } };
   b.onclick = function(){ obre(T.hidden); };
   T.onclick = function(e){ var x = e.target.closest('[data-nic]'); if (!x) return; ic = x.dataset.nic; pintaIc(); obre(false); };
