@@ -116,6 +116,7 @@ var SERV = {
         RV.forEach(function(rv, vi){ if (usats[vi]) return; var jaP = hanPagat(rv);
           if (jaP.length && !admin) throw new Error(diu(jaP) + rv.pagador + '. Només el propietari del viatge pot treure aquesta reserva.');
           fora = fora.concat(SV.arxiusItem({ reserves: [rv] })); });
+        if (k === 'transports') hrDesat(vell, nou);   // l'hora que es treu a mà no es torna a proposar (js/horaris.js)
         SV.tancat(S, k, vell, o);   // amb un pagament confirmat, el preu, les nits i qui hi va (js/cadenat.js)
         if (vell) { nou.saldada = vell.saldada; nou.difComp = vell.difComp; }
         if (nou.reserves.length < 2) { if (nou.difComp) fora.push(nou.difComp.id); delete nou.difComp; delete nou.saldada; delete nou.igual; }
